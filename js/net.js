@@ -29,6 +29,18 @@
     set(room, path, v) { return this.ref(room, path).set(v); }
     update(room, path, v) { return this.ref(room, path).update(v); }
     on(room, path, cb) { const r = this.ref(room, path); const h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
+    // Danh sách phòng: dùng REST "shallow" để chỉ lấy mã phòng (không tải bản vẽ), rồi đọc vài mục nhỏ của từng phòng
+    async listRooms() {
+      const url = String(this.db.app.options.databaseURL).replace(/\/$/, '') + '/rooms.json?shallow=true';
+      const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
+      const codes = Object.keys((await res.json()) || {});
+      return Promise.all(codes.map(async code => {
+        const [created, game, teams, host] = await Promise.all(['created', 'game/phase', 'teams', 'host'].map(p => this.get(code, p).catch(() => null)));
+        const [round, totalRounds] = await Promise.all(['game/round', 'game/totalRounds'].map(p => this.get(code, p).catch(() => null)));
+        return { code, created, phase: game, round, totalRounds, teams, host };
+      }));
+    }
+    removeRoom(room) { return this.ref(room, '').remove(); }
     presence(room, path) { const r = this.ref(room, path); r.set(true); r.onDisconnect().set(false);
       this.db.ref('.info/connected').on('value', s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }); }
   }
@@ -56,6 +68,11 @@
       return this._mutate(room, t => { for (const [k, v] of Object.entries(obj)) t = this._put(t, [...base, ...splitPath(k)], v); return t; }); }
     on(room, path, cb) { const s = { room, parts: splitPath(path), cb, last: undefined }; this.subs.push(s);
       setTimeout(() => this._emit(room), 0); return () => { this.subs = this.subs.filter(x => x !== s); }; }
+    async listRooms() {
+      return Object.keys(localStorage).filter(k => k.startsWith('santaroom:')).map(k => { const code = k.slice(10), t = this._load(code), g = t.game || {};
+        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teams: t.teams, host: t.host }; });
+    }
+    removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }
     presence(room, path) { this.set(room, path, true); window.addEventListener('beforeunload', () => this.set(room, path, false)); }
   }
 

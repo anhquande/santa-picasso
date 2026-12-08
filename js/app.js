@@ -31,6 +31,7 @@
       await net.set(room, '', { created: net.now(), game: { phase: 'lobby', scores: { A: 0, B: 0 } }, teams: { A: { nameIdx: a }, B: { nameIdx: b2 } } });
     }
     history.replaceState(null, '', '?host=' + room);
+    net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
     $('roomCode').textContent = room;
     const base = location.href.split('?')[0];
     const joinUrl = t => `${base}?room=${room}&team=${t}`;
@@ -372,6 +373,81 @@
     }, 250);
   }
 
+  /* ================= Trang quản trị ================= */
+  // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới
+  // (ví dụ: echo -n 'matkhaumoi' | shasum -a 256). Mặc định: dvf2026
+  const ADMIN_HASH = '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a';
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const curScreen = () => document.body.dataset.screen || 'home';
+  const confirmBox = (title, text) => new Promise(ok => {
+    $('cfTitle').textContent = title; $('cfText').textContent = text; $('confirmModal').classList.remove('hidden');
+    const done = v => { $('confirmModal').classList.add('hidden'); ok(v); };
+    $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
+  });
+  let admRooms = [], admTimer = null; const admSel = new Set();
+  const isActive = r => !!((r.host && r.host.online) || (r.teams && ((r.teams.A && r.teams.A.online) || (r.teams.B && r.teams.B.online))));
+  function askAdmin() {
+    if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) return openAdmin();
+    $('pwIn').value = ''; $('pwErr').textContent = ''; $('pwModal').classList.remove('hidden'); setTimeout(() => $('pwIn').focus(), 50);
+  }
+  $('btnAdmin').onclick = () => {
+    if (curScreen() === 'admin') return;
+    // đang chơi thì mở trang quản trị ở tab mới để không làm gián đoạn ván chơi
+    if (curScreen() !== 'home') { window.open(location.href.split('?')[0] + '?admin=1', '_blank'); return; }
+    askAdmin();
+  };
+  $('pwOk').onclick = async () => {
+    if (await sha($('pwIn').value) === ADMIN_HASH) { sessionStorage.setItem('santa-admin', ADMIN_HASH); $('pwModal').classList.add('hidden'); openAdmin(); }
+    else { $('pwErr').textContent = t_('wrongPw'); $('pwIn').select(); }
+  };
+  $('pwIn').onkeydown = e => { if (e.key === 'Enter') $('pwOk').click(); };
+  $('pwCancel').onclick = () => { $('pwModal').classList.add('hidden'); if (params.get('admin')) history.replaceState(null, '', location.pathname); };
+  async function openAdmin() {
+    show('admin'); history.replaceState(null, '', '?admin=1');
+    await admLoad(); clearInterval(admTimer);
+    admTimer = setInterval(() => { if (curScreen() === 'admin') admLoad(); }, 10000);
+  }
+  async function admLoad() {
+    try { admRooms = await net.listRooms(); $('admErr').textContent = ''; }
+    catch (e) { $('admErr').textContent = t_('admLoadErr') + ' (' + e.message + ')'; return; }
+    admRooms.sort((a, b) => (isActive(b) - isActive(a)) || ((b.created || 0) - (a.created || 0)));
+    admRender();
+  }
+  function admRender() {
+    const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE' }[I18N.lang] || undefined;
+    const fmtD = ms => ms ? new Date(ms).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : '–';
+    for (const c of [...admSel]) if (!admRooms.some(r => r.code === c)) admSel.delete(c);
+    $('admSummary').textContent = t_('admSummary', { n: admRooms.length, a: admRooms.filter(isActive).length });
+    const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
+    $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
+      const on = isActive(r), tm = r.teams || {}, code = esc(r.code);
+      const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
+      return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
+        <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
+        <td class="who">${dot(r.host && r.host.online, 'C')}${dot(tm.A && tm.A.online, 'A')}${dot(tm.B && tm.B.online, 'B')}</td>
+        <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
+        <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
+    }).join('') : `<tr><td colspan="7" class="empty">${t_('admEmpty')}</td></tr>`;
+    $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
+    $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
+  }
+  async function admDelete(codes) {
+    if (!codes.length) return;
+    const act = codes.filter(c => isActive(admRooms.find(r => r.code === c) || {})).length;
+    const ok = await confirmBox(t_('admDelTitle', { n: codes.length }), t_('admDelText', { rooms: codes.join(', ') }) + (act ? ' ' + t_('admDelActive', { n: act }) : ''));
+    if (!ok) return;
+    try { await Promise.all(codes.map(c => net.removeRoom(c))); codes.forEach(c => admSel.delete(c)); }
+    catch (e) { $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')'; }
+    admLoad();
+  }
+  $('admTable').onchange = e => { const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
+  $('admAll').onchange = e => { admSel.clear(); if (e.target.checked) admRooms.forEach(r => admSel.add(r.code)); admRender(); };
+  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) admDelete([b.dataset.code]); };
+  $('admDelSel').onclick = () => admDelete([...admSel]);
+  $('admRefresh').onclick = admLoad;
+  $('admBack').onclick = () => { clearInterval(admTimer); history.replaceState(null, '', location.pathname); show('home'); };
+  window.addEventListener('langchange', () => { if (curScreen() === 'admin') admRender(); });
+
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
   $('btnCreate').onclick = () => startHost(genCode(), false);
@@ -381,7 +457,8 @@
     try { $('joinErr').textContent = ''; await startPlayer(room, team); }
     catch (e) { $('joinErr').textContent = e.message; }
   };
-  if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
+  if (params.get('admin')) askAdmin();
+  else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
     const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
