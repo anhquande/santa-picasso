@@ -23,8 +23,9 @@
       <h2 data-i18n="hostCardTitle"></h2>
       <p data-i18n="hostCardText"></p>
       <button id="btnCreate" class="big" data-i18n="createRoom"></button>
+      <button id="btnShowJoin" class="big secondary" data-i18n="showJoin"></button>
     </div>
-    <div class="card">
+    <div class="card hidden" id="joinCard">
       <h2 data-i18n="playerCardTitle"></h2>
       <label><span data-i18n="roomCode"></span> <input id="inRoom" maxlength="6" autocomplete="off" data-i18n-ph="roomPh"></label>
       <div class="teamPick">

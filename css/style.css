@@ -170,3 +170,5 @@ button:disabled { opacity:.5; cursor:default; }
   box-shadow:0 6px 0 rgba(42,35,80,.25); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both, wiggle 1.6s .6s ease-in-out infinite; }
 @keyframes pop { from { transform:translate(-50%,-50%) scale(0); } to { transform:translate(-50%,-50%) scale(1); } }
 @keyframes wiggle { 50% { transform:translate(-50%,-50%) rotate(-3deg) scale(1.06); } }
+
+button.big.secondary { background:#fff; color:var(--purple); border:3px solid var(--purple); box-shadow:0 6px 0 #d9d4ff; text-shadow:none; }

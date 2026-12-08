@@ -7,6 +7,9 @@
   I18N.mount();
   const params = new URLSearchParams(location.search);
   let net;
+  const showJoin = () => { $('joinCard').classList.remove('hidden'); $('btnShowJoin').classList.add('hidden'); };
+  $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
+  if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
   if (net.mode === 'local') {
     const b = $('modeBanner'); b.classList.remove('hidden');
