@@ -2,34 +2,37 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Vẽ Noel Bịt Mắt</title>
+<title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
+<div class="snow" aria-hidden="true"></div>
 
 <!-- ===== Màn hình chính ===== -->
 <section id="home" class="screen">
-  <h1>🎅 Vẽ Noel Bịt Mắt 🎨</h1>
-  <p class="sub">Một người bịt mắt vẽ, đồng đội nhìn hình mẫu và mô tả. Cả phòng vỗ tay chấm điểm!</p>
+  <h1 data-i18n="appTitle"></h1>
+  <p class="sub" data-i18n="tagline"></p>
   <div class="cards">
     <div class="card">
-      <h2>Máy dẫn trò chơi (C)</h2>
-      <p>Máy chiếu hình mẫu, đếm giờ và đo tiếng vỗ tay. Nên dùng laptop nối màn hình lớn.</p>
-      <button id="btnCreate" class="big">Tạo phòng mới</button>
+      <h2 data-i18n="hostCardTitle"></h2>
+      <p data-i18n="hostCardText"></p>
+      <button id="btnCreate" class="big" data-i18n="createRoom"></button>
     </div>
     <div class="card">
-      <h2>Máy vẽ của đội (A / B)</h2>
-      <label>Mã phòng <input id="inRoom" maxlength="6" autocomplete="off" placeholder="VD: KQ7M"></label>
+      <h2 data-i18n="playerCardTitle"></h2>
+      <label><span data-i18n="roomCode"></span> <input id="inRoom" maxlength="6" autocomplete="off" data-i18n-ph="roomPh"></label>
       <div class="teamPick">
-        <label><input type="radio" name="team" value="A" checked> <span class="tA">Đội A</span></label>
-        <label><input type="radio" name="team" value="B"> <span class="tB">Đội B</span></label>
+        <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
+        <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
       </div>
-      <label>Tên đội (tuỳ chọn) <input id="inName" maxlength="20" placeholder="VD: Tuần Lộc"></label>
-      <button id="btnJoin" class="big green">Vào phòng</button>
+      <label><span data-i18n="teamNameOpt"></span> <input id="inName" maxlength="20" data-i18n-ph="teamNamePh"></label>
+      <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
     </div>
   </div>
@@ -37,24 +40,23 @@
 
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
-  <h1>Mã phòng: <span id="roomCode" class="code"></span></h1>
-  <p class="sub">Trên máy A và máy B: quét mã QR bằng camera (hoặc mở link), rồi bấm <b>Vào phòng</b>.</p>
-  <div class="joinBox">
-    <div class="joinCol"><b class="tA">Đội A</b><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a></div>
-    <div class="joinCol"><b class="tB">Đội B</b><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a></div>
+  <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span></h1>
+  <p class="sub" data-i18n-html="scanHint"></p>
+  <div class="lobbyMain">
+    <div class="joinBox">
+      <div class="joinCol"><b class="tA"><span data-i18n="team"></span> A</b><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
+      <div class="joinCol"><b class="tB"><span data-i18n="team"></span> B</b><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+    </div>
+    <div class="lobbySide">
+      <div class="settings">
+        <label><span data-i18n="setDur"></span> <input id="setDur" type="number" min="0.25" step="0.25" value="3"></label>
+        <label><span data-i18n="setRounds"></span> <input id="setRounds" type="number" min="1" max="8" value="4"></label>
+        <label><span data-i18n="setMeasure"></span> <input id="setMeasure" type="number" min="3" max="30" value="8"></label>
+      </div>
+      <button id="btnStart" class="big" data-i18n="start"></button>
+      <p class="hint" data-i18n="micHint"></p>
+    </div>
   </div>
-  <p class="hint">Hoặc mở trang chủ trên máy A/B, nhập mã phòng ở trên và chọn đội.</p>
-  <div class="teamStatus">
-    <div id="stA" class="st">Đội A: <span>chưa vào</span></div>
-    <div id="stB" class="st">Đội B: <span>chưa vào</span></div>
-  </div>
-  <div class="settings">
-    <label>Thời gian vẽ (phút) <input id="setDur" type="number" min="0.25" step="0.25" value="3"></label>
-    <label>Số round <input id="setRounds" type="number" min="1" max="8" value="4"></label>
-    <label>Thời gian đo vỗ tay (giây) <input id="setMeasure" type="number" min="3" max="30" value="8"></label>
-  </div>
-  <button id="btnStart" class="big">Bắt đầu trò chơi</button>
-  <p class="hint">Trình duyệt sẽ xin quyền dùng micro để đo tiếng vỗ tay, hãy bấm Cho phép.</p>
 </section>
 
 <!-- ===== Máy C: đang vẽ ===== -->
@@ -62,31 +64,31 @@
   <div class="drawLayout">
     <div class="model"><div id="modelSvg"></div></div>
     <div class="side">
-      <div class="roundLbl">Round <span class="rNum"></span></div>
+      <div class="roundLbl"><span data-i18n="round"></span> <span class="rNum"></span></div>
       <div id="poseName" class="poseName"></div>
       <div id="timer" class="timer">3:00</div>
       <div class="teamStatus small">
-        <div id="dA" class="st">Đội A</div><div id="dB" class="st">Đội B</div>
+        <div id="dA" class="st"></div><div id="dB" class="st"></div>
       </div>
-      <button id="btnStopEarly" class="ghost">Dừng sớm</button>
+      <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button>
     </div>
   </div>
 </section>
 
 <!-- ===== Máy C: chấm từng bài ===== -->
 <section id="hostReveal" class="screen hidden">
-  <h2 class="revealTitle">Round <span class="rNum"></span> · <span id="revTeam"></span></h2>
+  <h2 class="revealTitle"><span data-i18n="round"></span> <span class="rNum"></span> · <span id="revTeam"></span></h2>
   <div class="revealLayout">
-    <div class="drawingBox"><img id="revImg" alt=""><div id="revMissing" class="missing hidden">Đội này chưa gửi hình 😢</div></div>
+    <div class="drawingBox"><img id="revImg" alt=""><div id="revMissing" class="missing hidden" data-i18n="noDrawing"></div></div>
     <div class="side">
-      <div class="refBox"><div class="refLbl">Hình mẫu</div><div id="refSvg"></div></div>
+      <div class="refBox"><div class="refLbl" data-i18n="model"></div><div id="refSvg"></div></div>
       <div class="meter">
         <div class="clapNum"><span id="clapNum">0</span> 👏</div>
         <div class="bar"><div id="barFill"></div></div>
-        <div id="meterMsg" class="meterMsg">Bấm nút để đo tiếng vỗ tay</div>
+        <div id="meterMsg" class="meterMsg"></div>
       </div>
-      <button id="btnMeasure" class="big">🎤 Đo vỗ tay</button>
-      <div class="manual"><button id="btnRemeasure" class="ghost hidden">Đo lại</button> Sửa tay: <input id="manualClaps" type="number" min="0"> <button id="btnManual" class="ghost">Lưu</button></div>
+      <button id="btnMeasure" class="big" data-i18n="measure"></button>
+      <div class="manual"><button id="btnRemeasure" class="ghost hidden" data-i18n="remeasure"></button> <span data-i18n="manual"></span> <input id="manualClaps" type="number" min="0"> <button id="btnManual" class="ghost" data-i18n="save"></button></div>
       <button id="btnNextTeam" class="big green hidden"></button>
     </div>
   </div>
@@ -111,9 +113,9 @@
     <div id="pTeam" class="pTeam"></div>
     <div id="pTimer" class="pTimer"></div>
     <div class="tools">
-      <button data-w="4">Mảnh</button><button data-w="8" class="on">Vừa</button><button data-w="16">Đậm</button>
-      <button id="bUndo">↶ Hoàn tác</button><button id="bClear">🗑 Xoá</button>
-      <label class="pen"><input type="checkbox" id="bPenOnly"> Chỉ nhận bút</label>
+      <button data-w="4" data-i18n="thin"></button><button data-w="8" class="on" data-i18n="mid"></button><button data-w="16" data-i18n="thick"></button>
+      <button id="bUndo" data-i18n="undo"></button><button id="bClear" data-i18n="clear"></button>
+      <label class="pen"><input type="checkbox" id="bPenOnly"> <span data-i18n="penOnly"></span></label>
       <button id="bFull">⛶</button>
     </div>
   </div>
@@ -122,6 +124,7 @@
   </div>
 </section>
 
+<script src="js/i18n.js"></script>
 <script src="js/qrcode.js"></script>
 <script src="js/config.js"></script>
 <script src="js/net.js"></script>

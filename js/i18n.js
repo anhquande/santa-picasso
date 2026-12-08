@@ -1,0 +1,124 @@
+/* Đa ngôn ngữ: Tiếng Việt / English / Deutsch.
+   - Văn bản tĩnh: thuộc tính data-i18n (textContent), data-i18n-html (innerHTML), data-i18n-ph (placeholder).
+   - Văn bản động: t('key', {tham: số}). */
+(function () {
+  const D = {
+    vi: {
+      title: 'Vẽ Noel Bịt Mắt', appTitle: '🎅 Ông Già Noel Bịt Mắt 🎨',
+      tagline: 'Bạn vẽ bịt mắt 🙈, đồng đội nhìn hình và nhắc bạn vẽ. Ai được vỗ tay to nhất sẽ thắng! 👏',
+      hostCardTitle: '📺 Màn hình lớn (C)', hostCardText: 'Hiện hình ông già Noel, đồng hồ và nghe tiếng vỗ tay.',
+      createRoom: '✨ Tạo phòng chơi', playerCardTitle: '✏️ Bảng vẽ của đội (A / B)', roomCode: '🔑 Mã phòng', roomPh: 'VD: KQ7M',
+      team: 'Đội', teamNameOpt: '🏷️ Tên đội (nếu thích)', teamNamePh: 'VD: Tuần Lộc Siêu Tốc', join: '🚀 Vào chơi!',
+      enterRoom: 'Nhập mã phòng trước nhé! 🔑', roomNotFound: 'Ơ, không thấy phòng {room} 🤔',
+      roomCodeLbl: '🔑 Mã phòng:', scanHint: 'Bảng vẽ A và B: quét mã QR 📷 rồi bấm <b>Vào chơi!</b>',
+      orHome: 'Hoặc mở trang chủ trên máy A/B, nhập mã phòng và chọn đội.',
+      connected: 'sẵn sàng! 🎉', notJoined: 'đang chờ… ⏳', submitted: 'vẽ xong rồi! ✅', drawingNow: 'đang vẽ… ✏️', disconnected: 'mất kết nối 😟',
+      setDur: '⏱️ Thời gian vẽ (phút)', setRounds: '🔁 Số lượt', setMeasure: '👏 Thời gian vỗ tay (giây)', start: '🎮 Bắt đầu chơi!',
+      micHint: '🎤 Nhớ bấm “Cho phép” micro để máy nghe tiếng vỗ tay nhé.',
+      micFail: 'Không mở được micro ({err}). Bạn vẫn chơi được và nhập điểm tay.',
+      round: 'Lượt', timeUp: '⏰ Hết giờ!', stopEarly: '⏹️ Dừng sớm', model: 'Hình mẫu', noDrawing: 'Đội này chưa gửi hình 😢',
+      pressMeasure: 'Sẵn sàng vỗ tay chưa? 👐', measured: 'Xong rồi! 🎉', measure: '🎤 Đo tiếng vỗ tay!', remeasure: '🔁 Đo lại',
+      manual: '✍️ Sửa:', save: 'Lưu', quiet: '🤫 Suỵt… cả nhà im lặng một chút nhé!', clapNow: '👏 VỖ TAY THẬT TO NÀO! 📣',
+      secLeft: 'Còn {s} giây… 👏', result: 'Tuyệt vời: {n} tiếng vỗ tay! 🎉', micErr: 'Không dùng được micro: {err}. Hãy nhập điểm tay.',
+      nextTeam: 'Tiếp theo: {team} ➜', seeRound: '🏁 Xem ai thắng!', noImg: 'Không có hình',
+      roundsWon: '{n} lượt thắng ⭐', champion: '🏆 {team} là nhà vô địch! 🏆', drawAll: '🤝 Hai đội hoà nhau! Giỏi quá! 🤝',
+      finalScore: 'Kết quả: {a} ⭐ – {b} ⭐', lastRound: ' · Lượt cuối: {a} 👏 – {b} 👏', playAgain: '🔄 Chơi lại nào!',
+      roundDraw: 'Lượt {r}: Hoà nhau! 🤝', roundWin: 'Lượt {r}: {team} thắng! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Lượt {r}',
+      thin: '✏️ Mảnh', mid: '🖊️ Vừa', thick: '🖍️ Đậm', undo: '↩️ Quay lại', clear: '🧽 Xoá hết', clearConfirm: 'Bấm lần nữa để xoá 🧽', penOnly: 'Chỉ bút ✒️',
+      sending: '📤 Đang gửi tranh…', waitStart: '🎉 {team} đã vào phòng <b>{room}</b>!<br><br>Chờ một chút nhé…<br><small>Người vẽ ơi, bịt mắt lại nào 🙈</small>',
+      waitOthers: '✅ Vẽ xong rồi! Chờ đội bạn nhé… ⏳', judgingYou: '🌟 Tranh của đội bạn đang lên màn hình!<br>Vỗ tay thật to nào! 👏👏👏',
+      judgingOther: '👀 Đang xem tranh của đội bạn kia…', youWinRound: '🎉 Đội bạn thắng lượt {r}! Siêu quá!', roundDrawP: '🤝 Lượt {r} hoà nhau!',
+      loseRound: 'Lượt {r}: lượt sau cố lên nhé! 💪', youChamp: '🏆 Đội bạn là nhà vô địch! 🏆', otherChamp: 'Hết giờ chơi! Cả hai đội đều giỏi lắm! 🌟', drawP: '🤝 Hoà nhau! Giỏi quá!',
+      localMode: 'Chế độ thử: chưa cấu hình Firebase, chỉ chơi được giữa các tab trên cùng trình duyệt.', fbError: 'Lỗi kết nối Firebase: ',
+      poses: ['Vẫy tay chào, tay kia ôm hộp quà', 'Dang tay trái, tay phải giơ cao ngôi sao', 'Chống gậy kẹo, tay kia xoa bụng',
+        'Vác bao quà trên vai, tay kia vẫy', 'Đứng một chân, giơ cao cái chuông', 'Nhảy lên, cầm bóng bay',
+        'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
+    },
+    en: {
+      title: 'Blindfolded Santa Drawing', appTitle: '🎅 Blindfold Santa Drawing 🎨',
+      tagline: 'Draw with your eyes covered 🙈 while your team tells you what to draw. The loudest clapping wins! 👏',
+      hostCardTitle: '📺 Big screen (C)', hostCardText: 'Shows Santa, the timer, and listens to the clapping.',
+      createRoom: '✨ Make a game room', playerCardTitle: '✏️ Team drawing board (A / B)', roomCode: '🔑 Room code', roomPh: 'e.g. KQ7M',
+      team: 'Team', teamNameOpt: '🏷️ Team name (if you like)', teamNamePh: 'e.g. Speedy Reindeers', join: '🚀 Let\'s play!',
+      enterRoom: 'Type the room code first! 🔑', roomNotFound: 'Oops, can\'t find room {room} 🤔',
+      roomCodeLbl: '🔑 Room code:', scanHint: 'Boards A and B: scan the QR code 📷, then tap <b>Let\'s play!</b>',
+      orHome: 'Or open the home page on A/B, enter the room code and choose a team.',
+      connected: 'ready! 🎉', notJoined: 'waiting… ⏳', submitted: 'all done! ✅', drawingNow: 'drawing… ✏️', disconnected: 'connection lost 😟',
+      setDur: '⏱️ Drawing time (min)', setRounds: '🔁 Rounds', setMeasure: '👏 Clapping time (sec)', start: '🎮 Start playing!',
+      micHint: '🎤 Tap “Allow” for the microphone so we can hear the clapping.',
+      micFail: 'Could not open the microphone ({err}). You can still play and enter scores manually.',
+      round: 'Round', timeUp: '⏰ Time\'s up!', stopEarly: '⏹️ Stop now', model: 'Santa', noDrawing: 'No picture from this team 😢',
+      pressMeasure: 'Ready to clap? 👐', measured: 'Done! 🎉', measure: '🎤 Clap-o-meter!', remeasure: '🔁 Again',
+      manual: '✍️ Fix:', save: 'Save', quiet: '🤫 Shhh… everybody quiet for a second!', clapNow: '👏 CLAP AS LOUD AS YOU CAN! 📣',
+      secLeft: '{s} seconds left… 👏', result: 'Wow: {n} claps! 🎉', micErr: 'Microphone unavailable: {err}. Please enter the score manually.',
+      nextTeam: 'Next: {team} ➜', seeRound: '🏁 Who won?', noImg: 'No drawing',
+      roundsWon: '{n} rounds won ⭐', champion: '🏆 {team} is the champion! 🏆', drawAll: '🤝 It\'s a tie! Great job, everyone! 🤝',
+      finalScore: 'Final: {a} ⭐ – {b} ⭐', lastRound: ' · Last round: {a} 👏 – {b} 👏', playAgain: '🔄 Play again!',
+      roundDraw: 'Round {r}: It\'s a tie! 🤝', roundWin: 'Round {r}: {team} wins! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Round {r}',
+      thin: '✏️ Thin', mid: '🖊️ Medium', thick: '🖍️ Thick', undo: '↩️ Undo', clear: '🧽 Clear all', clearConfirm: 'Tap again to clear 🧽', penOnly: 'Pen only ✒️',
+      sending: '📤 Sending your picture…', waitStart: '🎉 {team} joined room <b>{room}</b>!<br><br>Get ready…<br><small>Artist, put on your blindfold 🙈</small>',
+      waitOthers: '✅ All done! Waiting for the other team… ⏳', judgingYou: '🌟 Your picture is on the big screen!<br>Clap really loud! 👏👏👏',
+      judgingOther: '👀 Looking at the other team\'s picture…', youWinRound: '🎉 Your team won round {r}! Awesome!', roundDrawP: '🤝 Round {r} is a tie!',
+      loseRound: 'Round {r}: you can do it next time! 💪', youChamp: '🏆 Your team are the champions! 🏆', otherChamp: 'Game over! Both teams did great! 🌟', drawP: '🤝 It\'s a tie! Great job!',
+      localMode: 'Test mode: Firebase is not configured, works only between tabs in this browser.', fbError: 'Firebase connection error: ',
+      poses: ['Waving, holding a gift box', 'Left arm out, right hand raising a star', 'Leaning on a candy cane, rubbing his belly',
+        'Sack over the shoulder, waving', 'Standing on one leg, ringing a bell', 'Jumping with a balloon',
+        'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
+    },
+    de: {
+      title: 'Blind den Weihnachtsmann malen', appTitle: '🎅 Weihnachtsmann blind malen 🎨',
+      tagline: 'Du malst mit verbundenen Augen 🙈, dein Team sagt dir, was du malen sollst. Wer den lautesten Applaus bekommt, gewinnt! 👏',
+      hostCardTitle: '📺 Großer Bildschirm (C)', hostCardText: 'Zeigt den Weihnachtsmann und die Uhr und hört den Applaus.',
+      createRoom: '✨ Spielraum erstellen', playerCardTitle: '✏️ Malbrett vom Team (A / B)', roomCode: '🔑 Raumcode', roomPh: 'z. B. KQ7M',
+      team: 'Team', teamNameOpt: '🏷️ Teamname (wenn ihr wollt)', teamNamePh: 'z. B. Flinke Rentiere', join: '🚀 Los geht\'s!',
+      enterRoom: 'Gib zuerst den Raumcode ein! 🔑', roomNotFound: 'Hoppla, Raum {room} gibt es nicht 🤔',
+      roomCodeLbl: '🔑 Raumcode:', scanHint: 'Malbretter A und B: QR-Code scannen 📷 und dann <b>Los geht\'s!</b> tippen',
+      orHome: 'Oder auf A/B die Startseite öffnen, Raumcode eingeben und Team wählen.',
+      connected: 'bereit! 🎉', notJoined: 'warten… ⏳', submitted: 'fertig! ✅', drawingNow: 'malt… ✏️', disconnected: 'Verbindung weg 😟',
+      setDur: '⏱️ Malzeit (Min.)', setRounds: '🔁 Runden', setMeasure: '👏 Klatschzeit (Sek.)', start: '🎮 Spiel starten!',
+      micHint: '🎤 Bitte das Mikrofon „Erlauben“, damit wir den Applaus hören.',
+      micFail: 'Mikrofon konnte nicht geöffnet werden ({err}). Ihr könnt trotzdem spielen und Punkte von Hand eingeben.',
+      round: 'Runde', timeUp: '⏰ Zeit ist um!', stopEarly: '⏹️ Jetzt stoppen', model: 'Vorlage', noDrawing: 'Kein Bild von diesem Team 😢',
+      pressMeasure: 'Bereit zum Klatschen? 👐', measured: 'Fertig! 🎉', measure: '🎤 Klatsch-o-Meter!', remeasure: '🔁 Nochmal',
+      manual: '✍️ Ändern:', save: 'Speichern', quiet: '🤫 Pssst… alle kurz ganz leise!', clapNow: '👏 KLATSCHT SO LAUT IHR KÖNNT! 📣',
+      secLeft: 'Noch {s} Sekunden… 👏', result: 'Super: {n} Klatscher! 🎉', micErr: 'Mikrofon nicht verfügbar: {err}. Bitte Punkte von Hand eingeben.',
+      nextTeam: 'Weiter: {team} ➜', seeRound: '🏁 Wer hat gewonnen?', noImg: 'Kein Bild',
+      roundsWon: '{n} Runden gewonnen ⭐', champion: '🏆 {team} sind die Sieger! 🏆', drawAll: '🤝 Unentschieden! Toll gemacht! 🤝',
+      finalScore: 'Endstand: {a} ⭐ – {b} ⭐', lastRound: ' · Letzte Runde: {a} 👏 – {b} 👏', playAgain: '🔄 Nochmal spielen!',
+      roundDraw: 'Runde {r}: Unentschieden! 🤝', roundWin: 'Runde {r}: {team} gewinnen! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Runde {r}',
+      thin: '✏️ Dünn', mid: '🖊️ Mittel', thick: '🖍️ Dick', undo: '↩️ Zurück', clear: '🧽 Alles weg', clearConfirm: 'Nochmal tippen zum Löschen 🧽', penOnly: 'Nur Stift ✒️',
+      sending: '📤 Bild wird geschickt…', waitStart: '🎉 {team} ist im Raum <b>{room}</b>!<br><br>Gleich geht es los…<br><small>Maler, Augenbinde auf 🙈</small>',
+      waitOthers: '✅ Fertig! Wir warten auf das andere Team… ⏳', judgingYou: '🌟 Euer Bild ist auf dem großen Bildschirm!<br>Klatscht ganz laut! 👏👏👏',
+      judgingOther: '👀 Wir schauen das Bild vom anderen Team an…', youWinRound: '🎉 Ihr habt Runde {r} gewonnen! Super!', roundDrawP: '🤝 Runde {r} unentschieden!',
+      loseRound: 'Runde {r}: nächstes Mal schafft ihr das! 💪', youChamp: '🏆 Ihr seid die Sieger! 🏆', otherChamp: 'Spiel vorbei! Beide Teams waren toll! 🌟', drawP: '🤝 Unentschieden! Toll gemacht!',
+      localMode: 'Testmodus: Firebase ist nicht eingerichtet, funktioniert nur zwischen Tabs in diesem Browser.', fbError: 'Firebase-Verbindungsfehler: ',
+      poses: ['Winkt und hält ein Geschenk', 'Linker Arm ausgestreckt, rechte Hand hebt einen Stern', 'Stützt sich auf eine Zuckerstange, reibt sich den Bauch',
+        'Sack über der Schulter, winkt', 'Steht auf einem Bein und läutet eine Glocke', 'Springt mit einem Luftballon',
+        'Umarmt einen kleinen Tannenbaum', 'Hält heißen Kakao, andere Hand an der Hüfte'],
+    }
+  };
+  const LANGS = [['vi', '🇻🇳 VI'], ['en', '🇬🇧 EN'], ['de', '🇩🇪 DE']];
+  let lang = localStorage.getItem('santa-lang') || ((navigator.language || 'vi').slice(0, 2));
+  if (!D[lang]) lang = 'en';
+
+  function t(key, p) {
+    let s = (D[lang][key] ?? D.vi[key] ?? key);
+    if (p) for (const k in p) s = s.split('{' + k + '}').join(p[k]);
+    return s;
+  }
+  function apply() {
+    document.documentElement.lang = lang; document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+    document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
+    document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+    document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  }
+  function set(l) { if (!D[l]) return; lang = l; localStorage.setItem('santa-lang', l); apply(); window.dispatchEvent(new Event('langchange')); }
+  function mount() {
+    const box = document.createElement('div'); box.id = 'langSwitch';
+    box.innerHTML = LANGS.map(([k, lbl]) => `<button data-lang="${k}">${lbl}</button>`).join('');
+    box.onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.lang); };
+    document.body.appendChild(box); apply();
+  }
+  window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i] };
+})();

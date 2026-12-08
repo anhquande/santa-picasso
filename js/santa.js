@@ -111,5 +111,5 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 500 580" class="santa-svg">${s}</svg>`;
   }
 
-  window.Santa = { count: POSES.length, name: i => POSES[i % POSES.length].name, render };
+  window.Santa = { count: POSES.length, name: i => (window.I18N ? I18N.pose(i % POSES.length) : POSES[i % POSES.length].name), render };
 })();
