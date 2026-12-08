@@ -2,7 +2,7 @@
 **Santa Picasso** is a fun Christmas drawing game where players must draw Santa Claus while blindfolded. Using only memory and imagination, they create hilarious masterpieces full of unexpected mistakes. Compare drawings, share laughs, and discover who can make the most recognizable Santa!
 
 
-Game party cho 2 đội: một người bịt mắt vẽ trên laptop/iPad, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả.
+Game party cho 2 đội: một người vẽ trên laptop/iPad nhưng không được nhìn hình mẫu, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả để người đó vẽ theo.
 Hết giờ, máy C trình chiếu từng bài, đo tiếng vỗ tay của cả phòng bằng micro, đội được vỗ tay to hơn thắng round.
 
 Chỉ dùng HTML/CSS/JavaScript thuần, host trên GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
