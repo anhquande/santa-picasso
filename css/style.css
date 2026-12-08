@@ -309,3 +309,14 @@ button.small { padding:4px 12px; font-size:15px; }
 .dot.on { background:var(--green); color:#fff; }
 #pwIn { font-size:20px; padding:8px 12px; border-radius:14px; border:3px solid var(--purple); width:100%; margin:10px 0 4px; }
 @media (orientation: portrait) { #admTable { font-size:15px; } #admTable th:nth-child(6), #admTable td:nth-child(6) { display:none; } }
+#admTable .jump { white-space:nowrap; }
+.jumpBtn { display:inline-block; margin-right:4px; padding:2px 10px; border-radius:999px; background:#f3f0ff; color:var(--purple) !important; font-weight:800; font-size:14px; text-decoration:none; text-shadow:none; }
+.jumpBtn.tA { color:var(--A) !important; background:#e6f0ff !important; padding:2px 10px !important; } .jumpBtn.tB { color:var(--B) !important; background:#fff0e3 !important; padding:2px 10px !important; }
+.jumpBtn:hover { filter:brightness(.95); }
+.selAll { flex-direction:row; }
+#admTable .who, .admDel { white-space:nowrap; }
+@media (orientation: portrait) {
+  #admTable td, #admTable th { padding:6px 5px; }
+  #admTable .jump { white-space:normal; } .jumpBtn { display:block; margin:2px 0; text-align:center; }
+  .dot { min-width:22px; margin-right:2px; }
+}

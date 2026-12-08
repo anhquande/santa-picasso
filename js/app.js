@@ -426,8 +426,9 @@
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
         <td class="who">${dot(r.host && r.host.online, 'C')}${dot(tm.A && tm.A.online, 'A')}${dot(tm.B && tm.B.online, 'B')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
+        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a><a class="jumpBtn tA" target="_blank" href="?room=${code}&team=A&auto=1">✏️ A</a><a class="jumpBtn tB" target="_blank" href="?room=${code}&team=B&auto=1">✏️ B</a></td>
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="7" class="empty">${t_('admEmpty')}</td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
   }
