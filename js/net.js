@@ -41,6 +41,7 @@
       }));
     }
     removeRoom(room) { return this.ref(room, '').remove(); }
+    onConnection(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
     presence(room, path) { const r = this.ref(room, path); r.set(true); r.onDisconnect().set(false);
       this.db.ref('.info/connected').on('value', s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }); }
   }
@@ -72,6 +73,7 @@
       return Object.keys(localStorage).filter(k => k.startsWith('santaroom:')).map(k => { const code = k.slice(10), t = this._load(code), g = t.game || {};
         return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teams: t.teams, host: t.host }; });
     }
+    onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
     removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }
     presence(room, path) { this.set(room, path, true); window.addEventListener('beforeunload', () => this.set(room, path, false)); }
   }

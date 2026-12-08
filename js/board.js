@@ -71,8 +71,11 @@
     load(json) { try { this.strokes = JSON.parse(json) || []; } catch (e) { this.strokes = []; } this.redraw(); }
     isEmpty() { return this.strokes.length === 0; }
     exportImage() { // ảnh nhỏ gọn để gửi qua mạng
-      const o = document.createElement('canvas'); o.width = 800; o.height = 600;
-      o.getContext('2d').drawImage(this.c, 0, 0, 800, 600); return o.toDataURL('image/jpeg', 0.8);
+      // WebP nhỏ hơn ~40% nhưng Safari/iPad chưa nén được WebP, khi đó dùng JPEG chất lượng 0.65
+      const o = document.createElement('canvas'); o.width = 800; o.height = 600; const x = o.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 600); x.drawImage(this.c, 0, 0, 800, 600);
+      const w = o.toDataURL('image/webp', 0.7);
+      return w.startsWith('data:image/webp') ? w : o.toDataURL('image/jpeg', 0.65);
     }
   }
   window.Board = Board;

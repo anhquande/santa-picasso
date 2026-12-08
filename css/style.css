@@ -337,3 +337,5 @@ body.spectator .teamNameEdit:hover { background:none !important; }
 body:not([data-screen^="host"]) .sideWatch { display:none; }
 /* Ẩn nút quản trị khi đang vẽ (bảng vẽ A/B và màn hình đang vẽ của máy C) */
 body[data-screen="player"] #btnAdmin, body[data-screen="hostDraw"] #btnAdmin { display:none; }
+
+.netBadge { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:60; background:var(--red); color:#fff; padding:6px 16px; border-radius:999px; font-weight:800; font-size:15px; box-shadow:0 4px 0 rgba(42,35,80,.25); pointer-events:none; animation: pulse 1.4s infinite; max-width:90vw; text-align:center; }

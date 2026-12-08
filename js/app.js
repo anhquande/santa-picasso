@@ -25,6 +25,11 @@
   $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
+  // Báo mất mạng: hiện sau 2 giây mất kết nối (bỏ qua lúc đang kết nối lần đầu); dữ liệu sẽ tự gửi lại khi có mạng
+  { let everOn = false, tm = null;
+    net.onConnection(on => { clearTimeout(tm);
+      if (on) { everOn = true; $('netBadge').classList.add('hidden'); }
+      else tm = setTimeout(() => $('netBadge').classList.remove('hidden'), everOn ? 2000 : 6000); }); }
   if (net.mode === 'local') {
     const b = $('modeBanner'); b.classList.remove('hidden');
     b.setAttribute('data-i18n', 'localMode'); I18N.apply();
