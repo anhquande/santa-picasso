@@ -20,6 +20,12 @@ tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội
 
 > Các khoá Firebase web không phải bí mật, đưa lên GitHub được. Rules ở trên cho phép ai biết mã phòng thì ghi vào phòng đó, đủ dùng cho tiệc. Thỉnh thoảng có thể xoá nhánh `rooms` trong console để dọn dữ liệu cũ.
 
+## Trang quản trị
+Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf2026`). Trang này liệt kê các phòng, phòng nào đang có người online, và cho xoá từng phòng hoặc xoá hàng loạt.
+- Cần Rules có `"rooms": { ".read": true, ... }` (đã có trong `database.rules.json`).
+- Mật khẩu chỉ là khoá nhẹ, được kiểm tra trong trình duyệt. Ai biết cách có thể đọc hoặc xoá dữ liệu phòng trực tiếp qua Firebase.
+- Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/app.js`.
+
 ## Deploy lên GitHub Pages
 1. Tạo repo mới trên GitHub, đẩy toàn bộ thư mục này lên nhánh `main`.
 2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / `/ (root)` → Save.
