@@ -320,3 +320,13 @@ button.small { padding:4px 12px; font-size:15px; }
   #admTable .jump { white-space:normal; } .jumpBtn { display:block; margin:2px 0; text-align:center; }
   .dot { min-width:22px; margin-right:2px; }
 }
+
+/* Link khán giả + chế độ khán giả (chỉ xem) */
+.watchBtn { background:#fff; color:var(--purple); border:3px solid var(--purple); font-size:16px; padding:6px 16px; box-shadow:none; text-shadow:none; }
+.watchBadge { display:flex; flex-direction:column; align-items:center; font-size:12px; font-weight:800; text-align:center; line-height:1.1; }
+.watchBadge .eye { font-size:30px; }
+body.spectator #btnStart, body.spectator .settings, body.spectator .hostOnly, body.spectator .dice, body.spectator .qrBtn,
+body.spectator #btnPause, body.spectator #btnStopEarly, body.spectator #btnNewPic, body.spectator #btnMeasure, body.spectator .manual,
+body.spectator #btnNextTeam, body.spectator #btnNextRound, body.spectator .watchBtn, body.spectator [data-i18n="renameHint"] { display:none !important; }
+body.spectator .teamNameEdit { cursor:default; }
+body.spectator .teamNameEdit:hover { background:none !important; }

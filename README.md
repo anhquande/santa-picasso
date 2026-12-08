@@ -20,6 +20,9 @@ tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội
 
 > Các khoá Firebase web không phải bí mật, đưa lên GitHub được. Rules ở trên cho phép ai biết mã phòng thì ghi vào phòng đó, đủ dùng cho tiệc. Thỉnh thoảng có thể xoá nhánh `rooms` trong console để dọn dữ liệu cũ.
 
+## Link khán giả
+Trên máy C có nút **👀 Link khán giả** (ở phòng chờ, lúc vẽ và lúc xem kết quả). Nút này hiện mã QR và link `?watch=MÃPHÒNG`. Máy mở link đó thấy mọi thứ giống máy C (hình mẫu, đồng hồ, bản vẽ, số tiếng vỗ tay trực tiếp, kết quả), nhưng không có nút điều khiển và không dùng micro.
+
 ## Trang quản trị
 Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf2026`). Trang này liệt kê các phòng, phòng nào đang có người online, và cho xoá từng phòng hoặc xoá hàng loạt.
 - Cần Rules có `"rooms": { ".read": true, ... }` (đã có trong `database.rules.json`).
