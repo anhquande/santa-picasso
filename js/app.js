@@ -6,6 +6,7 @@
   const teamName = (teams, t) => (teams && teams[t] && teams[t].name) || (t_('team') + ' ' + t);
   I18N.mount();
   const params = new URLSearchParams(location.search);
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   const showJoin = () => { $('joinCard').classList.remove('hidden'); $('hostCard').classList.add('hidden'); $('home').classList.add('joining'); };
@@ -52,10 +53,12 @@
       for (const t of ['A', 'B']) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
-        $('st' + t).innerHTML = `${teamName(teams, t)}: <span>${on ? t_('connected') : t_('notJoined')}</span>`;
+        $('st' + t).innerHTML = `${esc(teamName(teams, t))}: <span>${on ? t_('connected') : t_('notJoined')}</span>`;
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
-        $('d' + t).textContent = `${teamName(teams, t)}: ${done ? t_('submitted') : on ? t_('drawingNow') : t_('disconnected')}`;
+        const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : t_('disconnected')}`
+          : `<span>${esc(teamName(teams, t))}</span><span class="drawAnim" title="${t_('drawingNow')}"><svg viewBox="0 0 120 34"><path d="M4,24 C18,4 30,30 44,14 S70,4 80,22 S104,30 116,10"/></svg><span class="pencil">✏️</span></span>`;
+        if ($('d' + t).dataset.h !== html) { $('d' + t).dataset.h = html; $('d' + t).innerHTML = html; }
       }
     }
 
@@ -305,7 +308,7 @@
       if (p === 'collect' && !submitted[r]) { if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); } submit(); return; }
       board.enabled = false; $('pTimer').textContent = '';
       const res = game.results && game.results[r];
-      if (p === 'lobby' || !p) overlay(t_('waitStart', { team: me, room }));
+      if (p === 'lobby' || !p) overlay(t_('waitStart', { team: esc(me), room: esc(room) }));
       else if (p === 'drawing' || p === 'collect') overlay(t_('waitOthers'));
       else if (p === 'reveal') overlay(game.revealTeam === team ? t_('judgingYou') : t_('judgingOther'));
       else if (p === 'roundEnd') overlay(res && res.winner === team ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
