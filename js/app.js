@@ -1,6 +1,10 @@
 (async function () {
   const $ = id => document.getElementById(id);
-  const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id)); };
+  const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+    // nút ngôn ngữ: ở đáy cột trái màn hình chấm vỗ tay, còn lại ở góc trên bên phải
+    const ls = document.getElementById('langSwitch'); if (!ls) return;
+    if (id === 'hostReveal') document.getElementById('revLangSlot').appendChild(ls);
+    else if (id !== 'player') document.body.appendChild(ls); };
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
@@ -215,7 +219,7 @@
         $('manualClaps').value = res.claps;
         await saveClaps(res.claps);
         measuredUI(true);
-      } catch (e) { msg.textContent = t_('micErr', { err: e.message }); }
+      } catch (e) { msg.textContent = t_('micErr', { err: e.message }); $('hostReveal').classList.add('micFail'); }
       measuring = false; $('btnMeasure').disabled = false;
     };
     // Đã đo xong: ẩn nút đo to, chỉ còn nút "Tiếp" nổi bật; "Đo lại" là nút nhỏ phòng khi cần

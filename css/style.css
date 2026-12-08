@@ -141,9 +141,11 @@ button:disabled { opacity:.5; cursor:default; }
   .revealLayout .refBox svg { height: 20vh; }
   .revealLayout .meter { width:auto; min-width:40%; }
   .lobbyMain { flex-direction:column; }
-  .lobbySide .settings { flex-direction:row; }
+  .lobbySide .settings { flex-direction:row; flex-wrap:nowrap; align-items:flex-end; }
+  .lobbySide .settings label { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .lobbySide .settings input { width:110px; }
   .joinCol { width: min(30vh, 42vw, 300px); }
-  .joinCol .qr svg { width: min(24vh, 36vw); height: min(24vh, 36vw); }
+  .joinCol .qr svg { width: min(20vh, 34vw); height: min(20vh, 34vw); }
   .vs-mid { font-size:22px; }
   .cards { flex-direction:column; align-items:center; }
   #board { top:0; transform:translateX(-50%); }
@@ -244,3 +246,18 @@ button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px
 .tools button { padding:5px 8px; font-size:14px; }
 .pTeam { max-width:22vw; font-size:16px; }
 .pTimer { font-size:22px; }
+
+/* Màn hình chấm vỗ tay: cột trái (ngôn ngữ ở đáy), tên đội trái, lượt phải */
+#hostReveal { padding:12px; justify-content:flex-start; }
+.hostWrap { display:flex; gap:12px; width:100%; height:100%; min-height:0; }
+.hostSide { flex:none; width:78px; background:rgba(255,255,255,.18); border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:12px 0; }
+#revLangSlot #langSwitch { position:static; flex-direction:column; gap:6px; }
+.hostMain { flex:1; display:flex; flex-direction:column; gap:10px; min-width:0; min-height:0; }
+.hostMain .revealLayout { flex:1; }
+.revealBar { display:flex; justify-content:space-between; align-items:center; width:100%; }
+.revealBar #revTeam { font-size: clamp(22px, 4vh, 32px); font-weight:800; }
+.roundPill { font-size: clamp(18px, 3.4vh, 26px); font-weight:800; background:rgba(255,255,255,.2); padding:2px 16px; border-radius:999px; }
+.manualOnly { display:none; }
+#hostReveal.micFail .manualOnly { display:inline-block; }
+#langSwitch button { min-width:44px; font-weight:800; letter-spacing:1px; }
+@media (orientation: portrait) { .hostSide { width:60px; } }

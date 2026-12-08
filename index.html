@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap&subset=vietnamese" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612082051">
+<link rel="stylesheet" href="css/style.css?v=202612082102">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -82,19 +82,24 @@
 
 <!-- ===== Máy C: chấm từng bài ===== -->
 <section id="hostReveal" class="screen hidden">
-  <h2 class="revealTitle"><span data-i18n="round"></span> <span class="rNum"></span> · <span id="revTeam"></span></h2>
-  <div class="revealLayout">
-    <div class="drawingBox"><img id="revImg" alt=""><div id="revMissing" class="missing hidden" data-i18n="noDrawing"></div></div>
-    <div class="side">
-      <div class="refBox"><div class="refLbl" data-i18n="model"></div><div id="refSvg"></div></div>
-      <div class="meter">
-        <div class="clapNum"><span id="clapNum">0</span> 👏</div>
-        <div class="bar"><div id="barFill"></div></div>
-        <div id="meterMsg" class="meterMsg"></div>
+  <div class="hostWrap">
+    <aside class="hostSide"><div id="revLangSlot"></div></aside>
+    <div class="hostMain">
+      <div class="revealBar"><span id="revTeam"></span><span class="roundPill"><span data-i18n="round"></span> <span class="rNum"></span></span></div>
+      <div class="revealLayout">
+        <div class="drawingBox"><img id="revImg" alt=""><div id="revMissing" class="missing hidden" data-i18n="noDrawing"></div></div>
+        <div class="side">
+          <div class="refBox"><div class="refLbl" data-i18n="model"></div><div id="refSvg"></div></div>
+          <div class="meter">
+            <div class="clapNum"><span id="clapNum">0</span> 👏</div>
+            <div class="bar"><div id="barFill"></div></div>
+            <div id="meterMsg" class="meterMsg"></div>
+          </div>
+          <button id="btnMeasure" class="big" data-i18n="measure"></button>
+          <div class="manual"><button id="btnRemeasure" class="ghost hidden" data-i18n="remeasure"></button> <span class="manualOnly" data-i18n="manual"></span> <input class="manualOnly" id="manualClaps" type="number" min="0"> <button id="btnManual" class="ghost manualOnly" data-i18n="save"></button></div>
+          <button id="btnNextTeam" class="big green hidden"></button>
+        </div>
       </div>
-      <button id="btnMeasure" class="big" data-i18n="measure"></button>
-      <div class="manual"><button id="btnRemeasure" class="ghost hidden" data-i18n="remeasure"></button> <span data-i18n="manual"></span> <input id="manualClaps" type="number" min="0"> <button id="btnManual" class="ghost" data-i18n="save"></button></div>
-      <button id="btnNextTeam" class="big green hidden"></button>
     </div>
   </div>
   <div id="clapRain"></div>
@@ -145,14 +150,14 @@
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612082051"></script>
-<script src="js/qrcode.js?v=202612082051"></script>
-<script src="js/config.js?v=202612082051"></script>
-<script src="js/net.js?v=202612082051"></script>
-<script src="js/santa.js?v=202612082051"></script>
-<script src="js/board.js?v=202612082051"></script>
-<script src="js/applause.js?v=202612082051"></script>
-<script src="js/fireworks.js?v=202612082051"></script>
-<script src="js/app.js?v=202612082051"></script>
+<script src="js/i18n.js?v=202612082102"></script>
+<script src="js/qrcode.js?v=202612082102"></script>
+<script src="js/config.js?v=202612082102"></script>
+<script src="js/net.js?v=202612082102"></script>
+<script src="js/santa.js?v=202612082102"></script>
+<script src="js/board.js?v=202612082102"></script>
+<script src="js/applause.js?v=202612082102"></script>
+<script src="js/fireworks.js?v=202612082102"></script>
+<script src="js/app.js?v=202612082102"></script>
 </body>
 </html>

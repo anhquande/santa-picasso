@@ -136,7 +136,7 @@
         'Umarmt einen kleinen Tannenbaum', 'Hält heißen Kakao, andere Hand an der Hüfte'],
     }
   };
-  const LANGS = [['vi', '🇻🇳 VI'], ['en', '🇬🇧 EN'], ['de', '🇩🇪 DE']];
+  const LANGS = [['vi', 'VI'], ['en', 'EN'], ['de', 'DE']];
   let lang = localStorage.getItem('santa-lang') || ((navigator.language || 'vi').slice(0, 2));
   if (!D[lang]) lang = 'en';
 
