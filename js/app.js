@@ -261,7 +261,16 @@
     const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser');
     document.querySelectorAll('.tools [data-w]').forEach(b => b.onclick = () => {
       toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; });
+    let lastW = document.querySelector('.tools [data-w].on');
+    document.querySelectorAll('.tools [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
     $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; };
+    // Bảng màu bên trái
+    const COLORS = ['#1d1d1d', '#7a7a7a', '#e53935', '#ff7a1a', '#ffc83d', '#7cd84a', '#1e9e4a', '#39b8ff', '#2f5bff', '#8b5cf6', '#ff6fb5', '#8d5a2b', '#f6c7a1', '#ffffff'];
+    $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+    board.color = '#1d1d1d';
+    $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c;
+      if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('.tools [data-w]')).classList.add('on'); } };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
