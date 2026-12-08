@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap&subset=vietnamese" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612082028">
+<link rel="stylesheet" href="css/style.css?v=202612082034">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -25,16 +25,17 @@
       <button id="btnShowJoin" class="linkBtn" data-i18n="showJoin"></button>
     </div>
     <div class="card hidden" id="joinCard">
-      <h2 data-i18n="playerCardTitle"></h2>
-      <label><span data-i18n="roomCode"></span> <input id="inRoom" maxlength="6" autocomplete="off" data-i18n-ph="roomPh"></label>
-      <div class="teamPick">
+      <h2 data-i18n="playerCardTitle" class="manualJoin"></h2>
+      <div id="welcome" class="welcome hidden"></div>
+      <label class="manualJoin"><span data-i18n="roomCode"></span> <input id="inRoom" maxlength="6" autocomplete="off" data-i18n-ph="roomPh"></label>
+      <div class="teamPick manualJoin">
         <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
         <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
       </div>
       <label><span data-i18n="teamNameOpt"></span> <input id="inName" maxlength="20" data-i18n-ph="teamNamePh"></label>
       <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
-      <button id="btnBackHome" class="linkBtn" data-i18n="back"></button>
+      <button id="btnBackHome" class="linkBtn manualJoin" data-i18n="back"></button>
     </div>
   </div>
 </section>
@@ -144,14 +145,14 @@
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612082028"></script>
-<script src="js/qrcode.js?v=202612082028"></script>
-<script src="js/config.js?v=202612082028"></script>
-<script src="js/net.js?v=202612082028"></script>
-<script src="js/santa.js?v=202612082028"></script>
-<script src="js/board.js?v=202612082028"></script>
-<script src="js/applause.js?v=202612082028"></script>
-<script src="js/fireworks.js?v=202612082028"></script>
-<script src="js/app.js?v=202612082028"></script>
+<script src="js/i18n.js?v=202612082034"></script>
+<script src="js/qrcode.js?v=202612082034"></script>
+<script src="js/config.js?v=202612082034"></script>
+<script src="js/net.js?v=202612082034"></script>
+<script src="js/santa.js?v=202612082034"></script>
+<script src="js/board.js?v=202612082034"></script>
+<script src="js/applause.js?v=202612082034"></script>
+<script src="js/fireworks.js?v=202612082034"></script>
+<script src="js/app.js?v=202612082034"></script>
 </body>
 </html>

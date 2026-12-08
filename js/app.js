@@ -359,6 +359,12 @@
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
     const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
+    if (t === 'A' || t === 'B') { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
+      const room = params.get('room').toUpperCase();
+      const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${t_('team')} ${t}</span>` }); };
+      $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
+      window.addEventListener('langchange', showWelcome);
+    }
     if (params.get('auto') && (t === 'A' || t === 'B')) $('btnJoin').click();
   }
 })();

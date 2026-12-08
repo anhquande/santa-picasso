@@ -213,3 +213,6 @@ button.linkBtn:hover { color:#6d28d9; }
   62% { transform: translate(78px, 8px) rotate(-6deg); } 75% { transform: translate(104px, -4px) rotate(6deg); } 100% { transform: translate(104px, -4px); opacity:.0; } }
 button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px 0 rgba(42,35,80,.3); }
 .newPicBtn { background:#fff; color:var(--purple); border:3px solid var(--purple); font-size:17px; padding:8px 20px; }
+#joinCard.fromLink .manualJoin { display:none !important; }
+.welcome { font-size: clamp(22px, 4vh, 32px); font-weight:800; text-align:center; line-height:1.4; color:var(--ink); }
+.welcome .tA, .welcome .tB { font-size:1.15em; }
