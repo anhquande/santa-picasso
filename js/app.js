@@ -6,7 +6,7 @@
   function setTitle() {
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
     const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: g('roomCode'), r: rn, team: g('pTeam') };
-    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
+    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
     const t = key ? I18N.t(key, p) : I18N.t('title');
     const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
     if (document.title !== full) document.title = full;
@@ -438,6 +438,30 @@
   $('btnSettings').onclick = () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; renderSettings(); show('settings'); };
   $('setBack').onclick = () => show('home');
   window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
+
+  /* ================= Hướng dẫn ================= */
+  const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch'];
+  let helpI = 0;
+  const helpSrc = i => `img/help/${HELP_IMG[i]}-${I18N.lang}.jpg?v=1`;
+  function renderHelp() {
+    const steps = t_('helpSteps'), st = steps[helpI];
+    $('helpImg').src = helpSrc(helpI);
+    $('helpNum').textContent = t_('helpStep', { n: helpI + 1, t: steps.length });
+    $('helpH').textContent = st.t; $('helpUl').innerHTML = st.b.map(x => `<li>${x}</li>`).join('');
+    $('helpDots').innerHTML = steps.map((_, i) => `<button class="dot${i === helpI ? ' on' : ''}" data-i="${i}" aria-label="${i + 1}"></button>`).join('');
+    $('helpPrev').disabled = helpI === 0; $('helpNext').disabled = helpI === steps.length - 1;
+    [helpI - 1, helpI + 1].forEach(i => { if (i >= 0 && i < HELP_IMG.length) new Image().src = helpSrc(i); }); // tải trước ảnh kế bên
+  }
+  const helpGo = d => { helpI = Math.max(0, Math.min(HELP_IMG.length - 1, helpI + d)); renderHelp(); };
+  $('btnHelp').onclick = () => { if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); show('help'); };
+  $('helpBack').onclick = () => show('home');
+  $('helpPrev').onclick = () => helpGo(-1); $('helpNext').onclick = () => helpGo(1);
+  $('helpDots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { helpI = +b.dataset.i; renderHelp(); } };
+  window.addEventListener('keydown', e => { if (document.body.dataset.screen !== 'help') return; if (e.key === 'ArrowRight') helpGo(1); if (e.key === 'ArrowLeft') helpGo(-1); });
+  { let sx = null; const card = document.querySelector('.helpCard'); // vuốt trái/phải trên iPad
+    card.addEventListener('pointerdown', e => { sx = e.clientX; });
+    card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) helpGo(e.clientX < sx ? 1 : -1); sx = null; }); }
+  window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'help') renderHelp(); });
 
   /* ================= Trang quản trị ================= */
   // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới
