@@ -30,6 +30,12 @@ button:disabled { opacity:.5; cursor:default; }
 .screen .tA, .screen .tB { filter: brightness(1.4); }
 .card .tA, .card .tB { filter:none; }
 .code { background:#fff; color:var(--red); padding:2px 18px; border-radius:12px; letter-spacing:8px; }
+/* Ô tham gia: QR + link */
+.joinBox { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+.joinCol { background:#fff; color:#222; border-radius:16px; padding:12px 16px; display:flex; flex-direction:column; align-items:center; gap:6px; width:260px; }
+.joinCol b { font-size:24px; filter:none !important; }
+.joinCol .qr svg { width:200px; height:200px; display:block; }
+.joinCol a { color:#1e6fd9; font-size:12px; word-break:break-all; text-align:center; }
 .links { background:rgba(0,0,0,.25); padding:12px 18px; border-radius:12px; font-size:15px; }
 .links a { color:#ffe28a; word-break:break-all; }
 .teamStatus { display:flex; gap:16px; }

@@ -38,11 +38,12 @@
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
   <h1>Mã phòng: <span id="roomCode" class="code"></span></h1>
-  <p class="sub">Trên máy A và B: mở trang này, nhập mã phòng, chọn đội. Hoặc mở link:</p>
-  <div class="links">
-    <div><b class="tA">Đội A:</b> <a id="linkA" target="_blank"></a></div>
-    <div><b class="tB">Đội B:</b> <a id="linkB" target="_blank"></a></div>
+  <p class="sub">Trên máy A và máy B: quét mã QR bằng camera (hoặc mở link), rồi bấm <b>Vào phòng</b>.</p>
+  <div class="joinBox">
+    <div class="joinCol"><b class="tA">Đội A</b><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a></div>
+    <div class="joinCol"><b class="tB">Đội B</b><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a></div>
   </div>
+  <p class="hint">Hoặc mở trang chủ trên máy A/B, nhập mã phòng ở trên và chọn đội.</p>
   <div class="teamStatus">
     <div id="stA" class="st">Đội A: <span>chưa vào</span></div>
     <div id="stB" class="st">Đội B: <span>chưa vào</span></div>
@@ -121,6 +122,7 @@
   </div>
 </section>
 
+<script src="js/qrcode.js"></script>
 <script src="js/config.js"></script>
 <script src="js/net.js"></script>
 <script src="js/santa.js"></script>

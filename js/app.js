@@ -22,7 +22,8 @@
     history.replaceState(null, '', '?host=' + room);
     $('roomCode').textContent = room;
     const base = location.href.split('?')[0];
-    for (const t of ['A', 'B']) { const a = $('link' + t); a.href = a.textContent = `${base}?room=${room}&team=${t}`; }
+    for (const t of ['A', 'B']) { const a = $('link' + t), url = `${base}?room=${room}&team=${t}`; a.href = a.textContent = url;
+      try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('qr' + t).innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {} }
     const save = patch => net.update(room, 'game', patch);
     const beep = (f = 880, d = 0.15) => { try { beepCtx = beepCtx || new AudioContext(); const o = beepCtx.createOscillator(), g = beepCtx.createGain();
       o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + d); } catch (e) {} };
