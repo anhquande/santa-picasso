@@ -120,18 +120,21 @@
       else save({ paused: true, remain: Math.max(0, game.endsAt - net.now()) });
     };
     // Chơi lại lượt này với hình khác (khi hình này đã vẽ rồi)
-    const resetNewPic = () => { delete $('btnNewPic').dataset.arm; $('btnNewPic').textContent = t_('newPic'); };
-    $('btnNewPic').onclick = async () => {
-      if (game.phase !== 'drawing') return;
-      if (!$('btnNewPic').dataset.arm) { $('btnNewPic').dataset.arm = 1; $('btnNewPic').textContent = t_('newPicConfirm'); setTimeout(resetNewPic, 3000); return; }
+    const resetNewPic = () => $('newPicModal').classList.add('hidden');
+    $('btnNewPic').onclick = () => { if (game.phase === 'drawing') $('newPicModal').classList.remove('hidden'); };
+    $('newPicNo').onclick = resetNewPic;
+    $('newPicYes').onclick = async () => {
       resetNewPic();
+      if (game.phase !== 'drawing' || !game.order) return;
       const order = [...game.order], i = (game.round - 1) % order.length;
       // ưu tiên hình chưa chơi (các vị trí sau lượt hiện tại), nếu hết thì lấy bất kỳ hình khác
       const future = []; for (let k = game.round; k < order.length; k++) future.push(k);
       const k = future.length ? future[Math.floor(Math.random() * future.length)] : (i + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length;
       [order[i], order[k]] = [order[k], order[i]];
-      await net.set(room, `drawings/${game.round}`, null);
-      await save({ order, endsAt: net.now() + game.duration * 1000, paused: false, remain: null, restartId: net.now() });
+      try {
+        await net.set(room, `drawings/${game.round}`, null);
+        await save({ order, endsAt: net.now() + game.duration * 1000, paused: false, remain: null, restartId: Date.now() });
+      } catch (e) { alert(e.message); }
     };
     const pauseBtn = () => { $('btnPause').textContent = t_(game.paused ? 'resume' : 'pause'); $('btnPause').classList.toggle('green', !!game.paused); };
 

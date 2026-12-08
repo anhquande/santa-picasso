@@ -212,3 +212,4 @@ button.linkBtn:hover { color:#6d28d9; }
   25% { transform: translate(30px, 12px) rotate(6deg); } 37% { transform: translate(44px, 0px) rotate(-6deg); } 50% { transform: translate(62px, -8px) rotate(4deg); }
   62% { transform: translate(78px, 8px) rotate(-6deg); } 75% { transform: translate(104px, -4px) rotate(6deg); } 100% { transform: translate(104px, -4px); opacity:.0; } }
 button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px 0 rgba(42,35,80,.3); }
+.newPicBtn { background:#fff; color:var(--purple); border:3px solid var(--purple); font-size:17px; padding:8px 20px; }

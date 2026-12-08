@@ -4,7 +4,7 @@
 (function () {
   const D = {
     vi: {
-      newPic: '🔄 Đổi hình khác, chơi lại lượt này', newPicConfirm: 'Bấm lần nữa để đổi hình và đếm giờ lại 🔄',
+      newPic: '🔄 Đổi hình khác', newPicTitle: '🔄 Đổi sang hình khác?', newPicText: 'Hình này đã vẽ rồi? Máy sẽ chọn hình mới, đếm giờ lại từ đầu và xoá bảng vẽ của hai đội.', newPicYes: '✅ Đổi hình', cancel: 'Thôi',
       pausedP: '⏸️ Tạm dừng một chút…<br><small>Chờ người dẫn bấm chơi tiếp nhé!</small>',
       resume: '▶️ Chơi tiếp',
       pause: '⏸️ Tạm dừng',
@@ -45,7 +45,7 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
-      newPic: '🔄 New picture, restart this round', newPicConfirm: 'Tap again to switch picture and restart the timer 🔄',
+      newPic: '🔄 New picture', newPicTitle: '🔄 Switch to a new picture?', newPicText: 'Already drawn this one? We\'ll pick a new picture, restart the timer and clear both boards.', newPicYes: '✅ New picture', cancel: 'Cancel',
       pausedP: '⏸️ Short break…<br><small>Wait for the host to continue!</small>',
       resume: '▶️ Continue',
       pause: '⏸️ Pause',
@@ -86,7 +86,7 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
-      newPic: '🔄 Anderes Bild, Runde neu starten', newPicConfirm: 'Nochmal tippen: neues Bild, Zeit beginnt neu 🔄',
+      newPic: '🔄 Anderes Bild', newPicTitle: '🔄 Anderes Bild nehmen?', newPicText: 'Dieses Bild schon gemalt? Es kommt ein neues Bild, die Zeit beginnt neu und beide Malbretter werden geleert.', newPicYes: '✅ Neues Bild', cancel: 'Abbrechen',
       pausedP: '⏸️ Kurze Pause…<br><small>Warte, bis die Spielleitung weitermacht!</small>',
       resume: '▶️ Weiter',
       pause: '⏸️ Pause',
