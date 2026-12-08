@@ -294,6 +294,7 @@
     if (name) await net.set(room, `teams/${team}/name`, name);
     net.presence(room, `teams/${team}/online`);
     show('player'); wakeLock();
+    $('langSlot').appendChild($('langSwitch')); // ngôn ngữ nằm ở thanh bên trái, nhường chỗ cho bảng vẽ
     const board = new Board($('board'));
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart;
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;

@@ -117,7 +117,7 @@ button:disabled { opacity:.5; cursor:default; }
 .scoreLine { font-size: clamp(18px, 3.5vh, 28px); text-align:center; }
 
 /* Máy A/B */
-#player { padding:8px; padding-top:44px; gap:8px; justify-content:flex-start; }
+#player { padding:8px; gap:8px; justify-content:flex-start; }
 .pTop { display:flex; gap:10px; align-items:center; width:100%; flex-wrap:wrap; }
 .pTeam { font-size:22px; font-weight:800; padding:2px 16px; border-radius:999px; box-shadow:0 3px 0 rgba(42,35,80,.25); }
 .pTeam.A { background:var(--A); } .pTeam.B { background:var(--B); }
@@ -222,3 +222,21 @@ button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px
 .teamNameEdit:hover { background:#f3f0ff !important; }
 .teamNameEdit input { font:inherit; font-size:18px; width:100%; padding:2px 8px; border-radius:10px; border:3px solid var(--purple); }
 .dice { padding:2px 8px; font-size:20px; box-shadow:none; background:#f3f0ff; flex:none; }
+
+.sideCol { display:flex; flex-direction:column; gap:10px; justify-content:center; align-items:center; flex:none; }
+.sideCol .palette { align-self:auto; }
+.langSlot #langSwitch { position:static; flex-direction:column; gap:4px; }
+.langSlot #langSwitch button { background:rgba(255,255,255,.35); font-size:13px; padding:3px 10px; }
+.langSlot #langSwitch button.on { background:#fff; }
+@media (orientation: portrait) { .sideCol { justify-content:flex-start; } }
+.pTop { flex-wrap:nowrap; }
+.pTeam { font-size:18px; max-width:28vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; }
+.pTimer { font-size:26px; white-space:nowrap; }
+.tools { flex-wrap:nowrap; justify-content:flex-end; }
+.tools button { padding:6px 10px; font-size:15px; white-space:nowrap; }
+@media (orientation: portrait) {
+  .pTop { flex-wrap:wrap; }
+  .tools { flex-wrap:wrap; justify-content:flex-start; }
+  .palette { grid-template-columns: repeat(2, auto); } .swatch { width: min(5vh, 44px); height: min(5vh, 44px); }
+}
+@media (max-width: 900px) and (orientation: landscape) { .tools button { font-size:13px; padding:5px 8px; } }
