@@ -3,7 +3,7 @@
   const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id)); };
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
-  const teamName = (teams, t) => (teams && teams[t] && teams[t].name) || (t_('team') + ' ' + t);
+  const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,7 +26,8 @@
     let game = {}, teams = {}, drawings = {}, beepCtx = null;
     const meter = new Applause();
     if (!resume) {
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', scores: { A: 0, B: 0 } } });
+      const n = I18N.teamNameCount(), a = Math.floor(Math.random() * n); let b2 = Math.floor(Math.random() * (n - 1)); if (b2 >= a) b2++;
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', scores: { A: 0, B: 0 } }, teams: { A: { nameIdx: a }, B: { nameIdx: b2 } } });
     }
     history.replaceState(null, '', '?host=' + room);
     $('roomCode').textContent = room;
@@ -41,6 +42,26 @@
       $('qrModal').classList.remove('hidden');
     });
     $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
+    // Đổi tên đội: bấm vào tên để gõ, 🎲 để lấy tên vui ngẫu nhiên
+    document.querySelectorAll('.teamNameEdit').forEach(el => {
+      const edit = () => {
+        if (el.querySelector('input')) return;
+        const t = el.dataset.team, inp = document.createElement('input');
+        inp.maxLength = 24; inp.value = teamName(teams, t); el.textContent = ''; el.appendChild(inp); inp.focus(); inp.select();
+        let done = false;
+        const commit = async ok => { if (done) return; done = true; const v = inp.value.trim();
+          el.textContent = teamName(teams, t) + ' ✏️';
+          if (ok && v && v !== teamName(teams, t)) await net.set(room, `teams/${t}/name`, v); };
+        inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); };
+        inp.onblur = () => commit(true);
+      };
+      el.onclick = e => { if (e.target === el) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
+    });
+    document.querySelectorAll('.dice').forEach(b => b.onclick = async () => {
+      const t = b.dataset.team, o = t === 'A' ? 'B' : 'A', n = I18N.teamNameCount(), other = teams[o] && teams[o].nameIdx;
+      let i; do { i = Math.floor(Math.random() * n); } while (i === other || i === (teams[t] && teams[t].nameIdx));
+      await net.update(room, `teams/${t}`, { nameIdx: i, name: null });
+    });
     const save = patch => net.update(room, 'game', patch);
     const beep = (f = 880, d = 0.15) => { try { beepCtx = beepCtx || new AudioContext(); const o = beepCtx.createOscillator(), g = beepCtx.createGain();
       o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + d); } catch (e) {} };
@@ -53,7 +74,8 @@
       for (const t of ['A', 'B']) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
-        $('st' + t).innerHTML = `${esc(teamName(teams, t))}: <span>${on ? t_('connected') : t_('notJoined')}</span>`;
+        $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
+        if (!$('nm' + t).querySelector('input')) $('nm' + t).textContent = teamName(teams, t) + ' ✏️';
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
         const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : t_('disconnected')}`
@@ -221,6 +243,7 @@
 
     let quietFx = false;
     window.addEventListener('langchange', () => {
+      renderTeams();
       if (game.phase === 'drawing') pauseBtn();
       lastRendered = ''; quietFx = true; if (!measuring) render(); else renderTeams(); quietFx = false;
       if (game.phase === 'reveal') updateNextBtn();
@@ -352,7 +375,7 @@
   $('btnJoin').onclick = async () => {
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
     if (!room) return $('joinErr').textContent = t_('enterRoom');
-    try { $('joinErr').textContent = ''; await startPlayer(room, team, $('inName').value.trim()); }
+    try { $('joinErr').textContent = ''; await startPlayer(room, team); }
     catch (e) { $('joinErr').textContent = e.message; }
   };
   if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
@@ -361,7 +384,9 @@
     const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
     if (t === 'A' || t === 'B') { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
       const room = params.get('room').toUpperCase();
-      const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${t_('team')} ${t}</span>` }); };
+      let tms = null;
+      const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${esc(teamName(tms, t))}</span>` }); };
+      net.get(room, 'teams').then(v => { tms = v; showWelcome(); }).catch(() => {});
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);
     }

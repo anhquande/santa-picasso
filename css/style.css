@@ -216,3 +216,9 @@ button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px
 #joinCard.fromLink .manualJoin { display:none !important; }
 .welcome { font-size: clamp(22px, 4vh, 32px); font-weight:800; text-align:center; line-height:1.4; color:var(--ink); }
 .welcome .tA, .welcome .tB { font-size:1.15em; }
+
+.nameRow { display:flex; align-items:center; gap:6px; justify-content:center; width:100%; }
+.teamNameEdit { cursor:pointer; font-size: clamp(17px, 2.6vh, 22px) !important; text-align:center; border-radius:12px; padding:2px 6px !important; }
+.teamNameEdit:hover { background:#f3f0ff !important; }
+.teamNameEdit input { font:inherit; font-size:18px; width:100%; padding:2px 8px; border-radius:10px; border:3px solid var(--purple); }
+.dice { padding:2px 8px; font-size:20px; box-shadow:none; background:#f3f0ff; flex:none; }

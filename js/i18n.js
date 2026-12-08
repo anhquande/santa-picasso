@@ -4,7 +4,8 @@
 (function () {
   const D = {
     vi: {
-      welcome: '👋 Chào mừng đến phòng <b>{room}</b>!<br>Bạn ở {team}',
+      teamNames: ["🦌 Tuần Lộc Siêu Tốc", "⛄ Người Tuyết Vui Vẻ", "🐧 Cánh Cụt Nhảy Múa", "🍪 Biệt Đội Bánh Gừng", "🧝 Yêu Tinh Tinh Nghịch", "🌟 Ngôi Sao Lấp Lánh", "🎁 Hộp Quà Bí Mật", "🐻 Gấu Bắc Cực", "🔔 Chuông Leng Keng", "🍭 Kẹo Gậy Ngọt Ngào", "❄️ Bông Tuyết Tí Hon", "🛷 Xe Trượt Tuyết Thần Tốc", "🦉 Cú Mèo Thông Thái", "🐿️ Sóc Nhanh Nhẹn", "☕ Hội Ca Cao Nóng", "🎄 Cây Thông Xanh Xanh"], renameHint: 'Bấm vào tên để đổi, 🎲 để lấy tên ngẫu nhiên',
+      welcome: '👋 Chào mừng đến phòng <b>{room}</b>!<br>Đội của bạn: {team}',
       newPic: '🔄 Đổi hình khác', newPicTitle: '🔄 Đổi sang hình khác?', newPicText: 'Hình này đã vẽ rồi? Máy sẽ chọn hình mới, đếm giờ lại từ đầu và xoá bảng vẽ của hai đội.', newPicYes: '✅ Đổi hình', cancel: 'Thôi',
       pausedP: '⏸️ Tạm dừng một chút…<br><small>Chờ người dẫn bấm chơi tiếp nhé!</small>',
       resume: '▶️ Chơi tiếp',
@@ -46,7 +47,8 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
-      welcome: '👋 Welcome to room <b>{room}</b>!<br>You are in {team}',
+      teamNames: ["🦌 Speedy Reindeers", "⛄ Jolly Snowmen", "🐧 Dancing Penguins", "🍪 Gingerbread Gang", "🧝 Cheeky Elves", "🌟 Twinkle Stars", "🎁 Mystery Gifts", "🐻 Polar Bears", "🔔 Jingle Bells", "🍭 Sweet Candy Canes", "❄️ Tiny Snowflakes", "🛷 Super Sleds", "🦉 Wise Owls", "🐿️ Speedy Squirrels", "☕ Hot Cocoa Crew", "🎄 Green Christmas Trees"], renameHint: 'Tap a name to change it, 🎲 for a random one',
+      welcome: '👋 Welcome to room <b>{room}</b>!<br>Your team: {team}',
       newPic: '🔄 New picture', newPicTitle: '🔄 Switch to a new picture?', newPicText: 'Already drawn this one? We\'ll pick a new picture, restart the timer and clear both boards.', newPicYes: '✅ New picture', cancel: 'Cancel',
       pausedP: '⏸️ Short break…<br><small>Wait for the host to continue!</small>',
       resume: '▶️ Continue',
@@ -88,7 +90,8 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
-      welcome: '👋 Willkommen im Raum <b>{room}</b>!<br>Du bist im {team}',
+      teamNames: ["🦌 Flinke Rentiere", "⛄ Lustige Schneemänner", "🐧 Tanzende Pinguine", "🍪 Lebkuchen-Bande", "🧝 Freche Wichtel", "🌟 Funkelsterne", "🎁 Geheime Geschenke", "🐻 Eisbären", "🔔 Klingelglöckchen", "🍭 Süße Zuckerstangen", "❄️ Kleine Schneeflocken", "🛷 Superschlitten", "🦉 Kluge Eulen", "🐿️ Flinke Eichhörnchen", "☕ Kakao-Crew", "🎄 Grüne Tannenbäume"], renameHint: 'Auf den Namen tippen zum Ändern, 🎲 für einen Zufallsnamen',
+      welcome: '👋 Willkommen im Raum <b>{room}</b>!<br>Dein Team: {team}',
       newPic: '🔄 Anderes Bild', newPicTitle: '🔄 Anderes Bild nehmen?', newPicText: 'Dieses Bild schon gemalt? Es kommt ein neues Bild, die Zeit beginnt neu und beide Malbretter werden geleert.', newPicYes: '✅ Neues Bild', cancel: 'Abbrechen',
       pausedP: '⏸️ Kurze Pause…<br><small>Warte, bis die Spielleitung weitermacht!</small>',
       resume: '▶️ Weiter',
@@ -154,5 +157,5 @@
     box.onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.lang); };
     document.body.appendChild(box); apply();
   }
-  window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i], pick: k => { const a = D[lang][k]; return a[Math.floor(Math.random() * a.length)]; } };
+  window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i], teamNameAt: i => D[lang].teamNames[i % D[lang].teamNames.length], teamNameCount: () => D[lang].teamNames.length, pick: k => { const a = D[lang][k]; return a[Math.floor(Math.random() * a.length)]; } };
 })();

@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap&subset=vietnamese" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612082034">
+<link rel="stylesheet" href="css/style.css?v=202612082038">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -32,7 +32,6 @@
         <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
         <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
       </div>
-      <label><span data-i18n="teamNameOpt"></span> <input id="inName" maxlength="20" data-i18n-ph="teamNamePh"></label>
       <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
       <button id="btnBackHome" class="linkBtn manualJoin" data-i18n="back"></button>
@@ -44,10 +43,11 @@
 <section id="hostLobby" class="screen hidden">
   <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span></h1>
   <p class="sub" data-i18n-html="scanHint"></p>
+  <p class="hint" data-i18n="renameHint"></p>
   <div class="lobbyMain">
     <div class="joinBox">
-      <div class="joinCol"><b class="tA"><span data-i18n="team"></span> A</b><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
-      <div class="joinCol"><b class="tB"><span data-i18n="team"></span> B</b><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+      <div class="joinCol"><div class="nameRow"><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
+      <div class="joinCol"><div class="nameRow"><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
     </div>
     <div class="lobbySide">
       <div class="settings">
@@ -145,14 +145,14 @@
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612082034"></script>
-<script src="js/qrcode.js?v=202612082034"></script>
-<script src="js/config.js?v=202612082034"></script>
-<script src="js/net.js?v=202612082034"></script>
-<script src="js/santa.js?v=202612082034"></script>
-<script src="js/board.js?v=202612082034"></script>
-<script src="js/applause.js?v=202612082034"></script>
-<script src="js/fireworks.js?v=202612082034"></script>
-<script src="js/app.js?v=202612082034"></script>
+<script src="js/i18n.js?v=202612082038"></script>
+<script src="js/qrcode.js?v=202612082038"></script>
+<script src="js/config.js?v=202612082038"></script>
+<script src="js/net.js?v=202612082038"></script>
+<script src="js/santa.js?v=202612082038"></script>
+<script src="js/board.js?v=202612082038"></script>
+<script src="js/applause.js?v=202612082038"></script>
+<script src="js/fireworks.js?v=202612082038"></script>
+<script src="js/app.js?v=202612082038"></script>
 </body>
 </html>
