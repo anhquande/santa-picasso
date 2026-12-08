@@ -7,6 +7,7 @@
   I18N.mount();
   const params = new URLSearchParams(location.search);
   let net;
+  $('logoSvg').innerHTML = Santa.logo();
   const showJoin = () => { $('joinCard').classList.remove('hidden'); $('btnShowJoin').classList.add('hidden'); };
   $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();

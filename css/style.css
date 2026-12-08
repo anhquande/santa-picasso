@@ -172,3 +172,11 @@ button:disabled { opacity:.5; cursor:default; }
 @keyframes wiggle { 50% { transform:translate(-50%,-50%) rotate(-3deg) scale(1.06); } }
 
 button.big.secondary { background:#fff; color:var(--purple); border:3px solid var(--purple); box-shadow:0 6px 0 #d9d4ff; text-shadow:none; }
+
+/* Logo trang chủ */
+.logoRow { display:flex; align-items:center; gap: 1vw; }
+.logoSvg svg { height: min(26vh, 220px); display:block; filter: drop-shadow(0 6px 0 rgba(42,35,80,.25)); animation: bob 2.4s ease-in-out infinite; }
+.logoTitle { font-size: clamp(40px, min(9vw, 10vh), 96px); font-weight:800; letter-spacing:1px; line-height:1;
+  background: linear-gradient(90deg, #fff59d, #ffffff 40%, #ffd1dc); -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:none; filter: drop-shadow(0 4px 0 rgba(42,35,80,.35)); transform: rotate(-3deg); }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(2deg); } }

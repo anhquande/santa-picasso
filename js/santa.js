@@ -51,6 +51,14 @@
       <path d="M${x - 10},${y - 28} q8,-12 0,-24 M${x + 8},${y - 28} q8,-12 0,-24" fill="none" stroke="#999" stroke-width="4" stroke-linecap="round"/></g>`; },
     sack: () => `<g><path d="M262,190 q80,-50 105,25 q22,90 -34,105 q-50,8 -58,-50 z" fill="${BROWN}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>
       <path d="M272,198 q10,-8 20,-2" fill="none" stroke="${OUT}" stroke-width="4"/></g>`,
+    brush: ([x, y]) => `<g transform="rotate(35 ${x} ${y})"><rect x="${x - 6}" y="${y - 70}" width="12" height="100" rx="6" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
+      <rect x="${x - 8}" y="${y - 84}" width="16" height="18" fill="#c0c0c0" stroke="${OUT}" stroke-width="4"/>
+      <path d="M${x - 9},${y - 84} q9,-40 18,0 z" fill="#2f80ff" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/></g>
+      <circle cx="${x + 70}" cy="${y - 80}" r="9" fill="#2f80ff"/><circle cx="${x + 86}" cy="${y - 54}" r="6" fill="#ff4d6d"/><circle cx="${x + 62}" cy="${y - 108}" r="5" fill="${GOLD}"/>`,
+    palette: ([x, y]) => `<g><path d="M${x - 70},${y - 10} q-10,-50 50,-52 q60,0 62,40 q0,26 -26,22 q-18,-2 -16,14 q2,22 -30,22 q-50,0 -40,-46 z" fill="#f3d9a4" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="${x - 40}" cy="${y - 38}" r="9" fill="#ff4d6d" stroke="${OUT}" stroke-width="2"/><circle cx="${x - 12}" cy="${y - 46}" r="9" fill="${GOLD}" stroke="${OUT}" stroke-width="2"/>
+      <circle cx="${x + 16}" cy="${y - 38}" r="9" fill="#22c55e" stroke="${OUT}" stroke-width="2"/><circle cx="${x - 48}" cy="${y - 12}" r="9" fill="#2f80ff" stroke="${OUT}" stroke-width="2"/>
+      <circle cx="${x - 28}" cy="${y + 12}" r="9" fill="#b05cff" stroke="${OUT}" stroke-width="2"/></g>`,
     none: () => ''
   };
 
@@ -73,8 +81,9 @@
     jump:   { L: [140, 60], R: [40, 120] },
   };
 
-  function render(i) {
-    const p = POSES[((i % POSES.length) + POSES.length) % POSES.length];
+  const LOGO = { L: [140, 100], R: [-15, -55], legs: 'walk', itemL: 'palette', itemR: 'brush' };
+  function render(i) { return draw(POSES[((i % POSES.length) + POSES.length) % POSES.length]); }
+  function draw(p) {
     const shL = [150, 235], shR = [250, 235];
     let s = '';
     if (p.itemBack) s += ITEMS[p.itemBack]();
@@ -111,5 +120,5 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 500 580" class="santa-svg">${s}</svg>`;
   }
 
-  window.Santa = { count: POSES.length, name: i => (window.I18N ? I18N.pose(i % POSES.length) : POSES[i % POSES.length].name), render };
+  window.Santa = { count: POSES.length, name: i => (window.I18N ? I18N.pose(i % POSES.length) : POSES[i % POSES.length].name), render, logo: () => draw(LOGO) };
 })();
