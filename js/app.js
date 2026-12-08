@@ -108,8 +108,7 @@
       $('clapNum').textContent = res ? res.claps : 0; $('barFill').style.width = '0';
       $('manualClaps').value = res ? res.claps : '';
       $('meterMsg').className = 'meterMsg'; $('meterMsg').textContent = res ? 'Đã đo xong' : 'Bấm nút để đo tiếng vỗ tay';
-      $('btnMeasure').textContent = res ? '🎤 Đo lại' : '🎤 Đo vỗ tay';
-      $('btnMeasure').disabled = false;
+      measuredUI(!!res);
       updateNextBtn();
     }
     function updateNextBtn() {
@@ -124,7 +123,7 @@
       await net.set(room, `game/results/${r}/${t}`, { claps });
     }
     $('btnManual').onclick = async () => { const v = parseInt($('manualClaps').value); if (isNaN(v)) return;
-      $('clapNum').textContent = v; await saveClaps(v); };
+      $('clapNum').textContent = v; await saveClaps(v); measuredUI(true); };
     $('btnMeasure').onclick = async () => {
       if (measuring) return; measuring = true; $('btnMeasure').disabled = true;
       const msg = $('meterMsg');
@@ -146,10 +145,16 @@
         $('barFill').style.width = '0'; msg.textContent = `Kết quả: ${res.claps} tiếng vỗ tay!`; beep(1200, 0.2);
         $('manualClaps').value = res.claps;
         await saveClaps(res.claps);
-        $('btnMeasure').textContent = '🎤 Đo lại';
+        measuredUI(true);
       } catch (e) { msg.textContent = 'Không dùng được micro: ' + e.message + '. Hãy nhập điểm tay.'; }
       measuring = false; $('btnMeasure').disabled = false;
     };
+    // Đã đo xong: ẩn nút đo to, chỉ còn nút "Tiếp" nổi bật; "Đo lại" là nút nhỏ phòng khi cần
+    function measuredUI(done) {
+      $('btnMeasure').classList.toggle('hidden', done); $('btnMeasure').disabled = false;
+      $('btnRemeasure').classList.toggle('hidden', !done);
+    }
+    $('btnRemeasure').onclick = () => { measuredUI(false); $('btnMeasure').click(); };
     function spawnClap() {
       const p = document.createElement('div'); p.className = 'clapP'; p.textContent = Math.random() < .8 ? '👏' : '🎉';
       p.style.left = Math.random() * 95 + '%'; $('clapRain').appendChild(p); setTimeout(() => p.remove(), 1700);
