@@ -65,7 +65,7 @@
     let lastRendered = '';
     function render() {
       document.querySelectorAll('.rNum').forEach(e => e.textContent = `${game.round || ''}/${game.totalRounds || ''}`);
-      const key = [game.phase, game.round, game.revealTeam].join('|');
+      const key = [game.phase, game.round, game.revealTeam, game.restartId || ''].join('|');
       if (key === lastRendered && game.phase !== 'reveal') return;
       const changed = key !== lastRendered; lastRendered = key;
       if (game.phase === 'lobby') show('hostLobby');
@@ -73,7 +73,7 @@
         show('hostDraw');
         const pose = game.order[(game.round - 1) % game.order.length];
         $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose);
-        $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing'); $('btnPause').classList.toggle('hidden', game.phase !== 'drawing');
+        $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing'); $('btnPause').classList.toggle('hidden', game.phase !== 'drawing'); $('btnNewPic').classList.toggle('hidden', game.phase !== 'drawing'); resetNewPic();
         if (game.phase === 'collect') { $('timer').textContent = t_('timeUp'); $('timer').classList.remove('warn'); }
       } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); else updateNextBtn(); }
       else if (game.phase === 'roundEnd' || game.phase === 'final') { show('hostResult'); renderResult(); }
@@ -118,6 +118,20 @@
       if (game.phase !== 'drawing') return;
       if (game.paused) save({ paused: false, endsAt: net.now() + (game.remain || 0) });
       else save({ paused: true, remain: Math.max(0, game.endsAt - net.now()) });
+    };
+    // Chơi lại lượt này với hình khác (khi hình này đã vẽ rồi)
+    const resetNewPic = () => { delete $('btnNewPic').dataset.arm; $('btnNewPic').textContent = t_('newPic'); };
+    $('btnNewPic').onclick = async () => {
+      if (game.phase !== 'drawing') return;
+      if (!$('btnNewPic').dataset.arm) { $('btnNewPic').dataset.arm = 1; $('btnNewPic').textContent = t_('newPicConfirm'); setTimeout(resetNewPic, 3000); return; }
+      resetNewPic();
+      const order = [...game.order], i = (game.round - 1) % order.length;
+      // ưu tiên hình chưa chơi (các vị trí sau lượt hiện tại), nếu hết thì lấy bất kỳ hình khác
+      const future = []; for (let k = game.round; k < order.length; k++) future.push(k);
+      const k = future.length ? future[Math.floor(Math.random() * future.length)] : (i + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length;
+      [order[i], order[k]] = [order[k], order[i]];
+      await net.set(room, `drawings/${game.round}`, null);
+      await save({ order, endsAt: net.now() + game.duration * 1000, paused: false, remain: null, restartId: net.now() });
     };
     const pauseBtn = () => { $('btnPause').textContent = t_(game.paused ? 'resume' : 'pause'); $('btnPause').classList.toggle('green', !!game.paused); };
 
@@ -255,7 +269,7 @@
     net.presence(room, `teams/${team}/online`);
     show('player'); wakeLock();
     const board = new Board($('board'));
-    let game = {}, teams = {}, myRound = null, submitted = {};
+    let game = {}, teams = {}, myRound = null, submitted = {}, myRestart;
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
     const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
@@ -299,6 +313,11 @@
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
       if (p === 'lobby') { submitted = {}; myRound = null; }
+      if (p === 'drawing') { // người dẫn đổi hình: xoá bảng vẽ, vẽ lại từ đầu
+        const rid = game.restartId || 0;
+        if (myRound === r && myRestart !== rid) { board.clear(); localStorage.removeItem(saveKey()); submitted[r] = false; }
+        myRestart = rid;
+      }
       if (p === 'drawing') {
         if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); }
         if (!submitted[r]) {

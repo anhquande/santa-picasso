@@ -4,6 +4,7 @@
 (function () {
   const D = {
     vi: {
+      newPic: '🔄 Đổi hình khác, chơi lại lượt này', newPicConfirm: 'Bấm lần nữa để đổi hình và đếm giờ lại 🔄',
       pausedP: '⏸️ Tạm dừng một chút…<br><small>Chờ người dẫn bấm chơi tiếp nhé!</small>',
       resume: '▶️ Chơi tiếp',
       pause: '⏸️ Tạm dừng',
@@ -44,6 +45,7 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
+      newPic: '🔄 New picture, restart this round', newPicConfirm: 'Tap again to switch picture and restart the timer 🔄',
       pausedP: '⏸️ Short break…<br><small>Wait for the host to continue!</small>',
       resume: '▶️ Continue',
       pause: '⏸️ Pause',
@@ -84,6 +86,7 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
+      newPic: '🔄 Anderes Bild, Runde neu starten', newPicConfirm: 'Nochmal tippen: neues Bild, Zeit beginnt neu 🔄',
       pausedP: '⏸️ Kurze Pause…<br><small>Warte, bis die Spielleitung weitermacht!</small>',
       resume: '▶️ Weiter',
       pause: '⏸️ Pause',
