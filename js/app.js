@@ -8,7 +8,8 @@
   const params = new URLSearchParams(location.search);
   let net;
   $('logoSvg').innerHTML = Santa.logo();
-  const showJoin = () => { $('joinCard').classList.remove('hidden'); $('btnShowJoin').classList.add('hidden'); };
+  const showJoin = () => { $('joinCard').classList.remove('hidden'); $('hostCard').classList.add('hidden'); $('home').classList.add('joining'); };
+  $('btnBackHome').onclick = () => { $('home').classList.remove('joining'); $('joinCard').classList.add('hidden'); $('hostCard').classList.remove('hidden'); $('joinErr').textContent = ''; };
   $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }

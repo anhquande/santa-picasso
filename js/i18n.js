@@ -4,6 +4,7 @@
 (function () {
   const D = {
     vi: {
+      back: '← Quay lại',
       showJoin: '🙋 Vào phòng có sẵn',
       rejoinBtn: '📱 Vào lại', rejoinTitle: '📱 {team} vào lại phòng', rejoinHint: 'Máy bị mất mạng? Quét mã này bằng máy của đội để vào lại. Hình đang vẽ vẫn được giữ nguyên.',
       congrats: ['🎉 Hoan hô!', '🌟 Giỏi quá!', '🥳 Tuyệt vời!', '👏 Xuất sắc!'], congratsChamp: '🏆 Chúc mừng nhà vô địch!',
@@ -38,6 +39,7 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
+      back: '← Back',
       showJoin: '🙋 Join a room',
       rejoinBtn: '📱 Rejoin', rejoinTitle: '📱 {team}: join again', rejoinHint: "Lost internet? Scan this with the team's device to get back in. The drawing is kept.",
       congrats: ['🎉 Hooray!', '🌟 Well done!', '🥳 Awesome!', '👏 Brilliant!'], congratsChamp: '🏆 Congratulations, champions!',
@@ -72,6 +74,7 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
+      back: '← Zurück',
       showJoin: '🙋 Raum beitreten',
       rejoinBtn: '📱 Wieder rein', rejoinTitle: '📱 {team}: wieder beitreten', rejoinHint: 'Internet weg? Diesen Code mit dem Gerät des Teams scannen. Das Bild bleibt erhalten.',
       congrats: ['🎉 Hurra!', '🌟 Super gemacht!', '🥳 Toll!', '👏 Spitze!'], congratsChamp: '🏆 Herzlichen Glückwunsch, Sieger!',

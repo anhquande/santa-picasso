@@ -182,3 +182,6 @@ button.big.secondary { background:#fff; color:var(--purple); border:3px solid va
 @keyframes bob { 50% { transform: translateY(-8px) rotate(2deg); } }
 button.linkBtn { background:none; box-shadow:none; padding:6px 4px; margin-top:4px; font-size:17px; font-weight:600; color:var(--purple); text-decoration:underline; text-underline-offset:4px; align-self:center; }
 button.linkBtn:hover { color:#6d28d9; }
+.err:empty { display:none; }
+#home.joining .sub { display:none; }
+#home.joining .logoSvg svg { height: min(18vh, 160px); }
