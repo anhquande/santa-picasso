@@ -301,13 +301,15 @@
     const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
     window.addEventListener('resize', fit); fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
 
-    const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser');
+    const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser, #bFill');
     document.querySelectorAll('.tools [data-w]').forEach(b => b.onclick = () => {
-      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; });
+      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; board.fillMode = false; });
     let lastW = document.querySelector('.tools [data-w].on');
     document.querySelectorAll('.tools [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
-    $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; };
+    $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; };
+    $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; };
     // Bảng màu bên trái
     const COLORS = ['#1d1d1d', '#7a7a7a', '#e53935', '#ff7a1a', '#ffc83d', '#7cd84a', '#1e9e4a', '#39b8ff', '#2f5bff', '#8b5cf6', '#ff6fb5', '#8d5a2b', '#f6c7a1', '#ffffff'];
     $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');

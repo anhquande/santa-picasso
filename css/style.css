@@ -240,3 +240,7 @@ button.linkBtn.light { color:#fff; font-size:15px; opacity:.9; text-shadow:0 1px
   .palette { grid-template-columns: repeat(2, auto); } .swatch { width: min(5vh, 44px); height: min(5vh, 44px); }
 }
 @media (max-width: 900px) and (orientation: landscape) { .tools button { font-size:13px; padding:5px 8px; } }
+.tools { gap:4px; }
+.tools button { padding:5px 8px; font-size:14px; }
+.pTeam { max-width:22vw; font-size:16px; }
+.pTimer { font-size:22px; }
