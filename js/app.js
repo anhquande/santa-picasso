@@ -58,7 +58,7 @@
         $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose);
         $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing');
         if (game.phase === 'collect') { $('timer').textContent = t_('timeUp'); $('timer').classList.remove('warn'); }
-      } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); }
+      } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); else updateNextBtn(); }
       else if (game.phase === 'roundEnd' || game.phase === 'final') { show('hostResult'); renderResult(); }
       renderTeams();
     }
@@ -122,7 +122,11 @@
     }
     async function saveClaps(claps) {
       const r = game.round, t = game.revealTeam;
+      // cập nhật ngay tại chỗ, không chờ Firebase báo về (tránh nút "Tiếp" không hiện)
+      game.results = game.results || {}; game.results[r] = { ...(game.results[r] || {}), [t]: { claps } };
+      updateNextBtn();
       await net.set(room, `game/results/${r}/${t}`, { claps });
+      updateNextBtn();
     }
     $('btnManual').onclick = async () => { const v = parseInt($('manualClaps').value); if (isNaN(v)) return;
       $('clapNum').textContent = v; await saveClaps(v); measuredUI(true); };
@@ -172,7 +176,7 @@
       await net.set(room, `game/results/${r}/winner`, winner);
       await save({ phase: r >= game.totalRounds ? 'final' : 'roundEnd', scores, revealTeam: null });
     };
-    net.on(room, 'game/results', () => { if (game.phase === 'reveal') updateNextBtn(); });
+    net.on(room, 'game/results', v => { if (v) game.results = v; if (game.phase === 'reveal') updateNextBtn(); });
 
     let quietFx = false;
     window.addEventListener('langchange', () => {
