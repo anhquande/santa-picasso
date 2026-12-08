@@ -1,0 +1,65 @@
+/* Lớp đồng bộ dữ liệu phòng chơi.
+   - Có FIREBASE_CONFIG  => Firebase Realtime Database (chơi qua mạng, nhiều thiết bị).
+   - Không có            => localStorage (thử nghiệm nhiều tab trên cùng trình duyệt). */
+(function () {
+  const FB_VERSION = '13.4.0';
+  const splitPath = p => (p || '').split('/').filter(Boolean);
+
+  function loadScript(src) {
+    return new Promise((ok, fail) => {
+      const s = document.createElement('script'); s.src = src; s.onload = ok;
+      s.onerror = () => fail(new Error('Không tải được ' + src)); document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- Firebase ---------- */
+  class FirebaseNet {
+    constructor(db) { this.db = db; this.offset = 0; this.mode = 'firebase';
+      db.ref('.info/serverTimeOffset').on('value', s => { this.offset = s.val() || 0; }); }
+    static async create(cfg) {
+      const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
+      await loadScript(base + 'firebase-app-compat.js');
+      await loadScript(base + 'firebase-database-compat.js');
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      return new FirebaseNet(firebase.database());
+    }
+    ref(room, path) { return this.db.ref(['rooms', room, ...splitPath(path)].join('/')); }
+    now() { return Date.now() + this.offset; }
+    async get(room, path) { return (await this.ref(room, path).get()).val(); }
+    set(room, path, v) { return this.ref(room, path).set(v); }
+    update(room, path, v) { return this.ref(room, path).update(v); }
+    on(room, path, cb) { const r = this.ref(room, path); const h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
+    presence(room, path) { const r = this.ref(room, path); r.set(true); r.onDisconnect().set(false);
+      this.db.ref('.info/connected').on('value', s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }); }
+  }
+
+  /* ---------- localStorage (chế độ thử) ---------- */
+  class LocalNet {
+    constructor() { this.mode = 'local'; this.subs = [];
+      window.addEventListener('storage', e => { if (e.key && e.key.startsWith('santaroom:')) this._emit(e.key.slice(10)); }); }
+    _load(room) { try { return JSON.parse(localStorage.getItem('santaroom:' + room)) || {}; } catch (e) { return {}; } }
+    _save(room, tree) { localStorage.setItem('santaroom:' + room, JSON.stringify(tree)); setTimeout(() => this._emit(room), 0); }
+    _at(tree, parts) { let t = tree; for (const k of parts) { if (t == null || typeof t !== 'object') return null; t = t[k]; } return t === undefined ? null : t; }
+    _put(tree, parts, v) { if (!parts.length) return v ?? {}; let t = tree;
+      for (let i = 0; i < parts.length - 1; i++) { if (typeof t[parts[i]] !== 'object' || t[parts[i]] === null) t[parts[i]] = {}; t = t[parts[i]]; }
+      const k = parts[parts.length - 1]; if (v === null || v === undefined) delete t[k]; else t[k] = v; return tree; }
+    _emit(room) { const tree = this._load(room);
+      for (const s of this.subs) if (s.room === room) { const v = this._at(tree, s.parts); const j = JSON.stringify(v);
+        if (j !== s.last) { s.last = j; s.cb(v === null ? null : JSON.parse(j)); } } }
+    now() { return Date.now(); }
+    async get(room, path) { return this._at(this._load(room), splitPath(path)); }
+    _mutate(room, fn) { // khoá giữa các tab để không ghi đè lẫn nhau
+      const run = () => { this._save(room, fn(this._load(room))); };
+      return navigator.locks ? navigator.locks.request('santaroom:' + room, run) : Promise.resolve(run()); }
+    set(room, path, v) { return this._mutate(room, t => this._put(t, splitPath(path), v)); }
+    update(room, path, obj) { const base = splitPath(path);
+      return this._mutate(room, t => { for (const [k, v] of Object.entries(obj)) t = this._put(t, [...base, ...splitPath(k)], v); return t; }); }
+    on(room, path, cb) { const s = { room, parts: splitPath(path), cb, last: undefined }; this.subs.push(s);
+      setTimeout(() => this._emit(room), 0); return () => { this.subs = this.subs.filter(x => x !== s); }; }
+    presence(room, path) { this.set(room, path, true); window.addEventListener('beforeunload', () => this.set(room, path, false)); }
+  }
+
+  window.Net = {
+    async create() { return window.FIREBASE_CONFIG ? FirebaseNet.create(window.FIREBASE_CONFIG) : new LocalNet(); }
+  };
+})();
