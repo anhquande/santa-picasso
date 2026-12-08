@@ -6,7 +6,7 @@
   function setTitle() {
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
     const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: g('roomCode'), r: rn, team: g('pTeam') };
-    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
+    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
     const t = key ? I18N.t(key, p) : I18N.t('title');
     const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
     if (document.title !== full) document.title = full;
@@ -158,7 +158,7 @@
     $('btnStart').onclick = async () => {
       wakeLock(); beep(880, 0.05);
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
-      const n = Santa.count, order = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+      const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
       const dur = Math.max(5, Math.round(parseFloat($('setDur').value || 3) * 60));
       await net.set(room, 'drawings', null);
       await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
@@ -414,6 +414,30 @@
       if (left <= 0) submit();
     }, 250);
   }
+
+  /* ================= Cài đặt: chọn hình ================= */
+  // Lưu trên máy này (máy C) danh sách hình KHÔNG dùng, để hình mới thêm sau này mặc định được chọn
+  const getOff = () => { try { return JSON.parse(localStorage.getItem('santa-poses-off')) || []; } catch (e) { return []; } };
+  const setOff = a => localStorage.setItem('santa-poses-off', JSON.stringify(a));
+  function enabledPoses() { const off = getOff(), all = [...Array(Santa.count).keys()], on = all.filter(i => !off.includes(i)); return on.length ? on : all; }
+  let needOneMsg = false;
+  function renderSettings() {
+    const off = getOff(), n = Santa.count, on = n - off.filter(i => i < n).length;
+    $('setSub').textContent = needOneMsg ? t_('picNeedOne') : t_('picSub', { n: on, t: n });
+    $('setSub').classList.toggle('warn', needOneMsg);
+    $('poseGrid').innerHTML = [...Array(n).keys()].map(i => { const sel = !off.includes(i);
+      return `<label class="poseCard${sel ? '' : ' off'}"><div class="pic">${Santa.render(i)}</div><div class="cap"><input type="checkbox" data-i="${i}"${sel ? ' checked' : ''}> <span>${esc(Santa.name(i))}</span></div></label>`; }).join('');
+  }
+  $('poseGrid').onchange = e => { const c = e.target.closest('input[data-i]'); if (!c) return;
+    const i = +c.dataset.i; let off = getOff().filter(x => x !== i); if (!c.checked) off.push(i);
+    needOneMsg = off.filter(x => x < Santa.count).length >= Santa.count;
+    if (needOneMsg) off = off.filter(x => x !== i); // luôn giữ ít nhất 1 hình
+    setOff(off); renderSettings(); };
+  $('picAll').onclick = () => { needOneMsg = false; setOff([]); renderSettings(); };
+  $('picNone').onclick = () => { needOneMsg = true; setOff([...Array(Santa.count).keys()].slice(1)); renderSettings(); };
+  $('btnSettings').onclick = () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; renderSettings(); show('settings'); };
+  $('setBack').onclick = () => show('home');
+  window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
 
   /* ================= Trang quản trị ================= */
   // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới

@@ -339,3 +339,23 @@ body:not([data-screen^="host"]) .sideWatch { display:none; }
 body[data-screen="player"] #btnAdmin, body[data-screen="hostDraw"] #btnAdmin { display:none; }
 
 .netBadge { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:60; background:var(--red); color:#fff; padding:6px 16px; border-radius:999px; font-weight:800; font-size:15px; box-shadow:0 4px 0 rgba(42,35,80,.25); pointer-events:none; animation: pulse 1.4s infinite; max-width:90vw; text-align:center; }
+
+/* Cài đặt: chọn hình */
+.gearBtn { padding:4px 8px; font-size:22px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:14px; }
+body[data-screen="settings"] .gearBtn { background:#fff; }
+body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]) .gearBtn { display:none; }
+#settings { justify-content:flex-start; }
+.setWrap { width:100%; max-width:1100px; flex:1; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.setBar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.setBar h1 { margin:0; font-size:clamp(24px,4vh,34px); }
+.setBar .acts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.setSub { font-weight:700; opacity:.9; }
+.setSub.warn { color:#fff59d; opacity:1; }
+.poseGrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); gap:10px; }
+.poseCard { background:#fff; color:var(--ink); text-shadow:none; border-radius:20px; border:5px solid var(--gold); padding:6px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; min-height:0; cursor:pointer; }
+.poseCard.off { border-color:#ccc; opacity:.55; }
+.poseCard .pic { flex:1; min-height:0; width:100%; display:flex; justify-content:center; }
+.poseCard .pic svg { height:100%; max-width:100%; }
+.poseCard .cap { display:flex; gap:8px; align-items:flex-start; font-size:15px; font-weight:700; line-height:1.25; width:100%; }
+.poseCard input { width:24px; height:24px; flex:none; accent-color:var(--green); margin:0; }
+@media (orientation: portrait) { .poseGrid { grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(4,minmax(0,1fr)); } }
