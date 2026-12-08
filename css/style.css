@@ -335,3 +335,5 @@ body.spectator .teamNameEdit:hover { background:none !important; }
 .sideWatch { display:flex; flex-direction:column; align-items:center; gap:0; padding:6px 4px; width:100%; min-width:58px; border-radius:16px; border:3px solid #fff; background:#fff; color:var(--purple); font-size:12px; font-weight:800; line-height:1.1; }
 .sideWatch .eye { font-size:26px; }
 body:not([data-screen^="host"]) .sideWatch { display:none; }
+/* Ẩn nút quản trị khi đang vẽ (bảng vẽ A/B và màn hình đang vẽ của máy C) */
+body[data-screen="player"] #btnAdmin, body[data-screen="hostDraw"] #btnAdmin { display:none; }
