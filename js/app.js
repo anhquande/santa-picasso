@@ -124,7 +124,7 @@
       else if (game.phase === 'drawing' || game.phase === 'collect') {
         show('hostDraw');
         const pose = game.order[(game.round - 1) % game.order.length];
-        $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose);
+        $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose); $('poseName').classList.toggle('long', Santa.name(pose).length > 60); document.querySelector('.drawLayout').classList.toggle('wide', pose >= Santa.groups[1].from);
         $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing'); $('btnPause').classList.toggle('hidden', game.phase !== 'drawing'); $('btnNewPic').classList.toggle('hidden', game.phase !== 'drawing'); resetNewPic();
         if (game.phase === 'collect') { $('timer').textContent = t_('timeUp'); $('timer').classList.remove('warn'); }
       } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); else updateNextBtn(); }
@@ -420,22 +420,34 @@
   const getOff = () => { try { return JSON.parse(localStorage.getItem('santa-poses-off')) || []; } catch (e) { return []; } };
   const setOff = a => localStorage.setItem('santa-poses-off', JSON.stringify(a));
   function enabledPoses() { const off = getOff(), all = [...Array(Santa.count).keys()], on = all.filter(i => !off.includes(i)); return on.length ? on : all; }
-  let needOneMsg = false;
+  let needOneMsg = false, curGrp = 'easy';
+  const grpOf = id => Santa.groups.find(g => g.id === id);
+  const grpIdx = g => [...Array(g.to - g.from).keys()].map(k => g.from + k);
   function renderSettings() {
     const off = getOff(), n = Santa.count, on = n - off.filter(i => i < n).length;
     $('setSub').textContent = needOneMsg ? t_('picNeedOne') : t_('picSub', { n: on, t: n });
     $('setSub').classList.toggle('warn', needOneMsg);
-    $('poseGrid').innerHTML = [...Array(n).keys()].map(i => { const sel = !off.includes(i);
+    $('grpTabs').innerHTML = Santa.groups.map(g => { const ids = grpIdx(g), k = ids.filter(i => !off.includes(i)).length;
+      return `<div class="grpTab${g.id === curGrp ? ' on' : ''}" data-g="${g.id}"><input type="checkbox" data-grp="${g.id}"${k ? ' checked' : ''}>` +
+        `<span class="gName">${t_(g.id === 'easy' ? 'grpEasy' : 'grpMedium')}</span><span class="cnt">${t_('grpCount', { n: k, t: ids.length })}</span></div>`; }).join('');
+    Santa.groups.forEach(g => { const ids = grpIdx(g), k = ids.filter(i => !off.includes(i)).length, cb = $('grpTabs').querySelector(`[data-grp="${g.id}"]`); cb.indeterminate = k > 0 && k < ids.length; });
+    $('poseGrid').className = 'poseGrid grp-' + curGrp;
+    $('poseGrid').innerHTML = grpIdx(grpOf(curGrp)).map(i => { const sel = !off.includes(i);
       return `<label class="poseCard${sel ? '' : ' off'}"><div class="pic">${Santa.render(i)}</div><div class="cap"><input type="checkbox" data-i="${i}"${sel ? ' checked' : ''}> <span>${esc(Santa.name(i))}</span></div></label>`; }).join('');
   }
+  const saveOff = off => { needOneMsg = off.filter(x => x < Santa.count).length >= Santa.count; return needOneMsg; };
   $('poseGrid').onchange = e => { const c = e.target.closest('input[data-i]'); if (!c) return;
     const i = +c.dataset.i; let off = getOff().filter(x => x !== i); if (!c.checked) off.push(i);
-    needOneMsg = off.filter(x => x < Santa.count).length >= Santa.count;
-    if (needOneMsg) off = off.filter(x => x !== i); // luôn giữ ít nhất 1 hình
+    if (saveOff(off)) off = off.filter(x => x !== i); // luôn giữ ít nhất 1 hình
     setOff(off); renderSettings(); };
+  $('grpTabs').onclick = e => { const cb = e.target.closest('input[data-grp]'), tab = e.target.closest('.grpTab'); if (!tab) return;
+    const g = grpOf(tab.dataset.g);
+    if (cb) { const ids = grpIdx(g); let off = getOff().filter(x => !ids.includes(x)); if (!cb.checked) off = off.concat(ids);
+      if (saveOff(off)) off = off.filter(x => !ids.includes(x)); setOff(off); }
+    curGrp = g.id; renderSettings(); };
   $('picAll').onclick = () => { needOneMsg = false; setOff([]); renderSettings(); };
   $('picNone').onclick = () => { needOneMsg = true; setOff([...Array(Santa.count).keys()].slice(1)); renderSettings(); };
-  $('btnSettings').onclick = () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; renderSettings(); show('settings'); };
+  $('btnSettings').onclick = () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; curGrp = 'easy'; renderSettings(); show('settings'); };
   $('setBack').onclick = () => show('home');
   window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
 

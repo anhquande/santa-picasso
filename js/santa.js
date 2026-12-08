@@ -82,8 +82,8 @@
   };
 
   const LOGO = { L: [140, 100], R: [-15, -55], legs: 'walk', itemL: 'palette', itemR: 'brush' };
-  function render(i) { return draw(POSES[((i % POSES.length) + POSES.length) % POSES.length]); }
-  function draw(p) {
+  function draw(p) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 500 580" class="santa-svg">${inner(p)}</svg>`; }
+  function inner(p) {
     const shL = [150, 235], shR = [250, 235];
     let s = '';
     if (p.itemBack) s += ITEMS[p.itemBack]();
@@ -117,8 +117,100 @@
     if (p.itemTop) s += ITEMS[p.itemTop]([Math.round((aL.end[0] + aR.end[0]) / 2), Math.round(Math.min(aL.end[1], aR.end[1]))]);
     if (p.itemMid) s += ITEMS[p.itemMid]([Math.round((aL.end[0] + aR.end[0]) / 2), Math.round((aL.end[1] + aR.end[1]) / 2)]);
     s += mitten(aL.end) + mitten(aR.end);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 500 580" class="santa-svg">${s}</svg>`;
+    return s;
   }
 
-  window.Santa = { count: POSES.length, name: i => (window.I18N ? I18N.pose(i % POSES.length) : POSES[i % POSES.length].name), render, logo: () => draw(LOGO) };
+  /* ---------- Nhóm Medium: ông già Noel + cảnh nền (khung 800x600) ---------- */
+  const SKY = '#bfe6ff', NIGHT = '#24346b', SNOW = '#ffffff', BRICK = '#c0583a', WOOD = '#8a5a2b';
+  const santaAt = (p, cx, ground, sc) => `<g transform="translate(${f(cx - 200 * sc)},${f(ground - 480 * sc)}) scale(${sc})">${inner(p)}</g>`;
+  const snowGround = (y = 500) => `<path d="M0,${y} q200,-30 400,0 t400,0 V600 H0 z" fill="${SNOW}" stroke="${OUT}" stroke-width="4"/>`;
+  const stars = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#fff6c8"/>`).join('');
+  const flakes = pts => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${SNOW}" stroke="#9ab" stroke-width="1.5"/>`).join('');
+  const pine = (x, y, h) => `<rect x="${x - 6}" y="${y - 14}" width="12" height="16" fill="${WOOD}" stroke="${OUT}" stroke-width="3"/>
+    <polygon points="${x},${y - h} ${x - h * 0.4},${y - 12} ${x + h * 0.4},${y - 12}" fill="${GREEN}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
+  const SCENES = {
+    roof: () => `<rect width="800" height="600" fill="${NIGHT}"/>${stars([[60, 60], [180, 120, 3], [300, 50], [420, 110, 3], [520, 40], [760, 200, 3], [90, 250, 3]])}
+      <circle cx="690" cy="90" r="44" fill="#fff6c8" stroke="${OUT}" stroke-width="4"/>
+      <rect x="560" y="200" width="90" height="190" fill="${BRICK}" stroke="${OUT}" stroke-width="4"/>
+      <path d="M560,240 H650 M560,280 H650 M560,320 H650 M590,200 V240 M620,240 V280 M590,280 V320" stroke="${OUT}" stroke-width="2.5"/>
+      <rect x="548" y="186" width="114" height="24" rx="4" fill="${BRICK}" stroke="${OUT}" stroke-width="4"/>
+      <circle cx="600" cy="160" r="18" fill="#ddd" stroke="#999" stroke-width="3"/><circle cx="625" cy="122" r="24" fill="#ddd" stroke="#999" stroke-width="3"/><circle cx="598" cy="80" r="16" fill="#ddd" stroke="#999" stroke-width="3"/>
+      <polygon points="0,430 800,330 800,600 0,600" fill="#9c3d2a" stroke="${OUT}" stroke-width="4"/>
+      <path d="M0,480 L800,380 M0,530 L800,430 M0,580 L800,480" stroke="#6e2a1c" stroke-width="4"/>
+      <path d="M0,430 L800,330" stroke="${SNOW}" stroke-width="14" stroke-linecap="round"/>`,
+    fireplace: () => `<rect width="800" height="600" fill="#f3e3c3"/><path d="M80,0 V500 M200,0 V500 M320,0 V500 M440,0 V500" stroke="#ead3a8" stroke-width="18"/>
+      <rect y="500" width="800" height="100" fill="${WOOD}" stroke="${OUT}" stroke-width="4"/>
+      <rect x="470" y="235" width="290" height="265" fill="${BRICK}" stroke="${OUT}" stroke-width="4"/>
+      <path d="M470,290 H760 M470,345 H760 M470,400 H760 M470,455 H760" stroke="${OUT}" stroke-width="2.5"/>
+      <rect x="450" y="212" width="330" height="28" rx="4" fill="#6b3f1f" stroke="${OUT}" stroke-width="4"/>
+      <path d="M530,500 V360 q85,-60 170,0 V500 z" fill="${BLACK}" stroke="${OUT}" stroke-width="4"/>
+      <rect x="560" y="470" width="110" height="18" rx="8" fill="${WOOD}" stroke="${OUT}" stroke-width="3"/>
+      <path d="M570,472 q-6,-50 22,-80 q-2,30 18,40 q4,-40 28,-60 q4,50 26,60 q10,-20 16,-36 q14,40 -6,76 z" fill="#ff8c1a" stroke="${OUT}" stroke-width="3"/>
+      <path d="M592,472 q0,-30 16,-44 q6,24 18,26 q8,-14 12,-22 q10,24 -4,40 z" fill="${GOLD}"/>
+      <path d="M510,240 v46 q0,22 -24,22 q-14,0 -14,-14 q0,-12 18,-14 v-40 z" fill="${RED}" stroke="${OUT}" stroke-width="3"/><rect x="488" y="238" width="28" height="12" fill="${SNOW}" stroke="${OUT}" stroke-width="3"/>
+      <path d="M730,240 v46 q0,22 -24,22 q-14,0 -14,-14 q0,-12 18,-14 v-40 z" fill="${GREEN}" stroke="${OUT}" stroke-width="3"/><rect x="708" y="238" width="28" height="12" fill="${SNOW}" stroke="${OUT}" stroke-width="3"/>`,
+    snowman: () => `<rect width="800" height="600" fill="${SKY}"/>${flakes([[60, 80], [160, 200], [300, 60], [430, 150], [720, 70], [520, 40], [760, 260], [40, 330]])}${snowGround(500)}
+      <path d="M520,330 L440,270 M455,282 L440,250 M660,330 L740,260 M725,272 L750,245" stroke="${WOOD}" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="590" cy="460" r="90" fill="${SNOW}" stroke="${OUT}" stroke-width="4"/><circle cx="590" cy="320" r="66" fill="${SNOW}" stroke="${OUT}" stroke-width="4"/><circle cx="590" cy="212" r="48" fill="${SNOW}" stroke="${OUT}" stroke-width="4"/>
+      <circle cx="590" cy="300" r="7" fill="${BLACK}"/><circle cx="590" cy="335" r="7" fill="${BLACK}"/><circle cx="590" cy="440" r="8" fill="${BLACK}"/><circle cx="590" cy="480" r="8" fill="${BLACK}"/>
+      <circle cx="574" cy="200" r="6" fill="${BLACK}"/><circle cx="606" cy="200" r="6" fill="${BLACK}"/><polygon points="590,214 590,230 640,222" fill="#ff8c1a" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M548,258 q42,22 84,0 l4,16 q-46,24 -92,0 z" fill="${RED}" stroke="${OUT}" stroke-width="3"/><rect x="606" y="268" width="18" height="50" fill="${RED}" stroke="${OUT}" stroke-width="3"/>
+      <rect x="548" y="160" width="84" height="12" fill="${BLACK}"/><rect x="560" y="108" width="60" height="56" fill="${BLACK}"/>`,
+    mountain: () => `<rect width="800" height="600" fill="${SKY}"/>
+      <circle cx="110" cy="100" r="46" fill="${GOLD}" stroke="${OUT}" stroke-width="4"/>
+      <path d="M110,30 V10 M110,170 V190 M40,100 H20 M180,100 H200 M60,50 L45,35 M160,150 L175,165 M160,50 L175,35 M60,150 L45,165" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>
+      <polygon points="-40,520 170,230 380,520" fill="#94a7cc" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="420,520 640,210 860,520" fill="#94a7cc" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="150,520 400,120 650,520" fill="#7b8fb8" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="400,120 350,200 375,190 400,215 425,190 450,200" fill="${SNOW}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="640,210 600,266 620,258 640,276 660,258 680,266" fill="${SNOW}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="170,230 132,282 152,274 170,292 188,274 208,282" fill="${SNOW}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+      ${snowGround(510)}${pine(70, 560, 110)}${pine(730, 560, 120)}`,
+    bigtree: () => `<rect width="800" height="600" fill="#ffe9d6"/><rect y="500" width="800" height="100" fill="${WOOD}" stroke="${OUT}" stroke-width="4"/>
+      <rect x="580" y="440" width="40" height="64" fill="#6b3f1f" stroke="${OUT}" stroke-width="4"/>
+      <polygon points="600,250 460,460 740,460" fill="${GREEN}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="600,170 490,340 710,340" fill="${GREEN}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="600,100 520,230 680,230" fill="${GREEN}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M540,210 q60,30 120,0 M512,320 q90,36 176,0 M486,440 q114,40 228,0" fill="none" stroke="${GOLD}" stroke-width="6"/>
+      ${[[570, 180, RED], [630, 260, '#2f80ff'], [540, 290, GOLD], [660, 320, RED], [520, 410, '#b05cff'], [600, 390, GOLD], [690, 420, '#2f80ff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="12" fill="${c}" stroke="${OUT}" stroke-width="3"/>`).join('')}
+      <rect x="470" y="470" width="70" height="56" fill="${RED}" stroke="${OUT}" stroke-width="4"/><rect x="498" y="470" width="14" height="56" fill="${GOLD}"/>
+      <rect x="660" y="480" width="90" height="46" fill="#2f80ff" stroke="${OUT}" stroke-width="4"/><rect x="698" y="480" width="14" height="46" fill="${GOLD}"/>`,
+    sleigh: () => `<rect width="800" height="600" fill="${SKY}"/>${flakes([[80, 60], [250, 110], [400, 50], [560, 120], [740, 60], [680, 220]])}
+      <path d="M0,360 q150,-80 300,-20 q160,60 280,-30 q120,-70 220,-10 V600 H0 z" fill="#e8f4ff" stroke="${OUT}" stroke-width="3"/>${snowGround(500)}
+      <path d="M440,510 H760 q30,0 30,-30" fill="none" stroke="${GOLD}" stroke-width="10" stroke-linecap="round"/>
+      <path d="M470,510 V480 M720,510 V480" stroke="${GOLD}" stroke-width="8"/>
+      <path d="M450,480 V360 q0,-20 20,-20 h40 v60 h200 q50,0 60,-60 l20,0 q0,120 -80,120 z" fill="${RED}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M470,460 h250" stroke="${GOLD}" stroke-width="6"/>
+      <path d="M520,400 q-10,-90 60,-100 q80,-6 90,100 z" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
+      <rect x="600" y="290" width="44" height="40" fill="${GREEN}" stroke="${OUT}" stroke-width="3"/><rect x="540" y="304" width="40" height="34" fill="#2f80ff" stroke="${OUT}" stroke-width="3"/>`,
+    house: () => `<rect width="800" height="600" fill="#5b4b9a"/>${stars([[60, 50], [200, 90, 3], [330, 40], [470, 80, 3], [760, 40]])}${snowGround(510)}
+      <rect x="430" y="260" width="320" height="260" fill="#e8c07a" stroke="${OUT}" stroke-width="4"/>
+      <polygon points="400,270 590,110 780,270" fill="${RED}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M404,266 L590,114 L776,266" fill="none" stroke="${SNOW}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="470" y="320" width="90" height="80" fill="${GOLD}" stroke="${OUT}" stroke-width="4"/><path d="M515,320 V400 M470,360 H560" stroke="${OUT}" stroke-width="4"/>
+      <rect x="610" y="340" width="90" height="180" rx="8" fill="${WOOD}" stroke="${OUT}" stroke-width="4"/><circle cx="685" cy="430" r="6" fill="${GOLD}" stroke="${OUT}" stroke-width="2"/>
+      <circle cx="655" cy="385" r="28" fill="none" stroke="${GREEN}" stroke-width="14"/><circle cx="655" cy="385" r="35" fill="none" stroke="${OUT}" stroke-width="2"/><circle cx="655" cy="385" r="21" fill="none" stroke="${OUT}" stroke-width="2"/>
+      <path d="M643,360 l12,8 l12,-8 l-4,14 h-16 z" fill="${RED}" stroke="${OUT}" stroke-width="2"/>`,
+    lamp: () => `<rect width="800" height="600" fill="${NIGHT}"/>${stars([[50, 60], [170, 140, 3], [300, 40], [420, 100, 3], [560, 50], [740, 110, 3]])}${snowGround(500)}
+      <circle cx="620" cy="140" r="70" fill="#fff6c8" opacity=".35"/>
+      <rect x="610" y="150" width="20" height="360" fill="${BLACK}" stroke="${OUT}" stroke-width="3"/><rect x="590" y="500" width="60" height="16" rx="4" fill="${BLACK}"/>
+      <polygon points="590,110 650,110 640,160 600,160" fill="${GOLD}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><polygon points="582,110 620,80 658,110" fill="${BLACK}"/>
+      ${pine(740, 540, 150)}`
+  };
+  const MEDIUM = [
+    { scene: 'roof', cx: 260, ground: 399, sc: 0.72, p: POSES[3] },
+    { scene: 'fireplace', cx: 230, ground: 560, sc: 0.78, p: POSES[7] },
+    { scene: 'snowman', cx: 230, ground: 545, sc: 0.75, p: { L: [-130, -100], R: [-5, -15], legs: 'stand' } },
+    { scene: 'mountain', cx: 330, ground: 560, sc: 0.7, p: POSES[2] },
+    { scene: 'bigtree', cx: 250, ground: 560, sc: 0.78, p: POSES[1] },
+    { scene: 'sleigh', cx: 230, ground: 545, sc: 0.75, p: { L: [150, 100], R: [-50, -90], legs: 'stand', itemR: 'bell' } },
+    { scene: 'house', cx: 240, ground: 555, sc: 0.75, p: POSES[0] },
+    { scene: 'lamp', cx: 320, ground: 540, sc: 0.72, p: POSES[5] },
+  ];
+  const drawMedium = m => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" class="santa-svg scene">${SCENES[m.scene]()}${santaAt(m.p, m.cx, m.ground, m.sc)}</svg>`;
+  const ALL = [...POSES.map(p => () => draw(p)), ...MEDIUM.map(m => () => drawMedium(m))];
+  const GROUPS = [{ id: 'easy', from: 0, to: POSES.length }, { id: 'medium', from: POSES.length, to: POSES.length + MEDIUM.length }];
+  function render(i) { return ALL[((i % ALL.length) + ALL.length) % ALL.length](); }
+
+  window.Santa = { count: ALL.length, groups: GROUPS, name: i => (window.I18N ? I18N.pose(i % ALL.length) : (POSES[i % ALL.length] || {}).name || ''), render, logo: () => draw(LOGO) };
 })();
