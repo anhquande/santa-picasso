@@ -72,7 +72,8 @@
         <div class="stRow"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
         <div class="stRow"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
       </div>
-      <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button>
+      <div class="hostBtns"><button id="btnPause" class="big"></button>
+      <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button></div>
     </div>
   </div>
 </section>
@@ -123,8 +124,9 @@
     <div id="pTimer" class="pTimer"></div>
     <div class="tools">
       <button data-w="4" data-i18n="thin"></button><button data-w="8" class="on" data-i18n="mid"></button><button data-w="16" data-i18n="thick"></button>
+      <button id="bEraser" data-i18n="eraser"></button>
       <button id="bUndo" data-i18n="undo"></button><button id="bClear" data-i18n="clear"></button>
-      <label class="pen"><input type="checkbox" id="bPenOnly"> <span data-i18n="penOnly"></span></label>
+      <label class="pen hidden" id="penOpt" data-i18n-title="penOnlyHint"><input type="checkbox" id="bPenOnly"> <span data-i18n="penOnly"></span></label>
       <button id="bFull">⛶</button>
     </div>
   </div>

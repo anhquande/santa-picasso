@@ -4,6 +4,11 @@
 (function () {
   const D = {
     vi: {
+      pausedP: '⏸️ Tạm dừng một chút…<br><small>Chờ người dẫn bấm chơi tiếp nhé!</small>',
+      resume: '▶️ Chơi tiếp',
+      pause: '⏸️ Tạm dừng',
+      penOnlyHint: 'Bật khi vẽ bằng bút cảm ứng: chạm tay hoặc lòng bàn tay lên màn hình sẽ không vẽ ra nét.',
+      eraser: '🧽 Cục tẩy',
       back: '← Quay lại',
       showJoin: '🙋 Vào phòng có sẵn',
       rejoinBtn: '📱 Vào lại', rejoinTitle: '📱 {team} vào lại phòng', rejoinHint: 'Máy bị mất mạng? Quét mã này bằng máy của đội để vào lại. Hình đang vẽ vẫn được giữ nguyên.',
@@ -28,7 +33,7 @@
       roundsWon: '{n} lượt thắng ⭐', champion: '🏆 {team} là nhà vô địch! 🏆', drawAll: '🤝 Hai đội hoà nhau! Giỏi quá! 🤝',
       finalScore: 'Kết quả: {a} ⭐ – {b} ⭐', lastRound: ' · Lượt cuối: {a} 👏 – {b} 👏', playAgain: '🔄 Chơi lại nào!',
       roundDraw: 'Lượt {r}: Hoà nhau! 🤝', roundWin: 'Lượt {r}: {team} thắng! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Lượt {r}',
-      thin: '✏️ Mảnh', mid: '🖊️ Vừa', thick: '🖍️ Đậm', undo: '↩️ Quay lại', clear: '🧽 Xoá hết', clearConfirm: 'Bấm lần nữa để xoá 🧽', penOnly: 'Chỉ bút ✒️',
+      thin: '✏️ Mảnh', mid: '🖊️ Vừa', thick: '🖍️ Đậm', undo: '↩️ Quay lại', clear: '🗑️ Vẽ lại từ đầu', clearConfirm: 'Chắc chưa? Bấm lần nữa 🗑️', penOnly: '✋ Không nhận ngón tay',
       sending: '📤 Đang gửi tranh…', waitStart: '🎉 {team} đã vào phòng <b>{room}</b>!<br><br>Chờ một chút nhé…<br><small>Người vẽ ơi, quay lưng lại màn hình lớn nhé, đừng nhìn trộm! 🙈</small>',
       waitOthers: '✅ Vẽ xong rồi! Chờ đội bạn nhé… ⏳', judgingYou: '🌟 Tranh của đội bạn đang lên màn hình!<br>Vỗ tay thật to nào! 👏👏👏',
       judgingOther: '👀 Đang xem tranh của đội bạn kia…', youWinRound: '🎉 Đội bạn thắng lượt {r}! Siêu quá!', roundDrawP: '🤝 Lượt {r} hoà nhau!',
@@ -39,6 +44,11 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
+      pausedP: '⏸️ Short break…<br><small>Wait for the host to continue!</small>',
+      resume: '▶️ Continue',
+      pause: '⏸️ Pause',
+      penOnlyHint: 'Turn on when drawing with a stylus: fingers or a palm resting on the screen will not draw.',
+      eraser: '🧽 Eraser',
       back: '← Back',
       showJoin: '🙋 Join a room',
       rejoinBtn: '📱 Rejoin', rejoinTitle: '📱 {team}: join again', rejoinHint: "Lost internet? Scan this with the team's device to get back in. The drawing is kept.",
@@ -63,7 +73,7 @@
       roundsWon: '{n} rounds won ⭐', champion: '🏆 {team} is the champion! 🏆', drawAll: '🤝 It\'s a tie! Great job, everyone! 🤝',
       finalScore: 'Final: {a} ⭐ – {b} ⭐', lastRound: ' · Last round: {a} 👏 – {b} 👏', playAgain: '🔄 Play again!',
       roundDraw: 'Round {r}: It\'s a tie! 🤝', roundWin: 'Round {r}: {team} wins! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Round {r}',
-      thin: '✏️ Thin', mid: '🖊️ Medium', thick: '🖍️ Thick', undo: '↩️ Undo', clear: '🧽 Clear all', clearConfirm: 'Tap again to clear 🧽', penOnly: 'Pen only ✒️',
+      thin: '✏️ Thin', mid: '🖊️ Medium', thick: '🖍️ Thick', undo: '↩️ Undo', clear: '🗑️ Start over', clearConfirm: 'Sure? Tap again 🗑️', penOnly: '✋ Ignore fingers',
       sending: '📤 Sending your picture…', waitStart: '🎉 {team} joined room <b>{room}</b>!<br><br>Get ready…<br><small>Artist, turn your back to the big screen. No peeking! 🙈</small>',
       waitOthers: '✅ All done! Waiting for the other team… ⏳', judgingYou: '🌟 Your picture is on the big screen!<br>Clap really loud! 👏👏👏',
       judgingOther: '👀 Looking at the other team\'s picture…', youWinRound: '🎉 Your team won round {r}! Awesome!', roundDrawP: '🤝 Round {r} is a tie!',
@@ -74,6 +84,11 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
+      pausedP: '⏸️ Kurze Pause…<br><small>Warte, bis die Spielleitung weitermacht!</small>',
+      resume: '▶️ Weiter',
+      pause: '⏸️ Pause',
+      penOnlyHint: 'Beim Malen mit Stift einschalten: Finger oder Handballen auf dem Bildschirm malen dann nicht.',
+      eraser: '🧽 Radiergummi',
       back: '← Zurück',
       showJoin: '🙋 Raum beitreten',
       rejoinBtn: '📱 Wieder rein', rejoinTitle: '📱 {team}: wieder beitreten', rejoinHint: 'Internet weg? Diesen Code mit dem Gerät des Teams scannen. Das Bild bleibt erhalten.',
@@ -98,7 +113,7 @@
       roundsWon: '{n} Runden gewonnen ⭐', champion: '🏆 {team} sind die Sieger! 🏆', drawAll: '🤝 Unentschieden! Toll gemacht! 🤝',
       finalScore: 'Endstand: {a} ⭐ – {b} ⭐', lastRound: ' · Letzte Runde: {a} 👏 – {b} 👏', playAgain: '🔄 Nochmal spielen!',
       roundDraw: 'Runde {r}: Unentschieden! 🤝', roundWin: 'Runde {r}: {team} gewinnen! 🎉', score: '⭐ {A} {a} – {b} {B} ⭐', nextRound: '➜ Runde {r}',
-      thin: '✏️ Dünn', mid: '🖊️ Mittel', thick: '🖍️ Dick', undo: '↩️ Zurück', clear: '🧽 Alles weg', clearConfirm: 'Nochmal tippen zum Löschen 🧽', penOnly: 'Nur Stift ✒️',
+      thin: '✏️ Dünn', mid: '🖊️ Mittel', thick: '🖍️ Dick', undo: '↩️ Zurück', clear: '🗑️ Neu anfangen', clearConfirm: 'Sicher? Nochmal tippen 🗑️', penOnly: '✋ Finger ignorieren',
       sending: '📤 Bild wird geschickt…', waitStart: '🎉 {team} ist im Raum <b>{room}</b>!<br><br>Gleich geht es los…<br><small>Maler, dreh dich vom großen Bildschirm weg. Nicht schummeln! 🙈</small>',
       waitOthers: '✅ Fertig! Wir warten auf das andere Team… ⏳', judgingYou: '🌟 Euer Bild ist auf dem großen Bildschirm!<br>Klatscht ganz laut! 👏👏👏',
       judgingOther: '👀 Wir schauen das Bild vom anderen Team an…', youWinRound: '🎉 Ihr habt Runde {r} gewonnen! Super!', roundDrawP: '🤝 Runde {r} unentschieden!',
@@ -123,6 +138,7 @@
     document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
     document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
     document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+    document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = t(e.dataset.i18nTitle));
     document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   }
   function set(l) { if (!D[l]) return; lang = l; localStorage.setItem('santa-lang', l); apply(); window.dispatchEvent(new Event('langchange')); }

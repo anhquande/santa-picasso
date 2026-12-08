@@ -6,13 +6,14 @@
       this.c = canvas; this.ctx = canvas.getContext('2d');
       canvas.width = W; canvas.height = H;
       this.strokes = []; this.cur = null; this.width = 6; this.color = '#111111';
-      this.penOnly = false; this.enabled = true; this.redraw();
+      this.penOnly = false; this.enabled = true; this.eraser = false; this.redraw();
       const pos = e => { const r = canvas.getBoundingClientRect();
         return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height, e.pressure || 0.5]; };
       canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'pen' && this.onpen) this.onpen();
         if (!this.enabled || (this.penOnly && e.pointerType === 'touch')) return;
         e.preventDefault(); canvas.setPointerCapture(e.pointerId);
-        this.cur = { color: this.color, width: this.width, pts: [pos(e)], id: e.pointerId };
+        this.cur = { color: this.eraser ? '#ffffff' : this.color, width: this.eraser ? Math.max(30, this.width * 4) : this.width, pts: [pos(e)], id: e.pointerId };
         this.strokes.push(this.cur); this.drawLast();
       });
       canvas.addEventListener('pointermove', e => {

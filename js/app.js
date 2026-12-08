@@ -46,7 +46,7 @@
 
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
-    net.on(room, 'game', v => { game = v || {}; render(); });
+    net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
 
     function renderTeams() {
       for (const t of ['A', 'B']) {
@@ -70,17 +70,18 @@
         show('hostDraw');
         const pose = game.order[(game.round - 1) % game.order.length];
         $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose);
-        $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing');
+        $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing'); $('btnPause').classList.toggle('hidden', game.phase !== 'drawing');
         if (game.phase === 'collect') { $('timer').textContent = t_('timeUp'); $('timer').classList.remove('warn'); }
       } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); else updateNextBtn(); }
       else if (game.phase === 'roundEnd' || game.phase === 'final') { show('hostResult'); renderResult(); }
-      renderTeams();
+      renderTeams(); if (game.phase === 'drawing') pauseBtn();
     }
 
     // vòng lặp đồng hồ
     let lastSec = null;
     setInterval(() => {
       if (game.phase !== 'drawing') return;
+      if (game.paused) { $('timer').textContent = '⏸ ' + fmt(game.remain); $('timer').classList.remove('warn'); return; }
       const left = game.endsAt - net.now();
       $('timer').textContent = fmt(left); $('timer').classList.toggle('warn', left < 10000);
       const sec = Math.ceil(left / 1000);
@@ -109,7 +110,13 @@
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, endsAt: net.now() + dur * 1000,
         scores: { A: 0, B: 0 }, results: {} });
     };
-    $('btnStopEarly').onclick = () => save({ endsAt: net.now() });
+    $('btnStopEarly').onclick = () => save({ endsAt: net.now(), paused: false });
+    $('btnPause').onclick = () => {
+      if (game.phase !== 'drawing') return;
+      if (game.paused) save({ paused: false, endsAt: net.now() + (game.remain || 0) });
+      else save({ paused: true, remain: Math.max(0, game.endsAt - net.now()) });
+    };
+    const pauseBtn = () => { $('btnPause').textContent = t_(game.paused ? 'resume' : 'pause'); $('btnPause').classList.toggle('green', !!game.paused); };
 
     // ---- chấm bài ----
     let measuring = false;
@@ -194,6 +201,7 @@
 
     let quietFx = false;
     window.addEventListener('langchange', () => {
+      if (game.phase === 'drawing') pauseBtn();
       lastRendered = ''; quietFx = true; if (!measuring) render(); else renderTeams(); quietFx = false;
       if (game.phase === 'reveal') updateNextBtn();
     });
@@ -231,7 +239,7 @@
     $('btnNextRound').onclick = async () => {
       if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', scores: { A: 0, B: 0 } }); }
       const r = game.round + 1;
-      await save({ phase: 'drawing', round: r, endsAt: net.now() + game.duration * 1000 });
+      await save({ phase: 'drawing', round: r, endsAt: net.now() + game.duration * 1000, paused: false });
     };
   }
 
@@ -250,8 +258,12 @@
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
     window.addEventListener('resize', fit); fit();
 
+    const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser');
     document.querySelectorAll('.tools [data-w]').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.tools [data-w]').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; });
+      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; });
+    $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; };
+    // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
+    board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
     $('bUndo').onclick = () => board.undo();
     $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }
@@ -277,7 +289,9 @@
       if (p === 'lobby') { submitted = {}; myRound = null; }
       if (p === 'drawing') {
         if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); }
-        if (!submitted[r]) { board.enabled = true; overlay(null); return; }
+        if (!submitted[r]) {
+          if (game.paused) { board.enabled = false; overlay(t_('pausedP')); $('pTimer').textContent = '⏸ ' + fmt(game.remain); return; }
+          board.enabled = true; overlay(null); return; }
       }
       if (p === 'collect' && !submitted[r]) { if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); } submit(); return; }
       board.enabled = false; $('pTimer').textContent = '';
@@ -291,7 +305,7 @@
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
     setInterval(() => {
-      if (game.phase !== 'drawing') return;
+      if (game.phase !== 'drawing' || game.paused) return;
       const left = game.endsAt - net.now();
       $('pTimer').textContent = '⏱ ' + fmt(left);
       if (left <= 0) submit();
