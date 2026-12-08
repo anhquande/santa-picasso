@@ -34,8 +34,10 @@
     }
     drawLast() { const s = this.strokes[this.strokes.length - 1]; if (!s) return; this.seg(s, s.pts.length - 2); }
     redraw() { const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); for (const s of this.strokes) this.seg(s, 1); }
-    undo() { this.strokes.pop(); this.redraw(); }
-    clear() { this.strokes = []; this.redraw(); }
+    undo() { this.strokes.pop(); this.redraw(); this.onchange && this.onchange(); }
+    clear() { this.strokes = []; this.redraw(); this.onchange && this.onchange(); }
+    serialize() { return JSON.stringify(this.strokes.map(s => ({ color: s.color, width: s.width, pts: s.pts.map(p => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]) }))); }
+    load(json) { try { this.strokes = JSON.parse(json) || []; } catch (e) { this.strokes = []; } this.redraw(); }
     isEmpty() { return this.strokes.length === 0; }
     exportImage() { // ảnh nhỏ gọn để gửi qua mạng
       const o = document.createElement('canvas'); o.width = 800; o.height = 600;

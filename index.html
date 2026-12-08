@@ -68,7 +68,8 @@
       <div id="poseName" class="poseName"></div>
       <div id="timer" class="timer">3:00</div>
       <div class="teamStatus small">
-        <div id="dA" class="st"></div><div id="dB" class="st"></div>
+        <div class="stRow"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
       </div>
       <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button>
     </div>
@@ -99,13 +100,20 @@
 <section id="hostResult" class="screen hidden">
   <h1 id="resTitle"></h1>
   <div class="versus">
-    <div class="vs-col" id="resA"><h2 class="tA"></h2><img><div class="claps"></div></div>
+    <div class="vs-col" id="resA"><h2 class="tA"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
     <div class="vs-mid">VS</div>
-    <div class="vs-col" id="resB"><h2 class="tB"></h2><img><div class="claps"></div></div>
+    <div class="vs-col" id="resB"><h2 class="tB"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
   </div>
   <div id="scoreLine" class="scoreLine"></div>
   <button id="btnNextRound" class="big"></button>
 </section>
+
+<!-- ===== Máy C: hộp QR vào lại phòng ===== -->
+<div id="qrModal" class="modal hidden"><div class="modalBox">
+  <h2 id="qrModalTitle"></h2><p data-i18n="rejoinHint"></p>
+  <div id="qrModalCode"></div><a id="qrModalLink" target="_blank"></a>
+  <button id="qrModalClose" class="big green">OK 👍</button>
+</div></div>
 
 <!-- ===== Máy A/B: bảng vẽ ===== -->
 <section id="player" class="screen hidden">
@@ -131,6 +139,7 @@
 <script src="js/santa.js"></script>
 <script src="js/board.js"></script>
 <script src="js/applause.js"></script>
+<script src="js/fireworks.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

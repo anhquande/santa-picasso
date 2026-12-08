@@ -148,3 +148,25 @@ button:disabled { opacity:.5; cursor:default; }
   .lobbySide { gap:8px; }
 }
 @media (max-height: 700px) { .card p { display:none; } }
+
+/* Vào lại phòng */
+.stRow { display:flex; gap:8px; align-items:center; width:100%; }
+.stRow .st { flex:1; }
+.qrBtn { white-space:nowrap; font-size:15px; padding:6px 12px; }
+.modal { position:fixed; inset:0; z-index:50; background:rgba(42,35,80,.6); display:flex; align-items:center; justify-content:center; }
+.modalBox { background:#fff; color:var(--ink); text-shadow:none; border-radius:28px; border:6px solid var(--gold); padding:18px 26px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:8px; max-width:min(90vw, 520px); }
+.modalBox h2 { margin:0; } .modalBox p { margin:0; }
+#qrModalCode svg { width:min(50vh, 70vw, 340px); height:min(50vh, 70vw, 340px); display:block; }
+#qrModalLink { font-size:12px; word-break:break-all; color:#2f80ff; }
+/* Pháo hoa + lời chúc */
+.imgWrap { position:relative; border-radius:12px; overflow:hidden; }
+.imgWrap img { display:block; }
+.vs-col { position:relative; overflow:hidden; }
+.vs-col > *:not(.fwCanvas) { position:relative; z-index:1; }
+.fwCanvas { z-index:3; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.congrats { position:absolute !important; left:50%; top:50%; transform:translate(-50%,-50%); white-space:normal; text-align:center; width:max-content; max-width:88%; line-height:1.15; z-index:2;
+  font-size: clamp(20px, 4.2vh, 38px); font-weight:800; color:#fff; background:linear-gradient(90deg, #ff4d6d, #b05cff); padding:6px 22px; border-radius:28px;
+  box-shadow:0 6px 0 rgba(42,35,80,.25); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both, wiggle 1.6s .6s ease-in-out infinite; }
+@keyframes pop { from { transform:translate(-50%,-50%) scale(0); } to { transform:translate(-50%,-50%) scale(1); } }
+@keyframes wiggle { 50% { transform:translate(-50%,-50%) rotate(-3deg) scale(1.06); } }

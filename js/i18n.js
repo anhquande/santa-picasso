@@ -4,6 +4,8 @@
 (function () {
   const D = {
     vi: {
+      rejoinBtn: '📱 Vào lại', rejoinTitle: '📱 {team} vào lại phòng', rejoinHint: 'Máy bị mất mạng? Quét mã này bằng máy của đội để vào lại. Hình đang vẽ vẫn được giữ nguyên.',
+      congrats: ['🎉 Hoan hô!', '🌟 Giỏi quá!', '🥳 Tuyệt vời!', '👏 Xuất sắc!'], congratsChamp: '🏆 Chúc mừng nhà vô địch!',
       title: 'Vẽ Noel Bịt Mắt', appTitle: '🎅 Ông Già Noel Bịt Mắt 🎨',
       tagline: 'Bạn vẽ bịt mắt 🙈, đồng đội nhìn hình và nhắc bạn vẽ. Ai được vỗ tay to nhất sẽ thắng! 👏',
       hostCardTitle: '📺 Màn hình lớn (C)', hostCardText: 'Hiện hình ông già Noel, đồng hồ và nghe tiếng vỗ tay.',
@@ -35,6 +37,8 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông'],
     },
     en: {
+      rejoinBtn: '📱 Rejoin', rejoinTitle: '📱 {team}: join again', rejoinHint: "Lost internet? Scan this with the team's device to get back in. The drawing is kept.",
+      congrats: ['🎉 Hooray!', '🌟 Well done!', '🥳 Awesome!', '👏 Brilliant!'], congratsChamp: '🏆 Congratulations, champions!',
       title: 'Blindfolded Santa Drawing', appTitle: '🎅 Blindfold Santa Drawing 🎨',
       tagline: 'Draw with your eyes covered 🙈 while your team tells you what to draw. The loudest clapping wins! 👏',
       hostCardTitle: '📺 Big screen (C)', hostCardText: 'Shows Santa, the timer, and listens to the clapping.',
@@ -66,6 +70,8 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip'],
     },
     de: {
+      rejoinBtn: '📱 Wieder rein', rejoinTitle: '📱 {team}: wieder beitreten', rejoinHint: 'Internet weg? Diesen Code mit dem Gerät des Teams scannen. Das Bild bleibt erhalten.',
+      congrats: ['🎉 Hurra!', '🌟 Super gemacht!', '🥳 Toll!', '👏 Spitze!'], congratsChamp: '🏆 Herzlichen Glückwunsch, Sieger!',
       title: 'Blind den Weihnachtsmann malen', appTitle: '🎅 Weihnachtsmann blind malen 🎨',
       tagline: 'Du malst mit verbundenen Augen 🙈, dein Team sagt dir, was du malen sollst. Wer den lautesten Applaus bekommt, gewinnt! 👏',
       hostCardTitle: '📺 Großer Bildschirm (C)', hostCardText: 'Zeigt den Weihnachtsmann und die Uhr und hört den Applaus.',
@@ -120,5 +126,5 @@
     box.onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.lang); };
     document.body.appendChild(box); apply();
   }
-  window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i] };
+  window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i], pick: k => { const a = D[lang][k]; return a[Math.floor(Math.random() * a.length)]; } };
 })();

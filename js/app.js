@@ -12,6 +12,7 @@
     const b = $('modeBanner'); b.classList.remove('hidden');
     b.setAttribute('data-i18n', 'localMode'); I18N.apply();
   }
+  const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
 
   /* ================= MÁY DẪN (C) ================= */
@@ -24,8 +25,16 @@
     history.replaceState(null, '', '?host=' + room);
     $('roomCode').textContent = room;
     const base = location.href.split('?')[0];
-    for (const t of ['A', 'B']) { const a = $('link' + t), url = `${base}?room=${room}&team=${t}`; a.href = a.textContent = url;
-      try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('qr' + t).innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {} }
+    const joinUrl = t => `${base}?room=${room}&team=${t}`;
+    for (const t of ['A', 'B']) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
+    // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
+    document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
+      const t = b.dataset.team, url = joinUrl(t) + '&auto=1';
+      $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) });
+      $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
+      $('qrModal').classList.remove('hidden');
+    });
+    $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
     const save = patch => net.update(room, 'game', patch);
     const beep = (f = 880, d = 0.15) => { try { beepCtx = beepCtx || new AudioContext(); const o = beepCtx.createOscillator(), g = beepCtx.createGain();
       o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + d); } catch (e) {} };
@@ -193,6 +202,10 @@
         col.querySelector('.claps').textContent = final ? t_('roundsWon', { n: sc[t] || 0 }) : `${res[t] ? res[t].claps : 0} 👏`;
         const win = final ? (sc[t] > sc[t === 'A' ? 'B' : 'A']) : res.winner === t;
         col.classList.toggle('win', !!win);
+        const cg = col.querySelector('.congrats'), box = col;
+        if (win) { cg.textContent = final ? t_('congratsChamp') : I18N.pick('congrats'); cg.classList.remove('hidden');
+          if (!quietFx) Fireworks.start(box, final ? 10000 : 6000); }
+        else { cg.classList.add('hidden'); Fireworks.stop(box); }
       }
       if (final) {
         const w = sc.A > sc.B ? 'A' : sc.B > sc.A ? 'B' : null;
@@ -242,8 +255,12 @@
     $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
 
     const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    const saveKey = () => `santa-strokes:${room}:${team}:${game.round}`;
+    board.onchange = () => { try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
       const r = game.round; if (!r || submitted[r]) return; submitted[r] = true;
+      // vào lại sau khi đã nộp: không ghi đè bài đã gửi
+      if (board.isEmpty() && await net.get(room, `drawings/${r}/${team}`)) { render(); return; }
       board.enabled = false; overlay(t_('sending'));
       await net.set(room, `drawings/${r}/${team}`, board.exportImage());
       render();
@@ -254,10 +271,10 @@
       const p = game.phase, r = game.round, me = teamName(teams, team);
       if (p === 'lobby') { submitted = {}; myRound = null; }
       if (p === 'drawing') {
-        if (myRound !== r) { myRound = r; board.clear(); }
+        if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); }
         if (!submitted[r]) { board.enabled = true; overlay(null); return; }
       }
-      if (p === 'collect' && !submitted[r]) { submit(); return; }
+      if (p === 'collect' && !submitted[r]) { if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); } submit(); return; }
       board.enabled = false; $('pTimer').textContent = '';
       const res = game.results && game.results[r];
       if (p === 'lobby' || !p) overlay(t_('waitStart', { team: me, room }));
@@ -289,5 +306,6 @@
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
     const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
+    if (params.get('auto') && (t === 'A' || t === 'B')) $('btnJoin').click();
   }
 })();
