@@ -158,7 +158,7 @@
     const box = document.createElement('div'); box.id = 'langSwitch';
     box.innerHTML = LANGS.map(([k, lbl]) => `<button data-lang="${k}">${lbl}</button>`).join('');
     box.onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.lang); };
-    document.body.appendChild(box); apply();
+    (document.getElementById('sideBottom') || document.body).appendChild(box); apply();
   }
   window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i], teamNameAt: i => D[lang].teamNames[i % D[lang].teamNames.length], teamNameCount: () => D[lang].teamNames.length, pick: k => { const a = D[lang][k]; return a[Math.floor(Math.random() * a.length)]; } };
 })();

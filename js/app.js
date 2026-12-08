@@ -1,10 +1,7 @@
 (async function () {
   const $ = id => document.getElementById(id);
   const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
-    // nút ngôn ngữ: ở đáy cột trái màn hình chấm vỗ tay, còn lại ở góc trên bên phải
-    const ls = document.getElementById('langSwitch'); if (!ls) return;
-    if (id === 'hostReveal') document.getElementById('revLangSlot').appendChild(ls);
-    else if (id !== 'player') document.body.appendChild(ls); };
+    document.body.dataset.screen = id; }; // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
@@ -298,7 +295,6 @@
     if (name) await net.set(room, `teams/${team}/name`, name);
     net.presence(room, `teams/${team}/online`);
     show('player'); wakeLock();
-    $('langSlot').appendChild($('langSwitch')); // ngôn ngữ nằm ở thanh bên trái, nhường chỗ cho bảng vẽ
     const board = new Board($('board'));
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart;
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
