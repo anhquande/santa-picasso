@@ -1,7 +1,17 @@
 (async function () {
   const $ = id => document.getElementById(id);
   const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
-    document.body.dataset.screen = id; }; // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
+    document.body.dataset.screen = id; setTitle(); }; // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
+  // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
+  function setTitle() {
+    const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
+    const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: g('roomCode'), r: rn, team: g('pTeam') };
+    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
+    const t = key ? I18N.t(key, p) : I18N.t('title');
+    const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
+    if (document.title !== full) document.title = full;
+  }
+  setInterval(setTitle, 1000); window.addEventListener('langchange', setTitle);
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
