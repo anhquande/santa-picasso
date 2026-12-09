@@ -598,5 +598,16 @@
       window.addEventListener('langchange', showWelcome);
     }
     if (params.get('auto') && (t === 'A' || t === 'B')) $('btnJoin').click();
+    else if (t === 'A' || t === 'B') { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
+      let left = 10; const box = $('autoJoin'); box.classList.remove('hidden');
+      const tick = () => { box.innerHTML = t_('autoJoin', { s: `<b>${left}</b>` }); };
+      tick(); window.addEventListener('langchange', tick);
+      const iv = setInterval(() => {
+        if (document.body.dataset.screen && document.body.dataset.screen !== 'home') { clearInterval(iv); return; }
+        left--; tick();
+        if (left <= 0) { clearInterval(iv); box.classList.add('hidden'); $('btnJoin').click(); }
+      }, 1000);
+      $('btnJoin').addEventListener('click', () => { clearInterval(iv); box.classList.add('hidden'); });
+    }
   }
 })();

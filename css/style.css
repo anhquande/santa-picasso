@@ -409,3 +409,5 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .lobbyFooter .micBar { flex:0 0 22%; max-width:220px; }
 .lobbyFooter .micMsg { flex:1; text-align:left; font-size:14px; }
 .lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
+.autoJoin { font-size:18px; font-weight:700; color:var(--purple); text-align:center; }
+.autoJoin b { display:inline-block; min-width:1.4em; font-size:26px; color:var(--red); }
