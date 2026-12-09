@@ -101,6 +101,10 @@
     net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
 
     function renderTeams() {
+      // Chỉ cho bắt đầu khi cả hai đội đã vào phòng
+      const missing = ['A', 'B'].filter(t => !(teams[t] && teams[t].online));
+      $('btnStart').disabled = missing.length > 0;
+      $('startHint').textContent = missing.length ? t_('waitTeams', { teams: missing.map(t => teamName(teams, t)).join(' & ') }) : '';
       for (const t of ['A', 'B']) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
@@ -155,7 +159,27 @@
     }
     net.on(room, 'game/phase', p => { if (p === 'collect') { collectTimer = null; setTimeout(maybeFinishCollect, 50); } });
 
+    // Thử micro ở phòng chờ: im lặng một chút để đo nền, rồi vỗ tay thử 5 giây
+    let micTesting = false;
+    $('btnMicTest').onclick = async () => {
+      if (micTesting) return; micTesting = true; $('btnMicTest').disabled = true;
+      const msg = $('micMsg'), fill = $('micFill'); msg.className = 'micMsg';
+      try {
+        await meter.init();
+        msg.textContent = t_('quiet'); await meter.calibrate(1200);
+        msg.textContent = t_('micClapNow');
+        const res = await meter.measure(5000, ({ claps, above, remain }) => {
+          fill.style.width = Math.min(100, above / 35 * 100) + '%';
+          msg.textContent = t_('micLive', { n: claps, s: Math.ceil(remain / 1000) });
+        });
+        fill.style.width = '0';
+        if (res.peak >= 6) { msg.textContent = t_('micOk', { n: res.claps }); msg.classList.add('ok'); }
+        else { msg.textContent = t_('micQuiet'); msg.classList.add('bad'); }
+      } catch (e) { msg.textContent = t_('micBad', { err: e.message }); msg.classList.add('bad'); }
+      micTesting = false; $('btnMicTest').disabled = false;
+    };
     $('btnStart').onclick = async () => {
+      if (!(teams.A && teams.A.online && teams.B && teams.B.online)) return;
       wakeLock(); beep(880, 0.05);
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
