@@ -104,7 +104,6 @@
       // Chỉ cho bắt đầu khi cả hai đội đã vào phòng
       const missing = ['A', 'B'].filter(t => !(teams[t] && teams[t].online));
       $('btnStart').disabled = missing.length > 0;
-      $('startHint').textContent = missing.length ? t_('waitTeams', { teams: missing.map(t => teamName(teams, t)).join(' & ') }) : '';
       for (const t of ['A', 'B']) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
