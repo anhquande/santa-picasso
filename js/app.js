@@ -163,7 +163,7 @@
     let micTesting = false;
     $('btnMicTest').onclick = async () => {
       if (micTesting) return; micTesting = true; $('btnMicTest').disabled = true;
-      const msg = $('micMsg'), fill = $('micFill'); msg.className = 'micMsg';
+      const msg = $('micMsg'), fill = $('micFill'); msg.className = 'micMsg'; msg.removeAttribute('data-i18n');
       try {
         await meter.init();
         msg.textContent = t_('quiet'); await meter.calibrate(1200);

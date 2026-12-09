@@ -401,3 +401,11 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 #micFill { height:100%; width:0; background: linear-gradient(90deg, #22c55e, #ffc83d, #ff4d6d); transition: width .08s; }
 .micMsg { font-size:14px; font-weight:700; text-align:center; min-height:1.3em; }
 .micMsg.ok { color:#bbf7d0; } .micMsg.bad { color:#fff59d; }
+
+/* Thử micro: thanh dưới cùng của phòng chờ */
+#hostLobby { position:relative; padding-bottom: 64px; }
+.lobbyFooter { position:absolute; left:max(12px, 2vw); right:max(12px, 2vw); bottom:10px; display:flex; align-items:center; gap:12px;
+  background:rgba(255,255,255,.18); border-radius:18px; padding:6px 12px; }
+.lobbyFooter .micBar { flex:0 0 22%; max-width:220px; }
+.lobbyFooter .micMsg { flex:1; text-align:left; font-size:14px; }
+.lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
