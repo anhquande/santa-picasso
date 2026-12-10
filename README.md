@@ -47,15 +47,24 @@ Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong r
    ```
    Lần chạy đầu, CLI **tải file Emulator (.jar) và Emulator UI từ internet** rồi lưu vào `~/.cache/firebase/emulators`. Các lần sau chạy được không cần mạng. Không cần `firebase login`.
 
+### Cách nhanh: script `start-local`
+Sau khi cài xong (phần trên), mỗi lần chơi chỉ cần:
+- **Windows**: bấm đúp `start-local.bat`
+- **macOS / Linux**: mở Terminal trong thư mục repo, chạy `./start-local.sh`
+
+Script sẽ kiểm tra Node, Java, firebase-tools, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này, không cần sửa `js/config.js`.
+Dừng bằng **Ctrl+C**: dữ liệu phòng được lưu vào `emulator-data/` và nạp lại ở lần chạy sau.
+Vẫn cần làm bước IP tĩnh và mở cổng tường lửa bên dưới.
+
 ### Ngày chơi (không có internet)
-1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
+1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Nếu không dùng script `start-local`, mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
 2. **Mở cổng tường lửa** trên laptop cho mạng nội bộ: **5000** (trang web) và **9000** (Realtime Database). Cổng 4000 (Emulator UI) chỉ cần nếu muốn xem dữ liệu từ máy khác.
    - Windows (PowerShell chạy Admin):
      `New-NetFirewallRule -DisplayName "Santa Picasso" -Direction Inbound -Protocol TCP -LocalPort 5000,9000 -Action Allow -Profile Private`
      (và đặt mạng WLAN là *Private network*).
    - macOS: *System Settings → Network → Firewall*: khi được hỏi, bấm **Allow** cho `java` và `node`. Lưu ý trên macOS cổng 5000 có thể bị *AirPlay Receiver* chiếm: tắt nó trong *System Settings → General → AirDrop & Handoff*, hoặc đổi `hosting.port` trong `firebase.json`.
    - Linux (ufw): `sudo ufw allow 5000,9000/tcp`
-3. Chạy Emulator trong thư mục repo:
+3. Chạy `start-local` (xem trên), hoặc tự chạy Emulator trong thư mục repo:
    ```
    firebase emulators:start --project santa-picasso
    ```

@@ -17,6 +17,10 @@
   let forced = new URLSearchParams(location.search).get('mode');
   try { if (forced === 'emulator' || forced === 'online') sessionStorage.setItem('santaMode', forced); else forced = sessionStorage.getItem('santaMode'); } catch (e) { forced = null; }
   if (forced !== 'emulator' && forced !== 'online') forced = null;
+  // ?lan=192.168.x.x (script start-local đưa vào): IP LAN của laptop, ưu tiên hơn EMULATOR.lanHost
+  try { const lan = new URLSearchParams(location.search).get('lan');
+    if (lan && /^[a-z0-9.-]+$/i.test(lan)) sessionStorage.setItem('santaLan', lan);
+    EMU.lanHost = sessionStorage.getItem('santaLan') || EMU.lanHost; } catch (e) {}
   const fbMode = forced || (location.hostname && isPrivateHost(location.hostname) ? 'emulator' : 'online');
   // Máy C mở bằng localhost thì máy khác không vào được "localhost": đổi sang IP LAN của laptop
   function shareBase() {
