@@ -9,3 +9,15 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "1076933318114",
   appId: "1:1076933318114:web:2b0e72eb0b8d09ce08d5bb"
 };
+
+/* ===== Chế độ OFFLINE: Firebase Emulator trên laptop, nối qua WLAN không cần internet =====
+   Trang tự chọn chế độ:
+   - Mở từ localhost, IP nội bộ (192.168.x.x, 10.x.x.x, 172.16-31.x.x) hoặc tên *.local => dùng Emulator
+   - Mở từ tên miền thật (GitHub Pages, ...)                                          => dùng Firebase thật
+   Ép chế độ bằng tham số URL: ?mode=emulator hoặc ?mode=online (được giữ trong link QR cho máy A/B). */
+window.EMULATOR = {
+  port: 9000,          // cổng Realtime Database Emulator (xem firebase.json)
+  // IP tĩnh của laptop trong mạng WLAN. Chỉ dùng khi máy C mở trang bằng http://localhost:5000
+  // (để micro chạy được): link/QR cho iPad sẽ dùng IP này thay cho "localhost".
+  lanHost: "192.168.50.10"
+};
