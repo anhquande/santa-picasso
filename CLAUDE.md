@@ -1,0 +1,52 @@
+# CLAUDE.md
+
+Project notes for Claude. Read them before working on this repo.
+
+## Project
+Santa Picasso is a Christmas party drawing game for 2 teams. One player per team draws on an iPad without seeing the picture. Their teammates look at the model on the host screen ("device C", a laptop on a projector) and describe it in words. The room claps for each drawing, and the host measures the applause with the microphone.
+
+- Plain static HTML/CSS/JavaScript. No build step, no framework, no Hugo, no npm dependencies for the app itself.
+- Online it is hosted on GitHub Pages. Firebase Realtime Database links the devices.
+- UI languages: VI / EN / DE (`js/i18n.js`). The language comes from `localStorage` `santa-lang`, else the browser language.
+
+## Files
+- `index.html`: all screens (home, host lobby/draw/reveal/result, player board, help, settings, admin).
+- `css/style.css`: styles.
+- `js/config.js`: `FIREBASE_CONFIG` (public web keys) and `EMULATOR` (`port`, `lanHost`).
+- `js/net.js`: sync layer. `FirebaseNet` (real Firebase or emulator) and `LocalNet` (localStorage, test mode when `FIREBASE_CONFIG` is null). Exposes `Net.create()`, `Net.fbMode`, `Net.shareUrl(query)`.
+- `js/app.js`: game flow for the host (C) and players (A/B), admin page, settings.
+- `js/santa.js` (Santa SVG poses), `js/board.js` (drawing canvas), `js/applause.js` (Web Audio applause meter), `js/fireworks.js`, `js/qrcode.js`.
+- `js/vendor/`: Firebase JS SDK 13.4.0 compat builds. `fonts/`: Baloo 2 woff2 + `fonts.css`. Both vendored so the page works without internet.
+- `database.rules.json`: RTDB rules (`rooms/$room` readable/writable, room code `^[A-Z0-9]{4,6}$`).
+- `firebase.json`, `.firebaserc`: emulator config (Database 9000, Hosting 5000, UI 4000, host `0.0.0.0`, project `santa-picasso`).
+- `start-local.sh` (macOS/Linux), `start-local.bat` + `start-local.ps1` (Windows): one-command offline start.
+- `img/help/`: help screenshots per language.
+
+## Online vs offline (emulator) mode
+Decided in `js/net.js` from the page address:
+- Real domain (GitHub Pages) -> real Firebase.
+- `localhost`, `127.x`, private IPs (`10.x`, `192.168.x`, `172.16-31.x`), `*.local`, or a dotless hostname -> `db.useEmulator(location.hostname, 9000)`.
+- `?mode=online` / `?mode=emulator` forces a mode. It is kept in `sessionStorage` (`santaMode`) and added to shared links.
+- `?lan=<IP>` sets the laptop's LAN IP (`sessionStorage` `santaLan`, overrides `EMULATOR.lanHost`). When the host page runs on `localhost`, QR and viewer links use this IP so iPads can reach the laptop.
+- The host must open `http://localhost:5000` in offline mode: browsers only allow the microphone on HTTPS or localhost.
+- Admin room list uses REST: online `<databaseURL>/rooms.json?shallow=true`, emulator `http://<host>:9000/rooms.json?shallow=true&ns=santa-picasso-default-rtdb`.
+- In emulator mode a small "Offline mode" banner shows at the bottom (`emuMode` i18n key).
+- Online behaviour must stay unchanged when changing this logic.
+
+## start-local scripts
+- Check Node (20+), Java (JDK 21+), firebase-tools (fall back to `npx firebase-tools`).
+- Detect the LAN IP, print URLs, start `firebase emulators:start --project santa-picasso --export-on-exit ./emulator-data` (plus `--import` when the folder exists), and open `http://localhost:5000/?lan=<IP>` once port 5000 answers.
+- Console messages are in English by default. Keep them English.
+- `start-local.bat` must keep CRLF line endings. `start-local.ps1` is UTF-8 with BOM (Windows PowerShell 5.1).
+- `emulator-data/` and emulator `*-debug.log` files are git-ignored.
+
+## Conventions
+- When changing JS/CSS, bump the `?v=` cache-busting stamp on the script/style tags in `index.html`.
+- No external CDN assets: everything must load offline.
+- README is in Vietnamese (setup for online and offline modes).
+
+## About the owner (Quan)
+- Chats in Vietnamese; reply in Vietnamese.
+- Prefers English as the default for console/script text.
+- Local clone: `D:\projects\santa-picasso` on a Windows laptop.
+- Offline setup: the laptop runs the emulator and drives the projector; a Wi-Fi router without internet connects the laptop and the iPads.
