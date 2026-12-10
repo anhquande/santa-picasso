@@ -41,6 +41,7 @@ Decided in `js/net.js` from the page address:
 - `emulator-data/` and emulator `*-debug.log` files are git-ignored.
 
 ## Conventions
+- Layout: on every screen except the player board, the menu (`.appSide`: viewer button, help, settings, admin, language) is a compact top nav (Quan asked to save space on device C). The player board keeps the left sidebar because it holds the colour palette.
 - When changing JS/CSS, bump the `?v=` cache-busting stamp on the script/style tags in `index.html`.
 - No external CDN assets: everything must load offline.
 - README is in Vietnamese (setup for online and offline modes).

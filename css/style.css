@@ -415,3 +415,18 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 /* Icon chế độ kết nối (🌐 online / 🏠 offline) cạnh tên đội và mã phòng */
 .modeIcon { font-size:14px; line-height:1; opacity:.75; margin-left:6px; flex:none; align-self:center; cursor:default; user-select:none; text-shadow:none; }
 h1 .modeIcon { font-size:18px; vertical-align:middle; }
+
+/* Máy C (và mọi màn hình trừ bảng vẽ): thanh menu nằm ngang ở trên thay cho thanh bên trái, để dành chỗ cho nội dung.
+   Bảng vẽ (player) vẫn giữ thanh bên trái vì cần bảng màu. */
+body:not([data-screen="player"]) { flex-direction:column; }
+body:not([data-screen="player"]) .screen { min-height:0; }
+body:not([data-screen="player"]) .appSide { flex-direction:row; min-width:0; margin:6px 10px 0; padding:4px 8px; gap:8px; border-radius:16px; }
+body:not([data-screen="player"]) .sideTop { flex:1; flex-direction:row; align-items:center; justify-content:flex-start; }
+body:not([data-screen="player"]) .sideBottom { flex-direction:row; gap:8px; }
+body:not([data-screen="player"]) .appSide #langSwitch { flex-direction:row; gap:4px; }
+body:not([data-screen="player"]) .appSide #langSwitch button { font-size:13px; padding:2px 8px; min-width:38px; }
+body:not([data-screen="player"]) .sideWatch { flex-direction:row; gap:6px; width:auto; min-width:0; padding:2px 12px; border-width:2px; font-size:14px; }
+body:not([data-screen="player"]) .sideWatch .eye { font-size:18px; }
+body:not([data-screen="player"]) .watchBadge { flex-direction:row; gap:6px; font-size:14px; }
+body:not([data-screen="player"]) .watchBadge .eye { font-size:18px; }
+body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adminBtn { font-size:18px; padding:2px 8px; border-radius:12px; }
