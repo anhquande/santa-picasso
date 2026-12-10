@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612101800">
+<link rel="stylesheet" href="css/style.css?v=202612102310">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -42,7 +42,7 @@
 
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
-  <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span></h1>
+  <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span><span class="modeIcon hidden"></span></h1>
   <div class="lobbyMain">
     <div class="joinBox">
       <div class="joinCol"><div class="nameRow"><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
@@ -195,7 +195,7 @@
 <!-- ===== Máy A/B: bảng vẽ ===== -->
 <section id="player" class="screen hidden">
   <div class="pTop">
-    <div id="pTeam" class="pTeam"></div>
+    <div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span>
     <div id="pTimer" class="pTimer"></div>
     <div class="tools">
       <button data-w="4" data-i18n="thin"></button><button data-w="8" class="on" data-i18n="mid"></button><button data-w="16" data-i18n="thick"></button>
@@ -212,14 +212,14 @@
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612101800"></script>
-<script src="js/qrcode.js?v=202612101800"></script>
-<script src="js/config.js?v=202612101800"></script>
-<script src="js/net.js?v=202612101800"></script>
-<script src="js/santa.js?v=202612101800"></script>
-<script src="js/board.js?v=202612101800"></script>
-<script src="js/applause.js?v=202612101800"></script>
-<script src="js/fireworks.js?v=202612101800"></script>
-<script src="js/app.js?v=202612101800"></script>
+<script src="js/i18n.js?v=202612102310"></script>
+<script src="js/qrcode.js?v=202612102310"></script>
+<script src="js/config.js?v=202612102310"></script>
+<script src="js/net.js?v=202612102310"></script>
+<script src="js/santa.js?v=202612102310"></script>
+<script src="js/board.js?v=202612102310"></script>
+<script src="js/applause.js?v=202612102310"></script>
+<script src="js/fireworks.js?v=202612102310"></script>
+<script src="js/app.js?v=202612102310"></script>
 </body>
 </html>

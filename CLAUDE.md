@@ -30,7 +30,7 @@ Decided in `js/net.js` from the page address:
 - `?lan=<IP>` sets the laptop's LAN IP (`sessionStorage` `santaLan`, overrides `EMULATOR.lanHost`). When the host page runs on `localhost`, QR and viewer links use this IP so iPads can reach the laptop.
 - The host must open `http://localhost:5000` in offline mode: browsers only allow the microphone on HTTPS or localhost.
 - Admin room list uses REST: online `<databaseURL>/rooms.json?shallow=true`, emulator `http://<host>:9000/rooms.json?shallow=true&ns=santa-picasso-default-rtdb`.
-- In emulator mode a small "Offline mode" banner shows at the bottom (`emuMode` i18n key).
+- A small mode icon (`.modeIcon`) sits next to the team name on the player board and next to the room code on the host lobby: 🌐 online, 🏠 offline (emulator). Tooltip keys `modeOnline` / `modeOffline`. No big banner (Quan asked for it to stay small).
 - Online behaviour must stay unchanged when changing this logic.
 
 ## start-local scripts

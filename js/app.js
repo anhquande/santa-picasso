@@ -30,9 +30,13 @@
     net.onConnection(on => { clearTimeout(tm);
       if (on) { everOn = true; $('netBadge').classList.add('hidden'); }
       else tm = setTimeout(() => $('netBadge').classList.remove('hidden'), everOn ? 2000 : 6000); }); }
-  if (net.mode === 'local' || net.emu) {
+  if (net.mode === 'local') {
     const b = $('modeBanner'); b.classList.remove('hidden');
-    b.setAttribute('data-i18n', net.emu ? 'emuMode' : 'localMode'); I18N.apply();
+    b.setAttribute('data-i18n', 'localMode'); I18N.apply();
+  } else { // icon nhỏ cạnh tên đội / mã phòng: 🌐 Firebase thật, 🏠 Emulator trên laptop (offline)
+    document.querySelectorAll('.modeIcon').forEach(el => { el.textContent = net.emu ? '🏠' : '🌐';
+      el.setAttribute('data-i18n-title', net.emu ? 'modeOffline' : 'modeOnline'); el.classList.remove('hidden'); });
+    I18N.apply();
   }
   const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }

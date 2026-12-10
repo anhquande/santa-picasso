@@ -411,3 +411,7 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
 .autoJoin { font-size:18px; font-weight:700; color:var(--purple); text-align:center; }
 .autoJoin b { display:inline-block; min-width:1.4em; font-size:26px; color:var(--red); }
+
+/* Icon chế độ kết nối (🌐 online / 🏠 offline) cạnh tên đội và mã phòng */
+.modeIcon { font-size:14px; line-height:1; opacity:.75; margin-left:6px; flex:none; align-self:center; cursor:default; user-select:none; text-shadow:none; }
+h1 .modeIcon { font-size:18px; vertical-align:middle; }

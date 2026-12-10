@@ -29,7 +29,7 @@ Trang tự chọn chế độ theo địa chỉ đang mở:
 | `localhost`, IP nội bộ (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) hoặc `*.local` | **Offline**: Firebase Emulator chạy trên laptop |
 
 Ép chế độ bằng tham số URL: `?mode=online` hoặc `?mode=emulator` (nhớ trong tab đó và được gắn vào link QR cho iPad).
-Ở chế độ offline, đáy màn hình có dải nhỏ *🖧 Chế độ offline*.
+Cạnh tên đội (bảng vẽ) và mã phòng (máy C) có icon nhỏ cho biết chế độ: 🌐 online, 🏠 offline.
 Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong repo, nên trang tải được khi không có internet.
 
 ### Sơ đồ offline
