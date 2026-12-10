@@ -1,4 +1,4 @@
 @echo off
-rem Chay Santa Picasso o che do OFFLINE (Firebase Emulator). Bam dup file nay.
+rem Start Santa Picasso in OFFLINE mode (Firebase Emulator). Double-click this file.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-local.ps1"
 pause

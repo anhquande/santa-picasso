@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Chạy Santa Picasso ở chế độ OFFLINE (Firebase Emulator) trên macOS / Linux.
-# Dùng: ./start-local.sh        (dừng: Ctrl+C, dữ liệu phòng được lưu vào emulator-data/)
+# Start Santa Picasso in OFFLINE mode (Firebase Emulator) on macOS / Linux.
+# Usage: ./start-local.sh        (stop: Ctrl+C, room data is saved to emulator-data/)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -10,13 +10,13 @@ PROJECT=santa-picasso
 say() { printf '%s\n' "$*"; }
 fail() { say "❌ $*"; exit 1; }
 
-# --- Kiểm tra công cụ ---
-command -v node >/dev/null 2>&1 || fail "Chưa có Node.js (cần bản 20 trở lên): https://nodejs.org"
-command -v java >/dev/null 2>&1 || fail "Chưa có Java (cần JDK 21 trở lên): https://adoptium.net"
+# --- Check required tools ---
+command -v node >/dev/null 2>&1 || fail "Node.js not found (version 20 or newer required): https://nodejs.org"
+command -v java >/dev/null 2>&1 || fail "Java not found (JDK 21 or newer required): https://adoptium.net"
 if command -v firebase >/dev/null 2>&1; then FB=(firebase)
-else say "⚠️  Chưa cài firebase-tools toàn cục, dùng npx (lần đầu cần internet)."; FB=(npx --yes firebase-tools); fi
+else say "⚠️  firebase-tools is not installed globally, using npx (needs internet the first time)."; FB=(npx --yes firebase-tools); fi
 
-# --- Tìm IP LAN của laptop ---
+# --- Find the laptop's LAN IP ---
 LAN_IP=""
 if command -v ipconfig >/dev/null 2>&1 && [ "$(uname)" = "Darwin" ]; then
   for i in en0 en1 en2 en3 en4; do LAN_IP=$(ipconfig getifaddr "$i" 2>/dev/null || true); [ -n "$LAN_IP" ] && break; done
@@ -32,15 +32,15 @@ HOST_URL="http://localhost:$PORT_WEB/"
 [ -n "$LAN_IP" ] && HOST_URL="http://localhost:$PORT_WEB/?lan=$LAN_IP"
 
 say ""
-say "🎅 Santa Picasso: chế độ OFFLINE"
-say "   Máy C (laptop này):  $HOST_URL"
-if [ -n "$LAN_IP" ]; then say "   iPad (cùng WLAN):    http://$LAN_IP:$PORT_WEB/   (hoặc quét QR trên máy C)"
-else say "   ⚠️  Không tìm được IP LAN. Kiểm tra kết nối WLAN; QR sẽ dùng EMULATOR.lanHost trong js/config.js."; fi
-say "   Xem dữ liệu:         http://localhost:4000/"
-say "   Nhớ mở cổng $PORT_WEB và 9000 trên tường lửa. Dừng: Ctrl+C"
+say "🎅 Santa Picasso: OFFLINE mode"
+say "   Host screen (this laptop): $HOST_URL"
+if [ -n "$LAN_IP" ]; then say "   iPads (same Wi-Fi):        http://$LAN_IP:$PORT_WEB/   (or scan the QR code on the host screen)"
+else say "   ⚠️  Could not find the LAN IP. Check the Wi-Fi connection; QR codes will use EMULATOR.lanHost from js/config.js."; fi
+say "   Emulator data:             http://localhost:4000/"
+say "   Make sure ports $PORT_WEB and 9000 are open in the firewall (see README). Stop: Ctrl+C"
 say ""
 
-# --- Mở trình duyệt khi web sẵn sàng ---
+# --- Open the browser once the web server is up ---
 (
   for _ in $(seq 1 120); do
     if (exec 3<>"/dev/tcp/127.0.0.1/$PORT_WEB") 2>/dev/null; then

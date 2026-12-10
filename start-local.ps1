@@ -1,20 +1,20 @@
-﻿# Chạy Santa Picasso ở chế độ OFFLINE (Firebase Emulator) trên Windows.
-# Dùng: bấm đúp start-local.bat   (dừng: Ctrl+C, dữ liệu phòng được lưu vào emulator-data\)
+﻿# Start Santa Picasso in OFFLINE mode (Firebase Emulator) on Windows.
+# Usage: double-click start-local.bat   (stop: Ctrl+C, room data is saved to emulator-data\)
 $ErrorActionPreference = 'Stop'
 Set-Location -Path $PSScriptRoot
 $PortWeb = 5000
 $Project = 'santa-picasso'
 
-function Fail($msg) { Write-Host "X $msg" -ForegroundColor Red; Read-Host 'Bam Enter de dong'; exit 1 }
+function Fail($msg) { Write-Host "X $msg" -ForegroundColor Red; Read-Host 'Press Enter to close'; exit 1 }
 
-# --- Kiểm tra công cụ ---
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Fail 'Chua co Node.js (can ban 20 tro len): https://nodejs.org' }
-if (-not (Get-Command java -ErrorAction SilentlyContinue)) { Fail 'Chua co Java (can JDK 21 tro len): https://adoptium.net' }
+# --- Check required tools ---
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Fail 'Node.js not found (version 20 or newer required): https://nodejs.org' }
+if (-not (Get-Command java -ErrorAction SilentlyContinue)) { Fail 'Java not found (JDK 21 or newer required): https://adoptium.net' }
 $fb = Get-Command firebase -ErrorAction SilentlyContinue
 if ($fb) { $fbCmd = 'firebase'; $fbPre = @() }
-else { Write-Host '! Chua cai firebase-tools toan cuc, dung npx (lan dau can internet).' -ForegroundColor Yellow; $fbCmd = 'npx'; $fbPre = @('--yes', 'firebase-tools') }
+else { Write-Host '! firebase-tools is not installed globally, using npx (needs internet the first time).' -ForegroundColor Yellow; $fbCmd = 'npx'; $fbPre = @('--yes', 'firebase-tools') }
 
-# --- Tìm IP LAN: ưu tiên card mạng có gateway, chỉ lấy IP nội bộ ---
+# --- Find the LAN IP: prefer the adapter with a gateway, private addresses only ---
 $isPrivate = { param($ip) $ip -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)' }
 $lanIp = $null
 try {
@@ -30,15 +30,15 @@ $hostUrl = "http://localhost:$PortWeb/"
 if ($lanIp) { $hostUrl = "http://localhost:$PortWeb/?lan=$lanIp" }
 
 Write-Host ''
-Write-Host 'Santa Picasso: che do OFFLINE' -ForegroundColor Green
-Write-Host "  May C (laptop nay):  $hostUrl"
-if ($lanIp) { Write-Host "  iPad (cung WLAN):    http://${lanIp}:$PortWeb/   (hoac quet QR tren may C)" }
-else { Write-Host '  ! Khong tim duoc IP LAN. QR se dung EMULATOR.lanHost trong js\config.js.' -ForegroundColor Yellow }
-Write-Host '  Xem du lieu:         http://localhost:4000/'
-Write-Host "  Nho mo cong $PortWeb va 9000 tren tuong lua (xem README). Dung: Ctrl+C"
+Write-Host 'Santa Picasso: OFFLINE mode' -ForegroundColor Green
+Write-Host "  Host screen (this laptop): $hostUrl"
+if ($lanIp) { Write-Host "  iPads (same Wi-Fi):        http://${lanIp}:$PortWeb/   (or scan the QR code on the host screen)" }
+else { Write-Host '  ! Could not find the LAN IP. QR codes will use EMULATOR.lanHost from js\config.js.' -ForegroundColor Yellow }
+Write-Host '  Emulator data:             http://localhost:4000/'
+Write-Host "  Make sure ports $PortWeb and 9000 are open in the firewall (see README). Stop: Ctrl+C"
 Write-Host ''
 
-# --- Mở trình duyệt khi web sẵn sàng (chạy nền) ---
+# --- Open the browser once the web server is up (in the background) ---
 $opener = @"
 for (`$i = 0; `$i -lt 120; `$i++) {
   try { `$c = New-Object Net.Sockets.TcpClient('127.0.0.1', $PortWeb); `$c.Close(); Start-Process '$hostUrl'; break } catch { Start-Sleep -Seconds 1 }
