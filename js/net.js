@@ -1,9 +1,29 @@
 /* Lớp đồng bộ dữ liệu phòng chơi.
    - Có FIREBASE_CONFIG  => Firebase Realtime Database (chơi qua mạng, nhiều thiết bị).
+       + trang mở từ tên miền thật        => Firebase thật (online)
+       + trang mở từ localhost / IP nội bộ => Firebase Emulator trên laptop (offline, WLAN)
+       + ép chế độ bằng ?mode=online hoặc ?mode=emulator
    - Không có            => localStorage (thử nghiệm nhiều tab trên cùng trình duyệt). */
 (function () {
-  const FB_VERSION = '13.4.0';
+  const FB_VERSION = '13.4.0'; // bản SDK đã chép vào js/vendor/ (chạy được khi không có internet)
   const splitPath = p => (p || '').split('/').filter(Boolean);
+
+  /* ---------- Chọn chế độ online / emulator ---------- */
+  const EMU = Object.assign({ port: 9000, lanHost: '' }, window.EMULATOR || {});
+  const isLoopback = h => h === 'localhost' || h === '[::1]' || /^127\./.test(h);
+  const isPrivateHost = h => isLoopback(h) || /^10\./.test(h) || /^192\.168\./.test(h) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /\.local$/.test(h) || /^[a-z0-9-]+$/i.test(h); // tên máy không có dấu chấm
+  // Chế độ ép bằng ?mode=... được nhớ trong tab (các link ?host=, ?room= sau đó không mất)
+  let forced = new URLSearchParams(location.search).get('mode');
+  try { if (forced === 'emulator' || forced === 'online') sessionStorage.setItem('santaMode', forced); else forced = sessionStorage.getItem('santaMode'); } catch (e) { forced = null; }
+  if (forced !== 'emulator' && forced !== 'online') forced = null;
+  const fbMode = forced || (location.hostname && isPrivateHost(location.hostname) ? 'emulator' : 'online');
+  // Máy C mở bằng localhost thì máy khác không vào được "localhost": đổi sang IP LAN của laptop
+  function shareBase() {
+    const u = new URL(location.href); u.search = ''; u.hash = '';
+    if (fbMode === 'emulator' && isLoopback(u.hostname) && EMU.lanHost) u.hostname = EMU.lanHost;
+    return u.href;
+  }
 
   function loadScript(src) {
     return new Promise((ok, fail) => {
@@ -14,14 +34,22 @@
 
   /* ---------- Firebase ---------- */
   class FirebaseNet {
-    constructor(db) { this.db = db; this.offset = 0; this.mode = 'firebase';
+    constructor(db, emu) { this.db = db; this.offset = 0; this.mode = 'firebase'; this.emu = emu;
       db.ref('.info/serverTimeOffset').on('value', s => { this.offset = s.val() || 0; }); }
     static async create(cfg) {
-      const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
-      await loadScript(base + 'firebase-app-compat.js');
-      await loadScript(base + 'firebase-database-compat.js');
+      // SDK chép sẵn trong repo; nếu thiếu (vd. bản cũ) và đang online thì lấy từ CDN
+      const local = 'js/vendor/', cdn = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
+      for (const f of ['firebase-app-compat.js', 'firebase-database-compat.js']) {
+        try { await loadScript(local + f); } catch (e) { if (fbMode === 'emulator') throw e; await loadScript(cdn + f); }
+      }
       if (!firebase.apps.length) firebase.initializeApp(cfg);
-      return new FirebaseNet(firebase.database());
+      const db = firebase.database(); let emu = null;
+      if (fbMode === 'emulator') {
+        // máy nào mở trang từ laptop thì nối Emulator trên chính laptop đó (cùng host, cổng 9000)
+        emu = { host: location.hostname.replace(/^\[|\]$/g, ''), port: Number(EMU.port) || 9000 };
+        db.useEmulator(emu.host, emu.port);
+      }
+      return new FirebaseNet(db, emu);
     }
     ref(room, path) { return this.db.ref(['rooms', room, ...splitPath(path)].join('/')); }
     now() { return Date.now() + this.offset; }
@@ -31,7 +59,10 @@
     on(room, path, cb) { const r = this.ref(room, path); const h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
     // Danh sách phòng: dùng REST "shallow" để chỉ lấy mã phòng (không tải bản vẽ), rồi đọc vài mục nhỏ của từng phòng
     async listRooms() {
-      const url = String(this.db.app.options.databaseURL).replace(/\/$/, '') + '/rooms.json?shallow=true';
+      const dbUrl = String(this.db.app.options.databaseURL).replace(/\/$/, '');
+      const url = this.emu // Emulator: REST qua http://host:9000, chọn database bằng ?ns=
+        ? `http://${location.hostname}:${this.emu.port}/rooms.json?shallow=true&ns=${new URL(dbUrl).hostname.split('.')[0]}`
+        : dbUrl + '/rooms.json?shallow=true';
       const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
       const codes = Object.keys((await res.json()) || {});
       return Promise.all(codes.map(async code => {
@@ -79,6 +110,9 @@
   }
 
   window.Net = {
-    async create() { return window.FIREBASE_CONFIG ? FirebaseNet.create(window.FIREBASE_CONFIG) : new LocalNet(); }
+    async create() { return window.FIREBASE_CONFIG ? FirebaseNet.create(window.FIREBASE_CONFIG) : new LocalNet(); },
+    fbMode, // 'online' | 'emulator'
+    // Link gửi cho máy khác (QR đội, khán giả): đúng địa chỉ LAN và giữ chế độ đã ép
+    shareUrl(query) { return shareBase() + '?' + query + (forced ? '&mode=' + forced : ''); }
   };
 })();

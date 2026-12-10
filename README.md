@@ -20,6 +20,53 @@ tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội
 
 > Các khoá Firebase web không phải bí mật, đưa lên GitHub được. Rules ở trên cho phép ai biết mã phòng thì ghi vào phòng đó, đủ dùng cho tiệc. Thỉnh thoảng có thể xoá nhánh `rooms` trong console để dọn dữ liệu cũ.
 
+## Hai chế độ: Firebase thật (online) hoặc Firebase Emulator (offline)
+Trang tự chọn chế độ theo địa chỉ đang mở:
+
+| Mở trang từ | Chế độ |
+|---|---|
+| Tên miền thật (GitHub Pages, ...) | **Online**: Firebase Realtime Database thật, như trước |
+| `localhost`, IP nội bộ (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) hoặc `*.local` | **Offline**: Firebase Emulator chạy trên laptop |
+
+Ép chế độ bằng tham số URL: `?mode=online` hoặc `?mode=emulator` (nhớ trong tab đó và được gắn vào link QR cho iPad).
+Ở chế độ offline, đáy màn hình có dải nhỏ *🖧 Chế độ offline*.
+Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong repo, nên trang tải được khi không có internet.
+
+### Sơ đồ offline
+- **Laptop** chạy Firebase Emulator (Realtime Database + Hosting), nối máy chiếu, làm **máy C**.
+- **Router WLAN** (không cần internet) nối laptop và các iPad.
+- **iPad** quét QR trên máy C, mở `http://<IP-laptop>:5000/?room=...`.
+
+### Cài đặt trên laptop (làm một lần, LÚC CÒN INTERNET)
+1. **Node.js 20 trở lên** (khuyên dùng bản LTS): https://nodejs.org
+2. **Java JDK 21 trở lên** (Emulator viết bằng Java; firebase-tools sắp yêu cầu JDK 25, nên cài luôn 25 nếu được), vd. Temurin: https://adoptium.net. Kiểm tra: `java -version`.
+3. **Firebase CLI**: `npm install -g firebase-tools` (kiểm tra: `firebase --version`).
+4. Tải repo về laptop, mở terminal trong thư mục repo và chạy thử một lần:
+   ```
+   firebase emulators:start --project santa-picasso
+   ```
+   Lần chạy đầu, CLI **tải file Emulator (.jar) và Emulator UI từ internet** rồi lưu vào `~/.cache/firebase/emulators`. Các lần sau chạy được không cần mạng. Không cần `firebase login`.
+
+### Ngày chơi (không có internet)
+1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
+2. **Mở cổng tường lửa** trên laptop cho mạng nội bộ: **5000** (trang web) và **9000** (Realtime Database). Cổng 4000 (Emulator UI) chỉ cần nếu muốn xem dữ liệu từ máy khác.
+   - Windows (PowerShell chạy Admin):
+     `New-NetFirewallRule -DisplayName "Santa Picasso" -Direction Inbound -Protocol TCP -LocalPort 5000,9000 -Action Allow -Profile Private`
+     (và đặt mạng WLAN là *Private network*).
+   - macOS: *System Settings → Network → Firewall*: khi được hỏi, bấm **Allow** cho `java` và `node`. Lưu ý trên macOS cổng 5000 có thể bị *AirPlay Receiver* chiếm: tắt nó trong *System Settings → General → AirDrop & Handoff*, hoặc đổi `hosting.port` trong `firebase.json`.
+   - Linux (ufw): `sudo ufw allow 5000,9000/tcp`
+3. Chạy Emulator trong thư mục repo:
+   ```
+   firebase emulators:start --project santa-picasso
+   ```
+   Muốn giữ dữ liệu phòng sau khi tắt: thêm `--import ./emulator-data --export-on-exit`.
+4. **Máy C (laptop)**: mở **`http://localhost:5000`** trong Chrome/Edge. Phải dùng `localhost` thì trình duyệt mới cho dùng micro (micro chỉ chạy trên HTTPS hoặc localhost). Mã QR cho iPad tự dùng IP ở `EMULATOR.lanHost`.
+5. **iPad**: kết nối WLAN của router, quét QR (hoặc mở `http://192.168.50.10:5000` rồi nhập mã phòng).
+6. Xem/xoá dữ liệu: Emulator UI ở `http://localhost:4000`, hoặc trang quản trị 🔐 của game.
+
+> Kiểm tra nhanh từ iPad: mở `http://192.168.50.10:9000/.json?ns=santa-picasso-default-rtdb` phải thấy chữ `null` hoặc dữ liệu JSON. Nếu không tải được là do tường lửa hoặc sai IP.
+> Chạy `npx serve .` trên localhost giờ sẽ vào chế độ emulator; muốn dùng Firebase thật khi thử tại máy thì thêm `?mode=online`.
+
 ## Link khán giả
 Trên máy C có nút **👀 Khán giả** ở đầu thanh bên trái. Nút này hiện mã QR và link `?watch=MÃPHÒNG`. Máy mở link đó thấy mọi thứ giống máy C (hình mẫu, đồng hồ, bản vẽ, số tiếng vỗ tay trực tiếp, kết quả), nhưng không có nút điều khiển và không dùng micro.
 
@@ -47,5 +94,7 @@ Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG
 - `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
 - `js/applause.js`: đo âm lượng bằng Web Audio
-- `js/net.js`: đồng bộ phòng (Firebase hoặc localStorage)
+- `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
+- `js/vendor/`: Firebase SDK 13.4.0 (compat); `fonts/`: font Baloo 2; chép sẵn để chạy offline
+- `firebase.json`, `.firebaserc`: cấu hình Firebase Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
 - `js/app.js`: luồng trò chơi cho máy C và máy A/B

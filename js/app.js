@@ -30,9 +30,9 @@
     net.onConnection(on => { clearTimeout(tm);
       if (on) { everOn = true; $('netBadge').classList.add('hidden'); }
       else tm = setTimeout(() => $('netBadge').classList.remove('hidden'), everOn ? 2000 : 6000); }); }
-  if (net.mode === 'local') {
+  if (net.mode === 'local' || net.emu) {
     const b = $('modeBanner'); b.classList.remove('hidden');
-    b.setAttribute('data-i18n', 'localMode'); I18N.apply();
+    b.setAttribute('data-i18n', net.emu ? 'emuMode' : 'localMode'); I18N.apply();
   }
   const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -54,8 +54,7 @@
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
     }
     $('roomCode').textContent = room;
-    const base = location.href.split('?')[0];
-    const joinUrl = t => `${base}?room=${room}&team=${t}`;
+    const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ['A', 'B']) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
@@ -66,7 +65,7 @@
     });
     // Link khán giả: xem giống máy C nhưng không có nút điều khiển
     document.querySelectorAll('.watchBtn').forEach(b => b.onclick = () => {
-      const url = `${base}?watch=${room}`;
+      const url = Net.shareUrl(`watch=${room}`);
       $('qrModalTitle').textContent = t_('watchTitle'); $('qrModalHint').textContent = t_('watchHint');
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
