@@ -430,3 +430,11 @@ body:not([data-screen="player"]) .sideWatch .eye { font-size:18px; }
 body:not([data-screen="player"]) .watchBadge { flex-direction:row; gap:6px; font-size:14px; }
 body:not([data-screen="player"]) .watchBadge .eye { font-size:18px; }
 body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adminBtn { font-size:18px; padding:2px 8px; border-radius:12px; }
+
+/* Thẻ đội ở phòng chờ: avatar trái, tên giữ đúng 2 dòng, 🎲 phải-trên => QR các thẻ cùng kích thước và vị trí */
+.joinCol .nameRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; }
+.joinCol .teamAv { font-size:26px; line-height:1; justify-self:start; min-width:1em; }
+.joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(15px, 2.4vh, 20px) !important; padding:0 4px !important; min-width:0; }
+.joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
+.joinCol .dice { align-self:start; justify-self:end; padding:2px 6px; font-size:18px; }
+.joinCol .nmPen { flex:none; font-size:13px; margin-left:3px; align-self:flex-end; margin-bottom:.3em; }

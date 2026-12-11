@@ -14,6 +14,8 @@
   setInterval(setTitle, 1000); window.addEventListener('langchange', setTitle);
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
+  // Tách emoji đầu tên đội (avatar) khỏi phần chữ: "☃️ Jolly Snowmen" -> ['☃️', 'Jolly Snowmen']
+  const splitAvatar = s => { const m = String(s).match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u); return m ? [m[1], m[2]] : ['', String(s)]; };
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
@@ -75,6 +77,8 @@
       $('qrModal').classList.remove('hidden');
     });
     $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
+    // Thẻ đội ở phòng chờ: avatar bên trái, tên (2 dòng cố định) ở giữa, 🎲 bên phải
+    const showName = t => { const [av, nm] = splitAvatar(teamName(teams, t)); $('av' + t).textContent = av; $('nm' + t).innerHTML = `<span class="nmTxt">${esc(nm)}</span>${watch ? '' : '<span class="nmPen">✏️</span>'}`; };
     // Đổi tên đội: bấm vào tên để gõ, 🎲 để lấy tên vui ngẫu nhiên
     document.querySelectorAll('.teamNameEdit').forEach(el => {
       const edit = () => {
@@ -83,12 +87,12 @@
         inp.maxLength = 24; inp.value = teamName(teams, t); el.textContent = ''; el.appendChild(inp); inp.focus(); inp.select();
         let done = false;
         const commit = async ok => { if (done) return; done = true; const v = inp.value.trim();
-          el.textContent = teamName(teams, t) + ' ✏️';
+          showName(t);
           if (ok && v && v !== teamName(teams, t)) await net.set(room, `teams/${t}/name`, v); };
         inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); };
         inp.onblur = () => commit(true);
       };
-      el.onclick = e => { if (e.target === el) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
+      el.onclick = e => { if (!e.target.closest('input')) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
     });
     document.querySelectorAll('.dice').forEach(b => b.onclick = async () => {
       const t = b.dataset.team, o = t === 'A' ? 'B' : 'A', n = I18N.teamNameCount(), other = teams[o] && teams[o].nameIdx;
@@ -111,7 +115,7 @@
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
         $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
-        if (!$('nm' + t).querySelector('input')) $('nm' + t).textContent = teamName(teams, t) + (watch ? '' : ' ✏️');
+        if (!$('nm' + t).querySelector('input')) showName(t);
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
         const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : t_('disconnected')}`
