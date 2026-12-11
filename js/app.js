@@ -14,6 +14,17 @@
   setInterval(setTitle, 1000); window.addEventListener('langchange', setTitle);
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
+  // Tách emoji đầu tên đội (avatar) khỏi phần chữ: "☃️ Jolly Snowmen" -> ['☃️', 'Jolly Snowmen']
+  const splitAvatar = s => { const m = String(s).match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u); return m ? [m[1], m[2]] : ['', String(s)]; };
+  // 2–4 đội: A, B, C, D. Số đội nằm ở game.teamCount (mặc định 2)
+  const ALL_TEAMS = ['A', 'B', 'C', 'D'];
+  const nTeams = g => Math.min(4, Math.max(2, (g && g.teamCount) || 2));
+  const teamsOf = g => ALL_TEAMS.slice(0, nTeams(g));
+  const zeroScores = n => Object.fromEntries(ALL_TEAMS.slice(0, n).map(t => [t, 0]));
+  // Thứ tự chấm lượt r: xoay vòng để mỗi lượt một đội khác lên trước
+  const revealSeq = (g, r) => { const T = teamsOf(g), k = (r - 1) % T.length; return T.slice(k).concat(T.slice(0, k)); };
+  // Đội có số cao nhất; nếu tất cả bằng nhau thì là hoà (không ai được điểm)
+  const topTeams = (T, val) => { const mx = Math.max(...T.map(val)); const w = T.filter(t => val(t) === mx); return w.length === T.length ? [] : w; };
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
@@ -30,9 +41,13 @@
     net.onConnection(on => { clearTimeout(tm);
       if (on) { everOn = true; $('netBadge').classList.add('hidden'); }
       else tm = setTimeout(() => $('netBadge').classList.remove('hidden'), everOn ? 2000 : 6000); }); }
-  if (net.mode === 'local' || net.emu) {
+  if (net.mode === 'local') {
     const b = $('modeBanner'); b.classList.remove('hidden');
-    b.setAttribute('data-i18n', net.emu ? 'emuMode' : 'localMode'); I18N.apply();
+    b.setAttribute('data-i18n', 'localMode'); I18N.apply();
+  } else { // icon nhỏ cạnh tên đội / mã phòng: 🌐 Firebase thật, 🏠 Emulator trên laptop (offline)
+    document.querySelectorAll('.modeIcon').forEach(el => { el.textContent = net.emu ? '🏠' : '🌐';
+      el.setAttribute('data-i18n-title', net.emu ? 'modeOffline' : 'modeOnline'); el.classList.remove('hidden'); });
+    I18N.apply();
   }
   const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -43,8 +58,9 @@
     let game = {}, teams = {}, drawings = {}, beepCtx = null;
     const meter = new Applause();
     if (!resume) {
-      const n = I18N.teamNameCount(), a = Math.floor(Math.random() * n); let b2 = Math.floor(Math.random() * (n - 1)); if (b2 >= a) b2++;
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', scores: { A: 0, B: 0 } }, teams: { A: { nameIdx: a }, B: { nameIdx: b2 } } });
+      const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+      const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2) }, teams: tm });
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
@@ -55,10 +71,13 @@
     }
     $('roomCode').textContent = room;
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
-    for (const t of ['A', 'B']) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
+    for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
-      const t = b.dataset.team, url = joinUrl(t) + '&auto=1';
+      // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
+      const t = b.dataset.team, tok = Math.random().toString(36).slice(2, 10);
+      if (!watch) net.set(room, `teams/${t}/swap`, tok);
+      const url = joinUrl(t) + '&auto=1&swap=' + tok;
       $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) }); $('qrModalHint').textContent = t_('rejoinHint');
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
@@ -71,6 +90,8 @@
       $('qrModal').classList.remove('hidden');
     });
     $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
+    // Thẻ đội ở phòng chờ: avatar bên trái, tên (2 dòng cố định) ở giữa, 🎲 bên phải
+    const showName = t => { const [av, nm] = splitAvatar(teamName(teams, t)); $('av' + t).textContent = av; $('nm' + t).innerHTML = `<span class="nmTxt">${esc(nm)}</span>`; };
     // Đổi tên đội: bấm vào tên để gõ, 🎲 để lấy tên vui ngẫu nhiên
     document.querySelectorAll('.teamNameEdit').forEach(el => {
       const edit = () => {
@@ -79,18 +100,21 @@
         inp.maxLength = 24; inp.value = teamName(teams, t); el.textContent = ''; el.appendChild(inp); inp.focus(); inp.select();
         let done = false;
         const commit = async ok => { if (done) return; done = true; const v = inp.value.trim();
-          el.textContent = teamName(teams, t) + ' ✏️';
+          showName(t);
           if (ok && v && v !== teamName(teams, t)) await net.set(room, `teams/${t}/name`, v); };
         inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); };
         inp.onblur = () => commit(true);
       };
-      el.onclick = e => { if (e.target === el) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
+      el.onclick = e => { if (!e.target.closest('input')) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
     });
     document.querySelectorAll('.dice').forEach(b => b.onclick = async () => {
-      const t = b.dataset.team, o = t === 'A' ? 'B' : 'A', n = I18N.teamNameCount(), other = teams[o] && teams[o].nameIdx;
-      let i; do { i = Math.floor(Math.random() * n); } while (i === other || i === (teams[t] && teams[t].nameIdx));
+      const t = b.dataset.team, n = I18N.teamNameCount(), used = ALL_TEAMS.map(x => teams[x] && teams[x].nameIdx);
+      let i; do { i = Math.floor(Math.random() * n); } while (used.includes(i));
       await net.update(room, `teams/${t}`, { nameIdx: i, name: null });
     });
+    // Chọn số đội (2–4) ở phòng chờ
+    $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
+      const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
     const beep = (f = 880, d = 0.15) => { if (watch) return; try { beepCtx = beepCtx || new AudioContext(); const o = beepCtx.createOscillator(), g = beepCtx.createGain();
       o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + d); } catch (e) {} };
@@ -100,14 +124,20 @@
     net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
 
     function renderTeams() {
-      // Chỉ cho bắt đầu khi cả hai đội đã vào phòng
-      const missing = ['A', 'B'].filter(t => !(teams[t] && teams[t].online));
+      // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
+      const T = teamsOf(game), n = T.length;
+      const missing = T.filter(t => !(teams[t] && teams[t].online));
       $('btnStart').disabled = missing.length > 0;
-      for (const t of ['A', 'B']) {
+      document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+      $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
+      document.querySelectorAll('.joinCol[data-team], .stRow[data-team]').forEach(el => el.classList.toggle('hidden', !T.includes(el.dataset.team)));
+      for (const t of T) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
+        // Đội đã có máy vẽ: làm mờ QR + ẩn link ở phòng chờ để người khác không quét được nữa
+        $('qr' + t).closest('.joinCol').classList.toggle('joined', !!on);
         $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
-        if (!$('nm' + t).querySelector('input')) $('nm' + t).textContent = teamName(teams, t) + (watch ? '' : ' ✏️');
+        if (!$('nm' + t).querySelector('input')) showName(t);
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
         const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : t_('disconnected')}`
@@ -119,7 +149,7 @@
     let lastRendered = '';
     function render() {
       document.querySelectorAll('.rNum').forEach(e => e.textContent = `${game.round || ''}/${game.totalRounds || ''}`);
-      const key = [game.phase, game.round, game.revealTeam, game.restartId || ''].join('|');
+      const key = [game.phase, game.round, game.revealTeam, game.restartId || '', nTeams(game)].join('|');
       if (key === lastRendered && game.phase !== 'reveal') return;
       const changed = key !== lastRendered; lastRendered = key;
       if (game.phase === 'lobby') show('hostLobby');
@@ -151,14 +181,16 @@
     function maybeFinishCollect() {
       if (game.phase !== 'collect') return;
       const d = drawings[game.round] || {};
-      const go = () => { if (game.phase === 'collect') save({ phase: 'reveal', revealTeam: game.round % 2 ? 'A' : 'B' }); };
-      if (d.A && d.B) { clearTimeout(collectTimer); setTimeout(go, 800); }
+      const go = () => { if (game.phase === 'collect') save({ phase: 'reveal', revealTeam: revealSeq(game, game.round)[0] }); };
+      if (teamsOf(game).every(t => d[t])) { clearTimeout(collectTimer); setTimeout(go, 800); }
       else if (!collectTimer) collectTimer = setTimeout(() => { collectTimer = null; go(); }, 8000);
     }
     net.on(room, 'game/phase', p => { if (p === 'collect') { collectTimer = null; setTimeout(maybeFinishCollect, 50); } });
 
     // Thử micro ở phòng chờ: im lặng một chút để đo nền, rồi vỗ tay thử 5 giây
     let micTesting = false;
+    $('btnMic').onclick = () => $('micModal').classList.remove('hidden');
+    $('micClose').onclick = () => { if (!micTesting) $('micModal').classList.add('hidden'); };
     $('btnMicTest').onclick = async () => {
       if (micTesting) return; micTesting = true; $('btnMicTest').disabled = true;
       const msg = $('micMsg'), fill = $('micFill'); msg.className = 'micMsg'; msg.removeAttribute('data-i18n');
@@ -177,7 +209,8 @@
       micTesting = false; $('btnMicTest').disabled = false;
     };
     $('btnStart').onclick = async () => {
-      if (!(teams.A && teams.A.online && teams.B && teams.B.online)) return;
+      const T = teamsOf(game);
+      if (!T.every(t => teams[t] && teams[t].online)) return;
       wakeLock(); beep(880, 0.05);
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
@@ -185,7 +218,7 @@
       await net.set(room, 'drawings', null);
       await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, endsAt: net.now() + dur * 1000,
-        scores: { A: 0, B: 0 }, results: {} });
+        teamCount: T.length, scores: zeroScores(T.length), results: {} });
     };
     $('btnStopEarly').onclick = () => save({ endsAt: net.now(), paused: false });
     $('btnPause').onclick = () => {
@@ -229,11 +262,11 @@
       updateNextBtn();
     }
     function updateNextBtn() {
-      const r = game.round, t = game.revealTeam, other = t === 'A' ? 'B' : 'A';
-      const res = game.results && game.results[r] || {};
+      const r = game.round, t = game.revealTeam;
+      const res = game.results && game.results[r] || {}, next = revealSeq(game, r).find(x => x !== t && !res[x]);
       const b = $('btnNextTeam');
       b.classList.toggle('hidden', !res[t]);
-      b.textContent = res[other] ? t_('seeRound') : t_('nextTeam', { team: teamName(teams, other) });
+      b.textContent = next ? t_('nextTeam', { team: teamName(teams, next) }) : t_('seeRound');
     }
     async function saveClaps(claps) {
       const r = game.round, t = game.revealTeam;
@@ -285,13 +318,13 @@
       p.style.left = Math.random() * 95 + '%'; $('clapRain').appendChild(p); setTimeout(() => p.remove(), 1700);
     }
     $('btnNextTeam').onclick = async () => {
-      const r = game.round, t = game.revealTeam, other = t === 'A' ? 'B' : 'A';
-      const res = (game.results && game.results[r]) || {};
-      if (!res[other]) return save({ revealTeam: other });
-      const a = res.A ? res.A.claps : 0, b = res.B ? res.B.claps : 0;
-      const winner = a > b ? 'A' : b > a ? 'B' : 'draw';
-      const scores = { ...(game.scores || { A: 0, B: 0 }) };
-      if (winner !== 'draw') scores[winner] = (scores[winner] || 0) + 1;
+      const r = game.round, t = game.revealTeam, T = teamsOf(game);
+      const res = (game.results && game.results[r]) || {}, next = revealSeq(game, r).find(x => x !== t && !res[x]);
+      if (next) return save({ revealTeam: next });
+      // Đội vỗ tay to nhất thắng lượt (bằng nhau thì cùng thắng); winner = 'A', 'AC'… hoặc 'draw'
+      const w = topTeams(T, x => res[x] ? res[x].claps : 0), winner = w.length ? w.join('') : 'draw';
+      const scores = { ...zeroScores(T.length), ...(game.scores || {}) };
+      w.forEach(x => scores[x] = (scores[x] || 0) + 1);
       await net.set(room, `game/results/${r}/winner`, winner);
       await save({ phase: r >= game.totalRounds ? 'final' : 'roundEnd', scores, revealTeam: null });
     };
@@ -315,50 +348,81 @@
       if (game.phase === 'reveal') updateNextBtn();
     });
     function renderResult() {
-      const r = game.round, res = (game.results && game.results[r]) || {}, sc = game.scores || { A: 0, B: 0 };
-      const final = game.phase === 'final';
-      for (const t of ['A', 'B']) {
-        const col = $('res' + t), img = drawings[r] && drawings[r][t];
-        col.querySelector('h2').textContent = teamName(teams, t);
+      const r = game.round, res = (game.results && game.results[r]) || {}, T = teamsOf(game), sc = { ...zeroScores(T.length), ...(game.scores || {}) };
+      const final = game.phase === 'final', many = T.length > 2;
+      const val = t => final ? (sc[t] || 0) : (res[t] ? res[t].claps : 0);
+      const wins = final ? topTeams(T, val) : (res.winner && res.winner !== 'draw' ? res.winner.split('') : []);
+      const names = ts => ts.map(t => teamName(teams, t)).join(' & ');
+      // Xếp hạng (đồng hạng khi bằng điểm); 3–4 đội: thẻ xếp theo hạng, có huy chương
+      const rankOf = t => 1 + T.filter(x => val(x) > val(t)).length, MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'];
+      const sorted = [...T].sort((x, y) => val(y) - val(x) || T.indexOf(x) - T.indexOf(y));
+      $('versus').classList.toggle('many', many); $('versus').dataset.n = T.length;
+      document.querySelector('#versus .vs-mid').classList.toggle('hidden', many);
+      for (const t of ALL_TEAMS) {
+        const col = $('res' + t), on = T.includes(t);
+        col.classList.toggle('hidden', !on);
+        if (!on) { Fireworks.stop(col); continue; }
+        const img = drawings[r] && drawings[r][t];
+        col.style.order = many ? sorted.indexOf(t) : '';
+        col.querySelector('.rank').textContent = many ? MEDAL[rankOf(t)] + ' ' : '';
+        col.querySelector('.rName').textContent = teamName(teams, t);
         col.querySelector('img').src = img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><text x="200" y="160" text-anchor="middle" font-size="24">' + t_('noImg') + '</text></svg>');
         col.querySelector('.claps').textContent = final ? t_('roundsWon', { n: sc[t] || 0 }) : `${res[t] ? res[t].claps : 0} 👏`;
-        const win = final ? (sc[t] > sc[t === 'A' ? 'B' : 'A']) : res.winner === t;
-        col.classList.toggle('win', !!win);
+        const win = wins.includes(t);
+        col.classList.toggle('win', win);
         const cg = col.querySelector('.congrats'), box = col;
         if (win) { cg.textContent = final ? t_('congratsChamp') : I18N.pick('congrats'); cg.classList.remove('hidden');
           if (!quietFx) Fireworks.start(box, final ? 10000 : 6000); }
         else { cg.classList.add('hidden'); Fireworks.stop(box); }
       }
+      const list = (f, ico) => sorted.map(t => `${teamName(teams, t)} ${f(t)} ${ico}`).join(' · ');
       if (final) {
-        const w = sc.A > sc.B ? 'A' : sc.B > sc.A ? 'B' : null;
-        $('resTitle').textContent = w ? t_('champion', { team: teamName(teams, w) }) : t_('drawAll');
-        $('scoreLine').textContent = t_('finalScore', { a: sc.A || 0, b: sc.B || 0 }) +
-          (res.A || res.B ? t_('lastRound', { a: res.A ? res.A.claps : 0, b: res.B ? res.B.claps : 0 }) : '');
+        $('resTitle').textContent = wins.length === 1 ? t_('champion', { team: names(wins) }) : wins.length ? t_('champions', { team: names(wins) }) : t_('drawAll');
+        $('scoreLine').textContent = t_('finalScore', { list: list(t => sc[t] || 0, '⭐') }) +
+          (!many && T.some(t => res[t]) ? t_('lastRound', { list: list(t => res[t] ? res[t].claps : 0, '👏') }) : '');
         $('btnNextRound').textContent = t_('playAgain');
-        if (w && !quietFx) for (let i = 0; i < 40; i++) setTimeout(spawnClapRes, i * 60);
+        if (wins.length && !quietFx) for (let i = 0; i < 40; i++) setTimeout(spawnClapRes, i * 60);
       } else {
-        $('resTitle').textContent = res.winner === 'draw' ? t_('roundDraw', { r }) : t_('roundWin', { r, team: teamName(teams, res.winner) });
-        $('scoreLine').textContent = t_('score', { A: teamName(teams, 'A'), a: sc.A || 0, b: sc.B || 0, B: teamName(teams, 'B') });
+        $('resTitle').textContent = !wins.length ? t_('roundDraw', { r }) : t_(wins.length > 1 ? 'roundWinN' : 'roundWin', { r, team: names(wins) });
+        $('scoreLine').textContent = '⭐ ' + sorted.map(t => `${teamName(teams, t)} ${sc[t] || 0}`).join(' · ') + ' ⭐';
         $('btnNextRound').textContent = t_('nextRound', { r: r + 1 });
       }
-      // hiển thị hình của round này (ở chung cuộc: round cuối)
     }
     function spawnClapRes() { const p = document.createElement('div'); p.className = 'clapP'; p.textContent = ['🎉', '🎅', '⭐', '🎁'][Math.floor(Math.random() * 4)];
       p.style.left = Math.random() * 95 + '%'; p.style.position = 'fixed'; document.body.appendChild(p); setTimeout(() => p.remove(), 1700); }
     $('btnNextRound').onclick = async () => {
-      if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', scores: { A: 0, B: 0 } }); }
+      if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', teamCount: nTeams(game), scores: zeroScores(nTeams(game)) }); }
       const r = game.round + 1;
       await save({ phase: 'drawing', round: r, endsAt: net.now() + game.duration * 1000, paused: false });
     };
   }
 
   /* ================= MÁY VẼ (A / B) ================= */
-  async function startPlayer(room, team, name) {
+  // Mỗi tab có một mã máy riêng (sessionStorage: giữ nguyên khi tải lại trang, khác nhau giữa các tab);
+  // mỗi đội chỉ có một máy vẽ (teams/<t>/device). Tab "nhân bản" chép cả sessionStorage, nên hỏi các tab khác qua
+  // BroadcastChannel: nếu có tab đang dùng cùng mã thì tạo mã mới.
+  const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  let DEVICE_ID = sessionStorage.getItem('santa-device') || newId(); sessionStorage.setItem('santa-device', DEVICE_ID);
+  const PAGE = newId(), tabCh = window.BroadcastChannel ? new BroadcastChannel('santa-tabs') : null;
+  if (tabCh) tabCh.onmessage = e => { if (e.data && e.data.q === DEVICE_ID && e.data.from !== PAGE) tabCh.postMessage({ dup: DEVICE_ID }); };
+  const uniqueTabId = () => new Promise(ok => { if (!tabCh) return ok();
+    const ch = new BroadcastChannel('santa-tabs'), my = DEVICE_ID;
+    ch.onmessage = e => { if (e.data && e.data.dup === my && DEVICE_ID === my) { DEVICE_ID = newId(); sessionStorage.setItem('santa-device', DEVICE_ID); } };
+    ch.postMessage({ q: my, from: PAGE }); setTimeout(() => { ch.close(); ok(); }, 250); });
+  async function startPlayer(room, team, name, force) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
+    if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
+    // Đội đã có máy khác đang online: chặn, trừ khi bấm "Thay máy". Máy cũ đã tắt / mất mạng thì cho vào luôn (vào lại khi iPad hỏng)
+    await uniqueTabId();
+    const tm0 = (await net.get(room, `teams/${team}`)) || {};
+    const swap = force && tm0.swap && force === tm0.swap;
+    if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
+    if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
+    await net.set(room, `teams/${team}/device`, DEVICE_ID);
     history.replaceState(null, '', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
-    net.presence(room, `teams/${team}/online`);
+    let stopPresence = net.presence(room, `teams/${team}/online`), kicked = false;
     show('player'); wakeLock();
     const board = new Board($('board'));
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart;
@@ -368,24 +432,109 @@
     window.addEventListener('resize', fit); fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
 
-    const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser, #bFill');
-    document.querySelectorAll('.tools [data-w]').forEach(b => b.onclick = () => {
-      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; board.fillMode = false; });
-    let lastW = document.querySelector('.tools [data-w].on');
-    document.querySelectorAll('.tools [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
+    const toolBtns = () => document.querySelectorAll('#brushCol [data-w], #bEraser, #bFill');
+    document.querySelectorAll('#brushCol [data-w]').forEach(b => b.onclick = () => {
+      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.brush = b.dataset.brush || ''; board.eraser = false; board.fillMode = false; });
+    // Ô xem trước của từng cọ: nét mẫu đúng loại cọ, độ dày và màu đang chọn
+    const paintPreviews = c => { $('brushCol').classList.toggle('lightC', c === '#ffffff');
+      document.querySelectorAll('#brushCol .brush').forEach(b => Board.preview(b.querySelector('canvas'), b.dataset.brush || '', +b.dataset.w, c, 1.4)); };
+    paintPreviews('#1d1d1d');
+    let lastW = document.querySelector('#brushCol [data-w].on');
+    document.querySelectorAll('#brushCol [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
     $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; };
     $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; };
     // Bảng màu bên trái
     const COLORS = ['#1d1d1d', '#7a7a7a', '#e53935', '#ff7a1a', '#ffc83d', '#7cd84a', '#1e9e4a', '#39b8ff', '#2f5bff', '#8b5cf6', '#ff6fb5', '#8d5a2b', '#f6c7a1', '#ffffff'];
-    $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+    // Mỗi màu là một cây bút sáp (SVG) chĩa vào bảng vẽ; màu đang chọn to hơn và nhô ra
+    const crayon = c => `<svg viewBox="0 0 100 30" aria-hidden="true"><g stroke="rgba(42,35,80,.35)" stroke-width="1.5" stroke-linejoin="round">`
+      + `<rect x="1" y="3" width="66" height="24" rx="4" fill="${c}"/><rect x="14" y="3" width="34" height="24" fill="#fff" fill-opacity=".28"/>`
+      + `<path d="M67 3 L88 11 L88 19 L67 27 Z" fill="#f4d3a6"/><path d="M88 11 L99 15 L88 19 Z" fill="${c}"/></g>`
+      + `<rect x="4" y="6" width="58" height="3" rx="1.5" fill="#fff" opacity=".35"/></svg>`;
+    $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c;
-      if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('.tools [data-w]')).classList.add('on'); } };
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); if (stk) { stk.color = b.dataset.c; board.moveSticker(stk, stk.x, stk.y, stk.size); } $('bFill').style.color = b.dataset.c;
+      if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('#brushCol [data-w]')).classList.add('on'); } };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
-    $('bUndo').onclick = () => board.undo();
+    // ===== Hình dán: kéo từ khay thả vào bảng, kéo để di chuyển, kéo góc để đổi cỡ, ✖ để xoá; chạm ra ngoài là dán cố định =====
+    const tray = $('stickerTray'), sel = $('stickerSel'); let stk = null;
+    const renderTray = () => {
+      tray.innerHTML = Board.STICKERS.map(k => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`).join('');
+      tray.querySelectorAll('.stk').forEach(b => Board.drawSticker(b.querySelector('canvas').getContext('2d'), { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color }));
+      const r = $('bSticker').getBoundingClientRect();
+      tray.style.left = (r.right + 12) + 'px'; tray.style.top = Math.max(8, Math.min(innerHeight - 330, r.top - 140)) + 'px';
+    };
+    const placeSel = () => {
+      if (!stk) { sel.classList.add('hidden'); return; }
+      const wr = sel.parentElement.getBoundingClientRect(), [cx, cy, k] = board.toClient(stk.x, stk.y), sz = stk.size * k;
+      Object.assign(sel.style, { left: (cx - wr.left - sz / 2) + 'px', top: (cy - wr.top - sz / 2) + 'px', width: sz + 'px', height: sz + 'px', transform: `rotate(${stk.rot || 0}rad)` });
+      sel.classList.remove('hidden');
+    };
+    function finishSticker() { if (stk) { stk = null; board.doneSticker(); } sel.classList.add('hidden'); }
+    $('bSticker').onclick = () => { finishSticker(); if (!board.enabled) return; renderTray(); tray.classList.toggle('hidden'); };
+    tray.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.stk'); if (!b) return; e.preventDefault();
+      const kind = b.dataset.k, x0 = e.clientX, y0 = e.clientY; let ghost = null;
+      const mv = ev => {
+        if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
+          ghost = document.createElement('canvas'); ghost.width = ghost.height = 96; ghost.className = 'stkGhost';
+          ghost.getContext('2d').drawImage(b.querySelector('canvas'), 0, 0); document.body.appendChild(ghost); tray.classList.add('hidden'); }
+        if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+      };
+      const up = ev => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        tray.classList.add('hidden'); let x = 600, y = 450;
+        if (ghost) { ghost.remove(); const r = $('board').getBoundingClientRect();
+          if (ev.type === 'pointercancel' || ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+          [x, y] = board.toLogical(ev.clientX, ev.clientY); }
+        if (!board.enabled) return;
+        stk = board.addSticker(kind, x, y, 240, board.color); placeSel();
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+    // Chỉnh hình đang chọn: kéo thân = di chuyển, nút ⟳ = xoay, nút góc = đổi cỡ, ✖ = xoá;
+    // trên iPad: hai ngón tay để xoay + phóng to/thu nhỏ. Chạm ra ngoài (một ngón) = dán cố định.
+    const ptrs = new Map(); let gest = null;
+    const startGesture = () => {
+      const ps = [...ptrs.values()].map(p => board.toLogical(p.x, p.y));
+      if (ps.length >= 2) { const [a, b] = ps; gest = { mode: 'pinch', d0: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, a0: Math.atan2(b[1] - a[1], b[0] - a[0]),
+        m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x0: stk.x, y0: stk.y, s0: stk.size, r0: stk.rot || 0 }; }
+      else if (gest && gest.mode !== 'pinch') { const [x, y] = ps[0]; Object.assign(gest, { lx: x, ly: y, x0: stk.x, y0: stk.y }); }
+    };
+    const onMove = ev => {
+      if (!stk || !gest || !ptrs.has(ev.pointerId)) return; ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); ev.preventDefault();
+      const [x, y] = board.toLogical(ev.clientX, ev.clientY);
+      if (gest.mode === 'pinch' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()].map(p => board.toLogical(p.x, p.y));
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        board.moveSticker(stk, gest.x0 + m[0] - gest.m0[0], gest.y0 + m[1] - gest.m0[1], gest.s0 * d / gest.d0, gest.r0 + ang - gest.a0); }
+      else if (gest.mode === 'rotate') board.moveSticker(stk, stk.x, stk.y, stk.size, Math.atan2(y - stk.y, x - stk.x) + Math.PI / 2);
+      else if (gest.mode === 'resize') { const r = -(stk.rot || 0), dx = x - stk.x, dy = y - stk.y;
+        const rx = dx * Math.cos(r) - dy * Math.sin(r), ry = dx * Math.sin(r) + dy * Math.cos(r);
+        board.moveSticker(stk, stk.x, stk.y, Math.max(Math.abs(rx), Math.abs(ry)) * 2); }
+      else if (gest.mode === 'move') board.moveSticker(stk, gest.x0 + x - gest.lx, gest.y0 + y - gest.ly, stk.size);
+      placeSel();
+    };
+    const onUp = ev => { if (!ptrs.delete(ev.pointerId)) return;
+      if (!ptrs.size) { gest = null; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); }
+      else if (stk) { gest = { mode: 'move' }; startGesture(); } };
+    $('board').parentElement.addEventListener('pointerdown', e => {
+      if (!stk) return;
+      const onSel = sel.contains(e.target);
+      if (!onSel && !ptrs.size) { finishSticker(); e.stopPropagation(); e.preventDefault(); return; } // chạm ra ngoài: dán cố định
+      e.stopPropagation(); e.preventDefault();
+      if (e.target.closest('.stkDel') && !ptrs.size) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) { gest = { mode: e.target.closest('.stkRot') ? 'rotate' : e.target.closest('.stkResize') ? 'resize' : 'move' };
+        addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); }
+      startGesture();
+    }, true);
+    document.addEventListener('pointerdown', e => { if (!tray.classList.contains('hidden') && !tray.contains(e.target) && !e.target.closest('#bSticker')) tray.classList.add('hidden'); }, true);
+    // chọn công cụ khác cũng là xong hình đang chỉnh
+    document.querySelectorAll('#brushCol [data-w], #bFill, #bEraser, #bClear').forEach(b => b.addEventListener('pointerdown', finishSticker));
+    window.addEventListener('resize', placeSel);
+    $('bUndo').onclick = () => { if (stk) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; } board.undo(); };
     $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }
       else { $('bClear').dataset.arm = 1; $('bClear').textContent = t_('clearConfirm'); setTimeout(() => { delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }, 2500); } };
     $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
@@ -395,17 +544,22 @@
     const saveKey = () => `santa-strokes:${room}:${team}:${game.round}`;
     board.onchange = () => { try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
-      const r = game.round; if (!r || submitted[r]) return; submitted[r] = true;
+      const r = game.round; if (kicked || !r || submitted[r]) return; submitted[r] = true;
       // vào lại sau khi đã nộp: không ghi đè bài đã gửi
       if (board.isEmpty() && await net.get(room, `drawings/${r}/${team}`)) { render(); return; }
-      board.enabled = false; overlay(t_('sending'));
+      finishSticker(); board.enabled = false; overlay(t_('sending'));
       await net.set(room, `drawings/${r}/${team}`, board.exportImage());
       render();
     }
     net.on(room, 'teams', v => { teams = v || {}; pTeam.textContent = teamName(teams, team); });
     net.on(room, 'game', v => { game = v || {}; render(); });
+    // Máy khác đã thay chỗ máy này: dừng vẽ, không gửi bài, không báo online nữa; có nút lấy lại
+    net.on(room, `teams/${team}/device`, v => {
+      if (v && v !== DEVICE_ID && !kicked) { kicked = true; if (stopPresence) stopPresence(); stopPresence = null; finishSticker(); render(); }
+    });
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
+      if (kicked) { board.enabled = false; $('pTimer').textContent = ''; overlay(t_('replaced')); return; }
       if (p === 'lobby') { submitted = {}; myRound = null; }
       if (p === 'drawing') { // người dẫn đổi hình: xoá bảng vẽ, vẽ lại từ đầu
         const rid = game.restartId || 0;
@@ -424,13 +578,13 @@
       if (p === 'lobby' || !p) overlay(t_('waitStart', { team: esc(me), room: esc(room) }));
       else if (p === 'drawing' || p === 'collect') overlay(t_('waitOthers'));
       else if (p === 'reveal') overlay(game.revealTeam === team ? t_('judgingYou') : t_('judgingOther'));
-      else if (p === 'roundEnd') overlay(res && res.winner === team ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
-      else if (p === 'final') { const sc = game.scores || {}; const o = team === 'A' ? 'B' : 'A';
-        overlay(sc[team] > sc[o] ? t_('youChamp') : sc[team] < sc[o] ? t_('otherChamp') : t_('drawP')); }
+      else if (p === 'roundEnd') overlay(res && res.winner && res.winner !== 'draw' && res.winner.includes(team) ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
+      else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
+        overlay(w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')); }
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
     setInterval(() => {
-      if (game.phase !== 'drawing' || game.paused) return;
+      if (kicked || game.phase !== 'drawing' || game.paused) return;
       const left = game.endsAt - net.now();
       $('pTimer').textContent = '⏱ ' + fmt(left);
       if (left <= 0) submit();
@@ -509,7 +663,7 @@
     $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
   });
   let admRooms = [], admTimer = null; const admSel = new Set();
-  const isActive = r => !!((r.host && r.host.online) || (r.teams && ((r.teams.A && r.teams.A.online) || (r.teams.B && r.teams.B.online))));
+  const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)));
   function askAdmin() {
     if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) return openAdmin();
     $('pwIn').value = ''; $('pwErr').textContent = ''; $('pwModal').classList.remove('hidden'); setTimeout(() => $('pwIn').focus(), 50);
@@ -544,13 +698,13 @@
     $('admSummary').textContent = t_('admSummary', { n: admRooms.length, a: admRooms.filter(isActive).length });
     const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
     $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
-      const on = isActive(r), tm = r.teams || {}, code = esc(r.code);
+      const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
       const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
       return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
-        <td class="who">${dot(r.host && r.host.online, 'C')}${dot(tm.A && tm.A.online, 'A')}${dot(tm.B && tm.B.online, 'B')}</td>
+        <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
-        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a><a class="jumpBtn tA" target="_blank" href="?room=${code}&team=A&auto=1">✏️ A</a><a class="jumpBtn tB" target="_blank" href="?room=${code}&team=B&auto=1">✏️ B</a><a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
+        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
     }).join('') : `<tr><td colspan="8" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
@@ -576,19 +730,22 @@
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
   $('btnCreate').onclick = () => startHost(genCode(), false);
-  $('btnJoin').onclick = async () => {
+  const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
+  const joinWith = async force => {
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
     if (!room) return $('joinErr').textContent = t_('enterRoom');
-    try { $('joinErr').textContent = ''; await startPlayer(room, team); }
-    catch (e) { $('joinErr').textContent = e.message; }
+    $('teamBusy').classList.add('hidden');
+    try { $('joinErr').textContent = ''; await startPlayer(room, team, undefined, force); }
+    catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
   };
+  $('btnJoin').onclick = () => joinWith(SWAP || false);
   if (params.get('admin')) askAdmin();
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
-    const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
-    if (t === 'A' || t === 'B') { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
+    const t = params.get('team'), okT = ALL_TEAMS.includes(t); if (okT) document.querySelector(`input[name=team][value=${t}]`).checked = true;
+    if (okT) { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
       const room = params.get('room').toUpperCase();
       let tms = null;
       const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${esc(teamName(tms, t))}</span>` }); };
@@ -596,8 +753,8 @@
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);
     }
-    if (params.get('auto') && (t === 'A' || t === 'B')) $('btnJoin').click();
-    else if (t === 'A' || t === 'B') { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
+    if (params.get('auto') && okT) $('btnJoin').click();
+    else if (okT) { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
       let left = 10; const box = $('autoJoin'); box.classList.remove('hidden');
       const tick = () => { box.innerHTML = t_('autoJoin', { s: `<b>${left}</b>` }); };
       tick(); window.addEventListener('langchange', tick);
