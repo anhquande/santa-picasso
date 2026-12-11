@@ -453,7 +453,7 @@
     $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); if (stk) { stk.color = b.dataset.c; board.moveSticker(stk, stk.x, stk.y, stk.size); } $('bFill').style.color = b.dataset.c;
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); if (stk) { stk.color = b.dataset.c; board.moveSticker(stk, stk.x, stk.y, stk.size); } $('bFill').style.color = b.dataset.c; $('bSticker').style.color = b.dataset.c; if (!tray.classList.contains('hidden')) renderTray();
       // Chọn bút sáp khi đang dùng tẩy hoặc xô sơn: quay về cọ vẽ đã chọn trước đó (xô sơn chỉ đổi màu theo)
       if (board.eraser || board.fillMode) (lastW || document.querySelector('#brushCol [data-w]')).click(); };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
