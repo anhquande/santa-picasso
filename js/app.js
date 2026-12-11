@@ -395,7 +395,7 @@
     $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; $('brushCol').style.setProperty('--c', b.dataset.c);
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; $('brushCol').style.setProperty('--c', b.dataset.c); $('bFill').style.color = b.dataset.c;
       if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('#brushCol [data-w]')).classList.add('on'); } };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');

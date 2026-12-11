@@ -458,3 +458,9 @@ body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ ch
 .brush .bDot { width:var(--d); height:var(--d); border-radius:50%; background:var(--c); box-shadow:0 0 0 2px rgba(255,255,255,.8); }
 .brush.on { background:#fff; transform: translateX(-8px) scale(1.12); box-shadow:0 4px 0 rgba(42,35,80,.2); }
 @media (orientation: portrait) { .brushCol { justify-content:flex-start; padding-top:8px; } }
+/* Thùng sơn: trong cột bút sáp, ngay trên cục tẩy; nước sơn mang màu đang chọn */
+.fillTool { display:block; width:min(64px, 7.5vh); padding:0; margin-top:max(8px, 1.4vh); background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.fillTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.fillTool.on { transform: translateX(10px) scale(1.22); }
+body:not([data-screen="player"]) .fillTool { display:none; }
+.fillTool + .eraserTool { margin-top:max(6px, 1vh); }
