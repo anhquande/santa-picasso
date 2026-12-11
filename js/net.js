@@ -77,8 +77,10 @@
     }
     removeRoom(room) { return this.ref(room, '').remove(); }
     onConnection(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
-    presence(room, path) { const r = this.ref(room, path); r.set(true); r.onDisconnect().set(false);
-      this.db.ref('.info/connected').on('value', s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }); }
+    // Trả về hàm dừng: huỷ onDisconnect và không tự bật lại (dùng khi máy khác thay chỗ máy này)
+    presence(room, path) { const r = this.ref(room, path), c = this.db.ref('.info/connected');
+      const h = s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }; c.on('value', h);
+      return () => { c.off('value', h); r.onDisconnect().cancel(); }; }
   }
 
   /* ---------- localStorage (chế độ thử) ---------- */
@@ -110,7 +112,8 @@
     }
     onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
     removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }
-    presence(room, path) { this.set(room, path, true); window.addEventListener('beforeunload', () => this.set(room, path, false)); }
+    presence(room, path) { this.set(room, path, true); const f = () => this.set(room, path, false); window.addEventListener('beforeunload', f);
+      return () => window.removeEventListener('beforeunload', f); }
   }
 
   window.Net = {

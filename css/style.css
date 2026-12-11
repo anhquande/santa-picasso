@@ -530,3 +530,7 @@ body.spectator .teamCount { display:none; }
 .drawLayout.many .st { padding:4px 12px; font-size: clamp(14px, 2.1vh, 18px); }
 .drawLayout.many .qrBtn { padding:4px 10px; font-size:14px; }
 .drawLayout.many .poseName.long { font-size: clamp(14px, 1.5vw, 20px); }
+/* đội đã có máy vẽ */
+.teamBusy { background:#fff3cd; color:var(--ink); text-shadow:none; border-radius:16px; padding:10px 14px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
+.teamBusy p { margin:0; font-weight:700; }
+#pMsg #btnReclaim { margin-top:14px; font-size:18px; }
