@@ -45,7 +45,7 @@
   const P2 = {}; const path = d => P2[d] || (P2[d] = new Path2D(d));
   function drawSticker(ctx, s) {
     const def = STICKERS[s.sticker]; if (!def) return;
-    ctx.save(); ctx.translate(s.x - s.size / 2, s.y - s.size / 2); ctx.scale(s.size / 100, s.size / 100);
+    ctx.save(); ctx.translate(s.x, s.y); if (s.rot) ctx.rotate(s.rot); ctx.translate(-s.size / 2, -s.size / 2); ctx.scale(s.size / 100, s.size / 100);
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const d of def.line || []) { ctx.strokeStyle = OUT; ctx.lineWidth = (def.thick || 3) + 5; ctx.stroke(path(d)); }
     for (const d of def.fill || []) { ctx.fillStyle = s.color; ctx.fill(path(d)); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke(path(d)); }
@@ -126,7 +126,8 @@
       const s = { sticker: kind, x: Math.round(x), y: Math.round(y), size: Math.round(size), color };
       this.strokes.push(s); drawSticker(this.ctx, s); return s;
     }
-    moveSticker(s, x, y, size) {
+    moveSticker(s, x, y, size, rot) {
+      if (rot != null) { const r = Math.atan2(Math.sin(rot), Math.cos(rot)); s.rot = Math.round(r * 1000) / 1000; }
       s.x = Math.round(Math.max(0, Math.min(W, x))); s.y = Math.round(Math.max(0, Math.min(H, y))); s.size = Math.round(Math.max(40, Math.min(700, size)));
       if (this._under) this.ctx.putImageData(this._under, 0, 0); else this.redraw();
       drawSticker(this.ctx, s);

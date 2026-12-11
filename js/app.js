@@ -415,7 +415,7 @@
     const placeSel = () => {
       if (!stk) { sel.classList.add('hidden'); return; }
       const wr = sel.parentElement.getBoundingClientRect(), [cx, cy, k] = board.toClient(stk.x, stk.y), sz = stk.size * k;
-      Object.assign(sel.style, { left: (cx - wr.left - sz / 2) + 'px', top: (cy - wr.top - sz / 2) + 'px', width: sz + 'px', height: sz + 'px' });
+      Object.assign(sel.style, { left: (cx - wr.left - sz / 2) + 'px', top: (cy - wr.top - sz / 2) + 'px', width: sz + 'px', height: sz + 'px', transform: `rotate(${stk.rot || 0}rad)` });
       sel.classList.remove('hidden');
     };
     function finishSticker() { if (stk) { stk = null; board.doneSticker(); } sel.classList.add('hidden'); }
@@ -440,20 +440,42 @@
       };
       addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
-    sel.addEventListener('pointerdown', e => {
-      if (!stk) return; e.preventDefault(); e.stopPropagation();
-      if (e.target.closest('.stkDel')) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; }
-      const resize = !!e.target.closest('.stkResize'), [lx, ly] = board.toLogical(e.clientX, e.clientY), ox = stk.x, oy = stk.y;
-      sel.setPointerCapture(e.pointerId);
-      const mv = ev => { if (!stk) return; const [x, y] = board.toLogical(ev.clientX, ev.clientY);
-        if (resize) board.moveSticker(stk, stk.x, stk.y, Math.max(Math.abs(x - stk.x), Math.abs(y - stk.y)) * 2);
-        else board.moveSticker(stk, ox + x - lx, oy + y - ly, stk.size);
-        placeSel(); };
-      const up = () => { sel.removeEventListener('pointermove', mv); sel.removeEventListener('pointerup', up); sel.removeEventListener('pointercancel', up); };
-      sel.addEventListener('pointermove', mv); sel.addEventListener('pointerup', up); sel.addEventListener('pointercancel', up);
-    });
-    // chạm ra ngoài hình đang chỉnh: dán cố định (không vẽ thêm chấm)
-    $('board').parentElement.addEventListener('pointerdown', e => { if (stk && !sel.contains(e.target)) { finishSticker(); e.stopPropagation(); e.preventDefault(); } }, true);
+    // Chỉnh hình đang chọn: kéo thân = di chuyển, nút ⟳ = xoay, nút góc = đổi cỡ, ✖ = xoá;
+    // trên iPad: hai ngón tay để xoay + phóng to/thu nhỏ. Chạm ra ngoài (một ngón) = dán cố định.
+    const ptrs = new Map(); let gest = null;
+    const startGesture = () => {
+      const ps = [...ptrs.values()].map(p => board.toLogical(p.x, p.y));
+      if (ps.length >= 2) { const [a, b] = ps; gest = { mode: 'pinch', d0: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, a0: Math.atan2(b[1] - a[1], b[0] - a[0]),
+        m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x0: stk.x, y0: stk.y, s0: stk.size, r0: stk.rot || 0 }; }
+      else if (gest && gest.mode !== 'pinch') { const [x, y] = ps[0]; Object.assign(gest, { lx: x, ly: y, x0: stk.x, y0: stk.y }); }
+    };
+    const onMove = ev => {
+      if (!stk || !gest || !ptrs.has(ev.pointerId)) return; ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); ev.preventDefault();
+      const [x, y] = board.toLogical(ev.clientX, ev.clientY);
+      if (gest.mode === 'pinch' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()].map(p => board.toLogical(p.x, p.y));
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        board.moveSticker(stk, gest.x0 + m[0] - gest.m0[0], gest.y0 + m[1] - gest.m0[1], gest.s0 * d / gest.d0, gest.r0 + ang - gest.a0); }
+      else if (gest.mode === 'rotate') board.moveSticker(stk, stk.x, stk.y, stk.size, Math.atan2(y - stk.y, x - stk.x) + Math.PI / 2);
+      else if (gest.mode === 'resize') { const r = -(stk.rot || 0), dx = x - stk.x, dy = y - stk.y;
+        const rx = dx * Math.cos(r) - dy * Math.sin(r), ry = dx * Math.sin(r) + dy * Math.cos(r);
+        board.moveSticker(stk, stk.x, stk.y, Math.max(Math.abs(rx), Math.abs(ry)) * 2); }
+      else if (gest.mode === 'move') board.moveSticker(stk, gest.x0 + x - gest.lx, gest.y0 + y - gest.ly, stk.size);
+      placeSel();
+    };
+    const onUp = ev => { if (!ptrs.delete(ev.pointerId)) return;
+      if (!ptrs.size) { gest = null; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); }
+      else if (stk) { gest = { mode: 'move' }; startGesture(); } };
+    $('board').parentElement.addEventListener('pointerdown', e => {
+      if (!stk) return;
+      const onSel = sel.contains(e.target);
+      if (!onSel && !ptrs.size) { finishSticker(); e.stopPropagation(); e.preventDefault(); return; } // chạm ra ngoài: dán cố định
+      e.stopPropagation(); e.preventDefault();
+      if (e.target.closest('.stkDel') && !ptrs.size) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) { gest = { mode: e.target.closest('.stkRot') ? 'rotate' : e.target.closest('.stkResize') ? 'resize' : 'move' };
+        addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); }
+      startGesture();
+    }, true);
     document.addEventListener('pointerdown', e => { if (!tray.classList.contains('hidden') && !tray.contains(e.target) && !e.target.closest('#bSticker')) tray.classList.add('hidden'); }, true);
     // chọn công cụ khác cũng là xong hình đang chỉnh
     document.querySelectorAll('#brushCol [data-w], #bFill, #bEraser, #bClear').forEach(b => b.addEventListener('pointerdown', finishSticker));

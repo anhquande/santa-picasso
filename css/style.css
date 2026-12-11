@@ -477,3 +477,6 @@ body:not([data-screen="player"]) .stickerTool { display:none; }
 .stickerSel { position:absolute; z-index:5; border:3px dashed var(--purple); border-radius:10px; touch-action:none; cursor:move; box-sizing:border-box; }
 .stickerSel .stkDel { position:absolute; top:-18px; right:-18px; width:36px; height:36px; padding:0; border-radius:50%; background:var(--red); color:#fff; font-size:18px; box-shadow:0 2px 0 rgba(42,35,80,.3); }
 .stickerSel .stkResize { position:absolute; right:-16px; bottom:-16px; width:32px; height:32px; border-radius:50%; background:#fff; border:4px solid var(--purple); cursor:nwse-resize; touch-action:none; }
+.stickerSel .stkRot { position:absolute; left:50%; top:-50px; width:34px; height:34px; margin-left:-17px; border-radius:50%; background:#fff; border:4px solid var(--purple); color:var(--purple); font-size:20px; font-weight:800; line-height:26px; text-align:center; cursor:grab; touch-action:none; user-select:none; box-sizing:border-box; }
+.stickerSel .stkRot::after { content:''; position:absolute; left:50%; top:30px; width:3px; height:14px; margin-left:-1.5px; background:var(--purple); }
+.stickerSel .stkRot svg { width:20px; height:20px; display:block; margin:3px auto 0; pointer-events:none; }
