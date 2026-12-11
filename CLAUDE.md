@@ -42,7 +42,7 @@ Decided in `js/net.js` from the page address:
 
 ## Conventions
 - Layout: on every screen except the player board, the menu (`.appSide`: viewer button, help, settings, admin, language) is a compact top nav (Quan asked to save space on device C). The player board keeps the left sidebar because it holds the colour palette. The microphone test is a small 🎤 nav button (host screens except reveal, not for spectators) that opens `#micModal`; no full mic bar on the lobby.
-- Player board palette: one column of crayon SVGs (`.palette.crayons`, built in `js/app.js`); the active colour is bigger and sticks out towards the canvas; the eraser (`#bEraser.eraserTool`) sits at the bottom of that column, not in the top toolbar (Quan's design).
+- Player board palette: one column of crayon SVGs (`.palette.crayons`, built in `js/app.js`); the active colour is bigger and sticks out towards the canvas; the eraser (`#bEraser.eraserTool`) sits at the bottom of that column, not in the top toolbar (Quan's design). The language switcher is hidden on the player board.
 - When changing JS/CSS, bump the `?v=` cache-busting stamp on the script/style tags in `index.html`.
 - No external CDN assets: everything must load offline.
 - README is in Vietnamese (setup for online and offline modes).

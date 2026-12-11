@@ -449,3 +449,4 @@ body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adm
 body:not([data-screen="player"]) .eraserTool { display:none; }
 body[data-screen="player"] .sideTop { align-items:flex-start; }
 .sideTop:has(.eraserTool.on) .palette.crayons .swatch.on { transform:none; } /* đang dùng tẩy: chỉ cục tẩy nhô ra */
+body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ chọn ngôn ngữ để rộng chỗ vẽ */
