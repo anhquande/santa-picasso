@@ -387,7 +387,12 @@
     $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; };
     // Bảng màu bên trái
     const COLORS = ['#1d1d1d', '#7a7a7a', '#e53935', '#ff7a1a', '#ffc83d', '#7cd84a', '#1e9e4a', '#39b8ff', '#2f5bff', '#8b5cf6', '#ff6fb5', '#8d5a2b', '#f6c7a1', '#ffffff'];
-    $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+    // Mỗi màu là một cây bút sáp (SVG) chĩa vào bảng vẽ; màu đang chọn to hơn và nhô ra
+    const crayon = c => `<svg viewBox="0 0 100 30" aria-hidden="true"><g stroke="rgba(42,35,80,.35)" stroke-width="1.5" stroke-linejoin="round">`
+      + `<rect x="1" y="3" width="66" height="24" rx="4" fill="${c}"/><rect x="14" y="3" width="34" height="24" fill="#fff" fill-opacity=".28"/>`
+      + `<path d="M67 3 L88 11 L88 19 L67 27 Z" fill="#f4d3a6"/><path d="M88 11 L99 15 L88 19 Z" fill="${c}"/></g>`
+      + `<rect x="4" y="6" width="58" height="3" rx="1.5" fill="#fff" opacity=".35"/></svg>`;
+    $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
       document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c;

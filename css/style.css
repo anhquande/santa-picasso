@@ -437,3 +437,15 @@ body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adm
 .joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(15px, 2.4vh, 20px) !important; padding:0 4px !important; min-width:0; }
 .joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
 .joinCol .dice { align-self:start; justify-self:end; padding:2px 6px; font-size:18px; }
+
+/* Bảng vẽ: bảng màu dạng cột bút sáp (màu đang chọn to hơn, nhô ra phía bảng vẽ); cục tẩy ở dưới cùng */
+.palette.crayons { display:flex; flex-direction:column; align-items:flex-start; gap:max(2px, .5vh); padding:4px 0; background:none; border:none; box-shadow:none; width:min(118px, 13vh); }
+.palette.crayons .swatch { width:min(96px, 10.5vh); height:auto; padding:0; border:none; border-radius:0; background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.palette.crayons .swatch svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.palette.crayons .swatch.on { transform: translateX(10px) scale(1.22); border:none; box-shadow:none; }
+.eraserTool { display:block; width:min(80px, 9vh); padding:0; margin-top:max(6px, 1.2vh); background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.eraserTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.eraserTool.on { transform: translateX(10px) scale(1.22); }
+body:not([data-screen="player"]) .eraserTool { display:none; }
+body[data-screen="player"] .sideTop { align-items:flex-start; }
+.sideTop:has(.eraserTool.on) .palette.crayons .swatch.on { transform:none; } /* đang dùng tẩy: chỉ cục tẩy nhô ra */
