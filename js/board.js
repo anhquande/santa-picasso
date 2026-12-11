@@ -27,6 +27,32 @@
     ctx.strokeStyle = s.color; ctx.lineCap = ctx.lineJoin = 'round';
     ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }
+
+  /* ---------- Hình dán (sticker): vẽ trong khung 100x100, tô màu + viền đậm ---------- */
+  const OUT = '#2a2350';
+  const star = (() => { let d = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? 19 : 46, a = -Math.PI / 2 + k * Math.PI / 5; d += (k ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (53 + r * Math.sin(a)).toFixed(1); } return d + 'Z'; })();
+  const STICKERS = {
+    star:    { fill: [star] },
+    heart:   { fill: ['M50 90 C22 70 5 52 5 32 C5 16 17 6 31 6 C40 6 47 11 50 19 C53 11 60 6 69 6 C83 6 95 16 95 32 C95 52 78 70 50 90 Z'] },
+    balloon: { line: ['M50 74 C44 82 56 88 48 98'], fill: ['M50 76 C28 76 16 56 16 38 C16 18 31 4 50 4 C69 4 84 18 84 38 C84 56 72 76 50 76 Z', 'M44 82 L50 74 L56 82 Z'] },
+    tree:    { fill: ['M43 80 H57 V96 H43 Z', 'M50 4 L84 50 H66 L90 82 H10 L34 50 H16 Z'] },
+    gift:    { fill: ['M12 40 H88 V94 H12 Z', 'M6 26 H94 V42 H6 Z'], line: ['M50 26 V94', 'M50 26 C40 6 22 10 30 22 C34 27 44 26 50 26 C56 26 66 27 70 22 C78 10 60 6 50 26'] },
+    bell:    { fill: ['M50 8 C30 8 22 26 22 46 C22 62 14 70 8 78 H92 C86 70 78 62 78 46 C78 26 70 8 50 8 Z', 'M40 80 A10 10 0 0 0 60 80 Z'], line: ['M50 2 V8'] },
+    snow:    { line: ['M50 6 V94', 'M12 28 L88 72', 'M12 72 L88 28', 'M40 12 L50 22 L60 12', 'M40 88 L50 78 L60 88', 'M14 40 L26 34 L20 22', 'M86 60 L74 66 L80 78', 'M14 60 L26 66 L20 78', 'M86 40 L74 34 L80 22'], thick: 9 },
+    cane:    { line: ['M60 96 V34 C60 14 34 14 34 34'], thick: 18 },
+    moon:    { fill: ['M64 6 C38 10 20 30 20 54 C20 78 40 96 64 94 C46 86 36 70 36 50 C36 30 46 14 64 6 Z'] },
+  };
+  const P2 = {}; const path = d => P2[d] || (P2[d] = new Path2D(d));
+  function drawSticker(ctx, s) {
+    const def = STICKERS[s.sticker]; if (!def) return;
+    ctx.save(); ctx.translate(s.x - s.size / 2, s.y - s.size / 2); ctx.scale(s.size / 100, s.size / 100);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const d of def.line || []) { ctx.strokeStyle = OUT; ctx.lineWidth = (def.thick || 3) + 5; ctx.stroke(path(d)); }
+    for (const d of def.fill || []) { ctx.fillStyle = s.color; ctx.fill(path(d)); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke(path(d)); }
+    for (const d of def.line || []) { ctx.strokeStyle = s.sticker === 'gift' ? '#fff' : s.color; ctx.lineWidth = def.thick || 3; ctx.stroke(path(d)); }
+    if (s.sticker === 'cane') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.setLineDash([7, 12]); ctx.stroke(path(def.line[0])); ctx.setLineDash([]); }
+    ctx.restore();
+  }
   class Board {
     constructor(canvas) {
       this.c = canvas; this.ctx = canvas.getContext('2d');
@@ -83,6 +109,7 @@
     }
     seg(s, from) {
       if (s.fill) { this.floodFill(s); return; }
+      if (s.sticker) { drawSticker(this.ctx, s); return; }
       const ctx = this.ctx, p = s.pts; ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineCap = ctx.lineJoin = 'round';
       if (from === 0) { // chấm đầu nét (vẽ cả khi vẽ dần lẫn khi vẽ lại, để hai cách ra giống hệt nhau)
         if (s.brush) segment(ctx, { ...s, pts: [p[0], p[0]] }, 1);
@@ -91,11 +118,26 @@
       s.drawn = p.length - 1;
     }
     // vẽ dần: chỉ vẽ các đoạn mới (mỗi đoạn đúng một lần, kể cả khi trình duyệt gộp nhiều điểm)
-    drawLast() { const s = this.strokes[this.strokes.length - 1]; if (!s || s.fill) return; this.seg(s, s.drawn == null ? 0 : s.drawn + 1); }
+    drawLast() { const s = this.strokes[this.strokes.length - 1]; if (!s || s.fill || s.sticker) return; this.seg(s, s.drawn == null ? 0 : s.drawn + 1); }
     redraw() { const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); for (const s of this.strokes) this.seg(s, 0); }
-    undo() { this.strokes.pop(); this.redraw(); this.onchange && this.onchange(); }
-    clear() { this.strokes = []; this.redraw(); this.onchange && this.onchange(); }
-    serialize() { return JSON.stringify(this.strokes.map(s => s.fill ? s : ({ color: s.color, width: s.width, ...(s.brush ? { brush: s.brush } : {}), pts: s.pts.map(p => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]) }))); }
+    // Hình dán: thêm vào danh sách nét; khi đang chỉnh (di chuyển/đổi cỡ) chỉ vẽ lại hình trên ảnh nền đã chụp
+    addSticker(kind, x, y, size, color) {
+      this._under = this.ctx.getImageData(0, 0, W, H);
+      const s = { sticker: kind, x: Math.round(x), y: Math.round(y), size: Math.round(size), color };
+      this.strokes.push(s); drawSticker(this.ctx, s); return s;
+    }
+    moveSticker(s, x, y, size) {
+      s.x = Math.round(Math.max(0, Math.min(W, x))); s.y = Math.round(Math.max(0, Math.min(H, y))); s.size = Math.round(Math.max(40, Math.min(700, size)));
+      if (this._under) this.ctx.putImageData(this._under, 0, 0); else this.redraw();
+      drawSticker(this.ctx, s);
+    }
+    doneSticker() { this._under = null; this.onchange && this.onchange(); }
+    removeSticker(s) { const i = this.strokes.indexOf(s); if (i >= 0) this.strokes.splice(i, 1); this._under = null; this.redraw(); this.onchange && this.onchange(); }
+    toLogical(clientX, clientY) { const r = this.c.getBoundingClientRect(); return [(clientX - r.left) * W / r.width, (clientY - r.top) * H / r.height, W / r.width]; }
+    toClient(x, y) { const r = this.c.getBoundingClientRect(); return [r.left + x * r.width / W, r.top + y * r.height / H, r.width / W]; }
+    undo() { this._under = null; this.strokes.pop(); this.redraw(); this.onchange && this.onchange(); }
+    clear() { this._under = null; this.strokes = []; this.redraw(); this.onchange && this.onchange(); }
+    serialize() { return JSON.stringify(this.strokes.map(s => (s.fill || s.sticker) ? s : ({ color: s.color, width: s.width, ...(s.brush ? { brush: s.brush } : {}), pts: s.pts.map(p => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]) }))); }
     load(json) { try { this.strokes = JSON.parse(json) || []; } catch (e) { this.strokes = []; } this.redraw(); }
     isEmpty() { return this.strokes.length === 0; }
     exportImage() { // ảnh nhỏ gọn để gửi qua mạng
@@ -113,5 +155,7 @@
     const s = { brush, color, width: width * k, pts }; ctx.lineCap = ctx.lineJoin = 'round';
     for (let i = 1; i < pts.length; i++) segment(ctx, s, i);
   };
+  Board.STICKERS = Object.keys(STICKERS);
+  Board.drawSticker = drawSticker;
   window.Board = Board;
 })();

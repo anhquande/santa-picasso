@@ -464,3 +464,16 @@ body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ ch
 .fillTool.on { transform: translateX(10px) scale(1.22); }
 body:not([data-screen="player"]) .fillTool { display:none; }
 .fillTool + .eraserTool { margin-top:max(6px, 1vh); }
+/* Hình dán: nút ⭐ trong cột bút (trên thùng sơn), khay hình, khung chỉnh hình vừa dán */
+.stickerTool { display:block; width:min(58px, 7vh); padding:0; margin-top:max(8px, 1.4vh); background:none; box-shadow:none; line-height:0; transition: transform .12s; transform-origin:left center; }
+.stickerTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.stickerTool:active { transform: scale(1.1); }
+body:not([data-screen="player"]) .stickerTool { display:none; }
+.stickerTool + .fillTool { margin-top:max(6px, 1vh); }
+.stickerTray { position:fixed; z-index:40; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; padding:10px; background:#fff; border-radius:22px; border:5px solid var(--gold); box-shadow:0 8px 0 rgba(42,35,80,.25); touch-action:none; }
+.stickerTray .stk { width:min(76px, 9vh); height:min(76px, 9vh); padding:4px; background:#f3f0ff; border-radius:16px; box-shadow:none; touch-action:none; }
+.stickerTray .stk canvas { width:100%; height:100%; display:block; pointer-events:none; }
+.stkGhost { position:fixed; z-index:60; width:80px; height:80px; transform:translate(-50%, -50%); pointer-events:none; opacity:.85; }
+.stickerSel { position:absolute; z-index:5; border:3px dashed var(--purple); border-radius:10px; touch-action:none; cursor:move; box-sizing:border-box; }
+.stickerSel .stkDel { position:absolute; top:-18px; right:-18px; width:36px; height:36px; padding:0; border-radius:50%; background:var(--red); color:#fff; font-size:18px; box-shadow:0 2px 0 rgba(42,35,80,.3); }
+.stickerSel .stkResize { position:absolute; right:-16px; bottom:-16px; width:32px; height:32px; border-radius:50%; background:#fff; border:4px solid var(--purple); cursor:nwse-resize; touch-action:none; }

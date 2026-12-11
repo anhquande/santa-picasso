@@ -399,12 +399,66 @@
     $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); $('bFill').style.color = b.dataset.c;
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); if (stk) { stk.color = b.dataset.c; board.moveSticker(stk, stk.x, stk.y, stk.size); } $('bFill').style.color = b.dataset.c;
       if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('#brushCol [data-w]')).classList.add('on'); } };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
-    $('bUndo').onclick = () => board.undo();
+    // ===== Hình dán: kéo từ khay thả vào bảng, kéo để di chuyển, kéo góc để đổi cỡ, ✖ để xoá; chạm ra ngoài là dán cố định =====
+    const tray = $('stickerTray'), sel = $('stickerSel'); let stk = null;
+    const renderTray = () => {
+      tray.innerHTML = Board.STICKERS.map(k => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`).join('');
+      tray.querySelectorAll('.stk').forEach(b => Board.drawSticker(b.querySelector('canvas').getContext('2d'), { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color }));
+      const r = $('bSticker').getBoundingClientRect();
+      tray.style.left = (r.right + 12) + 'px'; tray.style.top = Math.max(8, Math.min(innerHeight - 330, r.top - 140)) + 'px';
+    };
+    const placeSel = () => {
+      if (!stk) { sel.classList.add('hidden'); return; }
+      const wr = sel.parentElement.getBoundingClientRect(), [cx, cy, k] = board.toClient(stk.x, stk.y), sz = stk.size * k;
+      Object.assign(sel.style, { left: (cx - wr.left - sz / 2) + 'px', top: (cy - wr.top - sz / 2) + 'px', width: sz + 'px', height: sz + 'px' });
+      sel.classList.remove('hidden');
+    };
+    function finishSticker() { if (stk) { stk = null; board.doneSticker(); } sel.classList.add('hidden'); }
+    $('bSticker').onclick = () => { finishSticker(); if (!board.enabled) return; renderTray(); tray.classList.toggle('hidden'); };
+    tray.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.stk'); if (!b) return; e.preventDefault();
+      const kind = b.dataset.k, x0 = e.clientX, y0 = e.clientY; let ghost = null;
+      const mv = ev => {
+        if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
+          ghost = document.createElement('canvas'); ghost.width = ghost.height = 96; ghost.className = 'stkGhost';
+          ghost.getContext('2d').drawImage(b.querySelector('canvas'), 0, 0); document.body.appendChild(ghost); tray.classList.add('hidden'); }
+        if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+      };
+      const up = ev => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        tray.classList.add('hidden'); let x = 600, y = 450;
+        if (ghost) { ghost.remove(); const r = $('board').getBoundingClientRect();
+          if (ev.type === 'pointercancel' || ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+          [x, y] = board.toLogical(ev.clientX, ev.clientY); }
+        if (!board.enabled) return;
+        stk = board.addSticker(kind, x, y, 240, board.color); placeSel();
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+    sel.addEventListener('pointerdown', e => {
+      if (!stk) return; e.preventDefault(); e.stopPropagation();
+      if (e.target.closest('.stkDel')) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; }
+      const resize = !!e.target.closest('.stkResize'), [lx, ly] = board.toLogical(e.clientX, e.clientY), ox = stk.x, oy = stk.y;
+      sel.setPointerCapture(e.pointerId);
+      const mv = ev => { if (!stk) return; const [x, y] = board.toLogical(ev.clientX, ev.clientY);
+        if (resize) board.moveSticker(stk, stk.x, stk.y, Math.max(Math.abs(x - stk.x), Math.abs(y - stk.y)) * 2);
+        else board.moveSticker(stk, ox + x - lx, oy + y - ly, stk.size);
+        placeSel(); };
+      const up = () => { sel.removeEventListener('pointermove', mv); sel.removeEventListener('pointerup', up); sel.removeEventListener('pointercancel', up); };
+      sel.addEventListener('pointermove', mv); sel.addEventListener('pointerup', up); sel.addEventListener('pointercancel', up);
+    });
+    // chạm ra ngoài hình đang chỉnh: dán cố định (không vẽ thêm chấm)
+    $('board').parentElement.addEventListener('pointerdown', e => { if (stk && !sel.contains(e.target)) { finishSticker(); e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('pointerdown', e => { if (!tray.classList.contains('hidden') && !tray.contains(e.target) && !e.target.closest('#bSticker')) tray.classList.add('hidden'); }, true);
+    // chọn công cụ khác cũng là xong hình đang chỉnh
+    document.querySelectorAll('#brushCol [data-w], #bFill, #bEraser, #bClear').forEach(b => b.addEventListener('pointerdown', finishSticker));
+    window.addEventListener('resize', placeSel);
+    $('bUndo').onclick = () => { if (stk) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; } board.undo(); };
     $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }
       else { $('bClear').dataset.arm = 1; $('bClear').textContent = t_('clearConfirm'); setTimeout(() => { delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }, 2500); } };
     $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
@@ -417,7 +471,7 @@
       const r = game.round; if (!r || submitted[r]) return; submitted[r] = true;
       // vào lại sau khi đã nộp: không ghi đè bài đã gửi
       if (board.isEmpty() && await net.get(room, `drawings/${r}/${team}`)) { render(); return; }
-      board.enabled = false; overlay(t_('sending'));
+      finishSticker(); board.enabled = false; overlay(t_('sending'));
       await net.set(room, `drawings/${r}/${team}`, board.exportImage());
       render();
     }
