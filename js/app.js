@@ -16,6 +16,15 @@
   const t_ = I18N.t;
   // Tách emoji đầu tên đội (avatar) khỏi phần chữ: "☃️ Jolly Snowmen" -> ['☃️', 'Jolly Snowmen']
   const splitAvatar = s => { const m = String(s).match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u); return m ? [m[1], m[2]] : ['', String(s)]; };
+  // 2–4 đội: A, B, C, D. Số đội nằm ở game.teamCount (mặc định 2)
+  const ALL_TEAMS = ['A', 'B', 'C', 'D'];
+  const nTeams = g => Math.min(4, Math.max(2, (g && g.teamCount) || 2));
+  const teamsOf = g => ALL_TEAMS.slice(0, nTeams(g));
+  const zeroScores = n => Object.fromEntries(ALL_TEAMS.slice(0, n).map(t => [t, 0]));
+  // Thứ tự chấm lượt r: xoay vòng để mỗi lượt một đội khác lên trước
+  const revealSeq = (g, r) => { const T = teamsOf(g), k = (r - 1) % T.length; return T.slice(k).concat(T.slice(0, k)); };
+  // Đội có số cao nhất; nếu tất cả bằng nhau thì là hoà (không ai được điểm)
+  const topTeams = (T, val) => { const mx = Math.max(...T.map(val)); const w = T.filter(t => val(t) === mx); return w.length === T.length ? [] : w; };
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
@@ -49,8 +58,9 @@
     let game = {}, teams = {}, drawings = {}, beepCtx = null;
     const meter = new Applause();
     if (!resume) {
-      const n = I18N.teamNameCount(), a = Math.floor(Math.random() * n); let b2 = Math.floor(Math.random() * (n - 1)); if (b2 >= a) b2++;
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', scores: { A: 0, B: 0 } }, teams: { A: { nameIdx: a }, B: { nameIdx: b2 } } });
+      const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+      const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2) }, teams: tm });
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
@@ -61,7 +71,7 @@
     }
     $('roomCode').textContent = room;
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
-    for (const t of ['A', 'B']) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
+    for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
       const t = b.dataset.team, url = joinUrl(t) + '&auto=1';
@@ -95,10 +105,13 @@
       el.onclick = e => { if (!e.target.closest('input')) edit(); }; el.onkeydown = e => { if (e.target === el && e.key === 'Enter') edit(); };
     });
     document.querySelectorAll('.dice').forEach(b => b.onclick = async () => {
-      const t = b.dataset.team, o = t === 'A' ? 'B' : 'A', n = I18N.teamNameCount(), other = teams[o] && teams[o].nameIdx;
-      let i; do { i = Math.floor(Math.random() * n); } while (i === other || i === (teams[t] && teams[t].nameIdx));
+      const t = b.dataset.team, n = I18N.teamNameCount(), used = ALL_TEAMS.map(x => teams[x] && teams[x].nameIdx);
+      let i; do { i = Math.floor(Math.random() * n); } while (used.includes(i));
       await net.update(room, `teams/${t}`, { nameIdx: i, name: null });
     });
+    // Chọn số đội (2–4) ở phòng chờ
+    $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
+      const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
     const beep = (f = 880, d = 0.15) => { if (watch) return; try { beepCtx = beepCtx || new AudioContext(); const o = beepCtx.createOscillator(), g = beepCtx.createGain();
       o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + d); } catch (e) {} };
@@ -108,10 +121,14 @@
     net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
 
     function renderTeams() {
-      // Chỉ cho bắt đầu khi cả hai đội đã vào phòng
-      const missing = ['A', 'B'].filter(t => !(teams[t] && teams[t].online));
+      // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
+      const T = teamsOf(game), n = T.length;
+      const missing = T.filter(t => !(teams[t] && teams[t].online));
       $('btnStart').disabled = missing.length > 0;
-      for (const t of ['A', 'B']) {
+      document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+      $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
+      document.querySelectorAll('.joinCol[data-team], .stRow[data-team]').forEach(el => el.classList.toggle('hidden', !T.includes(el.dataset.team)));
+      for (const t of T) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
         $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
@@ -127,7 +144,7 @@
     let lastRendered = '';
     function render() {
       document.querySelectorAll('.rNum').forEach(e => e.textContent = `${game.round || ''}/${game.totalRounds || ''}`);
-      const key = [game.phase, game.round, game.revealTeam, game.restartId || ''].join('|');
+      const key = [game.phase, game.round, game.revealTeam, game.restartId || '', nTeams(game)].join('|');
       if (key === lastRendered && game.phase !== 'reveal') return;
       const changed = key !== lastRendered; lastRendered = key;
       if (game.phase === 'lobby') show('hostLobby');
@@ -159,8 +176,8 @@
     function maybeFinishCollect() {
       if (game.phase !== 'collect') return;
       const d = drawings[game.round] || {};
-      const go = () => { if (game.phase === 'collect') save({ phase: 'reveal', revealTeam: game.round % 2 ? 'A' : 'B' }); };
-      if (d.A && d.B) { clearTimeout(collectTimer); setTimeout(go, 800); }
+      const go = () => { if (game.phase === 'collect') save({ phase: 'reveal', revealTeam: revealSeq(game, game.round)[0] }); };
+      if (teamsOf(game).every(t => d[t])) { clearTimeout(collectTimer); setTimeout(go, 800); }
       else if (!collectTimer) collectTimer = setTimeout(() => { collectTimer = null; go(); }, 8000);
     }
     net.on(room, 'game/phase', p => { if (p === 'collect') { collectTimer = null; setTimeout(maybeFinishCollect, 50); } });
@@ -187,7 +204,8 @@
       micTesting = false; $('btnMicTest').disabled = false;
     };
     $('btnStart').onclick = async () => {
-      if (!(teams.A && teams.A.online && teams.B && teams.B.online)) return;
+      const T = teamsOf(game);
+      if (!T.every(t => teams[t] && teams[t].online)) return;
       wakeLock(); beep(880, 0.05);
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
@@ -195,7 +213,7 @@
       await net.set(room, 'drawings', null);
       await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, endsAt: net.now() + dur * 1000,
-        scores: { A: 0, B: 0 }, results: {} });
+        teamCount: T.length, scores: zeroScores(T.length), results: {} });
     };
     $('btnStopEarly').onclick = () => save({ endsAt: net.now(), paused: false });
     $('btnPause').onclick = () => {
@@ -239,11 +257,11 @@
       updateNextBtn();
     }
     function updateNextBtn() {
-      const r = game.round, t = game.revealTeam, other = t === 'A' ? 'B' : 'A';
-      const res = game.results && game.results[r] || {};
+      const r = game.round, t = game.revealTeam;
+      const res = game.results && game.results[r] || {}, next = revealSeq(game, r).find(x => x !== t && !res[x]);
       const b = $('btnNextTeam');
       b.classList.toggle('hidden', !res[t]);
-      b.textContent = res[other] ? t_('seeRound') : t_('nextTeam', { team: teamName(teams, other) });
+      b.textContent = next ? t_('nextTeam', { team: teamName(teams, next) }) : t_('seeRound');
     }
     async function saveClaps(claps) {
       const r = game.round, t = game.revealTeam;
@@ -295,13 +313,13 @@
       p.style.left = Math.random() * 95 + '%'; $('clapRain').appendChild(p); setTimeout(() => p.remove(), 1700);
     }
     $('btnNextTeam').onclick = async () => {
-      const r = game.round, t = game.revealTeam, other = t === 'A' ? 'B' : 'A';
-      const res = (game.results && game.results[r]) || {};
-      if (!res[other]) return save({ revealTeam: other });
-      const a = res.A ? res.A.claps : 0, b = res.B ? res.B.claps : 0;
-      const winner = a > b ? 'A' : b > a ? 'B' : 'draw';
-      const scores = { ...(game.scores || { A: 0, B: 0 }) };
-      if (winner !== 'draw') scores[winner] = (scores[winner] || 0) + 1;
+      const r = game.round, t = game.revealTeam, T = teamsOf(game);
+      const res = (game.results && game.results[r]) || {}, next = revealSeq(game, r).find(x => x !== t && !res[x]);
+      if (next) return save({ revealTeam: next });
+      // Đội vỗ tay to nhất thắng lượt (bằng nhau thì cùng thắng); winner = 'A', 'AC'… hoặc 'draw'
+      const w = topTeams(T, x => res[x] ? res[x].claps : 0), winner = w.length ? w.join('') : 'draw';
+      const scores = { ...zeroScores(T.length), ...(game.scores || {}) };
+      w.forEach(x => scores[x] = (scores[x] || 0) + 1);
       await net.set(room, `game/results/${r}/winner`, winner);
       await save({ phase: r >= game.totalRounds ? 'final' : 'roundEnd', scores, revealTeam: null });
     };
@@ -325,38 +343,50 @@
       if (game.phase === 'reveal') updateNextBtn();
     });
     function renderResult() {
-      const r = game.round, res = (game.results && game.results[r]) || {}, sc = game.scores || { A: 0, B: 0 };
-      const final = game.phase === 'final';
-      for (const t of ['A', 'B']) {
-        const col = $('res' + t), img = drawings[r] && drawings[r][t];
-        col.querySelector('h2').textContent = teamName(teams, t);
+      const r = game.round, res = (game.results && game.results[r]) || {}, T = teamsOf(game), sc = { ...zeroScores(T.length), ...(game.scores || {}) };
+      const final = game.phase === 'final', many = T.length > 2;
+      const val = t => final ? (sc[t] || 0) : (res[t] ? res[t].claps : 0);
+      const wins = final ? topTeams(T, val) : (res.winner && res.winner !== 'draw' ? res.winner.split('') : []);
+      const names = ts => ts.map(t => teamName(teams, t)).join(' & ');
+      // Xếp hạng (đồng hạng khi bằng điểm); 3–4 đội: thẻ xếp theo hạng, có huy chương
+      const rankOf = t => 1 + T.filter(x => val(x) > val(t)).length, MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'];
+      const sorted = [...T].sort((x, y) => val(y) - val(x) || T.indexOf(x) - T.indexOf(y));
+      $('versus').classList.toggle('many', many); $('versus').dataset.n = T.length;
+      document.querySelector('#versus .vs-mid').classList.toggle('hidden', many);
+      for (const t of ALL_TEAMS) {
+        const col = $('res' + t), on = T.includes(t);
+        col.classList.toggle('hidden', !on);
+        if (!on) { Fireworks.stop(col); continue; }
+        const img = drawings[r] && drawings[r][t];
+        col.style.order = many ? sorted.indexOf(t) : '';
+        col.querySelector('.rank').textContent = many ? MEDAL[rankOf(t)] + ' ' : '';
+        col.querySelector('.rName').textContent = teamName(teams, t);
         col.querySelector('img').src = img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><text x="200" y="160" text-anchor="middle" font-size="24">' + t_('noImg') + '</text></svg>');
         col.querySelector('.claps').textContent = final ? t_('roundsWon', { n: sc[t] || 0 }) : `${res[t] ? res[t].claps : 0} 👏`;
-        const win = final ? (sc[t] > sc[t === 'A' ? 'B' : 'A']) : res.winner === t;
-        col.classList.toggle('win', !!win);
+        const win = wins.includes(t);
+        col.classList.toggle('win', win);
         const cg = col.querySelector('.congrats'), box = col;
         if (win) { cg.textContent = final ? t_('congratsChamp') : I18N.pick('congrats'); cg.classList.remove('hidden');
           if (!quietFx) Fireworks.start(box, final ? 10000 : 6000); }
         else { cg.classList.add('hidden'); Fireworks.stop(box); }
       }
+      const list = (f, ico) => sorted.map(t => `${teamName(teams, t)} ${f(t)} ${ico}`).join(' · ');
       if (final) {
-        const w = sc.A > sc.B ? 'A' : sc.B > sc.A ? 'B' : null;
-        $('resTitle').textContent = w ? t_('champion', { team: teamName(teams, w) }) : t_('drawAll');
-        $('scoreLine').textContent = t_('finalScore', { a: sc.A || 0, b: sc.B || 0 }) +
-          (res.A || res.B ? t_('lastRound', { a: res.A ? res.A.claps : 0, b: res.B ? res.B.claps : 0 }) : '');
+        $('resTitle').textContent = wins.length === 1 ? t_('champion', { team: names(wins) }) : wins.length ? t_('champions', { team: names(wins) }) : t_('drawAll');
+        $('scoreLine').textContent = t_('finalScore', { list: list(t => sc[t] || 0, '⭐') }) +
+          (!many && T.some(t => res[t]) ? t_('lastRound', { list: list(t => res[t] ? res[t].claps : 0, '👏') }) : '');
         $('btnNextRound').textContent = t_('playAgain');
-        if (w && !quietFx) for (let i = 0; i < 40; i++) setTimeout(spawnClapRes, i * 60);
+        if (wins.length && !quietFx) for (let i = 0; i < 40; i++) setTimeout(spawnClapRes, i * 60);
       } else {
-        $('resTitle').textContent = res.winner === 'draw' ? t_('roundDraw', { r }) : t_('roundWin', { r, team: teamName(teams, res.winner) });
-        $('scoreLine').textContent = t_('score', { A: teamName(teams, 'A'), a: sc.A || 0, b: sc.B || 0, B: teamName(teams, 'B') });
+        $('resTitle').textContent = !wins.length ? t_('roundDraw', { r }) : t_(wins.length > 1 ? 'roundWinN' : 'roundWin', { r, team: names(wins) });
+        $('scoreLine').textContent = '⭐ ' + sorted.map(t => `${teamName(teams, t)} ${sc[t] || 0}`).join(' · ') + ' ⭐';
         $('btnNextRound').textContent = t_('nextRound', { r: r + 1 });
       }
-      // hiển thị hình của round này (ở chung cuộc: round cuối)
     }
     function spawnClapRes() { const p = document.createElement('div'); p.className = 'clapP'; p.textContent = ['🎉', '🎅', '⭐', '🎁'][Math.floor(Math.random() * 4)];
       p.style.left = Math.random() * 95 + '%'; p.style.position = 'fixed'; document.body.appendChild(p); setTimeout(() => p.remove(), 1700); }
     $('btnNextRound').onclick = async () => {
-      if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', scores: { A: 0, B: 0 } }); }
+      if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', teamCount: nTeams(game), scores: zeroScores(nTeams(game)) }); }
       const r = game.round + 1;
       await save({ phase: 'drawing', round: r, endsAt: net.now() + game.duration * 1000, paused: false });
     };
@@ -366,6 +396,7 @@
   async function startPlayer(room, team, name) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
+    if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
     history.replaceState(null, '', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
     net.presence(room, `teams/${team}/online`);
@@ -519,9 +550,9 @@
       if (p === 'lobby' || !p) overlay(t_('waitStart', { team: esc(me), room: esc(room) }));
       else if (p === 'drawing' || p === 'collect') overlay(t_('waitOthers'));
       else if (p === 'reveal') overlay(game.revealTeam === team ? t_('judgingYou') : t_('judgingOther'));
-      else if (p === 'roundEnd') overlay(res && res.winner === team ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
-      else if (p === 'final') { const sc = game.scores || {}; const o = team === 'A' ? 'B' : 'A';
-        overlay(sc[team] > sc[o] ? t_('youChamp') : sc[team] < sc[o] ? t_('otherChamp') : t_('drawP')); }
+      else if (p === 'roundEnd') overlay(res && res.winner && res.winner !== 'draw' && res.winner.includes(team) ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
+      else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
+        overlay(w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')); }
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
     setInterval(() => {
@@ -604,7 +635,7 @@
     $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
   });
   let admRooms = [], admTimer = null; const admSel = new Set();
-  const isActive = r => !!((r.host && r.host.online) || (r.teams && ((r.teams.A && r.teams.A.online) || (r.teams.B && r.teams.B.online))));
+  const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)));
   function askAdmin() {
     if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) return openAdmin();
     $('pwIn').value = ''; $('pwErr').textContent = ''; $('pwModal').classList.remove('hidden'); setTimeout(() => $('pwIn').focus(), 50);
@@ -639,13 +670,13 @@
     $('admSummary').textContent = t_('admSummary', { n: admRooms.length, a: admRooms.filter(isActive).length });
     const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
     $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
-      const on = isActive(r), tm = r.teams || {}, code = esc(r.code);
+      const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
       const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
       return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
-        <td class="who">${dot(r.host && r.host.online, 'C')}${dot(tm.A && tm.A.online, 'A')}${dot(tm.B && tm.B.online, 'B')}</td>
+        <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
-        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a><a class="jumpBtn tA" target="_blank" href="?room=${code}&team=A&auto=1">✏️ A</a><a class="jumpBtn tB" target="_blank" href="?room=${code}&team=B&auto=1">✏️ B</a><a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
+        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
     }).join('') : `<tr><td colspan="8" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
@@ -682,8 +713,8 @@
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
-    const t = params.get('team'); if (t === 'A' || t === 'B') document.querySelector(`input[name=team][value=${t}]`).checked = true;
-    if (t === 'A' || t === 'B') { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
+    const t = params.get('team'), okT = ALL_TEAMS.includes(t); if (okT) document.querySelector(`input[name=team][value=${t}]`).checked = true;
+    if (okT) { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
       const room = params.get('room').toUpperCase();
       let tms = null;
       const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${esc(teamName(tms, t))}</span>` }); };
@@ -691,8 +722,8 @@
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);
     }
-    if (params.get('auto') && (t === 'A' || t === 'B')) $('btnJoin').click();
-    else if (t === 'A' || t === 'B') { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
+    if (params.get('auto') && okT) $('btnJoin').click();
+    else if (okT) { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
       let left = 10; const box = $('autoJoin'); box.classList.remove('hidden');
       const tick = () => { box.innerHTML = t_('autoJoin', { s: `<b>${left}</b>` }); };
       tick(); window.addEventListener('langchange', tick);

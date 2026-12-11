@@ -70,9 +70,9 @@
       const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
       const codes = Object.keys((await res.json()) || {});
       return Promise.all(codes.map(async code => {
-        const [created, game, teams, host] = await Promise.all(['created', 'game/phase', 'teams', 'host'].map(p => this.get(code, p).catch(() => null)));
+        const [created, game, teams, host, teamCount] = await Promise.all(['created', 'game/phase', 'teams', 'host', 'game/teamCount'].map(p => this.get(code, p).catch(() => null)));
         const [round, totalRounds] = await Promise.all(['game/round', 'game/totalRounds'].map(p => this.get(code, p).catch(() => null)));
-        return { code, created, phase: game, round, totalRounds, teams, host };
+        return { code, created, phase: game, round, totalRounds, teams, host, teamCount };
       }));
     }
     removeRoom(room) { return this.ref(room, '').remove(); }
@@ -106,7 +106,7 @@
       setTimeout(() => this._emit(room), 0); return () => { this.subs = this.subs.filter(x => x !== s); }; }
     async listRooms() {
       return Object.keys(localStorage).filter(k => k.startsWith('santaroom:')).map(k => { const code = k.slice(10), t = this._load(code), g = t.game || {};
-        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teams: t.teams, host: t.host }; });
+        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teamCount: g.teamCount, teams: t.teams, host: t.host }; });
     }
     onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
     removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }

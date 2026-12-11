@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612110315">
+<link rel="stylesheet" href="css/style.css?v=202612111200">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -32,6 +32,8 @@
       <div class="teamPick manualJoin">
         <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
         <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
+        <label><input type="radio" name="team" value="C"> <span class="tC"><span data-i18n="team"></span> C</span></label>
+        <label><input type="radio" name="team" value="D"> <span class="tD"><span data-i18n="team"></span> D</span></label>
       </div>
       <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
@@ -43,13 +45,16 @@
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
   <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span><span class="modeIcon hidden"></span></h1>
-  <div class="lobbyMain">
-    <div class="joinBox">
-      <div class="joinCol"><div class="nameRow"><span class="teamAv" id="avA"></span><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
-      <div class="joinCol"><div class="nameRow"><span class="teamAv" id="avB"></span><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+  <div class="lobbyMain" id="lobbyMain">
+    <div class="joinBox" id="joinBox">
+      <div class="joinCol" data-team="A"><div class="nameRow"><span class="teamAv" id="avA"></span><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
+      <div class="joinCol" data-team="B"><div class="nameRow"><span class="teamAv" id="avB"></span><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+      <div class="joinCol" data-team="C"><div class="nameRow"><span class="teamAv" id="avC"></span><b class="tC teamNameEdit" id="nmC" data-team="C" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="C" title="🎲">🎲</button></div><div id="qrC" class="qr"></div><a id="linkC" target="_blank"></a><div id="stC" class="st"></div></div>
+      <div class="joinCol" data-team="D"><div class="nameRow"><span class="teamAv" id="avD"></span><b class="tD teamNameEdit" id="nmD" data-team="D" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="D" title="🎲">🎲</button></div><div id="qrD" class="qr"></div><a id="linkD" target="_blank"></a><div id="stD" class="st"></div></div>
     </div>
     <div class="lobbySide">
       <div class="settings">
+        <div class="teamCount"><span data-i18n="setTeams"></span><span class="seg" id="teamCount"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></span></div>
         <label><span data-i18n="setDur"></span> <input id="setDur" type="number" min="0.25" step="0.25" value="3"></label>
         <label><span data-i18n="setRounds"></span> <input id="setRounds" type="number" min="1" max="8" value="4"></label>
         <label><span data-i18n="setMeasure"></span> <input id="setMeasure" type="number" min="3" max="30" value="8"></label>
@@ -68,8 +73,10 @@
       <div id="poseName" class="poseName"></div>
       <div id="timer" class="timer">3:00</div>
       <div class="teamStatus small">
-        <div class="stRow"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
-        <div class="stRow"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="A"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="B"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="C"><div id="dC" class="st"></div><button class="qrBtn" data-team="C" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="D"><div id="dD" class="st"></div><button class="qrBtn" data-team="D" data-i18n="rejoinBtn"></button></div>
       </div>
       <div class="hostBtns"><button id="btnPause" class="big"></button>
       <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button></div>
@@ -105,10 +112,12 @@
 <!-- ===== Máy C: kết quả round / chung cuộc ===== -->
 <section id="hostResult" class="screen hidden">
   <h1 id="resTitle"></h1>
-  <div class="versus">
-    <div class="vs-col" id="resA"><h2 class="tA"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+  <div class="versus" id="versus">
+    <div class="vs-col" id="resA" data-team="A"><h2 class="tA"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
     <div class="vs-mid">VS</div>
-    <div class="vs-col" id="resB"><h2 class="tB"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resB" data-team="B"><h2 class="tB"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resC" data-team="C"><h2 class="tC"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resD" data-team="D"><h2 class="tD"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
   </div>
   <div id="scoreLine" class="scoreLine"></div>
   <button id="btnNextRound" class="big"></button>
@@ -219,14 +228,14 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612110315"></script>
-<script src="js/qrcode.js?v=202612110315"></script>
-<script src="js/config.js?v=202612110315"></script>
-<script src="js/net.js?v=202612110315"></script>
-<script src="js/santa.js?v=202612110315"></script>
-<script src="js/board.js?v=202612110315"></script>
-<script src="js/applause.js?v=202612110315"></script>
-<script src="js/fireworks.js?v=202612110315"></script>
-<script src="js/app.js?v=202612110315"></script>
+<script src="js/i18n.js?v=202612111200"></script>
+<script src="js/qrcode.js?v=202612111200"></script>
+<script src="js/config.js?v=202612111200"></script>
+<script src="js/net.js?v=202612111200"></script>
+<script src="js/santa.js?v=202612111200"></script>
+<script src="js/board.js?v=202612111200"></script>
+<script src="js/applause.js?v=202612111200"></script>
+<script src="js/fireworks.js?v=202612111200"></script>
+<script src="js/app.js?v=202612111200"></script>
 </body>
 </html>
