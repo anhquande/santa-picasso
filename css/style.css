@@ -539,3 +539,7 @@ body.spectator .teamCount { display:none; }
 .joinCol.joined .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
 .joinCol.joined .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
 .joinCol.joined a { visibility:hidden; }
+/* 👆 công cụ chọn hình dán */
+.selectTool { display:block; width:min(58px, 7vh); height:min(58px, 7vh); padding:0; margin-top:max(6px, 1vh); background:rgba(255,255,255,.35); border-radius:16px; box-shadow:none; font-size:min(34px, 4.2vh); line-height:1; transform-origin:left center; transition: transform .12s; }
+.selectTool.on { background:#fff; transform: translateX(10px) scale(1.15); box-shadow:0 3px 0 rgba(42,35,80,.25); }
+body:not([data-screen="player"]) .selectTool { display:none; }

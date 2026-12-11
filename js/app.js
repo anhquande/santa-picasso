@@ -432,17 +432,19 @@
     window.addEventListener('resize', fit); fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
 
-    const toolBtns = () => document.querySelectorAll('#brushCol [data-w], #bEraser, #bFill');
+    const toolBtns = () => document.querySelectorAll('#brushCol [data-w], #bEraser, #bFill, #bSelect');
     document.querySelectorAll('#brushCol [data-w]').forEach(b => b.onclick = () => {
-      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.brush = b.dataset.brush || ''; board.eraser = false; board.fillMode = false; });
+      toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.brush = b.dataset.brush || ''; board.eraser = false; board.fillMode = false; board.selectMode = false; });
     // Ô xem trước của từng cọ: nét mẫu đúng loại cọ, độ dày và màu đang chọn
     const paintPreviews = c => { $('brushCol').classList.toggle('lightC', c === '#ffffff');
       document.querySelectorAll('#brushCol .brush').forEach(b => Board.preview(b.querySelector('canvas'), b.dataset.brush || '', +b.dataset.w, c, 1.4)); };
     paintPreviews('#1d1d1d');
     let lastW = document.querySelector('#brushCol [data-w].on');
     document.querySelectorAll('#brushCol [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
-    $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; };
-    $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; };
+    $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; board.selectMode = false; };
+    $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; board.selectMode = false; };
+    // 👆 Công cụ chọn: chạm vào hình dán đã đặt để chọn lại (vẽ bằng công cụ khác thì vẽ đè lên hình dán bình thường)
+    $('bSelect').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bSelect').classList.add('on'); board.selectMode = true; board.fillMode = false; board.eraser = false; };
     // Bảng màu bên trái
     const COLORS = ['#1d1d1d', '#7a7a7a', '#e53935', '#ff7a1a', '#ffc83d', '#7cd84a', '#1e9e4a', '#39b8ff', '#2f5bff', '#8b5cf6', '#ff6fb5', '#8d5a2b', '#f6c7a1', '#ffffff'];
     // Mỗi màu là một cây bút sáp (SVG) chĩa vào bảng vẽ; màu đang chọn to hơn và nhô ra
@@ -455,7 +457,7 @@
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
       document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; paintPreviews(b.dataset.c); if (stk) { stk.color = b.dataset.c; board.moveSticker(stk, stk.x, stk.y, stk.size); } $('bFill').style.color = b.dataset.c; $('bSticker').style.color = b.dataset.c; if (!tray.classList.contains('hidden')) renderTray();
       // Chọn bút sáp khi đang dùng tẩy hoặc xô sơn: quay về cọ vẽ đã chọn trước đó (xô sơn chỉ đổi màu theo)
-      if (board.eraser || board.fillMode) (lastW || document.querySelector('#brushCol [data-w]')).click(); };
+      if (board.eraser || board.fillMode || (board.selectMode && !stk)) (lastW || document.querySelector('#brushCol [data-w]')).click(); };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
@@ -522,8 +524,8 @@
       else if (stk) { gest = { mode: 'move' }; startGesture(); } };
     $('board').parentElement.addEventListener('pointerdown', e => {
       let fresh = false;
-      if (!stk) { // chạm vào hình dán đã đặt (khi đang dùng cọ vẽ): chọn lại để di chuyển, đổi cỡ, xoay, đổi màu, xoá
-        if (!board.enabled || board.fillMode || board.eraser || (board.penOnly && e.pointerType === 'touch') || e.target !== $('board')) return;
+      if (!stk) { // chạm vào hình dán đã đặt (chỉ khi đang dùng công cụ 👆): chọn lại để di chuyển, đổi cỡ, xoay, đổi màu, xoá
+        if (!board.enabled || !board.selectMode || e.target !== $('board')) return;
         const [x, y] = board.toLogical(e.clientX, e.clientY), hit = board.hitSticker(x, y); if (!hit) return;
         stkOrig = { x: hit.x, y: hit.y, size: hit.size, rot: hit.rot, color: hit.color };
         stk = board.editSticker(hit); placeSel(); fresh = true;

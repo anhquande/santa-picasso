@@ -65,6 +65,7 @@
         if (e.pointerType === 'pen' && this.onpen) this.onpen();
         if (!this.enabled || (this.penOnly && e.pointerType === 'touch')) return;
         e.preventDefault();
+        if (this.selectMode) return; // công cụ 👆: chỉ chọn hình dán, không vẽ
         if (this.fillMode) { // thùng sơn: tô kín vùng được bao quanh
           const [x, y] = pos(e); const f = { fill: true, color: this.color, x: Math.round(x), y: Math.round(y) };
           if (this.floodFill(f)) { this.strokes.push(f); this.onchange && this.onchange(); }
