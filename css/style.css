@@ -402,13 +402,13 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .micMsg { font-size:14px; font-weight:700; text-align:center; min-height:1.3em; }
 .micMsg.ok { color:#bbf7d0; } .micMsg.bad { color:#fff59d; }
 
-/* Thử micro: thanh dưới cùng của phòng chờ */
-#hostLobby { position:relative; padding-bottom: 64px; }
-.lobbyFooter { position:absolute; left:max(12px, 2vw); right:max(12px, 2vw); bottom:10px; display:flex; align-items:center; gap:12px;
-  background:rgba(255,255,255,.18); border-radius:18px; padding:6px 12px; }
-.lobbyFooter .micBar { flex:0 0 22%; max-width:220px; }
-.lobbyFooter .micMsg { flex:1; text-align:left; font-size:14px; }
-.lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
+/* Thử micro: nút 🎤 trên thanh menu của máy C mở hộp thoại #micModal */
+.micNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not([data-screen="hostReveal"]):not(.spectator) .micNavBtn { display:inline-block; }
+.micBox { display:flex; flex-direction:column; align-items:center; gap:14px; width:min(520px, 90vw); }
+.micBox .micMsg { font-size:18px; min-height:2.6em; display:flex; align-items:center; justify-content:center; }
+.micBox .micMsg.ok { color:#15803d; } .micBox .micMsg.bad { color:#b45309; }
+.micBox .micBar { height:16px; background:#eee; border-radius:8px; }
 .autoJoin { font-size:18px; font-weight:700; color:var(--purple); text-align:center; }
 .autoJoin b { display:inline-block; min-width:1.4em; font-size:26px; color:var(--red); }
 

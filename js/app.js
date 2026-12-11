@@ -163,6 +163,8 @@
 
     // Thử micro ở phòng chờ: im lặng một chút để đo nền, rồi vỗ tay thử 5 giây
     let micTesting = false;
+    $('btnMic').onclick = () => $('micModal').classList.remove('hidden');
+    $('micClose').onclick = () => { if (!micTesting) $('micModal').classList.add('hidden'); };
     $('btnMicTest').onclick = async () => {
       if (micTesting) return; micTesting = true; $('btnMicTest').disabled = true;
       const msg = $('micMsg'), fill = $('micFill'); msg.className = 'micMsg'; msg.removeAttribute('data-i18n');
