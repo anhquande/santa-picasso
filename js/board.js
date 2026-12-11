@@ -1,6 +1,32 @@
 /* Bảng vẽ: hỗ trợ chuột, cảm ứng, bút (Apple Pencil, bút điện tử) qua Pointer Events. */
 (function () {
   const W = 1200, H = 900; // độ phân giải logic của bức vẽ (4:3)
+  // Số ngẫu nhiên "cố định" theo hạt giống: vẽ lại (undo, khôi phục) ra đúng y như cũ
+  const rnd = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  // Vẽ một đoạn nét (từ điểm i-1 đến i) theo loại cọ: thường, bút chì (sần), phấn (hạt, đứt quãng)
+  function segment(ctx, s, i) {
+    const p = s.pts, a = p[i - 1], b = p[i], pr = b[2] ? 0.6 + b[2] * 0.8 : 1, w = s.width * pr;
+    if (s.brush === 'chalk' || s.brush === 'pencil') {
+      const chalk = s.brush === 'chalk', dx = b[0] - a[0], dy = b[1] - a[1], dist = Math.hypot(dx, dy);
+      const step = chalk ? Math.max(1.5, w * 0.22) : 1.2, n = Math.max(1, Math.ceil(dist / step));
+      ctx.fillStyle = s.color;
+      if (!chalk) { ctx.globalAlpha = 0.55; ctx.strokeStyle = s.color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      for (let k = 0; k < n; k++) {
+        const t = k / n, cx = a[0] + dx * t, cy = a[1] + dy * t, seed = Math.round(cx) * 7.13 + Math.round(cy) * 3.71 + i * 0.37;
+        const dots = chalk ? Math.ceil(w * 0.7) : 2;
+        for (let j = 0; j < dots; j++) {
+          const r1 = rnd(seed + j * 1.31), r2 = rnd(seed + j * 2.77 + 5), r3 = rnd(seed + j * 4.19 + 9);
+          if (chalk && r3 < 0.3) continue; // chỗ trống của phấn
+          const ang = r1 * 6.283, rad = Math.sqrt(r2) * w / 2, sz = chalk ? 1.2 + r3 * 2.2 : 1 + r3 * 1.2;
+          ctx.globalAlpha = chalk ? 0.5 + r3 * 0.35 : 0.5;
+          ctx.fillRect(cx + Math.cos(ang) * rad - sz / 2, cy + Math.sin(ang) * rad - sz / 2, sz, sz);
+        }
+      }
+      ctx.globalAlpha = 1; return;
+    }
+    ctx.strokeStyle = s.color; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
   class Board {
     constructor(canvas) {
       this.c = canvas; this.ctx = canvas.getContext('2d');
@@ -20,6 +46,7 @@
         }
         canvas.setPointerCapture(e.pointerId);
         this.cur = { color: this.eraser ? '#ffffff' : this.color, width: this.eraser ? Math.max(30, this.width * 4) : this.width, pts: [pos(e)], id: e.pointerId };
+        if (this.brush && !this.eraser) this.cur.brush = this.brush;
         this.strokes.push(this.cur); this.drawLast();
       });
       canvas.addEventListener('pointermove', e => {
@@ -57,17 +84,18 @@
     seg(s, from) {
       if (s.fill) { this.floodFill(s); return; }
       const ctx = this.ctx, p = s.pts; ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineCap = ctx.lineJoin = 'round';
-      if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.width / 2, 0, 7); ctx.fill(); return; }
-      for (let i = Math.max(1, from); i < p.length; i++) {
-        const pr = p[i][2] ? 0.6 + p[i][2] * 0.8 : 1;
-        ctx.lineWidth = s.width * pr; ctx.beginPath(); ctx.moveTo(p[i - 1][0], p[i - 1][1]); ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
-      }
+      if (from === 0) { // chấm đầu nét (vẽ cả khi vẽ dần lẫn khi vẽ lại, để hai cách ra giống hệt nhau)
+        if (s.brush) segment(ctx, { ...s, pts: [p[0], p[0]] }, 1);
+        else { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.width / 2, 0, 7); ctx.fill(); } }
+      for (let i = Math.max(1, from); i < p.length; i++) segment(ctx, s, i);
+      s.drawn = p.length - 1;
     }
-    drawLast() { const s = this.strokes[this.strokes.length - 1]; if (!s) return; this.seg(s, s.pts.length - 2); }
-    redraw() { const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); for (const s of this.strokes) this.seg(s, 1); }
+    // vẽ dần: chỉ vẽ các đoạn mới (mỗi đoạn đúng một lần, kể cả khi trình duyệt gộp nhiều điểm)
+    drawLast() { const s = this.strokes[this.strokes.length - 1]; if (!s || s.fill) return; this.seg(s, s.drawn == null ? 0 : s.drawn + 1); }
+    redraw() { const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); for (const s of this.strokes) this.seg(s, 0); }
     undo() { this.strokes.pop(); this.redraw(); this.onchange && this.onchange(); }
     clear() { this.strokes = []; this.redraw(); this.onchange && this.onchange(); }
-    serialize() { return JSON.stringify(this.strokes.map(s => s.fill ? s : ({ color: s.color, width: s.width, pts: s.pts.map(p => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]) }))); }
+    serialize() { return JSON.stringify(this.strokes.map(s => s.fill ? s : ({ color: s.color, width: s.width, ...(s.brush ? { brush: s.brush } : {}), pts: s.pts.map(p => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]) }))); }
     load(json) { try { this.strokes = JSON.parse(json) || []; } catch (e) { this.strokes = []; } this.redraw(); }
     isEmpty() { return this.strokes.length === 0; }
     exportImage() { // ảnh nhỏ gọn để gửi qua mạng
@@ -78,5 +106,12 @@
       return w.startsWith('data:image/webp') ? w : o.toDataURL('image/jpeg', 0.65);
     }
   }
+  // Ô xem trước của cọ: vẽ một nét lượn đúng loại cọ và màu lên canvas nhỏ (k = tỉ lệ độ dày)
+  Board.preview = (canvas, brush, width, color, k) => {
+    const ctx = canvas.getContext('2d'), cw = canvas.width, ch = canvas.height; ctx.clearRect(0, 0, cw, ch);
+    const pts = []; for (let t = 0; t <= 1.0001; t += 0.02) pts.push([cw * (0.14 + 0.72 * t), ch * (0.5 - 0.28 * Math.sin(t * 6.283)), 0]);
+    const s = { brush, color, width: width * k, pts }; ctx.lineCap = ctx.lineJoin = 'round';
+    for (let i = 1; i < pts.length; i++) segment(ctx, s, i);
+  };
   window.Board = Board;
 })();

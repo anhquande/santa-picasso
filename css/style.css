@@ -452,9 +452,10 @@ body[data-screen="player"] .sideTop { align-items:flex-start; }
 body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ chọn ngôn ngữ để rộng chỗ vẽ */
 
 /* Bảng vẽ: cột cọ vẽ bên phải (thay cho nút Mảnh/Vừa/Đậm), cọ đang chọn nhô ra phía bảng vẽ */
-.brushCol { --c:#1d1d1d; flex:none; display:flex; flex-direction:column; justify-content:center; gap:max(8px, 1.6vh); padding:0 4px; }
+.brushCol { --c:#1d1d1d; flex:none; display:flex; flex-direction:column; justify-content:center; gap:max(6px, 1.2vh); padding:0 4px; }
 .brush { display:block; width:min(64px, 8.5vh); padding:4px; border-radius:16px; background:rgba(255,255,255,.55); box-shadow:none; color:var(--c); line-height:0; transition: transform .12s; transform-origin:right center; }
-.brush svg { width:100%; height:auto; display:block; }
+.brush canvas { width:100%; height:auto; display:block; }
+.brushCol.lightC .brush { background:rgba(42,35,80,.35); } .brushCol.lightC .brush.on { background:rgba(42,35,80,.6); }
 .brush.on { background:#fff; transform: translateX(-8px) scale(1.12); box-shadow:0 4px 0 rgba(42,35,80,.2); }
 @media (orientation: portrait) { .brushCol { justify-content:flex-start; padding-top:8px; } }
 /* Thùng sơn: trong cột bút sáp, ngay trên cục tẩy; nước sơn mang màu đang chọn */
