@@ -393,14 +393,23 @@
   }
 
   /* ================= MÁY VẼ (A / B) ================= */
-  // Mỗi trình duyệt có một mã máy riêng; mỗi đội chỉ có một máy vẽ (teams/<t>/device)
-  const DEVICE_ID = (() => { let id = localStorage.getItem('santa-device');
-    if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('santa-device', id); } return id; })();
+  // Mỗi tab có một mã máy riêng (sessionStorage: giữ nguyên khi tải lại trang, khác nhau giữa các tab);
+  // mỗi đội chỉ có một máy vẽ (teams/<t>/device). Tab "nhân bản" chép cả sessionStorage, nên hỏi các tab khác qua
+  // BroadcastChannel: nếu có tab đang dùng cùng mã thì tạo mã mới.
+  const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  let DEVICE_ID = sessionStorage.getItem('santa-device') || newId(); sessionStorage.setItem('santa-device', DEVICE_ID);
+  const PAGE = newId(), tabCh = window.BroadcastChannel ? new BroadcastChannel('santa-tabs') : null;
+  if (tabCh) tabCh.onmessage = e => { if (e.data && e.data.q === DEVICE_ID && e.data.from !== PAGE) tabCh.postMessage({ dup: DEVICE_ID }); };
+  const uniqueTabId = () => new Promise(ok => { if (!tabCh) return ok();
+    const ch = new BroadcastChannel('santa-tabs'), my = DEVICE_ID;
+    ch.onmessage = e => { if (e.data && e.data.dup === my && DEVICE_ID === my) { DEVICE_ID = newId(); sessionStorage.setItem('santa-device', DEVICE_ID); } };
+    ch.postMessage({ q: my, from: PAGE }); setTimeout(() => { ch.close(); ok(); }, 250); });
   async function startPlayer(room, team, name, force) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
     if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
     // Đội đã có máy khác đang online: chặn, trừ khi bấm "Thay máy". Máy cũ đã tắt / mất mạng thì cho vào luôn (vào lại khi iPad hỏng)
+    await uniqueTabId();
     const tm0 = (await net.get(room, `teams/${team}`)) || {};
     if (!force && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
     await net.set(room, `teams/${team}/device`, DEVICE_ID);
