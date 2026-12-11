@@ -534,3 +534,8 @@ body.spectator .teamCount { display:none; }
 .teamBusy { background:#fff3cd; color:var(--ink); text-shadow:none; border-radius:16px; padding:10px 14px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
 .teamBusy p { margin:0; font-weight:700; }
 #pMsg #btnReclaim { margin-top:14px; font-size:18px; }
+/* đội đã có máy vẽ: QR mờ, link ẩn */
+.joinCol .qr { position:relative; }
+.joinCol.joined .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
+.joinCol.joined .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
+.joinCol.joined a { visibility:hidden; }

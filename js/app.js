@@ -74,7 +74,10 @@
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
-      const t = b.dataset.team, url = joinUrl(t) + '&auto=1';
+      // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
+      const t = b.dataset.team, tok = Math.random().toString(36).slice(2, 10);
+      if (!watch) net.set(room, `teams/${t}/swap`, tok);
+      const url = joinUrl(t) + '&auto=1&swap=' + tok;
       $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) }); $('qrModalHint').textContent = t_('rejoinHint');
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
@@ -131,6 +134,8 @@
       for (const t of T) {
         const on = teams[t] && teams[t].online;
         $('st' + t).className = 'st' + (on ? ' on' : '');
+        // Đội đã có máy vẽ: làm mờ QR + ẩn link ở phòng chờ để người khác không quét được nữa
+        $('qr' + t).closest('.joinCol').classList.toggle('joined', !!on);
         $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
         if (!$('nm' + t).querySelector('input')) showName(t);
         const done = drawings[game.round] && drawings[game.round][t];
@@ -411,7 +416,9 @@
     // Đội đã có máy khác đang online: chặn, trừ khi bấm "Thay máy". Máy cũ đã tắt / mất mạng thì cho vào luôn (vào lại khi iPad hỏng)
     await uniqueTabId();
     const tm0 = (await net.get(room, `teams/${team}`)) || {};
-    if (!force && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
+    const swap = force && tm0.swap && force === tm0.swap;
+    if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
+    if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
     await net.set(room, `teams/${team}/device`, DEVICE_ID);
     history.replaceState(null, '', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
@@ -549,12 +556,10 @@
     // Máy khác đã thay chỗ máy này: dừng vẽ, không gửi bài, không báo online nữa; có nút lấy lại
     net.on(room, `teams/${team}/device`, v => {
       if (v && v !== DEVICE_ID && !kicked) { kicked = true; if (stopPresence) stopPresence(); stopPresence = null; finishSticker(); render(); }
-      else if (v === DEVICE_ID && kicked) { kicked = false; stopPresence = net.presence(room, `teams/${team}/online`); myRound = null; render(); }
     });
-    $('pOverlay').addEventListener('click', e => { if (e.target.closest('#btnReclaim')) net.set(room, `teams/${team}/device`, DEVICE_ID); });
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
-      if (kicked) { board.enabled = false; $('pTimer').textContent = ''; overlay(t_('replaced') + `<br><button id="btnReclaim" class="secondary">${t_('reclaim')}</button>`); return; }
+      if (kicked) { board.enabled = false; $('pTimer').textContent = ''; overlay(t_('replaced')); return; }
       if (p === 'lobby') { submitted = {}; myRound = null; }
       if (p === 'drawing') { // người dẫn đổi hình: xoá bảng vẽ, vẽ lại từ đầu
         const rid = game.restartId || 0;
@@ -725,6 +730,7 @@
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
   $('btnCreate').onclick = () => startHost(genCode(), false);
+  const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
   const joinWith = async force => {
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
     if (!room) return $('joinErr').textContent = t_('enterRoom');
@@ -732,8 +738,7 @@
     try { $('joinErr').textContent = ''; await startPlayer(room, team, undefined, force); }
     catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
   };
-  $('btnJoin').onclick = () => joinWith(false);
-  $('btnTakeOver').onclick = () => joinWith(true);
+  $('btnJoin').onclick = () => joinWith(SWAP || false);
   if (params.get('admin')) askAdmin();
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
