@@ -123,15 +123,20 @@
     redraw() { const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); for (const s of this.strokes) this.seg(s, 0); }
     // Hình dán: thêm vào danh sách nét; khi đang chỉnh (di chuyển/đổi cỡ) chỉ vẽ lại hình trên ảnh nền đã chụp
     addSticker(kind, x, y, size, color) {
-      this._under = this.ctx.getImageData(0, 0, W, H);
+      this._under = this.ctx.getImageData(0, 0, W, H); this._after = [];
       const s = { sticker: kind, x: Math.round(x), y: Math.round(y), size: Math.round(size), color };
       this.strokes.push(s); drawSticker(this.ctx, s); return s;
     }
     moveSticker(s, x, y, size, rot) {
       if (rot != null) { const r = Math.atan2(Math.sin(rot), Math.cos(rot)); s.rot = Math.round(r * 1000) / 1000; }
       s.x = Math.round(Math.max(0, Math.min(W, x))); s.y = Math.round(Math.max(0, Math.min(H, y))); s.size = Math.round(Math.max(40, Math.min(700, size)));
-      if (this._under) this.ctx.putImageData(this._under, 0, 0); else this.redraw();
-      drawSticker(this.ctx, s);
+      this.paintSticker(s);
+    }
+    // Vẽ lại khi đang chỉnh: nền đã chụp (các nét nằm dưới hình) + hình + các nét nằm trên hình (giữ nguyên thứ tự lớp)
+    paintSticker(s) {
+      if (!this._under) { this.redraw(); return; }
+      this.ctx.putImageData(this._under, 0, 0); drawSticker(this.ctx, s);
+      for (const t of this._after || []) this.seg(t, 0);
     }
     // Chạm vào hình dán đã đặt: tìm hình trên cùng tại điểm (x, y) theo đúng hình dạng (kể cả khi đã xoay)
     hitSticker(x, y) {
@@ -150,10 +155,21 @@
     // Chọn lại hình đã đặt để chỉnh: đưa lên trên cùng, chụp nền (không có hình này) để kéo/xoay mượt
     editSticker(s) {
       const i = this.strokes.indexOf(s); if (i < 0) return null;
-      this.strokes.splice(i, 1); this.redraw(); this._under = this.ctx.getImageData(0, 0, W, H);
-      this.strokes.push(s); drawSticker(this.ctx, s); return s;
+      const ctx = this.ctx; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      for (let k = 0; k < i; k++) this.seg(this.strokes[k], 0);
+      this._under = ctx.getImageData(0, 0, W, H); this._after = this.strokes.slice(i + 1);
+      this.paintSticker(s); return s;
     }
-    doneSticker() { this._under = null; this.onchange && this.onchange(); }
+    // Đổi lớp: dir = +1 lên trên, -1 xuống dưới; bỏ qua các nét không chạm vào hình để mỗi lần bấm đều thấy thay đổi
+    layerSticker(s, dir) {
+      const i = this.strokes.indexOf(s); if (i < 0) return false;
+      const R = s.size * 0.72, near = t => { if (t.sticker) return Math.hypot(t.x - s.x, t.y - s.y) < R + t.size * 0.72;
+        if (t.fill) return true; const w = (t.width || 6) / 2 + R; return (t.pts || []).some(p => Math.abs(p[0] - s.x) < w && Math.abs(p[1] - s.y) < w); };
+      let j = i + dir; while (j >= 0 && j < this.strokes.length && !near(this.strokes[j])) j += dir;
+      if (j < 0 || j >= this.strokes.length) return false;
+      this.strokes.splice(i, 1); this.strokes.splice(j, 0, s); this.editSticker(s); return true;
+    }
+    doneSticker() { this._under = null; this._after = null; this.onchange && this.onchange(); }
     removeSticker(s) { const i = this.strokes.indexOf(s); if (i >= 0) this.strokes.splice(i, 1); this._under = null; this.redraw(); this.onchange && this.onchange(); }
     toLogical(clientX, clientY) { const r = this.c.getBoundingClientRect(); return [(clientX - r.left) * W / r.width, (clientY - r.top) * H / r.height, W / r.width]; }
     toClient(x, y) { const r = this.c.getBoundingClientRect(); return [r.left + x * r.width / W, r.top + y * r.height / H, r.width / W]; }
