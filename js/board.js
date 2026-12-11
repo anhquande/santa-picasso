@@ -132,6 +132,26 @@
       if (this._under) this.ctx.putImageData(this._under, 0, 0); else this.redraw();
       drawSticker(this.ctx, s);
     }
+    // Chạm vào hình dán đã đặt: tìm hình trên cùng tại điểm (x, y) theo đúng hình dạng (kể cả khi đã xoay)
+    hitSticker(x, y) {
+      const ctx = this.ctx;
+      for (let i = this.strokes.length - 1; i >= 0; i--) { const s = this.strokes[i]; if (!s.sticker) continue;
+        const def = STICKERS[s.sticker]; if (!def) continue;
+        const r = -(s.rot || 0), dx = x - s.x, dy = y - s.y;
+        const lx = (dx * Math.cos(r) - dy * Math.sin(r)) / s.size * 100 + 50, ly = (dx * Math.sin(r) + dy * Math.cos(r)) / s.size * 100 + 50;
+        if (lx < -8 || lx > 108 || ly < -8 || ly > 108) continue;
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = ctx.lineJoin = 'round';
+        let hit = (def.fill || []).some(d => ctx.isPointInPath(path(d), lx, ly));
+        if (!hit) { ctx.lineWidth = (def.thick || 3) + 14; hit = [...(def.line || []), ...(def.fill || [])].some(d => ctx.isPointInStroke(path(d), lx, ly)); }
+        ctx.restore(); if (hit) return s; }
+      return null;
+    }
+    // Chọn lại hình đã đặt để chỉnh: đưa lên trên cùng, chụp nền (không có hình này) để kéo/xoay mượt
+    editSticker(s) {
+      const i = this.strokes.indexOf(s); if (i < 0) return null;
+      this.strokes.splice(i, 1); this.redraw(); this._under = this.ctx.getImageData(0, 0, W, H);
+      this.strokes.push(s); drawSticker(this.ctx, s); return s;
+    }
     doneSticker() { this._under = null; this.onchange && this.onchange(); }
     removeSticker(s) { const i = this.strokes.indexOf(s); if (i >= 0) this.strokes.splice(i, 1); this._under = null; this.redraw(); this.onchange && this.onchange(); }
     toLogical(clientX, clientY) { const r = this.c.getBoundingClientRect(); return [(clientX - r.left) * W / r.width, (clientY - r.top) * H / r.height, W / r.width]; }

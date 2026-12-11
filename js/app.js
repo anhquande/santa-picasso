@@ -460,7 +460,7 @@
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;
     // ===== Hình dán: kéo từ khay thả vào bảng, kéo để di chuyển, kéo góc để đổi cỡ, ✖ để xoá; chạm ra ngoài là dán cố định =====
-    const tray = $('stickerTray'), sel = $('stickerSel'); let stk = null;
+    const tray = $('stickerTray'), sel = $('stickerSel'); let stk = null, stkOrig = null; // stkOrig: trạng thái cũ khi chọn lại hình đã đặt (để Undo)
     const renderTray = () => {
       tray.innerHTML = Board.STICKERS.map(k => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`).join('');
       tray.querySelectorAll('.stk').forEach(b => Board.drawSticker(b.querySelector('canvas').getContext('2d'), { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color }));
@@ -473,7 +473,7 @@
       Object.assign(sel.style, { left: (cx - wr.left - sz / 2) + 'px', top: (cy - wr.top - sz / 2) + 'px', width: sz + 'px', height: sz + 'px', transform: `rotate(${stk.rot || 0}rad)` });
       sel.classList.remove('hidden');
     };
-    function finishSticker() { if (stk) { stk = null; board.doneSticker(); } sel.classList.add('hidden'); }
+    function finishSticker() { if (stk) { stk = null; board.doneSticker(); } stkOrig = null; sel.classList.add('hidden'); }
     $('bSticker').onclick = () => { finishSticker(); if (!board.enabled) return; renderTray(); tray.classList.toggle('hidden'); };
     tray.addEventListener('pointerdown', e => {
       const b = e.target.closest('.stk'); if (!b) return; e.preventDefault();
@@ -491,7 +491,7 @@
           if (ev.type === 'pointercancel' || ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
           [x, y] = board.toLogical(ev.clientX, ev.clientY); }
         if (!board.enabled) return;
-        stk = board.addSticker(kind, x, y, 240, board.color); placeSel();
+        finishSticker(); stk = board.addSticker(kind, x, y, 240, board.color); placeSel();
       };
       addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
@@ -521,11 +521,17 @@
       if (!ptrs.size) { gest = null; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); }
       else if (stk) { gest = { mode: 'move' }; startGesture(); } };
     $('board').parentElement.addEventListener('pointerdown', e => {
-      if (!stk) return;
-      const onSel = sel.contains(e.target);
+      let fresh = false;
+      if (!stk) { // chạm vào hình dán đã đặt (khi đang dùng cọ vẽ): chọn lại để di chuyển, đổi cỡ, xoay, đổi màu, xoá
+        if (!board.enabled || board.fillMode || board.eraser || (board.penOnly && e.pointerType === 'touch') || e.target !== $('board')) return;
+        const [x, y] = board.toLogical(e.clientX, e.clientY), hit = board.hitSticker(x, y); if (!hit) return;
+        stkOrig = { x: hit.x, y: hit.y, size: hit.size, rot: hit.rot, color: hit.color };
+        stk = board.editSticker(hit); placeSel(); fresh = true;
+      }
+      const onSel = fresh || sel.contains(e.target);
       if (!onSel && !ptrs.size) { finishSticker(); e.stopPropagation(); e.preventDefault(); return; } // chạm ra ngoài: dán cố định
       e.stopPropagation(); e.preventDefault();
-      if (e.target.closest('.stkDel') && !ptrs.size) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; }
+      if (e.target.closest('.stkDel') && !ptrs.size) { board.removeSticker(stk); stk = null; stkOrig = null; sel.classList.add('hidden'); return; }
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 1) { gest = { mode: e.target.closest('.stkRot') ? 'rotate' : e.target.closest('.stkResize') ? 'resize' : 'move' };
         addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); }
@@ -535,7 +541,9 @@
     // chọn công cụ khác cũng là xong hình đang chỉnh
     document.querySelectorAll('#brushCol [data-w], #bFill, #bEraser, #bClear').forEach(b => b.addEventListener('pointerdown', finishSticker));
     window.addEventListener('resize', placeSel);
-    $('bUndo').onclick = () => { if (stk) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; } board.undo(); };
+    $('bUndo').onclick = () => {
+      if (stk && stkOrig) { Object.assign(stk, stkOrig); if (stk.rot == null) delete stk.rot; board.redraw(); finishSticker(); return; } // chọn lại hình cũ: trả về như trước
+      if (stk) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; } board.undo(); };
     $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }
       else { $('bClear').dataset.arm = 1; $('bClear').textContent = t_('clearConfirm'); setTimeout(() => { delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }, 2500); } };
     $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
