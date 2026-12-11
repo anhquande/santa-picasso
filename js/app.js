@@ -78,7 +78,7 @@
     });
     $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
     // Thẻ đội ở phòng chờ: avatar bên trái, tên (2 dòng cố định) ở giữa, 🎲 bên phải
-    const showName = t => { const [av, nm] = splitAvatar(teamName(teams, t)); $('av' + t).textContent = av; $('nm' + t).innerHTML = `<span class="nmTxt">${esc(nm)}</span>${watch ? '' : '<span class="nmPen">✏️</span>'}`; };
+    const showName = t => { const [av, nm] = splitAvatar(teamName(teams, t)); $('av' + t).textContent = av; $('nm' + t).innerHTML = `<span class="nmTxt">${esc(nm)}</span>`; };
     // Đổi tên đội: bấm vào tên để gõ, 🎲 để lấy tên vui ngẫu nhiên
     document.querySelectorAll('.teamNameEdit').forEach(el => {
       const edit = () => {

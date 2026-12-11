@@ -437,4 +437,3 @@ body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adm
 .joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(15px, 2.4vh, 20px) !important; padding:0 4px !important; min-width:0; }
 .joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
 .joinCol .dice { align-self:start; justify-self:end; padding:2px 6px; font-size:18px; }
-.joinCol .nmPen { flex:none; font-size:13px; margin-left:3px; align-self:flex-end; margin-bottom:.3em; }
