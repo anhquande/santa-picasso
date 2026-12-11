@@ -450,3 +450,11 @@ body:not([data-screen="player"]) .eraserTool { display:none; }
 body[data-screen="player"] .sideTop { align-items:flex-start; }
 .sideTop:has(.eraserTool.on) .palette.crayons .swatch.on { transform:none; } /* đang dùng tẩy: chỉ cục tẩy nhô ra */
 body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ chọn ngôn ngữ để rộng chỗ vẽ */
+
+/* Bảng vẽ: cột cọ vẽ bên phải (thay cho nút Mảnh/Vừa/Đậm), cọ đang chọn nhô ra phía bảng vẽ */
+.brushCol { --c:#1d1d1d; flex:none; display:flex; flex-direction:column; justify-content:center; gap:max(8px, 1.6vh); padding:0 4px; }
+.brush { display:flex; flex-direction:column; align-items:center; gap:4px; width:min(60px, 8vh); padding:5px 3px; border-radius:18px; background:rgba(255,255,255,.35); box-shadow:none; color:var(--ink); transition: transform .12s; transform-origin:right center; }
+.brush .bIcon { font-size:min(28px, 3.8vh); line-height:1; }
+.brush .bDot { width:var(--d); height:var(--d); border-radius:50%; background:var(--c); box-shadow:0 0 0 2px rgba(255,255,255,.8); }
+.brush.on { background:#fff; transform: translateX(-8px) scale(1.12); box-shadow:0 4px 0 rgba(42,35,80,.2); }
+@media (orientation: portrait) { .brushCol { justify-content:flex-start; padding-top:8px; } }

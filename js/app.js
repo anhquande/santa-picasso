@@ -378,11 +378,11 @@
     window.addEventListener('resize', fit); fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
 
-    const toolBtns = () => document.querySelectorAll('.tools [data-w], #bEraser, #bFill');
-    document.querySelectorAll('.tools [data-w]').forEach(b => b.onclick = () => {
+    const toolBtns = () => document.querySelectorAll('#brushCol [data-w], #bEraser, #bFill');
+    document.querySelectorAll('#brushCol [data-w]').forEach(b => b.onclick = () => {
       toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.eraser = false; board.fillMode = false; });
-    let lastW = document.querySelector('.tools [data-w].on');
-    document.querySelectorAll('.tools [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
+    let lastW = document.querySelector('#brushCol [data-w].on');
+    document.querySelectorAll('#brushCol [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
     $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; };
     $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; };
     // Bảng màu bên trái
@@ -395,8 +395,8 @@
     $('palette').innerHTML = COLORS.map(c => `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`).join('');
     board.color = '#1d1d1d';
     $('palette').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c;
-      if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('.tools [data-w]')).classList.add('on'); } };
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); b.classList.add('on'); board.color = b.dataset.c; $('brushCol').style.setProperty('--c', b.dataset.c);
+      if (board.eraser) { board.eraser = false; $('bEraser').classList.remove('on'); (lastW || document.querySelector('#brushCol [data-w]')).classList.add('on'); } };
     // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
     board.onpen = () => $('penOpt').classList.remove('hidden');
     board.width = 8;

@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612110135">
+<link rel="stylesheet" href="css/style.css?v=202612110145">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -201,7 +201,7 @@
     <div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span>
     <div id="pTimer" class="pTimer"></div>
     <div class="tools">
-      <button data-w="4" data-i18n="thin"></button><button data-w="8" class="on" data-i18n="mid"></button><button data-w="16" data-i18n="thick"></button>
+      
       <button id="bFill" data-i18n="fill"></button>
       <button id="bUndo" data-i18n="undo"></button><button id="bClear" data-i18n="clear"></button>
       <label class="pen hidden" id="penOpt" data-i18n-title="penOnlyHint"><input type="checkbox" id="bPenOnly"> <span data-i18n="penOnly"></span></label>
@@ -212,17 +212,19 @@
     <div class="boardWrap"><canvas id="board"></canvas>
       <div id="pOverlay" class="overlay"><div id="pMsg"></div></div>
     </div>
+    <!-- Cột cọ vẽ bên phải: mỗi loại cọ một độ dày nét -->
+    <div id="brushCol" class="brushCol"><button class="brush" data-w="3" data-i18n-title="brushPencil" aria-label="brushPencil"><span class="bIcon">✏️</span><span class="bDot" style="--d:4px"></span></button><button class="brush on" data-w="8" data-i18n-title="brushMarker" aria-label="brushMarker"><span class="bIcon">🖊️</span><span class="bDot" style="--d:9px"></span></button><button class="brush" data-w="14" data-i18n-title="brushCrayon" aria-label="brushCrayon"><span class="bIcon">🖍️</span><span class="bDot" style="--d:15px"></span></button><button class="brush" data-w="24" data-i18n-title="brushPaint" aria-label="brushPaint"><span class="bIcon">🖌️</span><span class="bDot" style="--d:26px"></span></button></div>
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612110135"></script>
-<script src="js/qrcode.js?v=202612110135"></script>
-<script src="js/config.js?v=202612110135"></script>
-<script src="js/net.js?v=202612110135"></script>
-<script src="js/santa.js?v=202612110135"></script>
-<script src="js/board.js?v=202612110135"></script>
-<script src="js/applause.js?v=202612110135"></script>
-<script src="js/fireworks.js?v=202612110135"></script>
-<script src="js/app.js?v=202612110135"></script>
+<script src="js/i18n.js?v=202612110145"></script>
+<script src="js/qrcode.js?v=202612110145"></script>
+<script src="js/config.js?v=202612110145"></script>
+<script src="js/net.js?v=202612110145"></script>
+<script src="js/santa.js?v=202612110145"></script>
+<script src="js/board.js?v=202612110145"></script>
+<script src="js/applause.js?v=202612110145"></script>
+<script src="js/fireworks.js?v=202612110145"></script>
+<script src="js/app.js?v=202612110145"></script>
 </body>
 </html>
