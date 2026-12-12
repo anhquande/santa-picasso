@@ -538,7 +538,7 @@
     admRender();
   }
   function admRender() {
-    const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE' }[I18N.lang] || undefined;
+    const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined;
     const fmtD = ms => ms ? new Date(ms).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : '–';
     for (const c of [...admSel]) if (!admRooms.some(r => r.code === c)) admSel.delete(c);
     $('admSummary').textContent = t_('admSummary', { n: admRooms.length, a: admRooms.filter(isActive).length });
