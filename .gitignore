@@ -2,3 +2,7 @@ emulator-data/
 firebase-debug.log
 database-debug.log
 ui-debug.log
+
+# Ảnh tự thêm của người dẫn trò (chỉ nằm trên laptop)
+assets/custom/*
+!assets/custom/README.md
