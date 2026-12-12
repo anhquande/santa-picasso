@@ -209,8 +209,42 @@
   ];
   const drawMedium = m => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" class="santa-svg scene">${SCENES[m.scene]()}${santaAt(m.p, m.cx, m.ground, m.sc)}</svg>`;
   const ALL = [...POSES.map(p => () => draw(p)), ...MEDIUM.map(m => () => drawMedium(m))];
-  const GROUPS = [{ id: 'easy', from: 0, to: POSES.length }, { id: 'medium', from: POSES.length, to: POSES.length + MEDIUM.length }];
-  function render(i) { return ALL[((i % ALL.length) + ALL.length) % ALL.length](); }
+  function render(i) {
+    if (typeof i === 'string') { const c = CUSTOM.get(i); return `<img class="santa-svg custom-pic" alt="" draggable="false" src="${escA(c ? c.src : customSrc(i))}">`; }
+    return ALL[((i % ALL.length) + ALL.length) % ALL.length]();
+  }
 
-  window.Santa = { count: ALL.length, groups: GROUPS, name: i => (window.I18N ? I18N.pose(i % ALL.length) : (POSES[i % ALL.length] || {}).name || ''), render, logo: () => draw(LOGO) };
+  /* ---------- Bộ "Ảnh của bạn": ảnh người dẫn trò tự thêm, nằm trong thư mục assets/custom/ ----------
+     Danh sách ảnh ghi trong assets/custom/manifest.json: { "images": [ { "file": "abc.jpg", "name": "..." }, { "url": "https://...", "name": "..." } ] }
+     Mã hình (pose id) của ảnh tự thêm là chuỗi "c:<tên file>" (hoặc "u:<url>"), hình có sẵn vẫn là số 0, 1, 2... */
+  const CUSTOM_DIR = 'assets/custom/';
+  const CUSTOM = new Map(); // id -> { id, name, src, file?, url? }
+  const escA = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const customId = e => e.file ? 'c:' + e.file : 'u:' + e.url;
+  const customSrc = id => id.startsWith('u:') ? id.slice(2) : CUSTOM_DIR + encodeURIComponent(id.slice(2));
+  const customName = e => e.name || (e.file || e.url || '').split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
+  function setCustom(list) {
+    CUSTOM.clear();
+    for (const e of list || []) { if (!e || !(e.file || e.url)) continue; const id = customId(e);
+      CUSTOM.set(id, { ...e, id, name: customName(e), src: e.file ? CUSTOM_DIR + encodeURIComponent(e.file) + (e.v ? '?v=' + e.v : '') : e.url }); }
+    GROUPS[2].ids = [...CUSTOM.keys()];
+  }
+  // Đọc manifest khi tải trang. Không có file (404) = chưa có ảnh nào.
+  async function loadCustom() {
+    try { const r = await fetch(CUSTOM_DIR + 'manifest.json', { cache: 'no-store' });
+      setCustom(r.ok ? ((await r.json()).images || []) : []); } catch (e) { setCustom([]); }
+    return CUSTOM.size;
+  }
+  // Máy khác (khán giả, iPad) có thể chưa biết ảnh mới: máy C gửi kèm tên + đường dẫn trong dữ liệu trò chơi
+  function learn(list) { for (const c of list || []) if (c && c.id && c.src && !CUSTOM.has(c.id)) CUSTOM.set(c.id, { id: c.id, name: c.name || '', src: c.src }); }
+  const info = id => { const c = CUSTOM.get(id); return c ? { name: c.name, src: c.src } : null; };
+
+  const range = (a, b) => [...Array(b - a).keys()].map(k => a + k);
+  const GROUPS = [{ id: 'easy', ids: range(0, POSES.length) }, { id: 'medium', ids: range(POSES.length, POSES.length + MEDIUM.length) }, { id: 'custom', ids: [] }];
+  const ids = () => GROUPS.flatMap(g => g.ids);
+  const name = i => typeof i === 'string' ? ((CUSTOM.get(i) || {}).name || '') : (window.I18N ? I18N.pose(i % ALL.length) : (POSES[i % ALL.length] || {}).name || '');
+  const isWide = i => typeof i === 'string' || i >= POSES.length; // hình Medium và ảnh tự thêm: khung hình mẫu rộng hơn
+
+  window.Santa = { builtinCount: ALL.length, groups: GROUPS, ids, name, render, isWide, logo: () => draw(LOGO),
+    customDir: CUSTOM_DIR, loadCustom, setCustom, learn, info, customList: () => [...CUSTOM.values()] };
 })();

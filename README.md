@@ -67,6 +67,16 @@ Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong r
 > Kiểm tra nhanh từ iPad: mở `http://192.168.50.10:9000/.json?ns=santa-picasso-default-rtdb` phải thấy chữ `null` hoặc dữ liệu JSON. Nếu không tải được là do tường lửa hoặc sai IP.
 > Chạy `npx serve .` trên localhost giờ sẽ vào chế độ emulator; muốn dùng Firebase thật khi thử tại máy thì thêm `?mode=online`.
 
+## Ảnh của bạn: thêm hình mẫu riêng
+Trong **⚙️ Cài đặt** trên máy C có tab **⭐ Ảnh của bạn**. Người dẫn trò thêm ảnh để dùng thay (hoặc cùng) các hình có sẵn:
+- **🖼️ Chọn ảnh từ máy** (chọn nhiều ảnh một lúc được), **dán link ảnh** rồi bấm **🔗 Thêm từ link**, hoặc **kéo thả** ảnh vào khung.
+- Ảnh được lưu vào thư mục **`assets/custom/`** của game, kèm file `assets/custom/manifest.json`. Lần sau mở trang (khởi động lại server), các ảnh này tự được tải thành bộ **⭐ Ảnh của bạn**.
+- Lần đầu, Chrome/Edge hỏi thư mục lưu ảnh: chọn thư mục game (hoặc `assets/custom`) rồi bấm *Cho phép sửa*. Tính năng này cần **Chrome hoặc Edge** trên laptop.
+- Ảnh quá lớn (trên 1600 px) được thu nhỏ khi lưu. Ảnh từ trang không cho tải về thì chỉ lưu đường link (cần internet lúc chơi, có dấu 🔗).
+- Chép tay ảnh vào `assets/custom/` cũng được: mở lại ⚙️ Cài đặt trên máy C là ảnh được thêm vào danh sách. Đổi tên hiển thị bằng cách sửa `"name"` trong `manifest.json`.
+- Bấm 🗑️ trên ảnh để xoá. Bỏ dấu tích ở tab 🟢 Dễ và 🟠 Vừa nếu chỉ muốn chơi bằng ảnh của mình.
+- Ảnh trong `assets/custom/` không được đưa lên git. Muốn dùng trên GitHub Pages thì `git add -f assets/custom`.
+
 ## Link khán giả
 Trên máy C có nút **👀 Khán giả** ở đầu thanh bên trái. Nút này hiện mã QR và link `?watch=MÃPHÒNG`. Máy mở link đó thấy mọi thứ giống máy C (hình mẫu, đồng hồ, bản vẽ, số tiếng vỗ tay trực tiếp, kết quả), nhưng không có nút điều khiển và không dùng micro.
 
@@ -91,7 +101,8 @@ Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
 
 ## Cấu trúc
 - `index.html`, `css/style.css`
-- `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG
+- `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
+- `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
 - `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
 - `js/applause.js`: đo âm lượng bằng Web Audio
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
