@@ -411,3 +411,26 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
 .autoJoin { font-size:18px; font-weight:700; color:var(--purple); text-align:center; }
 .autoJoin b { display:inline-block; min-width:1.4em; font-size:26px; color:var(--red); }
+
+/* Ảnh tự thêm (bộ "Ảnh của bạn") */
+.model img.custom-pic, .poseCard .pic img.custom-pic { height:100%; width:100%; object-fit:contain; display:block; }
+.refBox img.custom-pic { height:min(40vh, 360px); max-width:min(40vw, 480px); object-fit:contain; display:block; margin:0 auto; }
+@media (orientation: portrait) { .revealLayout .refBox img.custom-pic { height:20vh; } }
+.poseCard.custom { position:relative; }
+.poseCard .cuDel { position:absolute; top:4px; right:4px; padding:2px 8px; font-size:14px; background:#fff; border:2px solid #f3c6cf; box-shadow:none; z-index:1; }
+.poseCard .cuDel.sure { background:var(--red); color:#fff; border-color:var(--red); }
+.poseCard .cuTag { position:absolute; top:6px; left:8px; font-size:12px; background:#fff3c4; border-radius:8px; padding:1px 6px; }
+.poseGrid.grp-custom { grid-auto-rows:minmax(180px, calc(50% - 5px)); grid-template-rows:none; overflow:auto; }
+.poseGrid.grp-custom .poseCard .cap { font-size:14px; }
+.poseGrid.grp-custom.drop { outline:4px dashed var(--purple); outline-offset:-6px; }
+.cuEmpty { grid-column:1 / -1; align-self:center; text-align:center; color:var(--ink); text-shadow:none; font-weight:700; opacity:.7; padding:20px; }
+.cuBar { background:#f3f0ff; color:var(--ink); text-shadow:none; margin-top:-8px; padding:10px 12px 0; display:flex; flex-direction:column; gap:6px; border-radius:0 20px 0 0; }
+.cuBar + .poseGrid { margin-top:0; border-radius:0 0 20px 20px; }
+.cuRow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.cuBtn { background:var(--purple); color:#fff; padding:8px 16px; }
+.cuIn { font:inherit; font-size:16px !important; padding:6px 12px !important; border-radius:14px; border:3px solid #d9d4ff; color:var(--ink); min-width:0; }
+.cuUrl { flex:2; min-width:200px; } .cuName { flex:1; min-width:140px; }
+.cuOr { font-weight:700; opacity:.7; }
+.cuInfo { font-size:14px; }
+.cuLink { background:none; box-shadow:none; color:var(--purple); text-decoration:underline; padding:2px 4px; font-size:14px; }
+.cuMsg { font-weight:700; } .cuMsg.ok { color:#15803d; } .cuMsg.bad { color:#c9184a; }

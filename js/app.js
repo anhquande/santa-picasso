@@ -20,6 +20,7 @@
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let net;
   $('logoSvg').innerHTML = Santa.logo();
+  await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
   const showJoin = () => { $('joinCard').classList.remove('hidden'); $('hostCard').classList.add('hidden'); $('home').classList.add('joining'); };
   $('btnBackHome').onclick = () => { $('home').classList.remove('joining'); $('joinCard').classList.add('hidden'); $('hostCard').classList.remove('hidden'); $('joinErr').textContent = ''; };
   $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
@@ -122,11 +123,12 @@
       const key = [game.phase, game.round, game.revealTeam, game.restartId || ''].join('|');
       if (key === lastRendered && game.phase !== 'reveal') return;
       const changed = key !== lastRendered; lastRendered = key;
+      Santa.learn(game.custom); // ảnh tự thêm mà máy này (khán giả) chưa biết
       if (game.phase === 'lobby') show('hostLobby');
       else if (game.phase === 'drawing' || game.phase === 'collect') {
         show('hostDraw');
         const pose = game.order[(game.round - 1) % game.order.length];
-        $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose); $('poseName').classList.toggle('long', Santa.name(pose).length > 60); document.querySelector('.drawLayout').classList.toggle('wide', pose >= Santa.groups[1].from);
+        $('modelSvg').innerHTML = Santa.render(pose); $('poseName').textContent = Santa.name(pose); $('poseName').classList.toggle('long', Santa.name(pose).length > 60); document.querySelector('.drawLayout').classList.toggle('wide', Santa.isWide(pose));
         $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing'); $('btnPause').classList.toggle('hidden', game.phase !== 'drawing'); $('btnNewPic').classList.toggle('hidden', game.phase !== 'drawing'); resetNewPic();
         if (game.phase === 'collect') { $('timer').textContent = t_('timeUp'); $('timer').classList.remove('warn'); }
       } else if (game.phase === 'reveal') { show('hostReveal'); if (changed) setupReveal(); else updateNextBtn(); }
@@ -184,7 +186,7 @@
       const dur = Math.max(5, Math.round(parseFloat($('setDur').value || 3) * 60));
       await net.set(room, 'drawings', null);
       await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
-        duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, endsAt: net.now() + dur * 1000,
+        duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, custom: customMap(order), endsAt: net.now() + dur * 1000,
         scores: { A: 0, B: 0 }, results: {} });
     };
     $('btnStopEarly').onclick = () => save({ endsAt: net.now(), paused: false });
@@ -438,40 +440,110 @@
   }
 
   /* ================= Cài đặt: chọn hình ================= */
-  // Lưu trên máy này (máy C) danh sách hình KHÔNG dùng, để hình mới thêm sau này mặc định được chọn
+  // Lưu trên máy này (máy C) danh sách hình KHÔNG dùng (số = hình có sẵn, "c:..."/"u:..." = ảnh tự thêm),
+  // để hình mới thêm sau này mặc định được chọn
   const getOff = () => { try { return JSON.parse(localStorage.getItem('santa-poses-off')) || []; } catch (e) { return []; } };
   const setOff = a => localStorage.setItem('santa-poses-off', JSON.stringify(a));
-  function enabledPoses() { const off = getOff(), all = [...Array(Santa.count).keys()], on = all.filter(i => !off.includes(i)); return on.length ? on : all; }
+  function enabledPoses() { const off = getOff(), all = Santa.ids(), on = all.filter(i => !off.includes(i)); return on.length ? on : all; }
+  // Tên + đường dẫn của ảnh tự thêm có trong lượt chơi, gửi kèm để khán giả cũng hiện được
+  function customMap(order) { const a = order.filter(i => typeof i === 'string').map(id => ({ id, ...Santa.info(id) })).filter(c => c.src); return a.length ? a : null; }
   let needOneMsg = false, curGrp = 'easy';
   const grpOf = id => Santa.groups.find(g => g.id === id);
-  const grpIdx = g => [...Array(g.to - g.from).keys()].map(k => g.from + k);
+  const GRP_LBL = { easy: 'grpEasy', medium: 'grpMedium', custom: 'grpCustom' };
   function renderSettings() {
-    const off = getOff(), n = Santa.count, on = n - off.filter(i => i < n).length;
+    const off = getOff(), all = Santa.ids(), n = all.length, on = all.filter(i => !off.includes(i)).length;
     $('setSub').textContent = needOneMsg ? t_('picNeedOne') : t_('picSub', { n: on, t: n });
     $('setSub').classList.toggle('warn', needOneMsg);
-    $('grpTabs').innerHTML = Santa.groups.map(g => { const ids = grpIdx(g), k = ids.filter(i => !off.includes(i)).length;
-      return `<div class="grpTab${g.id === curGrp ? ' on' : ''}" data-g="${g.id}"><input type="checkbox" data-grp="${g.id}"${k ? ' checked' : ''}>` +
-        `<span class="gName">${t_(g.id === 'easy' ? 'grpEasy' : 'grpMedium')}</span><span class="cnt">${t_('grpCount', { n: k, t: ids.length })}</span></div>`; }).join('');
-    Santa.groups.forEach(g => { const ids = grpIdx(g), k = ids.filter(i => !off.includes(i)).length, cb = $('grpTabs').querySelector(`[data-grp="${g.id}"]`); cb.indeterminate = k > 0 && k < ids.length; });
+    $('grpTabs').innerHTML = Santa.groups.map(g => { const k = g.ids.filter(i => !off.includes(i)).length;
+      return `<div class="grpTab${g.id === curGrp ? ' on' : ''}" data-g="${g.id}"><input type="checkbox" data-grp="${g.id}"${k ? ' checked' : ''}${g.ids.length ? '' : ' disabled'}>` +
+        `<span class="gName">${t_(GRP_LBL[g.id])}</span><span class="cnt">${t_('grpCount', { n: k, t: g.ids.length })}</span></div>`; }).join('');
+    Santa.groups.forEach(g => { const k = g.ids.filter(i => !off.includes(i)).length, cb = $('grpTabs').querySelector(`[data-grp="${g.id}"]`); cb.indeterminate = k > 0 && k < g.ids.length; });
+    const cu = curGrp === 'custom';
+    $('cuBar').classList.toggle('hidden', !cu);
     $('poseGrid').className = 'poseGrid grp-' + curGrp;
-    $('poseGrid').innerHTML = grpIdx(grpOf(curGrp)).map(i => { const sel = !off.includes(i);
-      return `<label class="poseCard${sel ? '' : ' off'}"><div class="pic">${Santa.render(i)}</div><div class="cap"><input type="checkbox" data-i="${i}"${sel ? ' checked' : ''}> <span>${esc(Santa.name(i))}</span></div></label>`; }).join('');
+    $('poseGrid').innerHTML = grpOf(curGrp).ids.map(i => { const sel = !off.includes(i), link = typeof i === 'string' && i.startsWith('u:');
+      return `<label class="poseCard${sel ? '' : ' off'}${cu ? ' custom' : ''}">` +
+        (cu ? `<button class="cuDel" data-del="${esc(i)}" title="${esc(t_('delete'))}">🗑️</button>` + (link ? `<span class="cuTag" title="${esc(t_('cuLinkTag'))}">🔗</span>` : '') : '') +
+        `<div class="pic">${Santa.render(i)}</div><div class="cap"><input type="checkbox" data-i="${esc(i)}"${sel ? ' checked' : ''}> <span>${esc(Santa.name(i))}</span></div></label>`; }).join('') +
+      (cu && !grpOf('custom').ids.length ? `<div class="cuEmpty">${esc(t_('cuEmpty'))}</div>` : '');
+    if (cu) renderCuFolder();
   }
-  const saveOff = off => { needOneMsg = off.filter(x => x < Santa.count).length >= Santa.count; return needOneMsg; };
+  const saveOff = off => { needOneMsg = Santa.ids().every(i => off.includes(i)); return needOneMsg; };
+  const idOf = v => /^\d+$/.test(v) ? +v : v; // số = hình có sẵn, chuỗi = ảnh tự thêm
   $('poseGrid').onchange = e => { const c = e.target.closest('input[data-i]'); if (!c) return;
-    const i = +c.dataset.i; let off = getOff().filter(x => x !== i); if (!c.checked) off.push(i);
+    const i = idOf(c.dataset.i); let off = getOff().filter(x => x !== i); if (!c.checked) off.push(i);
     if (saveOff(off)) off = off.filter(x => x !== i); // luôn giữ ít nhất 1 hình
     setOff(off); renderSettings(); };
   $('grpTabs').onclick = e => { const cb = e.target.closest('input[data-grp]'), tab = e.target.closest('.grpTab'); if (!tab) return;
     const g = grpOf(tab.dataset.g);
-    if (cb) { const ids = grpIdx(g); let off = getOff().filter(x => !ids.includes(x)); if (!cb.checked) off = off.concat(ids);
+    if (cb) { const ids = g.ids; let off = getOff().filter(x => !ids.includes(x)); if (!cb.checked) off = off.concat(ids);
       if (saveOff(off)) off = off.filter(x => !ids.includes(x)); setOff(off); }
-    curGrp = g.id; renderSettings(); };
+    curGrp = g.id; cuMsg(''); renderSettings(); };
   $('picAll').onclick = () => { needOneMsg = false; setOff([]); renderSettings(); };
-  $('picNone').onclick = () => { needOneMsg = true; setOff([...Array(Santa.count).keys()].slice(1)); renderSettings(); };
-  $('btnSettings').onclick = () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; curGrp = 'easy'; renderSettings(); show('settings'); };
+  $('picNone').onclick = () => { needOneMsg = true; setOff(Santa.ids().slice(1)); renderSettings(); };
+  $('btnSettings').onclick = async () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; curGrp = 'easy'; cuMsg('');
+    renderSettings(); show('settings');
+    // tải lại danh sách ảnh tự thêm (có thể vừa chép thêm ảnh vào thư mục)
+    await Santa.loadCustom();
+    try { const d = await CustomPics.folder(); if (d) await CustomPics.sync(d); } catch (e) {}
+    if (document.body.dataset.screen === 'settings') renderSettings(); };
   $('setBack').onclick = () => show('home');
   window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
+
+  /* ---- Ảnh của bạn: thêm ảnh từ máy tính hoặc từ URL, lưu vào thư mục assets/custom ---- */
+  const cuMsg = (key, p, cls) => { $('cuMsg').textContent = key ? t_(key, p) : ''; $('cuMsg').className = 'cuMsg ' + (cls || ''); };
+  async function renderCuFolder() {
+    if (!CustomPics.supported) { $('cuFolder').textContent = t_('cuNoFs'); $('cuFolderBtn').classList.add('hidden'); $('cuPick').disabled = $('cuUrlAdd').disabled = true; return; }
+    const d = await CustomPics.folder().catch(() => null);
+    $('cuFolder').textContent = d ? t_('cuFolderOn', { name: d.name }) : t_('cuFolderOff');
+    $('cuFolderBtn').textContent = t_(d ? 'cuFolderChange' : 'cuFolderPick');
+  }
+  let cuBusy = false;
+  async function cuRun(fn) { // chạy một thao tác và báo lỗi dễ hiểu
+    if (cuBusy) return; cuBusy = true; $('cuPick').disabled = $('cuUrlAdd').disabled = true; cuMsg('cuSaving');
+    try { await fn(); }
+    catch (e) { if (e.name === 'AbortError') cuMsg(''); else cuMsg({ noFolder: 'cuErrFolder', notImage: 'cuErrImage', urlBad: 'cuErrUrl' }[e.message] || 'cuErr', { err: e.message }, 'bad'); }
+    cuBusy = false; $('cuPick').disabled = $('cuUrlAdd').disabled = false; renderSettings();
+  }
+  async function afterAdd(id, n, linked) {
+    const ok = await CustomPics.servedOk(id); // máy chủ trang có thấy ảnh không (chọn nhầm thư mục thì không)
+    cuMsg(!ok ? 'cuNotServed' : linked ? 'cuLinked' : 'cuSaved', { n, name: CustomPics.folderName() }, ok ? 'ok' : 'bad');
+  }
+  // Cần quyền ghi thư mục trước. Lần đầu: bấm nút sẽ hỏi chọn thư mục (hộp chọn ảnh mở ở lần bấm sau).
+  async function needFolder() {
+    if (await CustomPics.folder()) return true;
+    const d = await CustomPics.folder({ ask: true }).catch(e => { if (e.name !== 'AbortError') cuMsg('cuErr', { err: e.message }, 'bad'); return null; });
+    if (d) { await CustomPics.sync(d).catch(() => {}); renderSettings(); cuMsg('cuFolderReady', { name: d.name }, 'ok'); }
+    return false;
+  }
+  const IMG_FILE = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|svg|avif|bmp)$/i.test(f.name);
+  function addFiles(list) {
+    const files = [...list].filter(IMG_FILE); if (!files.length) return cuMsg('cuErrImage', null, 'bad');
+    return cuRun(async () => { const name = files.length === 1 ? $('cuName').value : ''; let id;
+      for (const f of files) id = await CustomPics.addFile(f, name);
+      $('cuName').value = ''; await afterAdd(id, files.length, false); });
+  }
+  function addUrl(url) {
+    return cuRun(async () => { const r = await CustomPics.addUrl(url, $('cuName').value);
+      $('cuUrl').value = ''; $('cuName').value = ''; await afterAdd(r.id, 1, r.linked); });
+  }
+  $('cuPick').onclick = async () => { cuMsg(''); if (await needFolder()) $('cuFile').click(); };
+  $('cuFile').onchange = () => { const f = $('cuFile').files; if (f.length) addFiles(f); $('cuFile').value = ''; };
+  $('cuUrlAdd').onclick = async () => { cuMsg(''); const u = $('cuUrl').value.trim(); if (!u) { $('cuUrl').focus(); return cuMsg('cuErrUrl', null, 'bad'); }
+    if (await CustomPics.folder({ ask: true }).catch(() => null)) addUrl(u); };
+  $('cuUrl').onkeydown = e => { if (e.key === 'Enter') $('cuUrlAdd').click(); };
+  $('cuFolderBtn').onclick = async () => { try { const d = await CustomPics.folder({ ask: true, pick: true }); await CustomPics.sync(d); renderSettings(); cuMsg('cuFolderReady', { name: d.name }, 'ok'); }
+    catch (e) { if (e.name !== 'AbortError') cuMsg('cuErr', { err: e.message }, 'bad'); } };
+  $('poseGrid').addEventListener('click', async e => { const b = e.target.closest('[data-del]'); if (!b) return; e.preventDefault();
+    const id = b.dataset.del; if (!(await confirmBox(t_('cuDelTitle'), Santa.name(id)))) return;
+    cuRun(async () => { await CustomPics.remove(id); setOff(getOff().filter(x => x !== id)); cuMsg(''); }); });
+  // Kéo thả ảnh (hoặc ảnh từ trang web khác) vào khung
+  $('poseGrid').addEventListener('dragover', e => { if (curGrp !== 'custom') return; e.preventDefault(); $('poseGrid').classList.add('drop'); });
+  $('poseGrid').addEventListener('dragleave', () => $('poseGrid').classList.remove('drop'));
+  $('poseGrid').addEventListener('drop', async e => { if (curGrp !== 'custom') return; e.preventDefault(); $('poseGrid').classList.remove('drop');
+    if (!(await CustomPics.folder())) return cuMsg('cuErrFolder', null, 'bad');
+    const files = e.dataTransfer.files, url = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').split('\n')[0].trim();
+    if (files && files.length) addFiles(files); else if (url) addUrl(url); });
 
   /* ================= Hướng dẫn ================= */
   const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch'];
