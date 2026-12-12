@@ -7,13 +7,13 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612121200">
+<link rel="stylesheet" href="css/style.css?v=202612121600">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
 <div id="netBadge" class="netBadge hidden" data-i18n="offline"></div>
 <div class="snow" aria-hidden="true"></div>
-<aside id="appSide" class="appSide"><button id="sideWatch" class="watchBtn sideWatch" data-i18n-title="watchBtn"><span class="eye">👀</span><span data-i18n="watchShort"></span></button><div class="sideTop"><div id="watchBadge" class="watchBadge hidden" data-i18n-title="watchBadge"><span class="eye">👀</span><span data-i18n="watchShort"></span></div><div id="palette" class="palette"></div></div><div id="sideBottom" class="sideBottom"><button id="btnHelp" class="gearBtn helpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button><button id="btnSettings" class="gearBtn" data-i18n-title="settingsTitle" aria-label="Settings">⚙️</button><button id="btnAdmin" class="adminBtn" data-i18n-title="adminTitle" aria-label="Admin">🔐</button></div></aside>
+<aside id="appSide" class="appSide"><button id="sideWatch" class="watchBtn sideWatch" data-i18n-title="watchBtn"><span class="eye">👀</span><span data-i18n="watchShort"></span></button><div class="sideTop"><div id="watchBadge" class="watchBadge hidden" data-i18n-title="watchBadge"><span class="eye">👀</span><span data-i18n="watchShort"></span></div><div id="palette" class="palette crayons"></div><button id="bSticker" class="stickerTool" data-i18n-title="stickers" aria-label="Stickers" style="color:#1d1d1d"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 L61 38 L94 39 L68 59 L77 91 L50 72 L23 91 L32 59 L6 39 L39 38 Z" fill="currentColor" stroke="#2a2350" stroke-width="5" stroke-linejoin="round"/><path d="M70 64 C62 52 82 48 80 62 C78 72 90 74 86 84 C82 94 64 92 66 80" fill="#ff6fb5" stroke="#2a2350" stroke-width="4" stroke-linejoin="round" opacity=".95"/></svg></button><button id="bSelect" class="selectTool" data-i18n-title="selectTool" aria-label="Select">👆</button><button id="bFill" class="fillTool" data-i18n-title="fill" aria-label="Fill" style="color:#1d1d1d"><svg viewBox="0 0 100 70" aria-hidden="true"><g stroke="rgba(42,35,80,.45)" stroke-width="2.5" stroke-linejoin="round"><path d="M14 22 L62 22 L56 64 Q38 69 20 64 Z" fill="#cfd8e3"/><ellipse cx="38" cy="22" rx="24" ry="7" fill="currentColor"/><path d="M60 22 Q80 24 84 40 Q86 52 80 60 Q74 52 76 42 Q74 32 60 30 Z" fill="currentColor"/></g><path d="M16 14 Q38 -6 60 14" fill="none" stroke="rgba(42,35,80,.55)" stroke-width="3" stroke-linecap="round"/><rect x="20" y="32" width="6" height="24" rx="3" fill="#fff" opacity=".6"/></svg></button><button id="bEraser" class="eraserTool" data-i18n-title="eraser" aria-label="Eraser"><svg viewBox="0 0 100 40" aria-hidden="true"><rect x="2" y="4" width="70" height="32" rx="6" fill="#ff8fb8" stroke="rgba(42,35,80,.35)" stroke-width="2"/><rect x="62" y="4" width="36" height="32" rx="6" fill="#4f7cff" stroke="rgba(42,35,80,.35)" stroke-width="2"/><rect x="10" y="10" width="40" height="5" rx="2.5" fill="#fff" opacity=".55"/></svg></button></div><div id="sideBottom" class="sideBottom"><button id="btnMic" class="micNavBtn hostOnly" data-i18n-title="micTest" aria-label="Microphone">🎤</button><button id="btnHelp" class="gearBtn helpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button><button id="btnSettings" class="gearBtn" data-i18n-title="settingsTitle" aria-label="Settings">⚙️</button><button id="btnAdmin" class="adminBtn" data-i18n-title="adminTitle" aria-label="Admin">🔐</button></div></aside>
 
 <!-- ===== Màn hình chính ===== -->
 <section id="home" class="screen">
@@ -32,9 +32,12 @@
       <div class="teamPick manualJoin">
         <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
         <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
+        <label><input type="radio" name="team" value="C"> <span class="tC"><span data-i18n="team"></span> C</span></label>
+        <label><input type="radio" name="team" value="D"> <span class="tD"><span data-i18n="team"></span> D</span></label>
       </div>
       <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
+      <div id="teamBusy" class="teamBusy hidden"><p data-i18n="teamBusy"></p></div>
       <button id="btnBackHome" class="linkBtn manualJoin" data-i18n="back"></button>
     </div>
   </div>
@@ -42,14 +45,17 @@
 
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
-  <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span></h1>
-  <div class="lobbyMain">
-    <div class="joinBox">
-      <div class="joinCol"><div class="nameRow"><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
-      <div class="joinCol"><div class="nameRow"><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+  <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span><span class="modeIcon hidden"></span></h1>
+  <div class="lobbyMain" id="lobbyMain">
+    <div class="joinBox" id="joinBox">
+      <div class="joinCol" data-team="A"><div class="nameRow"><span class="teamAv" id="avA"></span><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
+      <div class="joinCol" data-team="B"><div class="nameRow"><span class="teamAv" id="avB"></span><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
+      <div class="joinCol" data-team="C"><div class="nameRow"><span class="teamAv" id="avC"></span><b class="tC teamNameEdit" id="nmC" data-team="C" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="C" title="🎲">🎲</button></div><div id="qrC" class="qr"></div><a id="linkC" target="_blank"></a><div id="stC" class="st"></div></div>
+      <div class="joinCol" data-team="D"><div class="nameRow"><span class="teamAv" id="avD"></span><b class="tD teamNameEdit" id="nmD" data-team="D" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="D" title="🎲">🎲</button></div><div id="qrD" class="qr"></div><a id="linkD" target="_blank"></a><div id="stD" class="st"></div></div>
     </div>
     <div class="lobbySide">
       <div class="settings">
+        <div class="teamCount"><span data-i18n="setTeams"></span><span class="seg" id="teamCount"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></span></div>
         <label><span data-i18n="setDur"></span> <input id="setDur" type="number" min="0.25" step="0.25" value="3"></label>
         <label><span data-i18n="setRounds"></span> <input id="setRounds" type="number" min="1" max="8" value="4"></label>
         <label><span data-i18n="setMeasure"></span> <input id="setMeasure" type="number" min="3" max="30" value="8"></label>
@@ -57,11 +63,6 @@
       <button id="btnStart" class="big" data-i18n="start"></button>
     </div>
   </div>
-  <footer class="lobbyFooter hostOnly">
-    <button id="btnMicTest" class="micTestBtn" data-i18n="micTest"></button>
-    <div class="micBar"><div id="micFill"></div></div>
-    <div id="micMsg" class="micMsg" data-i18n="micHint"></div>
-  </footer>
 </section>
 
 <!-- ===== Máy C: đang vẽ ===== -->
@@ -73,8 +74,10 @@
       <div id="poseName" class="poseName"></div>
       <div id="timer" class="timer">3:00</div>
       <div class="teamStatus small">
-        <div class="stRow"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
-        <div class="stRow"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="A"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="B"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="C"><div id="dC" class="st"></div><button class="qrBtn" data-team="C" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="D"><div id="dD" class="st"></div><button class="qrBtn" data-team="D" data-i18n="rejoinBtn"></button></div>
       </div>
       <div class="hostBtns"><button id="btnPause" class="big"></button>
       <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button></div>
@@ -110,10 +113,12 @@
 <!-- ===== Máy C: kết quả round / chung cuộc ===== -->
 <section id="hostResult" class="screen hidden">
   <h1 id="resTitle"></h1>
-  <div class="versus">
-    <div class="vs-col" id="resA"><h2 class="tA"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+  <div class="versus" id="versus">
+    <div class="vs-col" id="resA" data-team="A"><h2 class="tA"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
     <div class="vs-mid">VS</div>
-    <div class="vs-col" id="resB"><h2 class="tB"></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resB" data-team="B"><h2 class="tB"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resC" data-team="C"><h2 class="tC"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
+    <div class="vs-col" id="resD" data-team="D"><h2 class="tD"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
   </div>
   <div id="scoreLine" class="scoreLine"></div>
   <button id="btnNextRound" class="big"></button>
@@ -124,6 +129,14 @@
   <h2 id="qrModalTitle"></h2><p id="qrModalHint"></p>
   <div id="qrModalCode"></div><a id="qrModalLink" target="_blank"></a>
   <button id="qrModalClose" class="big green">OK 👍</button>
+</div></div>
+
+<!-- ===== Máy C: hộp thử micro (mở từ nút 🎤 trên thanh menu) ===== -->
+<div id="micModal" class="modal hidden"><div class="modalBox micBox">
+  <h2 data-i18n="micTest"></h2>
+  <div id="micMsg" class="micMsg" data-i18n="micHint"></div>
+  <div class="micBar"><div id="micFill"></div></div>
+  <div class="hostBtns"><button id="btnMicTest" class="big" data-i18n="micTest"></button><button id="micClose" class="big secondary">OK 👍</button></div>
 </div></div>
 
 <div id="newPicModal" class="modal hidden"><div class="modalBox">
@@ -206,32 +219,36 @@
 <!-- ===== Máy A/B: bảng vẽ ===== -->
 <section id="player" class="screen hidden">
   <div class="pTop">
-    <div id="pTeam" class="pTeam"></div>
+    <div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span>
     <div id="pTimer" class="pTimer"></div>
     <div class="tools">
-      <button data-w="4" data-i18n="thin"></button><button data-w="8" class="on" data-i18n="mid"></button><button data-w="16" data-i18n="thick"></button>
-      <button id="bFill" data-i18n="fill"></button><button id="bEraser" data-i18n="eraser"></button>
+      
+      
       <button id="bUndo" data-i18n="undo"></button><button id="bClear" data-i18n="clear"></button>
       <label class="pen hidden" id="penOpt" data-i18n-title="penOnlyHint"><input type="checkbox" id="bPenOnly"> <span data-i18n="penOnly"></span></label>
       <button id="bFull">⛶</button>
     </div>
   </div>
   <div class="boardArea">
-    <div class="boardWrap"><canvas id="board"></canvas>
+    <div class="boardWrap"><canvas id="board"></canvas><div id="stickerSel" class="stickerSel hidden"><button class="stkDel" aria-label="Delete">✖</button><div class="stkRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stkResize"></div><button class="stkFwd" data-i18n-title="layerUp" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="9" y="3" width="12" height="12" rx="2" fill="currentColor"/></svg></button><button class="stkBack" data-i18n-title="layerDown" aria-label="Backward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="3" y="9" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div id="pOverlay" class="overlay"><div id="pMsg"></div></div>
     </div>
+    <!-- Cột cọ vẽ bên phải: mỗi loại cọ một độ dày nét -->
+    <div id="brushCol" class="brushCol"><button class="brush" data-w="4" data-brush="pencil" data-i18n-title="brushPencil" aria-label="brushPencil"><canvas width="120" height="84"></canvas></button><button class="brush on" data-w="8" data-i18n-title="brushMarker" aria-label="brushMarker"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="14" data-i18n-title="brushCrayon" aria-label="brushCrayon"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="24" data-i18n-title="brushPaint" aria-label="brushPaint"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="18" data-brush="chalk" data-i18n-title="brushChalk" aria-label="brushChalk"><canvas width="120" height="84"></canvas></button></div>
   </div>
 </section>
 
-<script src="js/i18n.js?v=202612121400"></script>
-<script src="js/qrcode.js?v=202612101500"></script>
-<script src="js/config.js?v=202612101500"></script>
-<script src="js/net.js?v=202612101500"></script>
-<script src="js/santa.js?v=202612121200"></script>
-<script src="js/custom.js?v=202612121200"></script>
-<script src="js/board.js?v=202612101500"></script>
-<script src="js/applause.js?v=202612101500"></script>
-<script src="js/fireworks.js?v=202612101500"></script>
-<script src="js/app.js?v=202612121400"></script>
+<div id="stickerTray" class="stickerTray hidden"></div>
+
+<script src="js/i18n.js?v=202612121600"></script>
+<script src="js/qrcode.js?v=202612121600"></script>
+<script src="js/config.js?v=202612121600"></script>
+<script src="js/net.js?v=202612121600"></script>
+<script src="js/santa.js?v=202612121600"></script>
+<script src="js/custom.js?v=202612121600"></script>
+<script src="js/board.js?v=202612121600"></script>
+<script src="js/applause.js?v=202612121600"></script>
+<script src="js/fireworks.js?v=202612121600"></script>
+<script src="js/app.js?v=202612121600"></script>
 </body>
 </html>
