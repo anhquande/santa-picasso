@@ -37,6 +37,9 @@
   $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
+  // Bản online: ảnh tự thêm lưu trên Firebase (pics/...), máy khác tải ảnh theo đường dẫn
+  if (net.mode === 'firebase') Santa.picLoader = ref => net.db.ref(ref).get().then(s => s.val());
+  await CustomPics.useCloud(net);
   // Báo mất mạng: hiện sau 2 giây mất kết nối (bỏ qua lúc đang kết nối lần đầu); dữ liệu sẽ tự gửi lại khi có mạng
   { let everOn = false, tm = null;
     net.onConnection(on => { clearTimeout(tm);
@@ -664,6 +667,7 @@
   const cuMsg = (key, p, cls) => { $('cuMsg').textContent = key ? t_(key, p) : ''; $('cuMsg').className = 'cuMsg ' + (cls || ''); };
   async function renderCuFolder() {
     if (!CustomPics.supported) { $('cuFolder').textContent = t_('cuNoFs'); $('cuFolderBtn').classList.add('hidden'); $('cuPick').disabled = $('cuUrlAdd').disabled = true; return; }
+    if (CustomPics.cloud) { $('cuFolder').textContent = t_('cuCloud'); $('cuFolderBtn').classList.add('hidden'); return; }
     const d = await CustomPics.folder().catch(() => null);
     $('cuFolder').textContent = d ? t_('cuFolderOn', { name: d.name }) : t_('cuFolderOff');
     $('cuFolderBtn').textContent = t_(d ? 'cuFolderChange' : 'cuFolderPick');
@@ -672,7 +676,7 @@
   async function cuRun(fn) { // chạy một thao tác và báo lỗi dễ hiểu
     if (cuBusy) return; cuBusy = true; $('cuPick').disabled = $('cuUrlAdd').disabled = true; cuMsg('cuSaving');
     try { await fn(); }
-    catch (e) { if (e.name === 'AbortError') cuMsg(''); else cuMsg({ noFolder: 'cuErrFolder', notImage: 'cuErrImage', urlBad: 'cuErrUrl' }[e.message] || 'cuErr', { err: e.message }, 'bad'); }
+    catch (e) { if (e.name === 'AbortError') cuMsg(''); else cuMsg({ noFolder: 'cuErrFolder', notImage: 'cuErrImage', urlBad: 'cuErrUrl', tooBig: 'cuErrBig', notCloud: 'cuErrDeployed' }[e.message] || 'cuErr', { err: e.message }, 'bad'); }
     cuBusy = false; $('cuPick').disabled = $('cuUrlAdd').disabled = false; renderSettings();
   }
   async function afterAdd(id, n, linked) {
