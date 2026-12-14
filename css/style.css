@@ -609,3 +609,8 @@ body[data-screen="album"] .gearBtn { display:none; }
 .albToggle.open { background:var(--gold); }
 .albNote { font-weight:700; font-size:17px; background:rgba(255,255,255,.2); padding:4px 12px; border-radius:12px; align-self:flex-start; }
 @media (orientation: portrait) { .histItem { grid-template-columns:1fr auto; } .histItem .hInfo { grid-column:1 / -1; max-width:none; } }
+.albPdf { background:var(--red); color:#fff; font-weight:800; font-size:16px; padding:8px 16px; }
+.albPdf.ready, .albZip.ready, .admDl.ready { outline:3px solid var(--green); }
+.histItem { grid-template-columns:auto auto 1fr auto; }
+.histItem .hBtns { display:flex; gap:4px; white-space:nowrap; }
+.admDl { cursor:pointer; border:none; }

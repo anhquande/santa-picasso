@@ -4,6 +4,7 @@
 (function () {
   const D = {
     vi: {
+      downloadPdf: '📄 Tải PDF kết quả', images: 'Ảnh (.zip)',
       notePh: '📝 Ghi chú cho ván này, VD: ván giữa Hồng Nhung, Mai Linh và Lilly trong tiệc Giáng sinh', noteErr: 'Không lưu được ghi chú', admView: 'Xem',
       downloadAll: '📦 Tải tất cả (.zip)', admAlbums: '📸 Ván đã lưu', admAlbumTip: '{n} ván đã lưu, ván mới nhất: {date}. Bấm để xem lại và tải tranh.',
       albumBtn: '📸 Xem lại & tải tranh', albumTitle: '📸 Album tranh', albumHint: 'Quét mã để xem lại các bức tranh của ván này và tải về máy.', albumEmpty: 'Phòng {room} chưa có ván nào được lưu. Album có sau khi chơi xong một ván.', albumErr: 'Không mở được album', albumOpt: '{date} · {n} lượt', albumInfo: '🔑 Phòng {room} · {date} · {list}', download: '⬇️ Tải về', posterBtn: '🖼️ Poster {team}', posterReady: '✅ Bấm để lưu poster {team}', ttlAlbum: '📸 Album · Phòng {room}',
@@ -52,6 +53,7 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông', 'Đứng trên mái nhà cạnh ống khói đang bốc khói, vác bao quà, trời đêm có trăng và sao', 'Cầm cốc cacao, đứng trước lò sưởi có lửa, trên lò treo hai chiếc tất đỏ và xanh', 'Vẫy tay, tay kia chỉ vào người tuyết đội mũ đen, quàng khăn đỏ, mũi cà rốt', 'Chống gậy kẹo, đứng trước ba ngọn núi tuyết, có mặt trời và hai cây thông nhỏ', 'Giơ ngôi sao bên cạnh cây thông Noel lớn có quả châu, dưới gốc có hai hộp quà', 'Giơ cái chuông, đứng cạnh chiếc xe trượt tuyết màu đỏ chở đầy quà', 'Ôm hộp quà, vẫy tay trước ngôi nhà có cửa sổ sáng đèn và vòng hoa trên cửa', 'Nhảy lên cầm bóng bay, đứng cạnh cột đèn đường trong đêm tuyết, có một cây thông'],
     },
     en: {
+      downloadPdf: '📄 Results PDF', images: 'Images (.zip)',
       notePh: '📝 Note for this game, e.g. game between Anna, Ben and Lilly at the Christmas party', noteErr: 'Could not save the note', admView: 'View',
       downloadAll: '📦 Download all (.zip)', admAlbums: '📸 Saved games', admAlbumTip: '{n} saved games, newest: {date}. Click to view and download the drawings.',
       albumBtn: '📸 Album & download', albumTitle: '📸 Drawing album', albumHint: 'Scan to look back at this game\'s drawings and download them.', albumEmpty: 'Room {room} has no saved games yet. The album appears after a game is finished.', albumErr: 'Could not open the album', albumOpt: '{date} · {n} rounds', albumInfo: '🔑 Room {room} · {date} · {list}', download: '⬇️ Download', posterBtn: '🖼️ {team} poster', posterReady: '✅ Tap to save the {team} poster', ttlAlbum: '📸 Album · Room {room}',
@@ -100,6 +102,7 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip', 'Standing on a roof next to a smoking chimney, carrying a sack, at night with a moon and stars', 'Holding a mug of cocoa in front of a burning fireplace with a red and a green stocking', 'Waving, the other hand pointing at a snowman with a black hat, red scarf and carrot nose', 'Leaning on a candy cane in front of three snowy mountains, with a sun and two little pine trees', 'Holding up a star next to a big Christmas tree with baubles and two presents underneath', 'Ringing a bell next to a red sleigh full of presents', 'Holding a gift and waving in front of a house with a glowing window and a wreath on the door', 'Jumping with a balloon next to a street lamp on a snowy night, with one pine tree'],
     },
     de: {
+      downloadPdf: '📄 Ergebnis als PDF', images: 'Bilder (.zip)',
       notePh: '📝 Notiz zu diesem Spiel, z. B. Spiel von Anna, Ben und Lilly auf der Weihnachtsfeier', noteErr: 'Notiz konnte nicht gespeichert werden', admView: 'Ansehen',
       downloadAll: '📦 Alle herunterladen (.zip)', admAlbums: '📸 Gespeicherte Spiele', admAlbumTip: '{n} gespeicherte Spiele, neuestes: {date}. Klicken zum Ansehen und Herunterladen.',
       albumBtn: '📸 Album & Download', albumTitle: '📸 Bilderalbum', albumHint: 'Code scannen, um die Bilder dieses Spiels anzusehen und herunterzuladen.', albumEmpty: 'Raum {room} hat noch kein gespeichertes Spiel. Das Album gibt es nach dem Ende eines Spiels.', albumErr: 'Album konnte nicht geöffnet werden', albumOpt: '{date} · {n} Runden', albumInfo: '🔑 Raum {room} · {date} · {list}', download: '⬇️ Herunterladen', posterBtn: '🖼️ Poster: {team}', posterReady: '✅ Tippen, um das Poster von {team} zu speichern', ttlAlbum: '📸 Album · Raum {room}',
@@ -148,6 +151,7 @@
         'Umarmt einen kleinen Tannenbaum', 'Hält heißen Kakao, andere Hand an der Hüfte', 'Steht auf einem Dach neben einem rauchenden Schornstein, trägt einen Sack, nachts mit Mond und Sternen', 'Hält eine Tasse Kakao vor einem brennenden Kamin mit einem roten und einem grünen Strumpf', 'Winkt und zeigt mit der anderen Hand auf einen Schneemann mit schwarzem Hut, rotem Schal und Karottennase', 'Stützt sich auf eine Zuckerstange vor drei verschneiten Bergen, mit Sonne und zwei kleinen Tannen', 'Hält einen Stern neben einem großen Weihnachtsbaum mit Kugeln und zwei Geschenken darunter', 'Läutet eine Glocke neben einem roten Schlitten voller Geschenke', 'Hält ein Geschenk und winkt vor einem Haus mit hellem Fenster und Kranz an der Tür', 'Springt mit einem Luftballon neben einer Straßenlaterne in einer Schneenacht, mit einer Tanne'],
     },
     fr: {
+      downloadPdf: '📄 Résultats en PDF', images: 'Images (.zip)',
       notePh: '📝 Note pour cette partie, ex. partie entre Anna, Ben et Lilly à la fête de Noël', noteErr: 'Impossible d\'enregistrer la note', admView: 'Voir',
       downloadAll: '📦 Tout télécharger (.zip)', admAlbums: '📸 Parties enregistrées', admAlbumTip: '{n} parties enregistrées, la plus récente : {date}. Cliquez pour voir et télécharger les dessins.',
       albumBtn: '📸 Album et téléchargement', albumTitle: '📸 Album des dessins', albumHint: 'Scannez pour revoir les dessins de cette partie et les télécharger.', albumEmpty: 'La salle {room} n\'a encore aucune partie enregistrée. L\'album apparaît à la fin d\'une partie.', albumErr: 'Impossible d\'ouvrir l\'album', albumOpt: '{date} · {n} manches', albumInfo: '🔑 Salle {room} · {date} · {list}', download: '⬇️ Télécharger', posterBtn: '🖼️ Affiche : {team}', posterReady: '✅ Touchez pour enregistrer l\'affiche de {team}', ttlAlbum: '📸 Album · Salle {room}',
