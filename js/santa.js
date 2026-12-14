@@ -210,7 +210,9 @@
   const drawMedium = m => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" class="santa-svg scene">${SCENES[m.scene]()}${santaAt(m.p, m.cx, m.ground, m.sc)}</svg>`;
   const ALL = [...POSES.map(p => () => draw(p)), ...MEDIUM.map(m => () => drawMedium(m))];
   function render(i) {
-    if (typeof i === 'string') { const c = CUSTOM.get(i); return `<img class="santa-svg custom-pic" alt="" draggable="false" src="${escA(c ? c.src : customSrc(i))}">`; }
+    if (typeof i === 'string') { const c = CUSTOM.get(i), src = c ? c.src : i.startsWith('f:') ? '' : customSrc(i);
+      if (c && !src && c.ref) fetchPic(c); // ảnh trên Firebase chưa tải về: tải rồi điền vào các <img data-pic>
+      return `<img class="santa-svg custom-pic" alt="" draggable="false" data-pic="${escA(i)}"${src ? ` src="${escA(src)}"` : ''}>`; }
     return ALL[((i % ALL.length) + ALL.length) % ALL.length]();
   }
 
@@ -223,11 +225,25 @@
   const customId = e => e.file ? 'c:' + e.file : 'u:' + e.url;
   const customSrc = id => id.startsWith('u:') ? id.slice(2) : CUSTOM_DIR + encodeURIComponent(id.slice(2));
   const customName = e => e.name || (e.file || e.url || '').split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
-  function setCustom(list) {
+  let BASE = [], CLOUD = []; // BASE: assets/custom/manifest.json; CLOUD: ảnh lưu trên Firebase (bản online)
+  function rebuild() {
     CUSTOM.clear();
-    for (const e of list || []) { if (!e || !(e.file || e.url)) continue; const id = customId(e);
+    for (const e of BASE) { if (!e || !(e.file || e.url)) continue; const id = customId(e);
       CUSTOM.set(id, { ...e, id, name: customName(e), src: e.file ? CUSTOM_DIR + encodeURIComponent(e.file) + (e.v ? '?v=' + e.v : '') : e.url }); }
+    // ảnh Firebase: { key, ref: 'pics/<thư viện>/<key>', name, data?, url? }; mã hình "f:<thư viện>/<key>"
+    for (const e of CLOUD) { if (!e || !e.key || !(e.data || e.url)) continue; const id = 'f:' + e.ref.slice(5);
+      CUSTOM.set(id, { id, name: e.name || '', src: e.data || e.url, ref: e.ref, cloud: true, url: e.data ? undefined : e.url }); }
     GROUPS[2].ids = [...CUSTOM.keys()];
+  }
+  function setCustom(list) { BASE = list || []; rebuild(); }
+  function setCloud(list) { CLOUD = list || []; rebuild(); }
+  // Tải ảnh Firebase cho máy khác (khán giả): app.js gán Santa.picLoader = path => Promise<{data, url}>
+  const pending = new Map();
+  function fetchPic(c) {
+    if (!api.picLoader || pending.has(c.id)) return;
+    pending.set(c.id, api.picLoader(c.ref).then(v => { const src = v && (v.data || v.url); if (!src) return;
+      c.src = src; document.querySelectorAll('img[data-pic]').forEach(im => { if (im.dataset.pic === c.id) im.src = src; }); })
+      .catch(() => {}).finally(() => pending.delete(c.id)));
   }
   // Đọc manifest khi tải trang. Không có file (404) = chưa có ảnh nào.
   async function loadCustom() {
@@ -236,8 +252,11 @@
     return CUSTOM.size;
   }
   // Máy khác (khán giả, iPad) có thể chưa biết ảnh mới: máy C gửi kèm tên + đường dẫn trong dữ liệu trò chơi
-  function learn(list) { for (const c of list || []) if (c && c.id && c.src && !CUSTOM.has(c.id)) CUSTOM.set(c.id, { id: c.id, name: c.name || '', src: c.src }); }
-  const info = id => { const c = CUSTOM.get(id); return c ? { name: c.name, src: c.src } : null; };
+  // Ảnh Firebase gửi kèm đường dẫn "fb:pics/..." thay cho dữ liệu ảnh (để phòng chơi không bị nặng)
+  function learn(list) { for (const c of list || []) if (c && c.id && c.src && !CUSTOM.has(c.id)) {
+    const fb = c.src.startsWith('fb:'), e = { id: c.id, name: c.name || '', src: fb ? '' : c.src, ref: fb ? c.src.slice(3) : undefined };
+    CUSTOM.set(c.id, e); if (fb) fetchPic(e); } }
+  const info = id => { const c = CUSTOM.get(id); return c ? { name: c.name, src: c.ref ? 'fb:' + c.ref : c.src } : null; };
 
   const range = (a, b) => [...Array(b - a).keys()].map(k => a + k);
   const GROUPS = [{ id: 'easy', ids: range(0, POSES.length) }, { id: 'medium', ids: range(POSES.length, POSES.length + MEDIUM.length) }, { id: 'custom', ids: [] }];
@@ -245,6 +264,6 @@
   const name = i => typeof i === 'string' ? ((CUSTOM.get(i) || {}).name || '') : (window.I18N ? I18N.pose(i % ALL.length) : (POSES[i % ALL.length] || {}).name || '');
   const isWide = i => typeof i === 'string' || i >= POSES.length; // hình Medium và ảnh tự thêm: khung hình mẫu rộng hơn
 
-  window.Santa = { builtinCount: ALL.length, groups: GROUPS, ids, name, render, isWide, logo: () => draw(LOGO),
-    customDir: CUSTOM_DIR, loadCustom, setCustom, learn, info, customList: () => [...CUSTOM.values()] };
+  const api = window.Santa = { builtinCount: ALL.length, groups: GROUPS, ids, name, render, isWide, logo: () => draw(LOGO),
+    customDir: CUSTOM_DIR, loadCustom, setCustom, setCloud, learn, info, customList: () => [...CUSTOM.values()], picLoader: null };
 })();

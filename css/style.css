@@ -402,13 +402,13 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .micMsg { font-size:14px; font-weight:700; text-align:center; min-height:1.3em; }
 .micMsg.ok { color:#bbf7d0; } .micMsg.bad { color:#fff59d; }
 
-/* Thử micro: thanh dưới cùng của phòng chờ */
-#hostLobby { position:relative; padding-bottom: 64px; }
-.lobbyFooter { position:absolute; left:max(12px, 2vw); right:max(12px, 2vw); bottom:10px; display:flex; align-items:center; gap:12px;
-  background:rgba(255,255,255,.18); border-radius:18px; padding:6px 12px; }
-.lobbyFooter .micBar { flex:0 0 22%; max-width:220px; }
-.lobbyFooter .micMsg { flex:1; text-align:left; font-size:14px; }
-.lobbyFooter .micTestBtn { flex:none; padding:4px 14px; }
+/* Thử micro: nút 🎤 trên thanh menu của máy C mở hộp thoại #micModal */
+.micNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not([data-screen="hostReveal"]):not(.spectator) .micNavBtn { display:inline-block; }
+.micBox { display:flex; flex-direction:column; align-items:center; gap:14px; width:min(520px, 90vw); }
+.micBox .micMsg { font-size:18px; min-height:2.6em; display:flex; align-items:center; justify-content:center; }
+.micBox .micMsg.ok { color:#15803d; } .micBox .micMsg.bad { color:#b45309; }
+.micBox .micBar { height:16px; background:#eee; border-radius:8px; }
 .autoJoin { font-size:18px; font-weight:700; color:var(--purple); text-align:center; }
 .autoJoin b { display:inline-block; min-width:1.4em; font-size:26px; color:var(--red); }
 
@@ -434,3 +434,138 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 .cuInfo { font-size:14px; }
 .cuLink { background:none; box-shadow:none; color:var(--purple); text-decoration:underline; padding:2px 4px; font-size:14px; }
 .cuMsg { font-weight:700; } .cuMsg.ok { color:#15803d; } .cuMsg.bad { color:#c9184a; }
+
+/* Icon chế độ kết nối (🌐 online / 🏠 offline) cạnh tên đội và mã phòng */
+.modeIcon { font-size:14px; line-height:1; opacity:.75; margin-left:6px; flex:none; align-self:center; cursor:default; user-select:none; text-shadow:none; }
+h1 .modeIcon { font-size:18px; vertical-align:middle; }
+
+/* Máy C (và mọi màn hình trừ bảng vẽ): thanh menu nằm ngang ở trên thay cho thanh bên trái, để dành chỗ cho nội dung.
+   Bảng vẽ (player) vẫn giữ thanh bên trái vì cần bảng màu. */
+body:not([data-screen="player"]) { flex-direction:column; }
+body:not([data-screen="player"]) .screen { min-height:0; }
+body:not([data-screen="player"]) .appSide { flex-direction:row; min-width:0; margin:6px 10px 0; padding:4px 8px; gap:8px; border-radius:16px; }
+body:not([data-screen="player"]) .sideTop { flex:1; flex-direction:row; align-items:center; justify-content:flex-start; }
+body:not([data-screen="player"]) .sideBottom { flex-direction:row; gap:8px; }
+body:not([data-screen="player"]) .appSide #langSwitch { flex-direction:row; gap:4px; }
+body:not([data-screen="player"]) .appSide #langSwitch button { font-size:13px; padding:2px 8px; min-width:38px; }
+body:not([data-screen="player"]) .sideWatch { flex-direction:row; gap:6px; width:auto; min-width:0; padding:2px 12px; border-width:2px; font-size:14px; }
+body:not([data-screen="player"]) .sideWatch .eye { font-size:18px; }
+body:not([data-screen="player"]) .watchBadge { flex-direction:row; gap:6px; font-size:14px; }
+body:not([data-screen="player"]) .watchBadge .eye { font-size:18px; }
+body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adminBtn { font-size:18px; padding:2px 8px; border-radius:12px; }
+
+/* Thẻ đội ở phòng chờ: avatar trái, tên giữ đúng 2 dòng, 🎲 phải-trên => QR các thẻ cùng kích thước và vị trí */
+.joinCol .nameRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; }
+.joinCol .teamAv { font-size:26px; line-height:1; justify-self:start; min-width:1em; }
+.joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(15px, 2.4vh, 20px) !important; padding:0 4px !important; min-width:0; }
+.joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
+.joinCol .dice { align-self:start; justify-self:end; padding:2px 6px; font-size:18px; }
+
+/* Bảng vẽ: bảng màu dạng cột bút sáp (màu đang chọn to hơn, nhô ra phía bảng vẽ); cục tẩy ở dưới cùng */
+.palette.crayons { display:flex; flex-direction:column; align-items:flex-start; gap:max(2px, .5vh); padding:4px 0; background:none; border:none; box-shadow:none; width:min(118px, 13vh); }
+.palette.crayons .swatch { width:min(96px, 10.5vh); height:auto; padding:0; border:none; border-radius:0; background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.palette.crayons .swatch svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.palette.crayons .swatch.on { transform: translateX(10px) scale(1.22); border:none; box-shadow:none; }
+.eraserTool { display:block; width:min(80px, 9vh); padding:0; margin-top:max(6px, 1.2vh); background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.eraserTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.eraserTool.on { transform: translateX(10px) scale(1.22); }
+body:not([data-screen="player"]) .eraserTool { display:none; }
+body[data-screen="player"] .sideTop { align-items:flex-start; }
+.sideTop:has(.eraserTool.on) .palette.crayons .swatch.on { transform:none; } /* đang dùng tẩy: chỉ cục tẩy nhô ra */
+body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ chọn ngôn ngữ để rộng chỗ vẽ */
+
+/* Bảng vẽ: cột cọ vẽ bên phải (thay cho nút Mảnh/Vừa/Đậm), cọ đang chọn nhô ra phía bảng vẽ */
+.brushCol { --c:#1d1d1d; flex:none; display:flex; flex-direction:column; justify-content:center; gap:max(6px, 1.2vh); padding:0 4px; }
+.brush { display:block; width:min(64px, 8.5vh); padding:4px; border-radius:16px; background:rgba(255,255,255,.55); box-shadow:none; color:var(--c); line-height:0; transition: transform .12s; transform-origin:right center; }
+.brush canvas { width:100%; height:auto; display:block; }
+.brushCol.lightC .brush { background:rgba(42,35,80,.35); } .brushCol.lightC .brush.on { background:rgba(42,35,80,.6); }
+.brush.on { background:#fff; transform: translateX(-8px) scale(1.12); box-shadow:0 4px 0 rgba(42,35,80,.2); }
+@media (orientation: portrait) { .brushCol { justify-content:flex-start; padding-top:8px; } }
+/* Thùng sơn: trong cột bút sáp, ngay trên cục tẩy; nước sơn mang màu đang chọn */
+.fillTool { display:block; width:min(64px, 7.5vh); padding:0; margin-top:max(8px, 1.4vh); background:none; box-shadow:none; line-height:0; transform-origin:left center; transition: transform .12s; }
+.fillTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.fillTool.on { transform: translateX(10px) scale(1.22); }
+body:not([data-screen="player"]) .fillTool { display:none; }
+.fillTool + .eraserTool { margin-top:max(6px, 1vh); }
+/* Hình dán: nút ⭐ trong cột bút (trên thùng sơn), khay hình, khung chỉnh hình vừa dán */
+.stickerTool { display:block; width:min(58px, 7vh); padding:0; margin-top:max(8px, 1.4vh); background:none; box-shadow:none; line-height:0; transition: transform .12s; transform-origin:left center; }
+.stickerTool svg { width:100%; height:auto; display:block; filter: drop-shadow(0 2px 0 rgba(42,35,80,.2)); }
+.stickerTool:active { transform: scale(1.1); }
+body:not([data-screen="player"]) .stickerTool { display:none; }
+.stickerTool + .fillTool { margin-top:max(6px, 1vh); }
+.stickerTray { position:fixed; z-index:40; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; padding:10px; background:#fff; border-radius:22px; border:5px solid var(--gold); box-shadow:0 8px 0 rgba(42,35,80,.25); touch-action:none; }
+.stickerTray .stk { width:min(76px, 9vh); height:min(76px, 9vh); padding:4px; background:#f3f0ff; border-radius:16px; box-shadow:none; touch-action:none; }
+.stickerTray .stk canvas { width:100%; height:100%; display:block; pointer-events:none; }
+.stkGhost { position:fixed; z-index:60; width:80px; height:80px; transform:translate(-50%, -50%); pointer-events:none; opacity:.85; }
+.stickerSel { position:absolute; z-index:5; border:3px dashed var(--purple); border-radius:10px; touch-action:none; cursor:move; box-sizing:border-box; }
+.stickerSel .stkDel { position:absolute; top:-18px; right:-18px; width:36px; height:36px; padding:0; border-radius:50%; background:var(--red); color:#fff; font-size:18px; box-shadow:0 2px 0 rgba(42,35,80,.3); }
+.stickerSel .stkResize { position:absolute; right:-16px; bottom:-16px; width:32px; height:32px; border-radius:50%; background:#fff; border:4px solid var(--purple); cursor:nwse-resize; touch-action:none; }
+.stickerSel .stkRot { position:absolute; left:50%; top:-50px; width:34px; height:34px; margin-left:-17px; border-radius:50%; background:#fff; border:4px solid var(--purple); color:var(--purple); font-size:20px; font-weight:800; line-height:26px; text-align:center; cursor:grab; touch-action:none; user-select:none; box-sizing:border-box; }
+.stickerSel .stkRot::after { content:''; position:absolute; left:50%; top:30px; width:3px; height:14px; margin-left:-1.5px; background:var(--purple); }
+.stickerSel .stkRot svg { width:20px; height:20px; display:block; margin:3px auto 0; pointer-events:none; }
+
+/* ===== 2–4 đội ===== */
+:root { --C:#16a34a; --D:#a855f7; }
+.tC { color: var(--C); } .tD { color: var(--D); }
+.screen .tC, .screen .tD { background:#fff; padding:0 14px; border-radius:999px; text-shadow:none; display:inline-block; }
+.card .tC, .card .tD, .joinCol .tC, .joinCol .tD, .teamPick .tC, .teamPick .tD { background:none; padding:0; }
+.pTeam.C { background:var(--C); } .pTeam.D { background:var(--D); }
+.jumpBtn.tC { color:var(--C) !important; background:#e3f7ea !important; padding:2px 10px !important; } .jumpBtn.tD { color:var(--D) !important; background:#f3e8ff !important; padding:2px 10px !important; }
+.teamPick { flex-wrap:wrap; justify-content:center; row-gap:6px; }
+/* chọn số đội */
+.teamCount { display:flex; align-items:center; gap:10px; justify-content:space-between; width:100%; }
+.teamCount .seg { display:inline-flex; background:rgba(255,255,255,.25); border-radius:999px; padding:3px; gap:3px; }
+.teamCount .seg button { padding:4px 16px; font-size:20px; font-weight:800; background:transparent; color:#fff; box-shadow:none; border-radius:999px; }
+.teamCount .seg button.on { background:#fff; color:var(--ink); }
+body.spectator .teamCount { display:none; }
+/* 3–4 đội: thẻ QR thành một hàng, phần cài đặt nằm ngang bên dưới */
+.lobbyMain.many { flex-direction:column; gap:14px; }
+.lobbyMain.many .lobbySide { flex-direction:row; max-width:none; align-items:center; }
+.lobbyMain.many .lobbySide .settings { flex-direction:row; flex-wrap:nowrap; align-items:flex-end; }
+.lobbyMain.many .lobbySide .settings label, .lobbyMain.many .teamCount { display:flex; flex-direction:column; align-items:center; gap:4px; width:auto; }
+.lobbyMain.many .lobbySide .settings input { width:110px; }
+.joinBox[data-n="3"], .joinBox[data-n="4"] { flex-wrap:nowrap; gap:16px; }
+.joinBox[data-n="3"] .joinCol { width: min(26vh + 40px, 28vw, 280px); }
+.joinBox[data-n="3"] .joinCol .qr svg { width: min(26vh, 24vw, 240px); height: min(26vh, 24vw, 240px); }
+.joinBox[data-n="4"] .joinCol { width: min(26vh + 30px, 22vw, 260px); padding:8px 10px; }
+.joinBox[data-n="4"] .joinCol .qr svg { width: min(26vh, 19vw, 230px); height: min(26vh, 19vw, 230px); }
+.joinBox[data-n="4"] .joinCol a { font-size:11px; }
+@media (orientation: portrait) {
+  .joinBox[data-n="3"], .joinBox[data-n="4"] { flex-wrap:wrap; }
+  .joinBox[data-n="4"] .joinCol { width: min(24vh, 42vw, 300px); }
+  .joinBox[data-n="4"] .joinCol .qr svg { width: min(17vh, 34vw); height: min(17vh, 34vw); }
+}
+/* kết quả 3–4 đội: lưới xếp hạng */
+.versus.many { gap:1.4vw; align-items:stretch; }
+.versus.many .vs-col { max-width:none; flex:1 1 0; min-width:0; padding:10px; }
+.versus.many .vs-col h2 { font-size: clamp(15px, 2.8vh, 24px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.versus.many .vs-col img { max-height: 46vh; }
+.versus.many .vs-col .claps { font-size: clamp(22px, 4.5vh, 38px); }
+.versus.many .congrats { font-size: clamp(16px, 3vh, 26px); }
+.vs-col .rank { font-size:1.1em; }
+@media (orientation: portrait) { .versus.many { flex-wrap:wrap; } .versus.many .vs-col { flex:1 1 40%; } }
+.versus.many .vs-col h2 { max-width:100%; box-sizing:border-box; }
+.versus.many .vs-col.win h2::after { content:none; }
+/* màn hình vẽ với 3–4 đội: thu gọn cột bên phải để vừa màn hình */
+.drawLayout.many .side { gap: clamp(6px, 1.4vh, 12px); }
+.drawLayout.many .timer { font-size: clamp(48px, min(9vw, 13vh), 130px); line-height:1; }
+.drawLayout.many .teamStatus.small { gap:5px; }
+.drawLayout.many .st { padding:4px 12px; font-size: clamp(14px, 2.1vh, 18px); }
+.drawLayout.many .qrBtn { padding:4px 10px; font-size:14px; }
+.drawLayout.many .poseName.long { font-size: clamp(14px, 1.5vw, 20px); }
+/* đội đã có máy vẽ */
+.teamBusy { background:#fff3cd; color:var(--ink); text-shadow:none; border-radius:16px; padding:10px 14px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
+.teamBusy p { margin:0; font-weight:700; }
+#pMsg #btnReclaim { margin-top:14px; font-size:18px; }
+/* đội đã có máy vẽ: QR mờ, link ẩn */
+.joinCol .qr { position:relative; }
+.joinCol.joined .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
+.joinCol.joined .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
+.joinCol.joined a { visibility:hidden; }
+/* 👆 công cụ chọn hình dán */
+.selectTool { display:block; width:min(58px, 7vh); height:min(58px, 7vh); padding:0; margin-top:max(6px, 1vh); background:rgba(255,255,255,.35); border-radius:16px; box-shadow:none; font-size:min(34px, 4.2vh); line-height:1; transform-origin:left center; transition: transform .12s; }
+.selectTool.on { background:#fff; transform: translateX(10px) scale(1.15); box-shadow:0 3px 0 rgba(42,35,80,.25); }
+body:not([data-screen="player"]) .selectTool { display:none; }
+.stickerSel .stkFwd, .stickerSel .stkBack { position:absolute; left:-20px; width:38px; height:38px; padding:0; border-radius:50%; background:#fff; border:3px solid var(--purple); color:var(--purple); box-shadow:0 2px 0 rgba(42,35,80,.3); }
+.stickerSel .stkFwd { top:-20px; } .stickerSel .stkBack { bottom:-20px; }
+.stickerSel .stkFwd svg, .stickerSel .stkBack svg { width:22px; height:22px; display:block; margin:auto; pointer-events:none; }
