@@ -1,7 +1,11 @@
 (async function () {
   const $ = id => document.getElementById(id);
   const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
-    document.body.dataset.screen = id; setTitle(); }; // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
+    document.body.dataset.screen = id; setTitle(); placeLang(id); };
+  // Chọn ngôn ngữ: bảng vẽ đặt ở thanh trên (cạnh ⛶), các màn hình khác ở thanh menu (Quan)
+  function placeLang(id) { const ls = $('langSwitch'); if (!ls) return;
+    const dest = id === 'player' ? document.querySelector('#player .tools') : $('sideBottom');
+    if (ls.parentNode !== dest) id === 'player' ? dest.insertBefore(ls, $('bFull')) : dest.appendChild(ls); } // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
   // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
   function setTitle() {
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
