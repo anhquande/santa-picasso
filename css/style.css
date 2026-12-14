@@ -570,6 +570,50 @@ body:not([data-screen="player"]) .selectTool { display:none; }
 .stickerSel .stkFwd { top:-20px; } .stickerSel .stkBack { bottom:-20px; }
 .stickerSel .stkFwd svg, .stickerSel .stkBack svg { width:22px; height:22px; display:block; margin:auto; pointer-events:none; }
 
+/* ===== Album: xem lại ván đã chơi, tải tranh ===== */
+#album { justify-content:flex-start; }
+#albSel { font:inherit; font-size:16px; padding:6px 10px; border-radius:12px; border:3px solid var(--gold); max-width:60vw; }
+.albList { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:14px; padding-bottom:20px; }
+.albPosters { display:flex; flex-wrap:wrap; gap:8px; }
+.albPoster { background:#fff; color:var(--ink); font-weight:800; font-size:16px; padding:8px 16px; border:3px solid currentColor; text-shadow:none; }
+.albPoster.tA { color:var(--A); } .albPoster.tB { color:var(--B); } .albPoster.tC { color:var(--green); } .albPoster.tD { color:var(--purple); }
+.albPoster.ready { background:var(--gold); }
+.albRound { background:#fff; color:var(--ink); text-shadow:none; border-radius:22px; border:5px solid var(--gold); padding:10px 14px; }
+.albRound h2 { margin:0 0 8px; font-size:22px; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; }
+.albPose { font-size:16px; font-weight:600; opacity:.75; }
+.albRes { font-size:16px; font-weight:800; color:var(--green); margin-left:auto; }
+.albGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+.albCell { margin:0; display:flex; flex-direction:column; gap:4px; background:#f7f5ff; border-radius:14px; padding:6px; border:3px solid transparent; }
+.albCell.win { border-color:var(--gold); background:#fff8df; }
+.albCell figcaption { font-weight:800; font-size:16px; background:none; padding:0 4px; }
+.albCell img, .albModel, .albNo { width:100%; aspect-ratio:4/3; object-fit:contain; background:#fff; border-radius:10px; }
+.albModel { display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.albModel > * { width:100%; height:100%; object-fit:contain; }
+.albNo { display:flex; align-items:center; justify-content:center; opacity:.6; }
+.albMeta { display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:800; padding:0 4px; }
+.albDl { background:var(--purple); color:#fff; }
+#pMsg .albLink { display:inline-block; margin-top:14px; font-size:20px; font-weight:800; background:#fff; color:var(--purple); padding:8px 18px; border-radius:999px; text-decoration:none; }
+body[data-screen="album"] .gearBtn { display:none; }
+@media (max-width:600px) { .albGrid { grid-template-columns:1fr 1fr; gap:6px; } .albCell figcaption, .albMeta { font-size:14px; } }
+.albZip { background:var(--gold); color:var(--ink); font-weight:800; font-size:16px; padding:8px 16px; text-shadow:none; }
+#admTable .albCol { white-space:nowrap; text-align:center; }
+#admTable .histRow td { border-top:none; padding-top:0; background:#faf8ff; }
+.histList { display:flex; flex-direction:column; gap:6px; padding:4px 0 8px; }
+.histItem { display:grid; grid-template-columns:auto auto 1fr auto; gap:10px; align-items:center; font-size:15px; }
+.histItem .hDate { font-weight:800; white-space:nowrap; }
+.histItem .hInfo { opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px; }
+.admNote { font:inherit; font-size:15px; padding:4px 10px; border-radius:10px; border:2px solid #ddd6fe; min-width:0; width:100%; transition:border-color .3s, background .3s; }
+.admNote.saved { border-color:var(--green); background:#effbf2; }
+.admNote.fail { border-color:var(--red); }
+.albToggle { cursor:pointer; border:none; }
+.albToggle.open { background:var(--gold); }
+.albNote { font-weight:700; font-size:17px; background:rgba(255,255,255,.2); padding:4px 12px; border-radius:12px; align-self:flex-start; }
+@media (orientation: portrait) { .histItem { grid-template-columns:1fr auto; } .histItem .hInfo { grid-column:1 / -1; max-width:none; } }
+.albPdf { background:var(--red); color:#fff; font-weight:800; font-size:16px; padding:8px 16px; }
+.albPdf.ready, .albZip.ready, .admDl.ready { outline:3px solid var(--green); }
+.histItem { grid-template-columns:auto auto 1fr auto; }
+.histItem .hBtns { display:flex; gap:4px; white-space:nowrap; }
+.admDl { cursor:pointer; border:none; }
 /* Kết quả: tổng vỗ tay + dòng báo hoà (bằng điểm) */
 .vs-col .clapSub { font-size: clamp(16px, 3vh, 26px); font-weight:700; opacity:.95; }
 .versus.many .vs-col .clapSub { font-size: clamp(14px, 2.6vh, 22px); }

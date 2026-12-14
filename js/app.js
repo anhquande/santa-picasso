@@ -5,8 +5,8 @@
   // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
   function setTitle() {
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
-    const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: g('roomCode'), r: rn, team: g('pTeam') };
-    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', admin: 'ttlAdmin' }[id];
+    const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: id === 'album' && album ? album.room : g('roomCode'), r: rn, team: g('pTeam') };
+    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', admin: 'ttlAdmin', album: 'ttlAlbum' }[id];
     const t = key ? I18N.t(key, p) : I18N.t('title');
     const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
     if (document.title !== full) document.title = full;
@@ -61,7 +61,7 @@
   /* ================= MÁY DẪN (C) ================= */
   async function startHost(room, resume, watch) {
     // watch = khán giả: chỉ xem như máy C, không điều khiển, không ghi dữ liệu, không dùng micro
-    let game = {}, teams = {}, drawings = {}, beepCtx = null;
+    let game = {}, teams = {}, drawings = {}, beepCtx = null, archiving = false;
     const meter = new Applause();
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
@@ -96,6 +96,13 @@
       $('qrModal').classList.remove('hidden');
     });
     $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
+    // Album của ván vừa chơi: QR để phụ huynh / người chơi mở trên điện thoại hoặc iPad
+    $('btnAlbum').onclick = () => {
+      const url = albumUrl(room, game.archive);
+      $('qrModalTitle').textContent = t_('albumTitle'); $('qrModalHint').textContent = t_('albumHint');
+      $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
+      $('qrModal').classList.remove('hidden');
+    };
     // Thẻ đội ở phòng chờ: avatar bên trái, tên (2 dòng cố định) ở giữa, 🎲 bên phải
     const showName = t => { const [av, nm] = splitAvatar(teamName(teams, t)); $('av' + t).textContent = av; $('nm' + t).innerHTML = `<span class="nmTxt">${esc(nm)}</span>`; };
     // Đổi tên đội: bấm vào tên để gõ, 🎲 để lấy tên vui ngẫu nhiên
@@ -155,6 +162,10 @@
     let lastRendered = '';
     function render() {
       document.querySelectorAll('.rNum').forEach(e => e.textContent = `${game.round || ''}/${game.totalRounds || ''}`);
+      // Ván xong: lưu vào album (một lần), rồi hiện nút "Xem lại & tải tranh"
+      if (game.phase === 'final' && !game.archive && !watch && !archiving) { archiving = true;
+        archiveGame(room, game, teams).then(id => save({ archive: id })).catch(e => console.warn('archive', e)).finally(() => { archiving = false; }); }
+      $('btnAlbum').classList.toggle('hidden', !(game.phase === 'final' && game.archive));
       const key = [game.phase, game.round, game.revealTeam, game.restartId || '', nTeams(game)].join('|');
       if (key === lastRendered && game.phase !== 'reveal') return;
       const changed = key !== lastRendered; lastRendered = key;
@@ -624,7 +635,8 @@
           scoreBox(t => res && res[t] ? res[t].claps || 0 : 0, '👏')); }
       else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
         overlay((w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) +
-          scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t))); }
+          scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t)) +
+          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); }
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
     setInterval(() => {
@@ -798,7 +810,8 @@
   async function openAdmin() {
     show('admin'); history.replaceState(null, '', '?admin=1');
     await admLoad(); clearInterval(admTimer);
-    admTimer = setInterval(() => { if (curScreen() === 'admin') admLoad(); }, 10000);
+    // không tải lại khi đang gõ ghi chú (để không mất chữ đang gõ)
+    admTimer = setInterval(() => { if (curScreen() === 'admin' && !(document.activeElement && document.activeElement.classList.contains('admNote'))) admLoad(); }, 10000);
   }
   async function admLoad() {
     try { admRooms = await net.listRooms(); $('admErr').textContent = ''; }
@@ -814,14 +827,16 @@
     const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
     $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
       const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
+      const hv = Object.values(r.hist || {}), nH = hv.length, lastH = Math.max(0, ...hv.map(v => v.at || 0));
       const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
       return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
         <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
         <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
-        <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="8" class="empty">${t_('admEmpty')}</td></tr>`;
+        <td class="albCol">${nH ? `<button class="jumpBtn albToggle${admOpen.has(r.code) ? ' open' : ''}" data-code="${code}" title="${esc(t_('admAlbumTip', { n: nH, date: fmtD(lastH) }))}">📸 ${nH} ${admOpen.has(r.code) ? '▴' : '▾'}</button>` : '–'}</td>
+        <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>` + (nH && admOpen.has(r.code) ? histRows(r) : '');
+    }).join('') : `<tr><td colspan="9" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
   }
@@ -834,13 +849,322 @@
     catch (e) { $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')'; }
     admLoad();
   }
-  $('admTable').onchange = e => { const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
+  // Các ván đã lưu của một phòng (mở bằng nút 📸): ngày, kết quả, ghi chú của người quản trị, link album
+  function histRows(r) {
+    const code = esc(r.code), fmtD = ms => fmtWhen(ms);
+    const list = Object.entries(r.hist || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    return `<tr class="histRow"><td></td><td colspan="8"><div class="histList">${list.map(v => {
+      const T = ALL_TEAMS.slice(0, v.teamCount || 2), sc = v.scores || {};
+      return `<div class="histItem"><span class="hDate">${esc(fmtD(v.at))}</span>
+        <span class="hInfo">${esc(t_('albumOpt', { date: '', n: v.rounds || 0 }).replace(/^\s*·\s*/, ''))} · ${esc(T.map(t => `${teamName(v.teams, t)} ${sc[t] || 0}⭐`).join(' · '))}</span>
+        <input class="admNote" maxlength="300" data-code="${code}" data-id="${esc(v.id)}" value="${esc(v.note || '')}" placeholder="${esc(t_('notePh'))}">
+        <span class="hBtns"><a class="jumpBtn" target="_blank" href="?album=${code}&s=${esc(v.id)}">📸 ${esc(t_('admView'))}</a><button class="jumpBtn admDl" data-kind="pdf" data-code="${code}" data-id="${esc(v.id)}">📄 PDF</button><button class="jumpBtn admDl" data-kind="zip" data-code="${code}" data-id="${esc(v.id)}">📦 ${esc(t_('images'))}</button></span></div>`; }).join('')}</div></td></tr>`;
+  }
+  const admOpen = new Set();
+  async function saveNote(inp) {
+    const { code, id } = inp.dataset, v = inp.value.trim().slice(0, 300), r = admRooms.find(x => x.code === code);
+    inp.classList.remove('saved', 'fail');
+    try { await net.set(code, `historyIdx/${id}/note`, v || null);
+      if (r && r.hist && r.hist[id]) r.hist[id].note = v || undefined;
+      for (const k of [...built.keys()]) if (k.startsWith(`${code}/${id}/`)) built.delete(k);
+      inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 1500); }
+    catch (e) { inp.classList.add('fail'); $('admErr').textContent = t_('noteErr') + ' (' + e.message + ')'; }
+  }
+  $('admTable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('admNote')) e.target.blur(); });
+  $('admTable').onchange = e => { const n = e.target.closest('.admNote'); if (n) return saveNote(n); const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
   $('admAll').onchange = e => { admSel.clear(); if (e.target.checked) admRooms.forEach(r => admSel.add(r.code)); admRender(); };
-  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) admDelete([b.dataset.code]); };
+  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) return admDelete([b.dataset.code]);
+    const d = e.target.closest('.admDl');
+    if (d) { const { code, id, kind } = d.dataset, r = admRooms.find(x => x.code === code), note = r && r.hist && r.hist[id] && r.hist[id].note;
+      buildAndSave(d, `${code}/${id}/${kind}/${I18N.lang}`, async () => { const h = await net.get(code, `history/${id}`); if (!h) throw new Error('404');
+        Santa.learn(h.custom); return (kind === 'pdf' ? buildPdf : buildZip)(code, h, note); })
+        .catch(err => { $('admErr').textContent = t_('albumErr') + ' (' + err.message + ')'; });
+      return; }
+    const g = e.target.closest('.albToggle'); if (g) { const c = g.dataset.code; admOpen.has(c) ? admOpen.delete(c) : admOpen.add(c); admRender(); } };
   $('admDelSel').onclick = () => admDelete([...admSel]);
   $('admRefresh').onclick = admLoad;
   $('admBack').onclick = () => { clearInterval(admTimer); history.replaceState(null, '', location.pathname); show('home'); };
   window.addEventListener('langchange', () => { if (curScreen() === 'admin') admRender(); });
+
+  /* ================= Album: xem lại ván đã chơi và tải tranh ================= */
+  // Khi ván sang màn chung cuộc, máy C chép tranh + kết quả vào rooms/<mã>/history/<id> (dữ liệu đầy đủ)
+  // và rooms/<mã>/historyIdx/<id> (tóm tắt nhỏ để liệt kê). Mỗi phòng giữ vài ván gần nhất.
+  // "Chơi lại" xoá drawings của ván đang chơi nhưng không đụng tới history.
+  // Firebase / Emulator: giữ mọi ván (mỗi ván ~0,5–1 MB, gói miễn phí có 1 GB). Chế độ thử: localStorage chỉ có ~5 MB nên giữ 2 ván
+  const HIST_KEEP = () => net.mode === 'local' ? 2 : Infinity;
+  const albumUrl = (room, id) => Net.shareUrl(`album=${room}` + (id ? `&s=${id}` : ''));
+  const asList = v => Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v).reduce((a, [k, x]) => (a[k] = x, a), []) : [];
+  async function archiveGame(room, game, teams) {
+    const T = teamsOf(game), rounds = game.round || 0;
+    const drawings = asList(await net.get(room, 'drawings'));
+    const results = asList(game.results), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const tm = Object.fromEntries(T.map(t => { const x = teams[t] || {}; return [t, { name: x.name || null, nameIdx: x.nameIdx ?? null }]; }));
+    const rs = {};
+    for (let r = 1; r <= rounds; r++) rs['r' + r] = { pose: game.order[(r - 1) % game.order.length], res: results[r] || null, img: drawings[r] || null };
+    const at = net.now();
+    await net.set(room, `history/${id}`, { at, teamCount: T.length, rounds, teams: tm, scores: game.scores || {}, custom: game.custom || null, r: rs });
+    await net.set(room, `historyIdx/${id}`, { at, teamCount: T.length, rounds, scores: game.scores || {}, teams: tm });
+    if (HIST_KEEP() !== Infinity) try { // bỏ bớt ván cũ (chỉ chế độ thử)
+      const idx = (await net.get(room, 'historyIdx')) || {};
+      const old = Object.keys(idx).sort((a, b) => (idx[b].at || 0) - (idx[a].at || 0)).slice(HIST_KEEP());
+      for (const k of old) { await net.set(room, `history/${k}`, null); await net.set(room, `historyIdx/${k}`, null); }
+    } catch (e) {}
+    return id;
+  }
+  const dateLoc = () => ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined);
+  const fmtWhen = ms => ms ? new Date(ms).toLocaleString(dateLoc(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+  const safeName = s => String(s).replace(/\p{Extended_Pictographic}|️|‍/gu, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[đĐ]/g, 'd').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'team';
+  function dataUrlToBlob(u) {
+    const [head, b64] = u.split(','), mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/png';
+    const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: mime });
+  }
+  const extOf = type => ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[type] || 'png');
+  const isMobile = () => /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  // iPad/điện thoại: mở bảng Chia sẻ (có "Lưu hình ảnh"); máy tính: tải file về như bình thường
+  async function saveBlob(blob, name) {
+    const file = new File([blob], name, { type: blob.type });
+    if (isMobile() && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  // ZIP tối giản (không nén, chỉ lưu): ảnh đã là WebP/JPEG nên nén thêm cũng không nhỏ hơn
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {
+    const parts = [], central = []; let off = 0;
+    const now = new Date(), dt = ((now.getFullYear() - 1980) << 25) | ((now.getMonth() + 1) << 21) | (now.getDate() << 16) | (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt & 0xFFFF, 2], [12, dt >>> 16, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]]
+        .forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+      const ch = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt & 0xFFFF, 2], [14, dt >>> 16, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+        .forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+      parts.push(lh, name, f.data); central.push(ch, name); off += 30 + name.length + n;
+    }
+    const size = central.reduce((a, x) => a + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]]
+      .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+  const loadImg = src => new Promise((ok, fail) => { const im = new Image(); if (/^https?:/.test(src) && !src.startsWith(location.origin)) im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im); im.onerror = () => fail(new Error('img')); im.src = src; });
+  // Ảnh hình mẫu để vẽ lên poster: hình có sẵn là SVG (thêm width/height để trình duyệt biết kích thước)
+  async function modelImg(pose) {
+    if (typeof pose === 'number') {
+      let svg = Santa.render(pose); const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 800 600', [, , w, h] = vb.split(/\s+/).map(Number);
+      svg = svg.replace('<svg ', `<svg width="${w}" height="${h}" `);
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      try { return await loadImg(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+    }
+    const inf = Santa.info(pose); let src = inf && inf.src;
+    if (src && src.startsWith('fb:') && Santa.picLoader) { const v = await Santa.picLoader(src.slice(3)); src = v && (v.data || v.url); }
+    return src ? loadImg(src) : null;
+  }
+  function fitDraw(x, im, bx, by, bw, bh) {
+    const k = Math.min(bw / im.width, bh / im.height), w = im.width * k, h = im.height * k;
+    x.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h);
+  }
+  function roundRect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+  // Poster của một đội: mỗi lượt một hàng (hình mẫu | tranh của đội), kèm số tiếng vỗ tay
+  async function buildPoster(room, h, t) {
+    const R = h.rounds, W = 1600, head = 170, rowH = 560, H = head + R * rowH + 30, F = '"Baloo 2", system-ui, sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a7bfd'); g.addColorStop(1, '#8b5cf6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `800 64px ${F}`; x.fillText(teamName(h.teams, t), W / 2, 80);
+    x.font = `600 32px ${F}`; x.fillText(`Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('roundsWon', { n: (h.scores || {})[t] || 0 })}`, W / 2, 132);
+    for (let r = 1; r <= R; r++) {
+      const it = (h.r || {})['r' + r] || {}, y = head + (r - 1) * rowH, res = it.res || {}, win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
+      x.fillStyle = '#fff'; roundRect(x, 40, y, W - 80, rowH - 30, 28); x.fill();
+      x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.font = `800 34px ${F}`;
+      x.fillText(`${t_('round')} ${r}${typeof it.pose === 'number' || it.pose ? ' · ' + Santa.name(it.pose) : ''}`.slice(0, 80), 70, y + 50);
+      x.textAlign = 'right'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? '  🏆' : ''}`, W - 70, y + 50);
+      const bw = 700, bh = 440, by = y + 70;
+      try { const m = await modelImg(it.pose); if (m) fitDraw(x, m, 70, by, bw, bh); } catch (e) {}
+      x.strokeStyle = '#ffc83d'; x.lineWidth = 6; x.strokeRect(W - 70 - bw, by, bw, bh);
+      const img = it.img && it.img[t];
+      if (img) { try { fitDraw(x, await loadImg(img), W - 70 - bw, by, bw, bh); } catch (e) {} }
+      else { x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), W - 70 - bw / 2, by + bh / 2); }
+    }
+    return new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(new Error('toBlob')), 'image/jpeg', 0.9));
+  }
+  // Tất cả tranh của một ván + kết quả trong một file .zip
+  const fileDate = h => new Date(h.at || Date.now()).toISOString().slice(0, 10);
+  async function buildZip(room, h, note) {
+    const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)}`, ''];
+    if (note) lines.splice(1, 0, '📝 ' + note);
+    for (let r = 1; r <= (h.rounds || 0); r++) {
+      const it = (h.r || {})['r' + r] || {}, res = it.res || {};
+      lines.push(`${t_('round')} ${r}: ${Santa.name(it.pose)}`);
+      for (const t of T) { const img = it.img && it.img[t], nm = teamName(h.teams, t);
+        lines.push(`  ${nm}: ${res[t] ? res[t].claps : 0} 👏${res.winner && res.winner !== 'draw' && res.winner.includes(t) ? ' 🏆' : ''}`);
+        if (img) { const b = dataUrlToBlob(img); files.push({ name: `r${r}-${t}-${safeName(nm)}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); } }
+      lines.push('');
+    }
+    lines.push(T.map(t => `${teamName(h.teams, t)}: ${(h.scores || {})[t] || 0} ⭐`).join(' · '));
+    files.push({ name: 'results.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
+    return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
+  }
+  // PDF tối giản: mỗi trang là một ảnh JPEG khổ A4 ngang (chữ tiếng Việt, emoji đều vẽ sẵn trên canvas)
+  function makePdf(jpegs) {
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
+    const W = 842, H = 595, N = jpegs.length;
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+    obj(2, () => add(`<< /Type /Pages /Count ${N} /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
+    jpegs.forEach((j, i) => { const p = 3 + i * 3, c = p + 1, im = p + 2, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+      obj(p, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${c} 0 R >>`));
+      obj(c, () => add(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+      obj(im, () => { add(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.data.length} >>\nstream\n`); add(j.data); add('\nendstream'); }); });
+    const xref = len, n = 3 + N * 3;
+    add(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+    add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  const TEAM_COL = { A: '#2f80ff', B: '#ff7a1a', C: '#22c55e', D: '#8b5cf6' };
+  async function buildPdf(room, h, note) {
+    const PW = 1684, PH = 1191, F = '"Baloo 2", system-ui, sans-serif', T = ALL_TEAMS.slice(0, h.teamCount || 2), sc = h.scores || {}, pages = [];
+    const page = () => { const c = document.createElement('canvas'); c.width = PW; c.height = PH; const x = c.getContext('2d');
+      const g = x.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, '#3a7bfd'); g.addColorStop(1, '#8b5cf6'); x.fillStyle = g; x.fillRect(0, 0, PW, PH); return [c, x]; };
+    const fitText = (x, s, max) => { while (s.length > 3 && x.measureText(s).width > max) s = s.slice(0, -2); return s; };
+    // chữ to nhất (từ px xuống min) mà vừa chỗ; nếu vẫn dài thì cắt bớt
+    const fitFont = (x, s, max, px, min, w = 800) => { for (; px > min; px -= 2) { x.font = `${w} ${px}px ${F}`; if (x.measureText(s).width <= max) return s; } return fitText(x, s, max); };
+    const finish = async c => { const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) }); };
+    const val = t => sc[t] || 0, wins = topTeams(T, val), MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'], rankOf = t => 1 + T.filter(y => val(y) > val(t)).length;
+    // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
+    { const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'center';
+      x.font = `800 96px ${F}`; x.fillText('🎅 Santa Picasso 🎨', PW / 2, 140);
+      x.font = `600 40px ${F}`; x.fillText(`🔑 ${room} · ${fmtWhen(h.at)} · ${h.rounds || 0} ${t_('round').toLowerCase()}`, PW / 2, 205);
+      let y = 250; if (note) { x.font = `700 38px ${F}`; x.fillText(fitText(x, '📝 ' + note, PW - 160), PW / 2, y + 20); y += 60; }
+      x.font = `800 60px ${F}`; x.fillText(wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW / 2, y + 70);
+      y += 120; x.fillStyle = '#fff'; roundRect(x, 80, y, PW - 160, PH - y - 60, 30); x.fill();
+      const sorted = [...T].sort((a, b) => val(b) - val(a) || T.indexOf(a) - T.indexOf(b)), colW = (PW - 160 - 420) / T.length;
+      x.textAlign = 'left'; x.fillStyle = '#2a2350'; x.font = `800 36px ${F}`;
+      sorted.forEach((t, i) => { const cx = 80 + 420 + i * colW; x.fillStyle = TEAM_COL[t]; x.textAlign = 'center';
+        x.fillText(fitFont(x, `${MEDAL[rankOf(t)]} ${teamName(h.teams, t)}`, colW - 20, 36, 22), cx + colW / 2, y + 70); });
+      const rows = h.rounds || 0, rowH = Math.min(90, (PH - y - 60 - 200) / Math.max(1, rows));
+      x.font = `600 34px ${F}`;
+      for (let r = 1; r <= rows; r++) { const it = (h.r || {})['r' + r] || {}, res = it.res || {}, ry = y + 90 + r * rowH;
+        x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText(fitText(x, `${t_('round')} ${r}`, 380), 120, ry);
+        sorted.forEach((t, i) => { const cx = 80 + 420 + i * colW + colW / 2, win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
+          x.textAlign = 'center'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, cx, ry); }); }
+      const fy = y + 90 + (rows + 1) * rowH; x.font = `800 40px ${F}`;
+      x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText('⭐', 120, fy);
+      sorted.forEach((t, i) => { x.textAlign = 'center'; x.fillText(t_('roundsWon', { n: val(t) }), 80 + 420 + i * colW + colW / 2, fy); });
+      await finish(c); }
+    // Mỗi lượt một trang: hình mẫu bên trái, tranh các đội bên phải
+    for (let r = 1; r <= (h.rounds || 0); r++) {
+      const it = (h.r || {})['r' + r] || {}, res = it.res || {}, w = res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
+      const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = `800 56px ${F}`; x.fillText(`${t_('round')} ${r}`, 70, 90);
+      x.font = `600 34px ${F}`; x.fillText(fitText(x, Santa.name(it.pose), PW - 420), 330, 88);
+      x.textAlign = 'right'; x.font = `800 36px ${F}`;
+      x.fillText(res.winner === 'draw' ? t_('roundDraw', { r }) : w.length ? t_(w.length > 1 ? 'roundWinN' : 'roundWin', { r, team: w.map(t => teamName(h.teams, t)).join(' & ') }) : '', PW - 70, 150);
+      const top = 180, mW = 520, gx = 70 + mW + 30, gw = PW - gx - 70, gh = PH - top - 50;
+      x.fillStyle = '#fff'; roundRect(x, 70, top, mW, gh, 26); x.fill();
+      x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.font = `800 34px ${F}`; x.fillText(t_('model'), 70 + mW / 2, top + 50);
+      try { const m = await modelImg(it.pose); if (m) fitDraw(x, m, 90, top + 70, mW - 40, gh - 100); } catch (e) {}
+      const cols = T.length > 2 ? 2 : T.length, rowsN = Math.ceil(T.length / cols), cw = (gw - (cols - 1) * 24) / cols, ch = (gh - (rowsN - 1) * 24) / rowsN;
+      for (let i = 0; i < T.length; i++) { const t = T[i], cx = gx + (i % cols) * (cw + 24), cy = top + Math.floor(i / cols) * (ch + 24), win = w.includes(t), img = it.img && it.img[t];
+        x.fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, cy, cw, ch, 26); x.fill();
+        if (win) { x.strokeStyle = '#ffc83d'; x.lineWidth = 8; roundRect(x, cx, cy, cw, ch, 26); x.stroke(); }
+        const cl = `${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`; x.font = `800 32px ${F}`; const clW = x.measureText(cl).width;
+        x.fillStyle = '#2a2350'; x.textAlign = 'right'; x.fillText(cl, cx + cw - 24, cy + 48);
+        x.fillStyle = TEAM_COL[t]; x.textAlign = 'left'; x.fillText(fitFont(x, teamName(h.teams, t), cw - 72 - clW, 32, 20), cx + 24, cy + 48);
+        const bx = cx + 20, by = cy + 66, bw = cw - 40, bh = ch - 86;
+        if (img) { try { fitDraw(x, await loadImg(img), bx, by, bw, bh); } catch (e) {} }
+        else { x.fillStyle = '#999'; x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), cx + cw / 2, by + bh / 2); } }
+      await finish(c);
+    }
+    return { blob: makePdf(pages), name: `santa-picasso-${room}-${fileDate(h)}.pdf` };
+  }
+  // Nút tạo file (PDF / zip): hiện ⏳ khi đang tạo; iPad cần bấm lần nữa để mở bảng Chia sẻ (Safari chặn share sau khi chờ lâu)
+  const built = new Map();
+  async function buildAndSave(btn, key, make) {
+    if (built.has(key)) { const f = built.get(key); return saveBlob(f.blob, f.name); }
+    const lbl = btn.textContent; btn.disabled = true; btn.textContent = '⏳ ' + lbl;
+    try { const f = await make(); built.set(key, f);
+      if (isMobile()) { btn.textContent = '✅ ' + lbl; btn.classList.add('ready'); } else { btn.textContent = lbl; saveBlob(f.blob, f.name); } }
+    catch (e) { btn.textContent = lbl; throw e; }
+    finally { btn.disabled = false; }
+  }
+  let album = null; // { room, list, id, h, posters }
+  async function openAlbum(room, sel) {
+    show('album'); $('albErr').textContent = ''; $('albBody').innerHTML = ''; $('albInfo').textContent = '…';
+    album = { room, list: [], id: null, h: null, posters: {} };
+    let idx;
+    try { idx = (await net.get(room, 'historyIdx')) || {}; }
+    catch (e) { $('albInfo').textContent = ''; $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')'; return; }
+    album.list = Object.entries(idx).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (!album.list.length) { $('albSel').classList.add('hidden'); $('albInfo').textContent = t_('albumEmpty', { room }); return; }
+    const id = album.list.some(v => v.id === sel) ? sel : album.list[0].id;
+    await albumLoad(id);
+  }
+  async function albumLoad(id) {
+    const { room } = album; album.id = id; album.h = null; album.posters = {};
+    history.replaceState(null, '', `?album=${room}&s=${id}`);
+    $('albBody').innerHTML = ''; $('albInfo').textContent = '…';
+    try { album.h = await net.get(room, `history/${id}`); } catch (e) { $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')'; return; }
+    if (!album.h) { $('albErr').textContent = t_('albumErr'); return; }
+    Santa.learn(album.h.custom);
+    albumRender();
+  }
+  function albumRender() {
+    if (curScreen() !== 'album' || !album) return;
+    const { room, h, list } = album;
+    $('albSel').classList.toggle('hidden', !list.length);
+    $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc(t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 }) + (v.note ? ' · ' + v.note.slice(0, 40) : ''))}</option>`).join('');
+    const note = (list.find(v => v.id === album.id) || {}).note;
+    $('albNote').textContent = note ? '📝 ' + note : ''; $('albNote').classList.toggle('hidden', !note);
+    if (!h) return;
+    const T = ALL_TEAMS.slice(0, h.teamCount || 2), sc = h.scores || {};
+    $('albInfo').textContent = t_('albumInfo', { room, date: fmtWhen(h.at), list: T.map(t => `${teamName(h.teams, t)} ${sc[t] || 0} ⭐`).join(' · ') });
+    const posters = `<div class="albPosters"><button class="albPdf">${esc(t_('downloadPdf'))}</button><button class="albZip">${esc(t_('downloadAll'))}</button>${T.map(t => `<button class="albPoster t${t}" data-team="${t}">${esc(t_('posterBtn', { team: teamName(h.teams, t) }))}</button>`).join('')}</div>`;
+    let rows = '';
+    for (let r = 1; r <= (h.rounds || 0); r++) {
+      const it = (h.r || {})['r' + r] || {}, res = it.res || {}, wins = res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
+      const cells = T.map(t => { const img = it.img && it.img[t], win = wins.includes(t);
+        return `<figure class="albCell${win ? ' win' : ''}"><figcaption class="t${t}">${esc(teamName(h.teams, t))}</figcaption>
+          ${img ? `<img src="${img}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
+          <div class="albMeta"><span>${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}</span>${img ? `<button class="small albDl" data-r="${r}" data-team="${t}">${esc(t_('download'))}</button>` : ''}</div></figure>`; }).join('');
+      rows += `<section class="albRound"><h2>${esc(t_('round'))} ${r}<span class="albPose">${esc(Santa.name(it.pose))}</span><span class="albRes">${esc(res.winner === 'draw' ? t_('roundDraw', { r }) : wins.length ? t_(wins.length > 1 ? 'roundWinN' : 'roundWin', { r, team: wins.map(w => teamName(h.teams, w)).join(' & ') }) : '')}</span></h2>
+        <div class="albGrid"><figure class="albCell model"><figcaption>${esc(t_('model'))}</figcaption><div class="albModel">${it.pose != null ? Santa.render(it.pose) : ''}</div></figure>${cells}</div></section>`;
+    }
+    $('albBody').innerHTML = posters + rows;
+  }
+  $('albSel').onchange = e => albumLoad(e.target.value);
+  $('albBack').onclick = () => { album = null; history.replaceState(null, '', location.pathname); show('home'); };
+  $('albBody').onclick = async e => {
+    const h = album && album.h; if (!h) return;
+    const d = e.target.closest('.albDl');
+    if (d) { // tải một bức tranh: đổi data URL sang file ngay (không chờ) để Safari còn cho mở bảng Chia sẻ
+      const it = h.r['r' + d.dataset.r], img = it && it.img && it.img[d.dataset.team]; if (!img) return;
+      const blob = dataUrlToBlob(img);
+      return saveBlob(blob, `santa-picasso-${album.room}-r${d.dataset.r}-${safeName(teamName(h.teams, d.dataset.team))}.${extOf(blob.type)}`);
+    }
+    const z = e.target.closest('.albZip, .albPdf');
+    if (z) { const note = (album.list.find(v => v.id === album.id) || {}).note, pdf = z.classList.contains('albPdf');
+      try { await buildAndSave(z, `${album.room}/${album.id}/${pdf ? 'pdf' : 'zip'}/${I18N.lang}`, () => (pdf ? buildPdf : buildZip)(album.room, h, note)); }
+      catch (err) { $('albErr').textContent = t_('albumErr') + ' (' + err.message + ')'; }
+      return; }
+    const p = e.target.closest('.albPoster'); if (!p) return;
+    const t = p.dataset.team, name = `santa-picasso-${album.room}-poster-${safeName(teamName(h.teams, t))}.jpg`;
+    if (album.posters[t] instanceof Blob) return saveBlob(album.posters[t], name);
+    // Lần đầu: vẽ poster rồi mới lưu. iPad cần bấm lần nữa để mở bảng Chia sẻ (Safari chặn share sau khi chờ lâu)
+    p.disabled = true; const lbl = p.textContent; p.textContent = '⏳ ' + lbl;
+    try { album.posters[t] = await buildPoster(album.room, h, t);
+      if (isMobile()) { p.textContent = t_('posterReady', { team: teamName(h.teams, t) }); p.classList.add('ready'); }
+      else { p.textContent = lbl; saveBlob(album.posters[t], name); } }
+    catch (err) { p.textContent = lbl; $('albErr').textContent = t_('albumErr') + ' (' + err.message + ')'; }
+    finally { p.disabled = false; }
+  };
+  window.addEventListener('langchange', () => { if (curScreen() === 'album') { album && (album.posters = {}); albumRender(); } });
 
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
@@ -855,6 +1179,7 @@
   };
   $('btnJoin').onclick = () => joinWith(SWAP || false);
   if (params.get('admin')) askAdmin();
+  else if (params.get('album')) openAlbum(params.get('album').toUpperCase().replace(/[^A-Z0-9]/g, ''), params.get('s'));
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
