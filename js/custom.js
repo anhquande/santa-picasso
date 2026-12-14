@@ -129,5 +129,77 @@
     try { const r = await fetch(Santa.customDir + encodeURIComponent(id.slice(2)), { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (e) { return false; }
   }
 
-  window.CustomPics = { supported, folder, folderName, sync, addFile, addUrl, remove, servedOk };
+  /* ---- Bản online (santa-picasso.web.app): web không đọc được thư mục trên laptop, nên ảnh được lưu trên Firebase ----
+     pics/<thư viện>/<key> = { name, data (ảnh dạng data URL, đã thu nhỏ) hoặc url, t }.
+     Mã thư viện là chuỗi ngẫu nhiên nhớ trong trình duyệt (localStorage santa-lib), chỉ ai biết mã mới đọc được. */
+  let cloud = null; // { db, lib }
+  const CLOUD_MAX_SIDE = 1280, CLOUD_MAX_CHARS = 900000;
+  function libKey() {
+    let k = localStorage.getItem('santa-lib');
+    if (!/^[A-Za-z0-9_-]{16,40}$/.test(k || '')) {
+      const a = crypto.getRandomValues(new Uint8Array(15));
+      k = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      localStorage.setItem('santa-lib', k);
+    }
+    return k;
+  }
+  const libRef = () => cloud.db.ref('pics/' + cloud.lib);
+  async function cloudLoad() {
+    if (!cloud) return 0;
+    const v = (await libRef().get()).val() || {};
+    const list = Object.keys(v).map(key => ({ key, ref: `pics/${cloud.lib}/${key}`, ...v[key] })).sort((a, b) => (a.t || 0) - (b.t || 0));
+    Santa.setCloud(list); return list.length;
+  }
+  const toDataUrl = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+  // Thu nhỏ để vừa giới hạn của Realtime Database; thử giảm chất lượng / kích thước tới khi đủ nhỏ
+  async function shrink(blob) {
+    const type = (blob.type || '').toLowerCase();
+    if (type === 'image/svg+xml' || type === 'image/gif') { const d = await toDataUrl(blob); if (d.length <= CLOUD_MAX_CHARS) return d; }
+    let bmp; try { bmp = await createImageBitmap(blob); } catch (e) { throw new Error('notImage'); }
+    const alpha = type === 'image/png' || type === 'image/webp' || type === 'image/gif' || type === 'image/svg+xml';
+    for (const [side, q] of [[CLOUD_MAX_SIDE, 0.85], [CLOUD_MAX_SIDE, 0.7], [1000, 0.7], [800, 0.6], [640, 0.55]]) {
+      const sc = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+      const g = c.getContext('2d'); if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      const d = c.toDataURL(alpha ? 'image/webp' : 'image/jpeg', q);
+      if (d.length <= CLOUD_MAX_CHARS) { bmp.close && bmp.close(); return d; }
+    }
+    bmp.close && bmp.close(); throw new Error('tooBig');
+  }
+  async function cloudPut(entry) {
+    const r = libRef().push(); await r.set({ ...entry, t: firebase.database.ServerValue.TIMESTAMP });
+    await cloudLoad(); return `f:${cloud.lib}/${r.key}`;
+  }
+  const cloudApi = {
+    supported: true, cloud: true,
+    folder: async () => ({ name: 'Firebase' }), folderName: () => 'Firebase', sync: cloudLoad, servedOk: async () => true,
+    addFile: async (file, name) => cloudPut({ name: (name || '').trim() || baseName(file.name), data: await shrink(file) }),
+    async addUrl(url, name) {
+      url = (url || '').trim(); if (!/^(https?:|data:image\/)/i.test(url)) throw new Error('urlBad');
+      name = (name || '').trim() || (url.startsWith('data:') ? '' : baseName(url));
+      let blob = null;
+      try { const r = await fetch(url, { mode: 'cors', cache: 'no-store' }); if (r.ok) blob = await r.blob(); } catch (e) { blob = null; }
+      if (blob && (/^image\//.test(blob.type) || !blob.type || blob.type === 'application/octet-stream')) {
+        try { return { id: await cloudPut({ name: name || '', data: await shrink(blob) }), linked: false }; } catch (e) { if (e.message !== 'notImage') throw e; }
+      }
+      await new Promise((ok, no) => { const im = new Image(), t = setTimeout(() => no(new Error('urlBad')), 15000);
+        im.onload = () => { clearTimeout(t); ok(); }; im.onerror = () => { clearTimeout(t); no(new Error('urlBad')); }; im.src = url; });
+      return { id: await cloudPut({ name: name || '', url }), linked: true };
+    },
+    async remove(id) {
+      if (!id.startsWith('f:' + cloud.lib + '/')) throw new Error('notCloud'); // ảnh trong assets/custom của bản deploy: xoá trên laptop rồi deploy lại
+      await cloud.db.ref('pics/' + id.slice(2)).remove(); await cloudLoad();
+    },
+  };
+  // Gọi từ app.js khi đã nối Firebase thật (không phải Emulator). Trả về true nếu chuyển sang lưu ảnh trên Firebase.
+  async function useCloud(net) {
+    if (!net || net.mode !== 'firebase' || net.emu) return false;
+    cloud = { db: net.db, lib: libKey() };
+    Object.assign(window.CustomPics, cloudApi);
+    try { await cloudLoad(); } catch (e) { console.warn('pics', e); }
+    return true;
+  }
+
+  window.CustomPics = { supported, cloud: false, folder, folderName, sync, addFile, addUrl, remove, servedOk, useCloud, load: () => cloudLoad() };
 })();

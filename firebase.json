@@ -4,7 +4,7 @@
   },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "emulator-data/**", "*.md", "LICENSE"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "emulator-data/**", "*.md", "LICENSE", "start-local.*", "CLAUDE.md"],
     "headers": [
       { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]

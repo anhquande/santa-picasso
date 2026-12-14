@@ -2,7 +2,7 @@
 **Santa Picasso** is a fun Christmas drawing game where one player draws Santa Claus without ever seeing the picture, guided only by their teammates' descriptions. Using only those words and their imagination, they create hilarious masterpieces full of unexpected mistakes. Compare drawings, share laughs, and discover who can make the most recognizable Santa!
 
 
-Game party cho 2 đội: một người vẽ trên laptop/iPad nhưng không được nhìn hình mẫu, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả để người đó vẽ theo.
+Game party cho 2–4 đội (mỗi đội một iPad, chọn số đội ở phòng chờ): một người vẽ trên laptop/iPad nhưng không được nhìn hình mẫu, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả để người đó vẽ theo.
 Hết giờ, máy C trình chiếu từng bài, đo tiếng vỗ tay của cả phòng bằng micro, đội được vỗ tay to hơn thắng round.
 
 Chỉ dùng HTML/CSS/JavaScript thuần, host trên GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
@@ -29,7 +29,7 @@ Trang tự chọn chế độ theo địa chỉ đang mở:
 | `localhost`, IP nội bộ (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) hoặc `*.local` | **Offline**: Firebase Emulator chạy trên laptop |
 
 Ép chế độ bằng tham số URL: `?mode=online` hoặc `?mode=emulator` (nhớ trong tab đó và được gắn vào link QR cho iPad).
-Ở chế độ offline, đáy màn hình có dải nhỏ *🖧 Chế độ offline*.
+Cạnh tên đội (bảng vẽ) và mã phòng (máy C) có icon nhỏ cho biết chế độ: 🌐 online, 🏠 offline.
 Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong repo, nên trang tải được khi không có internet.
 
 ### Sơ đồ offline
@@ -47,15 +47,24 @@ Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong r
    ```
    Lần chạy đầu, CLI **tải file Emulator (.jar) và Emulator UI từ internet** rồi lưu vào `~/.cache/firebase/emulators`. Các lần sau chạy được không cần mạng. Không cần `firebase login`.
 
+### Cách nhanh: script `start-local`
+Sau khi cài xong (phần trên), mỗi lần chơi chỉ cần:
+- **Windows**: bấm đúp `start-local.bat`
+- **macOS / Linux**: mở Terminal trong thư mục repo, chạy `./start-local.sh`
+
+Script sẽ kiểm tra Node, Java, firebase-tools, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này, không cần sửa `js/config.js`.
+Dừng bằng **Ctrl+C**: dữ liệu phòng được lưu vào `emulator-data/` và nạp lại ở lần chạy sau.
+Vẫn cần làm bước IP tĩnh và mở cổng tường lửa bên dưới.
+
 ### Ngày chơi (không có internet)
-1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
+1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Nếu không dùng script `start-local`, mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
 2. **Mở cổng tường lửa** trên laptop cho mạng nội bộ: **5000** (trang web) và **9000** (Realtime Database). Cổng 4000 (Emulator UI) chỉ cần nếu muốn xem dữ liệu từ máy khác.
    - Windows (PowerShell chạy Admin):
      `New-NetFirewallRule -DisplayName "Santa Picasso" -Direction Inbound -Protocol TCP -LocalPort 5000,9000 -Action Allow -Profile Private`
      (và đặt mạng WLAN là *Private network*).
    - macOS: *System Settings → Network → Firewall*: khi được hỏi, bấm **Allow** cho `java` và `node`. Lưu ý trên macOS cổng 5000 có thể bị *AirPlay Receiver* chiếm: tắt nó trong *System Settings → General → AirDrop & Handoff*, hoặc đổi `hosting.port` trong `firebase.json`.
    - Linux (ufw): `sudo ufw allow 5000,9000/tcp`
-3. Chạy Emulator trong thư mục repo:
+3. Chạy `start-local` (xem trên), hoặc tự chạy Emulator trong thư mục repo:
    ```
    firebase emulators:start --project santa-picasso
    ```

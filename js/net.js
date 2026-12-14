@@ -17,6 +17,10 @@
   let forced = new URLSearchParams(location.search).get('mode');
   try { if (forced === 'emulator' || forced === 'online') sessionStorage.setItem('santaMode', forced); else forced = sessionStorage.getItem('santaMode'); } catch (e) { forced = null; }
   if (forced !== 'emulator' && forced !== 'online') forced = null;
+  // ?lan=192.168.x.x (script start-local đưa vào): IP LAN của laptop, ưu tiên hơn EMULATOR.lanHost
+  try { const lan = new URLSearchParams(location.search).get('lan');
+    if (lan && /^[a-z0-9.-]+$/i.test(lan)) sessionStorage.setItem('santaLan', lan);
+    EMU.lanHost = sessionStorage.getItem('santaLan') || EMU.lanHost; } catch (e) {}
   const fbMode = forced || (location.hostname && isPrivateHost(location.hostname) ? 'emulator' : 'online');
   // Máy C mở bằng localhost thì máy khác không vào được "localhost": đổi sang IP LAN của laptop
   function shareBase() {
@@ -66,15 +70,17 @@
       const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
       const codes = Object.keys((await res.json()) || {});
       return Promise.all(codes.map(async code => {
-        const [created, game, teams, host] = await Promise.all(['created', 'game/phase', 'teams', 'host'].map(p => this.get(code, p).catch(() => null)));
+        const [created, game, teams, host, teamCount] = await Promise.all(['created', 'game/phase', 'teams', 'host', 'game/teamCount'].map(p => this.get(code, p).catch(() => null)));
         const [round, totalRounds] = await Promise.all(['game/round', 'game/totalRounds'].map(p => this.get(code, p).catch(() => null)));
-        return { code, created, phase: game, round, totalRounds, teams, host };
+        return { code, created, phase: game, round, totalRounds, teams, host, teamCount };
       }));
     }
     removeRoom(room) { return this.ref(room, '').remove(); }
     onConnection(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
-    presence(room, path) { const r = this.ref(room, path); r.set(true); r.onDisconnect().set(false);
-      this.db.ref('.info/connected').on('value', s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }); }
+    // Trả về hàm dừng: huỷ onDisconnect và không tự bật lại (dùng khi máy khác thay chỗ máy này)
+    presence(room, path) { const r = this.ref(room, path), c = this.db.ref('.info/connected');
+      const h = s => { if (s.val()) { r.onDisconnect().set(false); r.set(true); } }; c.on('value', h);
+      return () => { c.off('value', h); r.onDisconnect().cancel(); }; }
   }
 
   /* ---------- localStorage (chế độ thử) ---------- */
@@ -102,11 +108,12 @@
       setTimeout(() => this._emit(room), 0); return () => { this.subs = this.subs.filter(x => x !== s); }; }
     async listRooms() {
       return Object.keys(localStorage).filter(k => k.startsWith('santaroom:')).map(k => { const code = k.slice(10), t = this._load(code), g = t.game || {};
-        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teams: t.teams, host: t.host }; });
+        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teamCount: g.teamCount, teams: t.teams, host: t.host }; });
     }
     onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
     removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }
-    presence(room, path) { this.set(room, path, true); window.addEventListener('beforeunload', () => this.set(room, path, false)); }
+    presence(room, path) { this.set(room, path, true); const f = () => this.set(room, path, false); window.addEventListener('beforeunload', f);
+      return () => window.removeEventListener('beforeunload', f); }
   }
 
   window.Net = {

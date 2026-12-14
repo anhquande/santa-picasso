@@ -9,6 +9,16 @@
         ".write": true,
         ".validate": "$room.matches(/^[A-Z0-9]{4,6}$/)"
       }
+    },
+    "pics": {
+      "$lib": {
+        ".read": true,
+        ".validate": "$lib.matches(/^[A-Za-z0-9_-]{16,40}$/)",
+        "$pic": {
+          ".write": true,
+          ".validate": "newData.hasChild('t') && (newData.child('data').isString() && newData.child('data').val().length < 1000000 && newData.child('data').val().beginsWith('data:image/') || newData.child('url').isString() && newData.child('url').val().length < 4000)"
+        }
+      }
     }
   }
 }
