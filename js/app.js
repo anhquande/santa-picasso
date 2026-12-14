@@ -25,6 +25,8 @@
   const revealSeq = (g, r) => { const T = teamsOf(g), k = (r - 1) % T.length; return T.slice(k).concat(T.slice(0, k)); };
   // Đội có số cao nhất; nếu tất cả bằng nhau thì là hoà (không ai được điểm)
   const topTeams = (T, val) => { const mx = Math.max(...T.map(val)); const w = T.filter(t => val(t) === mx); return w.length === T.length ? [] : w; };
+  // Tổng tiếng vỗ tay của một đội qua mọi lượt đã chơi (results có thể là mảng khi Firebase thấy key số)
+  const totalClaps = (results, t) => Object.values(results || {}).reduce((s, x) => s + ((x && x[t] && x[t].claps) || 0), 0);
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
@@ -355,12 +357,13 @@
     function renderResult() {
       const r = game.round, res = (game.results && game.results[r]) || {}, T = teamsOf(game), sc = { ...zeroScores(T.length), ...(game.scores || {}) };
       const final = game.phase === 'final', many = T.length > 2;
-      const val = t => final ? (sc[t] || 0) : (res[t] ? res[t].claps : 0);
+      const claps = t => res[t] ? res[t].claps || 0 : 0, tot = t => totalClaps(game.results, t);
+      const val = t => final ? (sc[t] || 0) : claps(t);
       const wins = final ? topTeams(T, val) : (res.winner && res.winner !== 'draw' ? res.winner.split('') : []);
       const names = ts => ts.map(t => teamName(teams, t)).join(' & ');
-      // Xếp hạng (đồng hạng khi bằng điểm); 3–4 đội: thẻ xếp theo hạng, có huy chương
+      // Xếp hạng (đồng hạng khi bằng điểm); 3–4 đội: thẻ xếp theo hạng, có huy chương. Chung cuộc: bằng lượt thắng thì xếp theo tổng vỗ tay (chỉ để sắp thẻ)
       const rankOf = t => 1 + T.filter(x => val(x) > val(t)).length, MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'];
-      const sorted = [...T].sort((x, y) => val(y) - val(x) || T.indexOf(x) - T.indexOf(y));
+      const sorted = [...T].sort((x, y) => val(y) - val(x) || (final ? tot(y) - tot(x) : 0) || T.indexOf(x) - T.indexOf(y));
       $('versus').classList.toggle('many', many); $('versus').dataset.n = T.length;
       document.querySelector('#versus .vs-mid').classList.toggle('hidden', many);
       for (const t of ALL_TEAMS) {
@@ -372,7 +375,10 @@
         col.querySelector('.rank').textContent = many ? MEDAL[rankOf(t)] + ' ' : '';
         col.querySelector('.rName').textContent = teamName(teams, t);
         col.querySelector('img').src = img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><text x="200" y="160" text-anchor="middle" font-size="24">' + t_('noImg') + '</text></svg>');
-        col.querySelector('.claps').textContent = final ? t_('roundsWon', { n: sc[t] || 0 }) : `${res[t] ? res[t].claps : 0} 👏`;
+        col.querySelector('.claps').textContent = final ? t_((sc[t] || 0) === 1 ? 'roundWon1' : 'roundsWon', { n: sc[t] || 0 }) : `${claps(t)} 👏`;
+        // Chung cuộc: luôn cho thấy tổng số tiếng vỗ tay của đội để mọi người hiểu vì sao đội nào thắng
+        const sub = col.querySelector('.clapSub');
+        sub.textContent = final ? t_('clapsTotal', { n: tot(t) }) : ''; sub.classList.toggle('hidden', !final);
         const win = wins.includes(t);
         col.classList.toggle('win', win);
         const cg = col.querySelector('.congrats'), box = col;
@@ -380,11 +386,15 @@
           if (!quietFx) Fireworks.start(box, final ? 10000 : 6000); }
         else { cg.classList.add('hidden'); Fireworks.stop(box); }
       }
+      // Hoà: nói rõ là các đội bằng điểm nhau (không phải lỗi game)
+      const top = T.filter(t => val(t) === Math.max(...T.map(val)));
+      const tie = top.length > 1 ? t_(final ? 'tieRounds' : 'tieClaps', { team: names(top), n: val(top[0]) }) : '';
+      $('tieLine').textContent = tie; $('tieLine').classList.toggle('hidden', !tie);
+      $('hostResult').classList.toggle('dense', final || !!tie);
       const list = (f, ico) => sorted.map(t => `${teamName(teams, t)} ${f(t)} ${ico}`).join(' · ');
       if (final) {
         $('resTitle').textContent = wins.length === 1 ? t_('champion', { team: names(wins) }) : wins.length ? t_('champions', { team: names(wins) }) : t_('drawAll');
-        $('scoreLine').textContent = t_('finalScore', { list: list(t => sc[t] || 0, '⭐') }) +
-          (!many && T.some(t => res[t]) ? t_('lastRound', { list: list(t => res[t] ? res[t].claps : 0, '👏') }) : '');
+        $('scoreLine').textContent = t_('finalScore', { list: list(t => sc[t] || 0, '⭐') });
         $('btnNextRound').textContent = t_('playAgain');
         if (wins.length && !quietFx) for (let i = 0; i < 40; i++) setTimeout(spawnClapRes, i * 60);
       } else {
@@ -562,6 +572,11 @@
     $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
 
     const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    // Bảng điểm nhỏ trên máy vẽ: đội mình in đậm, để thấy rõ khi các đội bằng điểm
+    const scoreBox = (val, ico, sub) => { const T = teamsOf(game);
+      const rows = [...T].sort((x, y) => val(y) - val(x) || (sub ? sub(y) - sub(x) : 0) || T.indexOf(x) - T.indexOf(y))
+        .map(t => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}${sub ? ` (${sub(t)} 👏)` : ''}</span>`);
+      return `<div class="pScores">${rows.join('')}</div>`; };
     const saveKey = () => `santa-strokes:${room}:${team}:${game.round}`;
     board.onchange = () => { try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
@@ -599,9 +614,12 @@
       if (p === 'lobby' || !p) overlay(t_('waitStart', { team: esc(me), room: esc(room) }));
       else if (p === 'drawing' || p === 'collect') overlay(t_('waitOthers'));
       else if (p === 'reveal') overlay(game.revealTeam === team ? t_('judgingYou') : t_('judgingOther'));
-      else if (p === 'roundEnd') overlay(res && res.winner && res.winner !== 'draw' && res.winner.includes(team) ? t_('youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) ;
+      else if (p === 'roundEnd') { const won = res && res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
+        overlay((won.includes(team) ? t_(won.length > 1 ? 'youTieRound' : 'youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) +
+          scoreBox(t => res && res[t] ? res[t].claps || 0 : 0, '👏')); }
       else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
-        overlay(w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')); }
+        overlay((w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) +
+          scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t))); }
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
     setInterval(() => {
