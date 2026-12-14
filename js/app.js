@@ -1041,23 +1041,33 @@
     // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
     { const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'center';
       x.font = `800 96px ${F}`; x.fillText('🎅 Santa Picasso 🎨', PW / 2, 140);
-      x.font = `600 40px ${F}`; x.fillText(`🔑 ${room} · ${fmtWhen(h.at)} · ${h.rounds || 0} ${t_('round').toLowerCase()}`, PW / 2, 205);
+      x.font = `600 40px ${F}`; x.fillText(fitText(x, (h.rounds === 1 ? `🔑 ${room} · ${fmtWhen(h.at)} · 1 ${I18N.lang === 'de' ? t_('round') : t_('round').toLowerCase()}` : t_('albumOpt', { date: `🔑 ${room} · ${fmtWhen(h.at)}`, n: h.rounds || 0 })), PW - 160), PW / 2, 205);
       let y = 250; if (note) { x.font = `700 38px ${F}`; x.fillText(fitText(x, '📝 ' + note, PW - 160), PW / 2, y + 20); y += 60; }
-      x.font = `800 60px ${F}`; x.fillText(wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW / 2, y + 70);
-      y += 120; x.fillStyle = '#fff'; roundRect(x, 80, y, PW - 160, PH - y - 60, 30); x.fill();
-      const sorted = [...T].sort((a, b) => val(b) - val(a) || T.indexOf(a) - T.indexOf(b)), colW = (PW - 160 - 420) / T.length;
-      x.textAlign = 'left'; x.fillStyle = '#2a2350'; x.font = `800 36px ${F}`;
-      sorted.forEach((t, i) => { const cx = 80 + 420 + i * colW; x.fillStyle = TEAM_COL[t]; x.textAlign = 'center';
-        x.fillText(fitFont(x, `${MEDAL[rankOf(t)]} ${teamName(h.teams, t)}`, colW - 20, 36, 22), cx + colW / 2, y + 70); });
-      const rows = h.rounds || 0, rowH = Math.min(90, (PH - y - 60 - 200) / Math.max(1, rows));
-      x.font = `600 34px ${F}`;
-      for (let r = 1; r <= rows; r++) { const it = (h.r || {})['r' + r] || {}, res = it.res || {}, ry = y + 90 + r * rowH;
-        x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText(fitText(x, `${t_('round')} ${r}`, 380), 120, ry);
-        sorted.forEach((t, i) => { const cx = 80 + 420 + i * colW + colW / 2, win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
-          x.textAlign = 'center'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, cx, ry); }); }
-      const fy = y + 90 + (rows + 1) * rowH; x.font = `800 40px ${F}`;
-      x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText('⭐', 120, fy);
-      sorted.forEach((t, i) => { x.textAlign = 'center'; x.fillText(t_('roundsWon', { n: val(t) }), 80 + 420 + i * colW + colW / 2, fy); });
+      x.fillText(fitFont(x, wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW - 160, 44, 28, 600), PW / 2, y + 60);
+      // Bảng: hàng tiêu đề (tên đội), mỗi lượt một hàng, rồi 2 hàng tổng (lượt thắng ⭐, tổng 👏). Khung vừa nội dung, căn giữa
+      y += 120; const avail = PH - y - 50, rows = h.rounds || 0, headH = 100, sumH = 70, pad = 30;
+      const rowH = Math.max(34, Math.min(80, (avail - headH - 2 * sumH - 3 * pad) / Math.max(1, rows)));
+      const boxH = Math.min(avail, headH + rows * rowH + 2 * sumH + 3 * pad), by0 = y + (avail - boxH) / 2;
+      x.fillStyle = '#fff'; roundRect(x, 80, by0, PW - 160, boxH, 30); x.fill();
+      const sorted = [...T].sort((a, b) => val(b) - val(a) || T.indexOf(a) - T.indexOf(b)), labW = 340, colW = (PW - 160 - 40 - labW) / T.length;
+      const colX = i => 80 + 20 + labW + i * colW + colW / 2, rule = yy => { x.fillStyle = '#e4e0f5'; x.fillRect(110, yy, PW - 220, 3); };
+      x.textBaseline = 'middle';
+      sorted.forEach((t, i) => { x.fillStyle = TEAM_COL[t]; x.textAlign = 'center';
+        x.fillText(fitFont(x, `${MEDAL[rankOf(t)]} ${teamName(h.teams, t)}`, colW - 16, 36, 16), colX(i), by0 + headH / 2 + 10); });
+      let ry = by0 + headH + pad / 2; rule(ry - 8);
+      const fs = Math.round(Math.min(34, rowH * 0.6));
+      for (let r = 1; r <= rows; r++) { const it = (h.r || {})['r' + r] || {}, res = it.res || {}, cy = ry + rowH / 2;
+        x.font = `600 ${fs}px ${F}`; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText(fitText(x, `${t_('round')} ${r}`, labW - 50), 120, cy);
+        sorted.forEach((t, i) => { const win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
+          x.textAlign = 'center'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, colX(i), cy); });
+        ry += rowH; }
+      ry += pad / 2; rule(ry); ry += pad / 2;
+      const sumRow = (label, txt, w) => { const cy = ry + sumH / 2; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.font = `${w} 32px ${F}`; x.fillText(label, 120, cy);
+        sorted.forEach((t, i) => { const v = txt(t); if (!v) return; x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.fillText(fitFont(x, v, colW - 24, 32, 18, w), colX(i), cy); }); ry += sumH; };
+      // chỉ ghi "N lượt thắng" cho đội có thắng; đội không thắng để trống (Quan)
+      sumRow('⭐', t => val(t) ? t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }) : '', 500);
+      sumRow('👏', t => t_('clapsTotal', { n: Object.values(h.r || {}).reduce((n, it) => n + ((it && it.res && it.res[t] && it.res[t].claps) || 0), 0) }), 600);
+      x.textBaseline = 'alphabetic';
       await finish(c); }
     // Mỗi lượt một trang: hình mẫu bên trái, tranh các đội bên phải
     for (let r = 1; r <= (h.rounds || 0); r++) {
@@ -1080,6 +1090,25 @@
         const bx = cx + 20, by = cy + 66, bw = cw - 40, bh = ch - 86;
         if (img) { try { fitDraw(x, await loadImg(img), bx, by, bw, bh); } catch (e) {} }
         else { x.fillStyle = '#999'; x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), cx + cw / 2, by + bh / 2); } }
+      await finish(c);
+    }
+    // Poster từng người vẽ: tranh to chiếm cả trang, hình mẫu nhỏ ở góc dưới bên phải (Quan)
+    for (const t of T) for (let r = 1; r <= (h.rounds || 0); r++) {
+      const it = (h.r || {})['r' + r] || {}, res = it.res || {}, img = it.img && it.img[t]; if (!img) continue;
+      const win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
+      const [c, x] = page(), top = 130, cx = 70, cw = PW - 140, ch = PH - top - 50;
+      x.textAlign = 'left'; x.fillStyle = '#fff'; const head = `${teamName(h.teams, t)}`;
+      x.fillText(fitFont(x, head, PW - 700, 56, 30), 70, 90);
+      x.textAlign = 'right'; x.font = `600 38px ${F}`; x.fillText(`${t_('round')} ${r} · ${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, PW - 70, 88);
+      x.fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, top, cw, ch, 30); x.fill();
+      if (win) { x.strokeStyle = '#ffc83d'; x.lineWidth = 10; roundRect(x, cx, top, cw, ch, 30); x.stroke(); }
+      try { fitDraw(x, await loadImg(img), cx + 30, top + 30, cw - 60, ch - 60); } catch (e) {}
+      try { const m = await modelImg(it.pose); if (m) {
+        const mw = 340, mh = 260, mx = cx + cw - mw - 24, my = top + ch - mh - 24;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 18; x.fillStyle = '#fff'; roundRect(x, mx, my, mw, mh, 18); x.fill(); x.restore();
+        x.strokeStyle = TEAM_COL[t]; x.lineWidth = 4; roundRect(x, mx, my, mw, mh, 18); x.stroke();
+        x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.font = `700 22px ${F}`; x.fillText(t_('model'), mx + mw / 2, my + 28);
+        fitDraw(x, m, mx + 12, my + 38, mw - 24, mh - 50); } } catch (e) {}
       await finish(c);
     }
     return { blob: makePdf(pages), name: `santa-picasso-${room}-${fileDate(h)}.pdf` };
