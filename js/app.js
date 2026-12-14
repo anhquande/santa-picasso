@@ -187,7 +187,7 @@
       await net.set(room, 'drawings', null);
       await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, custom: customMap(order), endsAt: net.now() + dur * 1000,
-        scores: { A: 0, B: 0 }, results: {} });
+        scores: { A: 0, B: 0 }, results: {}, gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
     };
     $('btnStopEarly').onclick = () => save({ endsAt: net.now(), paused: false });
     $('btnPause').onclick = () => {
@@ -363,7 +363,7 @@
     net.presence(room, `teams/${team}/online`);
     show('player'); wakeLock();
     const board = new Board($('board'));
-    let game = {}, teams = {}, myRound = null, submitted = {}, myRestart;
+    let game = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
     const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
@@ -394,7 +394,10 @@
     $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
 
     const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
-    const saveKey = () => `santa-strokes:${room}:${team}:${game.round}`;
+    // gameId: mỗi ván mới có khoá riêng, để "Chơi lại" không nạp nét vẽ cũ của cùng số vòng
+    const keyPrefix = () => `santa-strokes:${room}:${team}:`;
+    const saveKey = () => `${keyPrefix()}${game.gameId || ''}:${game.round}`;
+    const purgeSaved = () => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix())).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
     board.onchange = () => { try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
       const r = game.round; if (!r || submitted[r]) return; submitted[r] = true;
@@ -408,7 +411,10 @@
     net.on(room, 'game', v => { game = v || {}; render(); });
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
-      if (p === 'lobby') { submitted = {}; myRound = null; }
+      // ván mới (về sảnh, hoặc máy ngủ lỡ mất sảnh rồi gặp gameId khác): xoá bảng vẽ và nét đã lưu
+      const newGame = p !== 'lobby' && game.gameId && myGame && game.gameId !== myGame;
+      if (p === 'lobby' || newGame) { submitted = {}; myRound = null; if (!board.isEmpty()) board.clear(); purgeSaved(); }
+      if (p !== 'lobby' && game.gameId) myGame = game.gameId;
       if (p === 'drawing') { // người dẫn đổi hình: xoá bảng vẽ, vẽ lại từ đầu
         const rid = game.restartId || 0;
         if (myRound === r && myRestart !== rid) { board.clear(); localStorage.removeItem(saveKey()); submitted[r] = false; }
