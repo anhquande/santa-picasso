@@ -102,6 +102,16 @@ Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf202
 
 Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
 
+## Tự động deploy lên Firebase Hosting (GitHub Action)
+Workflow `.github/workflows/firebase-deploy.yml` chạy mỗi khi có code mới trên `main`. Nó đưa trang lên https://santa-picasso.web.app và publish luôn `database.rules.json`, nên không cần chạy `firebase deploy` hay dán rules bằng tay nữa.
+
+Thiết lập một lần:
+1. Firebase Console → ⚙️ **Project settings → Service accounts** → **Generate new private key**. Trình duyệt tải về một file `.json`.
+2. GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret**. Tên: `FIREBASE_SERVICE_ACCOUNT`, giá trị: dán toàn bộ nội dung file `.json`. Sau đó xoá file `.json` trên máy.
+3. Tab **Actions** → *Deploy to Firebase* → **Run workflow** để deploy lần đầu và kiểm tra.
+
+Khi chưa có secret, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi.
+
 ## Cách chơi
 - **Máy C** (laptop nối TV/máy chiếu): mở link → *Tạo phòng mới* → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
 - **Máy A, B**: mở link đội hiện trên máy C (hoặc nhập mã phòng) → chọn đội → *Vào phòng*. Trên iPad bật *Chỉ nhận bút* để lòng bàn tay chạm màn hình không vẽ bậy; nút ⛶ để toàn màn hình.

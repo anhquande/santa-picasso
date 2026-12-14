@@ -6,7 +6,8 @@ Project notes for Claude. Read them before working on this repo.
 Santa Picasso is a Christmas party drawing game for 2 teams. One player per team draws on an iPad without seeing the picture. Their teammates look at the model on the host screen ("device C", a laptop on a projector) and describe it in words. The room claps for each drawing, and the host measures the applause with the microphone.
 
 - Plain static HTML/CSS/JavaScript. No build step, no framework, no Hugo, no npm dependencies for the app itself.
-- Online it is hosted on GitHub Pages. Firebase Realtime Database links the devices.
+- Online it is hosted on GitHub Pages and on Firebase Hosting (https://santa-picasso.web.app). Firebase Realtime Database links the devices.
+- `.github/workflows/firebase-deploy.yml`: on every push to `main` (or manual run) deploys Firebase Hosting + `database.rules.json` with `firebase-tools@15`, using the repo secret `FIREBASE_SERVICE_ACCOUNT` (service account JSON key). Without the secret it only warns and skips. No manual `firebase deploy` needed any more.
 - UI languages: VI / EN / DE (`js/i18n.js`). The language comes from `localStorage` `santa-lang`, else the browser language.
 
 ## Files
