@@ -993,7 +993,23 @@
     }
     return new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(new Error('toBlob')), 'image/jpeg', 0.9));
   }
-  // Tất cả tranh của một ván + kết quả trong một file .zip
+  // File hình mẫu cho .zip: hình có sẵn (SVG) đổi sang PNG để máy nào cũng mở được; ảnh riêng giữ nguyên file gốc
+  async function modelFile(pose) {
+    if (pose == null || pose === '') return null;
+    if (typeof pose !== 'number') {
+      const inf = Santa.info(pose); let src = inf && inf.src;
+      if (src && src.startsWith('fb:') && Santa.picLoader) { const v = await Santa.picLoader(src.slice(3)); src = v && (v.data || v.url); }
+      if (!src) return null;
+      if (src.startsWith('data:')) return dataUrlToBlob(src);
+      try { const r = await fetch(src); if (r.ok) { const b = await r.blob(); if (/^image\//.test(b.type)) return b; } } catch (e) {}
+    }
+    const im = await modelImg(pose); if (!im) return null;
+    const k = typeof pose === 'number' ? 2 : 1, c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(ok, 'image/png'));
+  }
+  const extOfAny = type => ({ 'image/gif': 'gif', 'image/svg+xml': 'svg' }[type] || extOf(type));
+  // Tất cả tranh của một ván + hình mẫu từng lượt + kết quả trong một file .zip
   const fileDate = h => new Date(h.at || Date.now()).toISOString().slice(0, 10);
   async function buildZip(room, h, note) {
     const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)}`, ''];
@@ -1001,6 +1017,8 @@
     for (let r = 1; r <= (h.rounds || 0); r++) {
       const it = (h.r || {})['r' + r] || {}, res = it.res || {};
       lines.push(`${t_('round')} ${r}: ${Santa.name(it.pose)}`);
+      try { const m = await modelFile(it.pose);
+        if (m) files.push({ name: `r${r}-0-model-${safeName(Santa.name(it.pose)) || 'picture'}.${extOfAny(m.type)}`, data: new Uint8Array(await m.arrayBuffer()) }); } catch (e) {}
       for (const t of T) { const img = it.img && it.img[t], nm = teamName(h.teams, t);
         lines.push(`  ${nm}: ${res[t] ? res[t].claps : 0} 👏${res.winner && res.winner !== 'draw' && res.winner.includes(t) ? ' 🏆' : ''}`);
         if (img) { const b = dataUrlToBlob(img); files.push({ name: `r${r}-${t}-${safeName(nm)}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); } }
