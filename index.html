@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612130100">
+<link rel="stylesheet" href="css/style.css?v=202612140800">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -121,7 +121,7 @@
     <div class="vs-col" id="resD" data-team="D"><h2 class="tD"><span class="rank"></span><span class="rName"></span></h2><div class="imgWrap"><img><div class="congrats hidden"></div></div><div class="claps"></div></div>
   </div>
   <div id="scoreLine" class="scoreLine"></div>
-  <button id="btnNextRound" class="big"></button>
+  <div class="hostBtns"><button id="btnNextRound" class="big"></button><button id="btnAlbum" class="big secondary hidden" data-i18n="albumBtn"></button></div>
 </section>
 
 <!-- ===== Máy C: hộp QR vào lại phòng ===== -->
@@ -204,6 +204,19 @@
   </div>
 </section>
 
+<!-- ===== Album: xem lại ván đã chơi, tải tranh ===== -->
+<section id="album" class="screen hidden">
+  <div class="adminWrap">
+    <div class="adminBar">
+      <h1 data-i18n="albumTitle"></h1>
+      <div class="adminActions"><select id="albSel" class="hidden"></select><button id="albBack" class="ghost" data-i18n="back"></button></div>
+    </div>
+    <div id="albInfo" class="admSummary"></div>
+    <p id="albErr" class="err"></p>
+    <div id="albBody" class="albList"></div>
+  </div>
+</section>
+
 <div id="pwModal" class="modal hidden"><div class="modalBox">
   <h2 data-i18n="adminLogin"></h2>
   <input id="pwIn" type="password" autocomplete="current-password" data-i18n-ph="adminPw">
@@ -240,15 +253,15 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612130100"></script>
-<script src="js/qrcode.js?v=202612130100"></script>
-<script src="js/config.js?v=202612130100"></script>
-<script src="js/net.js?v=202612130100"></script>
-<script src="js/santa.js?v=202612130100"></script>
-<script src="js/custom.js?v=202612130100"></script>
-<script src="js/board.js?v=202612130100"></script>
-<script src="js/applause.js?v=202612130100"></script>
-<script src="js/fireworks.js?v=202612130100"></script>
-<script src="js/app.js?v=202612130100"></script>
+<script src="js/i18n.js?v=202612140800"></script>
+<script src="js/qrcode.js?v=202612140800"></script>
+<script src="js/config.js?v=202612140800"></script>
+<script src="js/net.js?v=202612140800"></script>
+<script src="js/santa.js?v=202612140800"></script>
+<script src="js/custom.js?v=202612140800"></script>
+<script src="js/board.js?v=202612140800"></script>
+<script src="js/applause.js?v=202612140800"></script>
+<script src="js/fireworks.js?v=202612140800"></script>
+<script src="js/app.js?v=202612140800"></script>
 </body>
 </html>
