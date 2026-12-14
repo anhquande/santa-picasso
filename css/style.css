@@ -569,3 +569,17 @@ body:not([data-screen="player"]) .selectTool { display:none; }
 .stickerSel .stkFwd, .stickerSel .stkBack { position:absolute; left:-20px; width:38px; height:38px; padding:0; border-radius:50%; background:#fff; border:3px solid var(--purple); color:var(--purple); box-shadow:0 2px 0 rgba(42,35,80,.3); }
 .stickerSel .stkFwd { top:-20px; } .stickerSel .stkBack { bottom:-20px; }
 .stickerSel .stkFwd svg, .stickerSel .stkBack svg { width:22px; height:22px; display:block; margin:auto; pointer-events:none; }
+
+/* Kết quả: tổng vỗ tay + dòng báo hoà (bằng điểm) */
+.vs-col .clapSub { font-size: clamp(16px, 3vh, 26px); font-weight:700; opacity:.95; }
+.versus.many .vs-col .clapSub { font-size: clamp(14px, 2.6vh, 22px); }
+.tieLine { font-size: clamp(18px, 3.6vh, 30px); font-weight:800; text-align:center; background:rgba(255,255,255,.22); border-radius:999px; padding:4px 18px; margin:6px auto; width:max-content; max-width:92%; }
+.pScores { display:flex; flex-direction:column; gap:4px; margin-top:12px; font-size:.75em; font-weight:600; }
+.pScores .me { font-weight:800; text-decoration:underline; }
+/* Có thêm dòng tổng vỗ tay / dòng hoà: thu nhỏ tranh để mọi thứ vừa màn hình */
+#hostResult.dense .vs-col img { max-height: 30vh; }
+#hostResult.dense .vs-col { padding-top:8px; padding-bottom:8px; }
+#hostResult.dense .versus.many .vs-col img { max-height: 30vh; }
+#hostResult.dense .vs-col .claps { font-size: clamp(24px, 5vh, 40px); }
+#hostResult.dense .versus.many .vs-col .claps { font-size: clamp(20px, 4vh, 34px); }
+#hostResult.dense h1 { margin: 4px 0; }
