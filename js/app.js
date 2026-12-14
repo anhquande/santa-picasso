@@ -1092,6 +1092,25 @@
         else { x.fillStyle = '#999'; x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), cx + cw / 2, by + bh / 2); } }
       await finish(c);
     }
+    // Poster từng người vẽ: tranh to chiếm cả trang, hình mẫu nhỏ ở góc dưới bên phải (Quan)
+    for (const t of T) for (let r = 1; r <= (h.rounds || 0); r++) {
+      const it = (h.r || {})['r' + r] || {}, res = it.res || {}, img = it.img && it.img[t]; if (!img) continue;
+      const win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
+      const [c, x] = page(), top = 130, cx = 70, cw = PW - 140, ch = PH - top - 50;
+      x.textAlign = 'left'; x.fillStyle = '#fff'; const head = `${teamName(h.teams, t)}`;
+      x.fillText(fitFont(x, head, PW - 700, 56, 30), 70, 90);
+      x.textAlign = 'right'; x.font = `600 38px ${F}`; x.fillText(`${t_('round')} ${r} · ${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, PW - 70, 88);
+      x.fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, top, cw, ch, 30); x.fill();
+      if (win) { x.strokeStyle = '#ffc83d'; x.lineWidth = 10; roundRect(x, cx, top, cw, ch, 30); x.stroke(); }
+      try { fitDraw(x, await loadImg(img), cx + 30, top + 30, cw - 60, ch - 60); } catch (e) {}
+      try { const m = await modelImg(it.pose); if (m) {
+        const mw = 340, mh = 260, mx = cx + cw - mw - 24, my = top + ch - mh - 24;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 18; x.fillStyle = '#fff'; roundRect(x, mx, my, mw, mh, 18); x.fill(); x.restore();
+        x.strokeStyle = TEAM_COL[t]; x.lineWidth = 4; roundRect(x, mx, my, mw, mh, 18); x.stroke();
+        x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.font = `700 22px ${F}`; x.fillText(t_('model'), mx + mw / 2, my + 28);
+        fitDraw(x, m, mx + 12, my + 38, mw - 24, mh - 50); } } catch (e) {}
+      await finish(c);
+    }
     return { blob: makePdf(pages), name: `santa-picasso-${room}-${fileDate(h)}.pdf` };
   }
   // Nút tạo file (PDF / zip): hiện ⏳ khi đang tạo; iPad cần bấm lần nữa để mở bảng Chia sẻ (Safari chặn share sau khi chờ lâu)
