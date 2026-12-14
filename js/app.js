@@ -803,14 +803,16 @@
     const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
     $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
       const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
+      const hv = Object.values(r.hist || {}), nH = hv.length, lastH = Math.max(0, ...hv.map(v => v.at || 0));
       const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
       return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
         <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
-        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a><a class="jumpBtn" target="_blank" href="?album=${code}" title="${esc(t_('albumTitle'))}">📸</a></td>
+        <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
+        <td class="albCol">${nH ? `<a class="jumpBtn albJump" target="_blank" href="?album=${code}" title="${esc(t_('admAlbumTip', { n: nH, date: fmtD(lastH) }))}">📸 ${nH}</a>` : '–'}</td>
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="8" class="empty">${t_('admEmpty')}</td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
   }
@@ -874,6 +876,27 @@
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  // ZIP tối giản (không nén, chỉ lưu): ảnh đã là WebP/JPEG nên nén thêm cũng không nhỏ hơn
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {
+    const parts = [], central = []; let off = 0;
+    const now = new Date(), dt = ((now.getFullYear() - 1980) << 25) | ((now.getMonth() + 1) << 21) | (now.getDate() << 16) | (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt & 0xFFFF, 2], [12, dt >>> 16, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]]
+        .forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+      const ch = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt & 0xFFFF, 2], [14, dt >>> 16, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+        .forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+      parts.push(lh, name, f.data); central.push(ch, name); off += 30 + name.length + n;
+    }
+    const size = central.reduce((a, x) => a + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]]
+      .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
   }
   const loadImg = src => new Promise((ok, fail) => { const im = new Image(); if (/^https?:/.test(src) && !src.startsWith(location.origin)) im.crossOrigin = 'anonymous';
     im.onload = () => ok(im); im.onerror = () => fail(new Error('img')); im.src = src; });
@@ -940,12 +963,12 @@
   function albumRender() {
     if (curScreen() !== 'album' || !album) return;
     const { room, h, list } = album;
-    $('albSel').classList.toggle('hidden', list.length < 2);
+    $('albSel').classList.toggle('hidden', !list.length);
     $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc(t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 }))}</option>`).join('');
     if (!h) return;
     const T = ALL_TEAMS.slice(0, h.teamCount || 2), sc = h.scores || {};
     $('albInfo').textContent = t_('albumInfo', { room, date: fmtWhen(h.at), list: T.map(t => `${teamName(h.teams, t)} ${sc[t] || 0} ⭐`).join(' · ') });
-    const posters = `<div class="albPosters">${T.map(t => `<button class="albPoster t${t}" data-team="${t}">${esc(t_('posterBtn', { team: teamName(h.teams, t) }))}</button>`).join('')}</div>`;
+    const posters = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button>${T.map(t => `<button class="albPoster t${t}" data-team="${t}">${esc(t_('posterBtn', { team: teamName(h.teams, t) }))}</button>`).join('')}</div>`;
     let rows = '';
     for (let r = 1; r <= (h.rounds || 0); r++) {
       const it = (h.r || {})['r' + r] || {}, res = it.res || {}, wins = res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
@@ -967,6 +990,21 @@
       const it = h.r['r' + d.dataset.r], img = it && it.img && it.img[d.dataset.team]; if (!img) return;
       const blob = dataUrlToBlob(img);
       return saveBlob(blob, `santa-picasso-${album.room}-r${d.dataset.r}-${safeName(teamName(h.teams, d.dataset.team))}.${extOf(blob.type)}`);
+    }
+    const z = e.target.closest('.albZip');
+    if (z) { // tất cả tranh của ván + kết quả trong một file .zip (dành cho máy tính / người quản trị)
+      const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${album.room} · ${fmtWhen(h.at)}`, ''];
+      for (let r = 1; r <= (h.rounds || 0); r++) {
+        const it = h.r['r' + r] || {}, res = it.res || {};
+        lines.push(`${t_('round')} ${r}: ${Santa.name(it.pose)}`);
+        for (const t of T) { const img = it.img && it.img[t], nm = teamName(h.teams, t);
+          lines.push(`  ${nm}: ${res[t] ? res[t].claps : 0} 👏${res.winner && res.winner !== 'draw' && res.winner.includes(t) ? ' 🏆' : ''}`);
+          if (img) { const b = dataUrlToBlob(img); files.push({ name: `r${r}-${t}-${safeName(nm)}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); } }
+        lines.push('');
+      }
+      lines.push(T.map(t => `${teamName(h.teams, t)}: ${(h.scores || {})[t] || 0} ⭐`).join(' · '));
+      files.push({ name: 'results.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
+      return saveBlob(makeZip(files), `santa-picasso-${album.room}-${new Date(h.at || Date.now()).toISOString().slice(0, 10)}.zip`);
     }
     const p = e.target.closest('.albPoster'); if (!p) return;
     const t = p.dataset.team, name = `santa-picasso-${album.room}-poster-${safeName(teamName(h.teams, t))}.jpg`;

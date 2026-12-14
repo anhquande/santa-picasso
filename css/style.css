@@ -595,3 +595,5 @@ body:not([data-screen="player"]) .selectTool { display:none; }
 #pMsg .albLink { display:inline-block; margin-top:14px; font-size:20px; font-weight:800; background:#fff; color:var(--purple); padding:8px 18px; border-radius:999px; text-decoration:none; }
 body[data-screen="album"] .gearBtn { display:none; }
 @media (max-width:600px) { .albGrid { grid-template-columns:1fr 1fr; gap:6px; } .albCell figcaption, .albMeta { font-size:14px; } }
+.albZip { background:var(--gold); color:var(--ink); font-weight:800; font-size:16px; padding:8px 16px; text-shadow:none; }
+#admTable .albCol { white-space:nowrap; text-align:center; }
