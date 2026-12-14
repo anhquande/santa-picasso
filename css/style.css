@@ -474,7 +474,9 @@ body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adm
 body:not([data-screen="player"]) .eraserTool { display:none; }
 body[data-screen="player"] .sideTop { align-items:flex-start; }
 .sideTop:has(.eraserTool.on) .palette.crayons .swatch.on { transform:none; } /* đang dùng tẩy: chỉ cục tẩy nhô ra */
-body[data-screen="player"] #langSwitch { display:none; } /* bảng vẽ: bỏ chọn ngôn ngữ để rộng chỗ vẽ */
+/* Bảng vẽ: chọn ngôn ngữ gọn 2x2 ở cuối thanh bên trái (Quan: phải có trên mọi màn hình) */
+body[data-screen="player"] .appSide #langSwitch { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+body[data-screen="player"] .appSide #langSwitch button { font-size:12px; padding:4px 5px; min-width:0; letter-spacing:0; }
 
 /* Bảng vẽ: cột cọ vẽ bên phải (thay cho nút Mảnh/Vừa/Đậm), cọ đang chọn nhô ra phía bảng vẽ */
 .brushCol { --c:#1d1d1d; flex:none; display:flex; flex-direction:column; justify-content:center; gap:max(6px, 1.2vh); padding:0 4px; }
