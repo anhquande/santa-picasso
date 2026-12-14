@@ -2,9 +2,12 @@
 # and publishes database.rules.json, every time something lands on main.
 # GitHub Pages keeps deploying on its own; this only covers Firebase.
 #
-# Needs one repository secret: FIREBASE_SERVICE_ACCOUNT
-# = the full JSON key of a service account of the santa-picasso project
-# (Firebase Console > Project settings > Service accounts > Generate new private key).
+# Needs ONE of these repository secrets:
+# - FIREBASE_TOKEN: output of `firebase login:ci` on a computer logged in to Firebase
+#   (simplest; firebase-tools marks this login as deprecated but it still works), or
+# - FIREBASE_SERVICE_ACCOUNT: the full JSON key of a service account of the santa-picasso project
+#   (Firebase Console > Project settings > Service accounts > Generate new private key).
+# The service account wins when both are set.
 name: Deploy to Firebase
 
 on:
@@ -24,12 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
     steps:
       - name: Check secret
         id: secret
         run: |
-          if [ -z "$SA_JSON" ]; then
-            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT is not set, skipping the Firebase deploy."
+          if [ -z "$SA_JSON" ] && [ -z "$FIREBASE_TOKEN" ]; then
+            echo "::warning::Neither FIREBASE_TOKEN nor FIREBASE_SERVICE_ACCOUNT is set, skipping the Firebase deploy."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -46,8 +50,11 @@ jobs:
       - name: Deploy hosting and database rules
         if: steps.secret.outputs.ok == 'true'
         run: |
-          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          if [ -n "$SA_JSON" ]; then
+            printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+            export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+            unset FIREBASE_TOKEN
+          fi
           npx --yes firebase-tools@15 deploy \
             --only hosting,database \
             --project santa-picasso \
