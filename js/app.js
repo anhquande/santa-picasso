@@ -837,7 +837,8 @@
   // Khi ván sang màn chung cuộc, máy C chép tranh + kết quả vào rooms/<mã>/history/<id> (dữ liệu đầy đủ)
   // và rooms/<mã>/historyIdx/<id> (tóm tắt nhỏ để liệt kê). Mỗi phòng giữ vài ván gần nhất.
   // "Chơi lại" xoá drawings của ván đang chơi nhưng không đụng tới history.
-  const HIST_KEEP = () => net.mode === 'local' ? 2 : 5; // chế độ thử: localStorage chỉ có ~5 MB
+  // Firebase / Emulator: giữ mọi ván (mỗi ván ~0,5–1 MB, gói miễn phí có 1 GB). Chế độ thử: localStorage chỉ có ~5 MB nên giữ 2 ván
+  const HIST_KEEP = () => net.mode === 'local' ? 2 : Infinity;
   const albumUrl = (room, id) => Net.shareUrl(`album=${room}` + (id ? `&s=${id}` : ''));
   const asList = v => Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v).reduce((a, [k, x]) => (a[k] = x, a), []) : [];
   async function archiveGame(room, game, teams) {
@@ -850,7 +851,7 @@
     const at = net.now();
     await net.set(room, `history/${id}`, { at, teamCount: T.length, rounds, teams: tm, scores: game.scores || {}, custom: game.custom || null, r: rs });
     await net.set(room, `historyIdx/${id}`, { at, teamCount: T.length, rounds, scores: game.scores || {}, teams: tm });
-    try { // bỏ bớt ván cũ
+    if (HIST_KEEP() !== Infinity) try { // bỏ bớt ván cũ (chỉ chế độ thử)
       const idx = (await net.get(room, 'historyIdx')) || {};
       const old = Object.keys(idx).sort((a, b) => (idx[b].at || 0) - (idx[a].at || 0)).slice(HIST_KEEP());
       for (const k of old) { await net.set(room, `history/${k}`, null); await net.set(room, `historyIdx/${k}`, null); }
