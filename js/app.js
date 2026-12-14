@@ -787,7 +787,8 @@
   async function openAdmin() {
     show('admin'); history.replaceState(null, '', '?admin=1');
     await admLoad(); clearInterval(admTimer);
-    admTimer = setInterval(() => { if (curScreen() === 'admin') admLoad(); }, 10000);
+    // không tải lại khi đang gõ ghi chú (để không mất chữ đang gõ)
+    admTimer = setInterval(() => { if (curScreen() === 'admin' && !(document.activeElement && document.activeElement.classList.contains('admNote'))) admLoad(); }, 10000);
   }
   async function admLoad() {
     try { admRooms = await net.listRooms(); $('admErr').textContent = ''; }
@@ -810,8 +811,8 @@
         <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
         <td>${esc(ph)}</td><td>${fmtD(r.created)}</td>
         <td class="jump"><a class="jumpBtn" target="_blank" href="?host=${code}" title="${esc(t_('admOpenHost'))}">🖥️ C</a>${RT.map(t => `<a class="jumpBtn t${t}" target="_blank" href="?room=${code}&team=${t}&auto=1">✏️ ${t}</a>`).join('')}<a class="jumpBtn" target="_blank" href="?watch=${code}">👀</a></td>
-        <td class="albCol">${nH ? `<a class="jumpBtn albJump" target="_blank" href="?album=${code}" title="${esc(t_('admAlbumTip', { n: nH, date: fmtD(lastH) }))}">📸 ${nH}</a>` : '–'}</td>
-        <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>`;
+        <td class="albCol">${nH ? `<button class="jumpBtn albToggle${admOpen.has(r.code) ? ' open' : ''}" data-code="${code}" title="${esc(t_('admAlbumTip', { n: nH, date: fmtD(lastH) }))}">📸 ${nH} ${admOpen.has(r.code) ? '▴' : '▾'}</button>` : '–'}</td>
+        <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>` + (nH && admOpen.has(r.code) ? histRows(r) : '');
     }).join('') : `<tr><td colspan="9" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
@@ -825,9 +826,31 @@
     catch (e) { $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')'; }
     admLoad();
   }
-  $('admTable').onchange = e => { const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
+  // Các ván đã lưu của một phòng (mở bằng nút 📸): ngày, kết quả, ghi chú của người quản trị, link album
+  function histRows(r) {
+    const code = esc(r.code), fmtD = ms => fmtWhen(ms);
+    const list = Object.entries(r.hist || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    return `<tr class="histRow"><td></td><td colspan="8"><div class="histList">${list.map(v => {
+      const T = ALL_TEAMS.slice(0, v.teamCount || 2), sc = v.scores || {};
+      return `<div class="histItem"><span class="hDate">${esc(fmtD(v.at))}</span>
+        <span class="hInfo">${esc(t_('albumOpt', { date: '', n: v.rounds || 0 }).replace(/^\s*·\s*/, ''))} · ${esc(T.map(t => `${teamName(v.teams, t)} ${sc[t] || 0}⭐`).join(' · '))}</span>
+        <input class="admNote" maxlength="300" data-code="${code}" data-id="${esc(v.id)}" value="${esc(v.note || '')}" placeholder="${esc(t_('notePh'))}">
+        <a class="jumpBtn" target="_blank" href="?album=${code}&s=${esc(v.id)}">📸 ${esc(t_('admView'))}</a></div>`; }).join('')}</div></td></tr>`;
+  }
+  const admOpen = new Set();
+  async function saveNote(inp) {
+    const { code, id } = inp.dataset, v = inp.value.trim().slice(0, 300), r = admRooms.find(x => x.code === code);
+    inp.classList.remove('saved', 'fail');
+    try { await net.set(code, `historyIdx/${id}/note`, v || null);
+      if (r && r.hist && r.hist[id]) r.hist[id].note = v || undefined;
+      inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 1500); }
+    catch (e) { inp.classList.add('fail'); $('admErr').textContent = t_('noteErr') + ' (' + e.message + ')'; }
+  }
+  $('admTable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('admNote')) e.target.blur(); });
+  $('admTable').onchange = e => { const n = e.target.closest('.admNote'); if (n) return saveNote(n); const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
   $('admAll').onchange = e => { admSel.clear(); if (e.target.checked) admRooms.forEach(r => admSel.add(r.code)); admRender(); };
-  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) admDelete([b.dataset.code]); };
+  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) return admDelete([b.dataset.code]);
+    const g = e.target.closest('.albToggle'); if (g) { const c = g.dataset.code; admOpen.has(c) ? admOpen.delete(c) : admOpen.add(c); admRender(); } };
   $('admDelSel').onclick = () => admDelete([...admSel]);
   $('admRefresh').onclick = admLoad;
   $('admBack').onclick = () => { clearInterval(admTimer); history.replaceState(null, '', location.pathname); show('home'); };
@@ -965,7 +988,9 @@
     if (curScreen() !== 'album' || !album) return;
     const { room, h, list } = album;
     $('albSel').classList.toggle('hidden', !list.length);
-    $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc(t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 }))}</option>`).join('');
+    $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc(t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 }) + (v.note ? ' · ' + v.note.slice(0, 40) : ''))}</option>`).join('');
+    const note = (list.find(v => v.id === album.id) || {}).note;
+    $('albNote').textContent = note ? '📝 ' + note : ''; $('albNote').classList.toggle('hidden', !note);
     if (!h) return;
     const T = ALL_TEAMS.slice(0, h.teamCount || 2), sc = h.scores || {};
     $('albInfo').textContent = t_('albumInfo', { room, date: fmtWhen(h.at), list: T.map(t => `${teamName(h.teams, t)} ${sc[t] || 0} ⭐`).join(' · ') });
@@ -994,7 +1019,8 @@
     }
     const z = e.target.closest('.albZip');
     if (z) { // tất cả tranh của ván + kết quả trong một file .zip (dành cho máy tính / người quản trị)
-      const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${album.room} · ${fmtWhen(h.at)}`, ''];
+      const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${album.room} · ${fmtWhen(h.at)}`, ''], note = (album.list.find(v => v.id === album.id) || {}).note;
+      if (note) lines.splice(1, 0, '📝 ' + note);
       for (let r = 1; r <= (h.rounds || 0); r++) {
         const it = h.r['r' + r] || {}, res = it.res || {};
         lines.push(`${t_('round')} ${r}: ${Santa.name(it.pose)}`);
