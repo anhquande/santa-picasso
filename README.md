@@ -108,6 +108,15 @@ Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
 - Hết giờ, hình tự gửi về C. C hiện từng bài: bấm **Đo vỗ tay** → cả phòng im lặng 1,5 giây để đo tiếng ồn nền → đếm 3‑2‑1 → vỗ tay, hò hét. Con số 👏 là độ to vượt trên nền cộng dồn theo thời gian. Có ô *Sửa tay* nếu micro trục trặc.
 - Mỗi round thứ tự trình chiếu đổi lượt A/B cho công bằng. Đội thắng nhiều round nhất vô địch.
 
+## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
+Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
+- **Micro gần khán giả**: máy C đặt trên sân khấu thì ở xa, nghe tiếng vỗ tay kém. Tốt nhất tạo phòng trên một điện thoại (ví dụ iPhone) đặt gần khán giả, còn laptop mở **👀 Khán giả** để chiếu lên máy chiếu. Cách này cần chế độ online, vì điện thoại chỉ được dùng micro trên trang HTTPS.
+- **Thời gian vẽ**: 3 phút vừa cho trẻ 8–10 tuổi. Trẻ nhỏ hơn nên để khoảng 5 phút, vì có em vẽ rất cẩn thận và chi tiết.
+- **Người dẫn hoạt ngôn**: trong lúc chờ, người dẫn nói chuyện, pha trò để khán đài không im lặng. Hoặc bật nhạc nền lúc các đội vẽ (tắt nhạc khi đo tiếng vỗ tay).
+- **Phần thưởng nhỏ**: cuối mỗi lượt, tặng quà nhỏ cho đội thắng và khích lệ các đội còn lại.
+- **Ảnh cho bố mẹ**: sau buổi chơi, gửi bố mẹ tranh con mình vẽ, hoặc bấm **📸 Xem lại & tải tranh** ở màn hình chung cuộc để hiện mã QR cho bố mẹ tự tải về.
+- **Chọn hình đơn giản**: người vẽ không được nhìn và chỉ dựa vào lời tả, nên hình đơn giản cũng đã đủ khó và đủ vui.
+
 ## Cấu trúc
 - `index.html`, `css/style.css`
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm

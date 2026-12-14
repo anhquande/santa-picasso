@@ -755,14 +755,15 @@
     if (files && files.length) addFiles(files); else if (url) addUrl(url); });
 
   /* ================= Hướng dẫn ================= */
-  const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch'];
+  const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch', 'party'];
+  const HELP_SHARED = ['party']; // one picture for every language
   let helpI = 0;
-  const helpSrc = i => `img/help/${HELP_IMG[i]}-${I18N.lang}.jpg?v=1`;
+  const helpSrc = i => HELP_SHARED.includes(HELP_IMG[i]) ? `img/help/${HELP_IMG[i]}.jpg?v=1` : `img/help/${HELP_IMG[i]}-${I18N.lang}.jpg?v=1`;
   function renderHelp() {
     const steps = t_('helpSteps'), st = steps[helpI];
     $('helpImg').src = helpSrc(helpI);
     $('helpNum').textContent = t_('helpStep', { n: helpI + 1, t: steps.length });
-    $('helpH').textContent = st.t; $('helpUl').innerHTML = st.b.map(x => `<li>${x}</li>`).join('');
+    $('helpH').textContent = st.t; $('helpUl').classList.toggle('long', st.b.length > 4); $('helpUl').innerHTML = st.b.map(x => `<li>${x}</li>`).join('');
     $('helpDots').innerHTML = steps.map((_, i) => `<button class="dot${i === helpI ? ' on' : ''}" data-i="${i}" aria-label="${i + 1}"></button>`).join('');
     $('helpPrev').disabled = helpI === 0; $('helpNext').disabled = helpI === steps.length - 1;
     [helpI - 1, helpI + 1].forEach(i => { if (i >= 0 && i < HELP_IMG.length) new Image().src = helpSrc(i); }); // tải trước ảnh kế bên
