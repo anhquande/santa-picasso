@@ -1041,9 +1041,9 @@
     // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
     { const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'center';
       x.font = `800 96px ${F}`; x.fillText('🎅 Santa Picasso 🎨', PW / 2, 140);
-      x.font = `600 40px ${F}`; x.fillText(fitText(x, t_('albumOpt', { date: `🔑 ${room} · ${fmtWhen(h.at)}`, n: h.rounds || 0 }), PW - 160), PW / 2, 205);
+      x.font = `600 40px ${F}`; x.fillText(fitText(x, (h.rounds === 1 ? `🔑 ${room} · ${fmtWhen(h.at)} · 1 ${I18N.lang === 'de' ? t_('round') : t_('round').toLowerCase()}` : t_('albumOpt', { date: `🔑 ${room} · ${fmtWhen(h.at)}`, n: h.rounds || 0 })), PW - 160), PW / 2, 205);
       let y = 250; if (note) { x.font = `700 38px ${F}`; x.fillText(fitText(x, '📝 ' + note, PW - 160), PW / 2, y + 20); y += 60; }
-      x.fillText(fitFont(x, wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW - 160, 60, 32), PW / 2, y + 70);
+      x.fillText(fitFont(x, wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW - 160, 44, 28, 600), PW / 2, y + 60);
       // Bảng: hàng tiêu đề (tên đội), mỗi lượt một hàng, rồi 2 hàng tổng (lượt thắng ⭐, tổng 👏). Khung vừa nội dung, căn giữa
       y += 120; const avail = PH - y - 50, rows = h.rounds || 0, headH = 100, sumH = 70, pad = 30;
       const rowH = Math.max(34, Math.min(80, (avail - headH - 2 * sumH - 3 * pad) / Math.max(1, rows)));
@@ -1062,9 +1062,10 @@
           x.textAlign = 'center'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, colX(i), cy); });
         ry += rowH; }
       ry += pad / 2; rule(ry); ry += pad / 2;
-      const sumRow = (label, txt, w) => { const cy = ry + sumH / 2; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.font = `${w} 38px ${F}`; x.fillText(label, 120, cy);
-        sorted.forEach((t, i) => { x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.fillText(fitFont(x, txt(t), colW - 24, 38, 20, w), colX(i), cy); }); ry += sumH; };
-      sumRow('⭐', t => t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }), 800);
+      const sumRow = (label, txt, w) => { const cy = ry + sumH / 2; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.font = `${w} 32px ${F}`; x.fillText(label, 120, cy);
+        sorted.forEach((t, i) => { const v = txt(t); if (!v) return; x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.fillText(fitFont(x, v, colW - 24, 32, 18, w), colX(i), cy); }); ry += sumH; };
+      // chỉ ghi "N lượt thắng" cho đội có thắng; đội không thắng để trống (Quan)
+      sumRow('⭐', t => val(t) ? t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }) : '', 500);
       sumRow('👏', t => t_('clapsTotal', { n: Object.values(h.r || {}).reduce((n, it) => n + ((it && it.res && it.res[t] && it.res[t].claps) || 0), 0) }), 600);
       x.textBaseline = 'alphabetic';
       await finish(c); }
