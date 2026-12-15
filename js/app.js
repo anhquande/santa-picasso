@@ -325,21 +325,23 @@
         }
         for (const c of ['3', '2', '1']) { msg.className = 'meterMsg go'; msg.textContent = c; beep(600); await new Promise(r => setTimeout(r, 800)); }
         msg.textContent = t_('clapNow'); beep(1000, 0.3);
-        let shown = 0, lastLive = 0;
-        const live = (claps, above, k, p) => net.set(room, 'live', { claps, above, k, p: p || null, r: game.round, t: game.revealTeam, at: Date.now() }).catch(() => {});
+        let lastLive = 0; clapFx.h = clapFx.f = clapFx.lh = clapFx.lf = 0;
+        // f = phần của khán giả trong claps: máy khán giả hiện emoji riêng cho phần này
+        const live = (claps, above, k, p) => net.set(room, 'live', { claps, above, f: fanSum, k, p: p || null, r: game.round, t: game.revealTeam, at: Date.now() }).catch(() => {});
         live(0, 0, 'clapNow');
-        const res = await meter.measure(game.measure * 1000, ({ claps, above, remain }) => {
-          claps += fanSum;
+        const res = await meter.measure(game.measure * 1000, ({ claps: mine, above, remain }) => {
+          const claps = mine + fanSum;
           if (Date.now() - lastLive > 250) { lastLive = Date.now(); live(claps, above, 'secLeft', { s: Math.ceil(remain / 1000) }); }
           $('clapNum').textContent = claps;
           $('barFill').style.width = Math.min(100, above / 35 * 100) + '%';
-          while (shown < claps) { shown += 3; spawnClap(); }
+          showClaps(mine, fanSum);
           msg.className = 'meterMsg'; msg.textContent = t_('secLeft', { s: Math.ceil(remain / 1000) });
         });
         $('barFill').style.width = '0';
         // máy khán giả bắt đầu đo trễ hơn một chút (mạng): chờ số cuối của họ
         if (offFans && fanN) { msg.textContent = t_('fanWait'); await new Promise(ok => setTimeout(ok, 1800)); }
         if (offFans) { offFans(); offFans = null; }
+        showClaps(res.claps, fanSum);
         const total = res.claps + fanSum, fans = { claps: fanSum, n: fanN };
         const rk = fanN ? 'resultFans' : 'result', rp = { n: total, f: fanSum, k: fanN };
         $('clapNum').textContent = total; msg.textContent = t_(rk, rp); beep(1200, 0.2);
@@ -357,9 +359,18 @@
       $('btnRemeasure').classList.toggle('hidden', !done);
     }
     $('btnRemeasure').onclick = () => { measuredUI(false); $('btnMeasure').click(); };
-    function spawnClap() {
-      const p = document.createElement('div'); p.className = 'clapP'; p.textContent = Math.random() < .8 ? '👏' : '🎉';
-      p.style.left = Math.random() * 95 + '%'; $('clapRain').appendChild(p); setTimeout(() => p.remove(), 1700);
+    // Chỉ tiếng vỗ tay đo bằng micro máy chủ mới bay lên 👏; phần của khán giả bay lên bằng emoji khác (Quan)
+    // clapFx.h / .f = số đã hiện hiệu ứng, .lh / .lf = số nhận lần trước (số giảm = lượt đo mới)
+    const FAN_FX = ['🙌', '💖', '🎉', '⭐', '🥳'], clapFx = { h: 0, f: 0, lh: 0, lf: 0 };
+    function showClaps(h, f) { // h = máy chủ, f = khán giả
+      if (h < clapFx.lh) clapFx.h = 0; if (f < clapFx.lf) clapFx.f = 0; clapFx.lh = h; clapFx.lf = f;
+      while (clapFx.h < h) { clapFx.h += 3; spawnClap(false); }
+      while (clapFx.f < f) { clapFx.f += 2; spawnClap(true); }
+    }
+    function spawnClap(fan) {
+      const p = document.createElement('div'); p.className = fan ? 'clapP fan' : 'clapP';
+      p.textContent = fan ? FAN_FX[Math.floor(Math.random() * FAN_FX.length)] : '👏';
+      p.style.left = Math.random() * 95 + '%'; $('clapRain').appendChild(p); setTimeout(() => p.remove(), 1900);
     }
     $('btnNextTeam').onclick = async () => {
       const r = game.round, t = game.revealTeam, T = teamsOf(game);
@@ -373,15 +384,15 @@
       await save({ phase: r >= game.totalRounds ? 'final' : 'roundEnd', scores, revealTeam: null });
     };
     // khán giả: nhận số tiếng vỗ tay trực tiếp từ máy C
-    if (watch) { let wShown = 0, liveSeen = false;
+    if (watch) { let liveSeen = false;
       net.on(room, 'live', v => {
         const first = !liveSeen; liveSeen = true; lastLive = v;
         if (!v || game.phase !== 'reveal' || v.r !== game.round || v.t !== game.revealTeam) return;
         if (!first) fanLive(v); // giá trị cũ lúc mới mở trang không tính
         $('clapNum').textContent = v.claps || 0; $('barFill').style.width = Math.min(100, (v.above || 0) / 35 * 100) + '%';
         const m = $('meterMsg'); m.className = 'meterMsg'; m.textContent = t_(v.k, v.p || undefined);
-        if (v.k === 'clapNow' || (v.claps || 0) < wShown) wShown = 0;
-        while (wShown < (v.claps || 0)) { wShown += 3; spawnClap(); }
+        if (v.k === 'clapNow') clapFx.h = clapFx.f = clapFx.lh = clapFx.lf = 0;
+        const f = Math.max(0, +v.f || 0); showClaps(Math.max(0, (v.claps || 0) - f), f);
       });
     }
     // ---- khán giả góp tiếng vỗ tay (Quan) ----
