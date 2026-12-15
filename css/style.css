@@ -730,6 +730,19 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .rolePick label { flex-direction:row; align-items:center; font-size:18px; }
 @keyframes chatPing { 0% { box-shadow:0 0 0 0 rgba(255,200,61,.95); transform:scale(1.02); } 100% { box-shadow:0 0 0 16px rgba(255,200,61,0); transform:scale(1); } }
 .vMsg { font-size:inherit; padding:2px 10px; background:#6a6cff; color:#fff; box-shadow:none; border-radius:999px; }
+/* máy vẽ: tin nhắn thoại đang mở = bảng nhỏ có nút ⏸/▶ + thanh tiến trình dạng sóng âm */
+.vPanel { display:inline-flex; align-items:center; gap:8px; vertical-align:middle; width:100%; min-width:0; box-sizing:border-box; height:44px; padding:0 12px 0 4px; background:#6a6cff; color:#fff; border-radius:999px; font-size:15px; font-weight:700; animation: vOpen .22s ease-out; transform-origin:left center; }
+@keyframes vOpen { from { transform:scaleX(.55); opacity:.4; } to { transform:none; opacity:1; } }
+.vPlay { flex:none; width:36px; height:36px; padding:0; border-radius:50%; background:#fff; color:#6a6cff; box-shadow:none; display:flex; align-items:center; justify-content:center; }
+.vPlay svg { width:22px; height:22px; }
+.vPanel.on .vPlay { animation: vBeat 1.2s ease-in-out infinite; }
+@keyframes vBeat { 50% { transform:scale(1.08); } }
+.vWave { flex:1; min-width:60px; height:30px; position:relative; cursor:pointer; touch-action:manipulation; }
+.vBars { position:absolute; inset:0; display:flex; align-items:center; gap:2px; pointer-events:none; }
+.vBars i { flex:1; min-height:3px; border-radius:2px; background:rgba(255,255,255,.42); }
+.vBars.vDone i { background:#fff; }
+.vBars.vDone { clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+.vTime { flex:none; min-width:2.6em; text-align:right; font-variant-numeric:tabular-nums; }
 /* máy gợi ý */
 #guide { padding:8px; gap:8px; justify-content:flex-start; }
 .gTop .pBack { flex:none; }
@@ -893,3 +906,5 @@ button.chatHead { cursor:pointer; width:100%; }
   .gBody { flex-direction:column; }
   .gChat { width:100%; flex:none; height:min(46vh, 420px); }
 }
+/* tin nhắn thoại đang mở: bong bóng rộng hết khung chat để thanh sóng âm dễ bấm */
+.chatLog .bub:has(> .vPanel) { align-self:stretch; max-width:none; }
