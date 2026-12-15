@@ -860,20 +860,25 @@ button.chatHead { cursor:pointer; width:100%; }
 .gSendBtn { background:var(--purple); color:#fff; }
 .gMic { background:#eef0ff; }
 .gMic.rec { background:#e53935; color:#fff; animation: pulse 1s infinite; }
-/* Panel ghi âm (Quan): che ô gõ chữ + nút Gửi khi đang ghi */
+/* Panel ghi âm kiểu WhatsApp (Quan): che ô gõ chữ + nút Gửi khi đang ghi.
+   Hàng trên: chấm đỏ + thời gian + sóng âm trực tiếp; hàng dưới: 🗑 xoá, ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. */
 .gSend.recording > :not(.gRecPanel) { display:none; }
-.gRecPanel { flex:1; min-width:0; min-height:46px; display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:999px; background:#fff0f0; box-shadow:0 0 0 2px #e53935; }
-.gSend .gRecPanel button { width:40px; height:40px; font-size:18px; }
-.gRecPanel .gRecCancel { background:#eee; color:var(--ink); }
-.gRecPanel .gRecSend { background:#e53935; color:#fff; }
-.gRecPanel .recInfo { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; column-gap:8px; row-gap:3px; font-size:14px; }
-.gRecPanel .recLbl { display:flex; align-items:center; gap:5px; font-weight:800; color:#e53935; white-space:nowrap; overflow:hidden; }
-.gRecPanel .recDot { flex:none; width:10px; height:10px; border-radius:50%; background:#e53935; animation: recBlink 1s infinite; }
-.gRecPanel .recTime { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.gRecPanel .recBar { flex:1 1 100%; height:5px; border-radius:3px; background:#f3d4d4; overflow:hidden; }
-.gRecPanel .recBar i { display:block; height:100%; width:0; background:#e53935; transition:width .25s linear; }
-.gRecPanel.sending .recDot { animation:none; background:#999; }
-@keyframes recBlink { 50% { opacity:.25; } }
+.gRecPanel { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; padding:8px 6px 2px; }
+.gRecPanel .recRow { display:flex; align-items:center; gap:10px; }
+.gRecPanel .recDot { flex:none; width:10px; height:10px; border-radius:50%; background:#ea0038; animation: recBlink 1s infinite; }
+.gRecPanel.paused .recDot, .gRecPanel.sending .recDot { animation:none; opacity:.35; }
+.gRecPanel .recTime { flex:none; min-width:42px; font-size:17px; font-weight:700; color:#54656f; font-variant-numeric:tabular-nums; }
+.gRecPanel .recWave { flex:1; min-width:0; height:30px; }
+.gRecPanel .recBtns { justify-content:space-between; }
+.gSend .gRecPanel button { width:46px; height:46px; padding:0; border-radius:50%; box-shadow:none; display:flex; align-items:center; justify-content:center; text-shadow:none; }
+.gRecPanel .gRecDel { background:transparent; color:#54656f; }
+.gRecPanel .gRecPause { background:transparent; color:#ea0038; border:2px solid #ea0038 !important; width:40px !important; height:40px !important; }
+.gRecPanel .gRecPause .icMic, .gRecPanel.paused .gRecPause .icPause { display:none; }
+.gRecPanel.paused .gRecPause .icMic { display:block; }
+.gRecPanel .gRecSend { background:#00a884; color:#fff; }
+.gRecPanel .gRecSend svg { margin-left:3px; }
+.gRecPanel button:disabled { opacity:.4; }
+@keyframes recBlink { 50% { opacity:.2; } }
 /* iPad dọc: bảng vẽ cần hết chiều ngang, nên khung chat nằm ngay dưới bảng vẽ (chỗ trống) */
 @media (orientation: portrait) {
   .pBody { flex-direction:column; }
