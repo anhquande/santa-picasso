@@ -689,3 +689,13 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .resumeBox.hidden { display:none; }
 .resumeInfo { font-size:14px; color:#666; text-align:center; }
 @media (max-width: 420px) { body:not([data-screen="player"]) .homeNavBtn span:not(.arw) { display:none; } body:not([data-screen="player"]) .homeNavBtn { padding:2px 8px; } }
+
+/* Khán giả góp tiếng vỗ tay (màn chấm bài trên máy khán giả) */
+.settings .chk { display:flex !important; flex-direction:row !important; align-items:center; gap:8px; cursor:pointer; }
+.settings .chk input { width:22px !important; height:22px; padding:0; accent-color: var(--gold); }
+.fanBox { width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.fanBox .big { font-size: clamp(18px, 3vh, 26px); }
+.fanMsg { font-size: clamp(14px, 2.4vh, 18px); opacity:.9; }
+.fanMsg b { color:var(--gold); }
+.fanTap { font-size: clamp(22px, 4.5vh, 40px); padding:10px 28px; border-radius:999px; background:var(--gold); color:var(--ink); text-shadow:none; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+.fanTap:active { transform:scale(.93); }
