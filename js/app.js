@@ -1027,7 +1027,7 @@
     if (files && files.length) addFiles(files); else if (url) addUrl(url); });
 
   /* ================= Hướng dẫn ================= */
-  const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch', 'party'];
+  const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch', 'online', 'party'];
   const HELP_SHARED = ['party']; // one picture for every language
   let helpI = 0;
   const helpSrc = i => HELP_SHARED.includes(HELP_IMG[i]) ? `img/help/${HELP_IMG[i]}.jpg?v=1` : `img/help/${HELP_IMG[i]}-${I18N.lang}.jpg?v=1`;

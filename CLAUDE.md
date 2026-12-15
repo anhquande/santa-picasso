@@ -21,7 +21,7 @@ Santa Picasso is a Christmas party drawing game for 2 teams. One player per team
 - `database.rules.json`: RTDB rules (`rooms/$room` readable/writable, room code `^[A-Z0-9]{4,6}$`).
 - `firebase.json`, `.firebaserc`: emulator config (Database 9000, Hosting 5000, UI 4000, host `0.0.0.0`, project `santa-picasso`).
 - `start-local.sh` (macOS/Linux), `start-local.bat` + `start-local.ps1` (Windows): one-command offline start.
-- `img/help/`: help screenshots per language (`<step>-<lang>.jpg`). The last help step "Organizer tips" (Quan's lessons from a real Christmas party) uses one shared picture, `img/help/party.jpg` (`HELP_SHARED` in `js/app.js`).
+- `img/help/`: help screenshots per language (`<step>-<lang>.jpg`). Step "online" (how to organise an online game) sits before the last step; its picture shows the guide screen next to the drawing board. The last help step "Organizer tips" (Quan's lessons from a real Christmas party) uses one shared picture, `img/help/party.jpg` (`HELP_SHARED` in `js/app.js`).
 
 ## Online vs offline (emulator) mode
 Decided in `js/net.js` from the page address:
