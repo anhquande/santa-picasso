@@ -681,3 +681,11 @@ body[data-screen="album"] .gearBtn { display:none; }
 @media (max-width: 600px), (max-height: 500px) { #hostLobby { padding-bottom:48px; } }
 /* thanh trên rất hẹp: nút 👀 chỉ còn biểu tượng để không đè lên 🎤 */
 @media (max-width: 420px) { body:not([data-screen="player"]) .sideWatch span:not(.eye) { display:none; } body:not([data-screen="player"]) .sideWatch { padding:2px 8px; } }
+
+/* Nút ⬅ Trang chủ trên thanh menu của máy C (và khán giả): phòng vẫn mở, trang chủ có nút quay lại phòng */
+.homeNavBtn { display:none; flex:none; padding:2px 12px; font-size:14px; font-weight:800; background:#fff; color:var(--purple); box-shadow:none; border-radius:12px; white-space:nowrap; }
+body[data-screen^="host"] .homeNavBtn { display:inline-block; }
+.resumeBox { display:flex; flex-direction:column; gap:4px; padding-bottom:10px; border-bottom:2px dashed rgba(0,0,0,.12); }
+.resumeBox.hidden { display:none; }
+.resumeInfo { font-size:14px; color:#666; text-align:center; }
+@media (max-width: 420px) { body:not([data-screen="player"]) .homeNavBtn span:not(.arw) { display:none; } body:not([data-screen="player"]) .homeNavBtn { padding:2px 8px; } }
