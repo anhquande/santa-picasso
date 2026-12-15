@@ -793,3 +793,41 @@ body[data-screen="guide"] #appSide { display:none; }
 .chBtn.guide { background:var(--purple); box-shadow:0 4px 0 #6d28d9; }
 .chBtn:disabled { background:#ccc; box-shadow:none; color:#666; cursor:default; }
 .playMode > span:first-child { white-space:nowrap; }
+/* ===== Phòng chờ chế độ online: thẻ có 2 QR nên cao hơn, giữ mọi thứ vừa màn hình ===== */
+.lobbyBtns { display:contents; } /* chế độ hội trường: như cũ, 2 nút là con trực tiếp của .lobbySide */
+#hostLobby.online .lobbyBtns { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; justify-content:center; gap:10px; }
+#hostLobby.online .lobbyBtns .big { font-size:clamp(17px, 2.6vh, 24px); padding:10px 22px; white-space:nowrap; }
+#hostLobby.online .roleLbl { font-size:13px; white-space:nowrap; }
+#hostLobby.online .playHint { font-size:12px; line-height:1.3; }
+/* 2 đội: cột cài đặt bên phải gọn lại (nhãn + ô nhập trên một dòng) */
+#hostLobby.online .lobbyMain:not(.many) .lobbySide { gap:10px; }
+#hostLobby.online .lobbyMain:not(.many) .settings { gap:8px; padding:12px; }
+#hostLobby.online .lobbyMain:not(.many) .settings label:not(.chk) { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; width:100%; }
+#hostLobby.online .lobbyMain:not(.many) .settings label:not(.chk) input { width:80px; padding:4px 8px; }
+/* 3–4 đội: hàng cài đặt được xuống dòng, lời giải thích nằm riêng một dòng */
+#hostLobby.online .lobbyMain.many { gap:10px; }
+#hostLobby.online .lobbyMain.many .lobbySide { flex-wrap:nowrap; justify-content:center; gap:12px; max-width:100%; width:100%; }
+#hostLobby.online .lobbyMain.many .lobbySide .settings { flex-wrap:wrap; justify-content:center; gap:6px 14px; padding:10px 14px; flex:0 1 auto; min-width:0; max-width:100%; }
+#hostLobby.online .lobbyMain.many .playHint { order:99; flex:1 1 100%; max-width:none; }
+#hostLobby.online .lobbyMain.many .lobbySide .settings input { width:90px; padding:4px 8px; }
+#hostLobby.online .lobbyMain.many .lobbyBtns { flex-direction:column; flex:none; }
+#hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { flex:0 1 auto; max-width:calc((100vw - 40px) / var(--cols, 3) - 16px); }
+#hostLobby.online .joinBox[data-n="4"] { --cols:4; }
+#hostLobby.online .joinBox[data-n="4"] .joinCol .qrPair { gap:4px; }
+@media (orientation: portrait) {
+  #hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { max-width:calc((100vw - 40px) / 2 - 16px); }
+  #hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:min(15vh, 16vw, 140px); height:min(15vh, 16vw, 140px); }
+}
+/* điện thoại: QR lấp đầy ô, nhãn không xuống dòng */
+@media (max-width: 600px), (max-height: 500px) {
+  #hostLobby.online .joinCol, #hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { min-width:0; max-width:none; width:auto; padding:6px; }
+  #hostLobby.online .joinCol .qrPair { gap:4px; }
+  #hostLobby.online .joinCol .qr svg, #hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:100%; height:auto; max-width:150px; aspect-ratio:1; }
+  #hostLobby.online .roleLbl { font-size:11px; }
+  #hostLobby.online .joinCol a { font-size:9px; }
+  #hostLobby.online .joinCol .st { font-size:12px; padding:3px 4px; }
+  #hostLobby.online .lobbyMain .lobbySide .settings label:not(.chk) { flex-direction:column; width:auto; flex:1 1 0; }
+  #hostLobby.online .lobbyMain .lobbySide .settings label:not(.chk) input { width:100%; max-width:110px; }
+  #hostLobby.online .lobbyMain .lobbySide .settings { flex-wrap:wrap; }
+  #hostLobby.online .lobbyMain.many .playHint { order:0; }
+}
