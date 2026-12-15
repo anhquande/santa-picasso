@@ -44,7 +44,7 @@
     v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
   // Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
-  const chatBubble = (m, cls) => `<div class="bub ${cls}">` + (m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
+  const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
     (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
   let net;
   $('logoSvg').innerHTML = Santa.logo();
@@ -767,14 +767,64 @@
     let chatOff = null, chatR = null, chatList = [], heard = null, streamDirty = false;
     const voice = new Audio();
     // iPad chỉ cho phát âm thanh sau một lần chạm: lần chạm đầu tiên phát một tiếng im lặng để "mở khoá" loa
-    document.addEventListener('pointerdown', () => { voice.src = SILENT_WAV; voice.play().catch(() => {}); }, { capture: true, once: true });
-    const playVoice = m => { if (!m || !m.voice) return; voice.src = m.voice; voice.play().catch(() => {}); };
+    document.addEventListener('pointerdown', () => { if (!vSrc) { voice.src = SILENT_WAV; voice.play().catch(() => {}); } }, { capture: true, once: true });
+    // Tin nhắn thoại: bấm nút ▶ thì nó mở rộng thành một bảng nhỏ có nút ⏸/▶ và thanh tiến trình dạng sóng âm (bấm vào sóng để tua)
+    const VBARS = 28, vPeaks = {};
+    let vKey = null, vSrc = null, vRaf = 0, vCtx = null;
+    const ICO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+    const ICO_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg>';
+    const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    // sóng giả (khi trình duyệt không giải mã được): cố định theo mã tin nhắn để lần nào vẽ cũng giống nhau
+    const fakePeaks = k => { let h = 7; for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      return Array.from({ length: VBARS }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; const env = Math.sin(Math.PI * (i + .5) / VBARS) * .6 + .4; return Math.max(.15, env * (.35 + .65 * ((h >>> 16) % 1000) / 1000)); }); };
+    // sóng thật: giải mã tiếng, lấy độ lớn trung bình của từng đoạn
+    async function loadPeaks(m) {
+      if (vPeaks[m.k] && !vPeaks[m.k].fake) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        vCtx = vCtx || new AC();
+        const buf = await (await fetch(m.voice)).arrayBuffer();
+        const ab = await new Promise((ok, no) => { const p = vCtx.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); });
+        const d = ab.getChannelData(0), n = Math.floor(d.length / VBARS); if (!n) return;
+        const rms = Array.from({ length: VBARS }, (_, i) => { let q = 0; for (let j = i * n; j < (i + 1) * n; j += 4) q += d[j] * d[j]; return Math.sqrt(q / (n / 4)); });
+        const mx = Math.max(...rms) || 1; vPeaks[m.k] = rms.map(v => Math.max(.12, v / mx));
+        const el = vEl(m.k); if (el && el.classList.contains('vPanel')) el.outerHTML = voiceHtml(m);
+      } catch (e) {}
+    }
+    const peaksOf = k => vPeaks[k] || (vPeaks[k] = Object.assign(fakePeaks(k), { fake: true }));
+    const vDur = m => (vSrc === m.k && isFinite(voice.duration) && voice.duration > 0) ? voice.duration : Math.max(1, m.dur || 1);
+    const vEl = k => $('pChatLog').querySelector(`[data-k="${CSS.escape(k)}"]`);
+    function voiceHtml(m) {
+      if (m.k !== vKey) return `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>`;
+      const on = vSrc === m.k && !voice.paused, d = vDur(m), t = vSrc === m.k ? voice.currentTime : 0;
+      const bars = peaksOf(m.k).map(h => `<i style="height:${Math.round(h * 100)}%"></i>`).join('');
+      return `<span class="vPanel${on ? ' on' : ''}" data-k="${esc(m.k)}"><button class="vPlay" title="${esc(t_(on ? 'voicePause' : 'voicePlay'))}">${on ? ICO_PAUSE : ICO_PLAY}</button>` +
+        `<span class="vWave" style="--p:${Math.min(1, t / d).toFixed(3)}"><span class="vBars">${bars}</span><span class="vBars vDone" aria-hidden="true">${bars}</span></span>` +
+        `<span class="vTime">${mmss(on || t ? t : d)}</span></span>`;
+    }
+    // cập nhật bảng đang mở: nút ⏸/▶, thanh sóng, thời gian
+    function vTick() {
+      cancelAnimationFrame(vRaf);
+      const m = chatList.find(x => x.k === vKey), el = vKey && vEl(vKey); if (!m || !el || !el.classList.contains('vPanel')) return;
+      const on = vSrc === vKey && !voice.paused, t = vSrc === vKey ? voice.currentTime : 0, d = vDur(m);
+      if (el.classList.contains('on') !== on) { el.classList.toggle('on', on); const b = el.querySelector('.vPlay'); b.innerHTML = on ? ICO_PAUSE : ICO_PLAY; b.title = t_(on ? 'voicePause' : 'voicePlay'); }
+      el.querySelector('.vWave').style.setProperty('--p', Math.min(1, t / d).toFixed(3));
+      el.querySelector('.vTime').textContent = mmss(on || t ? t : d);
+      if (on) vRaf = requestAnimationFrame(vTick);
+    }
+    ['play', 'playing', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(ev => voice.addEventListener(ev, vTick));
+    voice.addEventListener('ended', () => { if (vSrc) { voice.currentTime = 0; vTick(); } });
+    // mở bảng của tin m (bảng cũ thu lại thành nút) và phát từ đầu
+    const playVoice = m => { if (!m || !m.voice) return;
+      const old = vKey; vKey = m.k; vSrc = m.k; voice.src = m.voice; voice.play().catch(() => vTick());
+      [old, m.k].forEach(k => { const el = k && vEl(k), x = k && chatList.find(y => y.k === k); if (el && x) el.outerHTML = voiceHtml(x); });
+      loadPeaks(m); };
     function chatSync() {
       const on = isOnline(game) && !kicked;
       if ($('pChat').classList.contains('hidden') === on) { $('pChat').classList.toggle('hidden', !on); fit(); }
       const r = on && game.phase && game.phase !== 'lobby' ? game.round : null;
       if (r === chatR) return; chatR = r; if (chatOff) { chatOff(); chatOff = null; }
-      chatList = []; heard = null; renderPChat();
+      chatList = []; heard = null; vKey = vSrc = null; voice.pause(); renderPChat();
       if (r) chatOff = net.on(room, `chat/${r}/${team}`, v => {
         chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
         const fresh = heard ? chatList.filter(m => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
@@ -791,13 +841,28 @@
     $('pChatHead').onclick = () => setMin(!chatMin);
     function renderPChat(ping) {
       const log = $('pChatLog');
-      log.innerHTML = chatList.length ? chatList.map((m, i) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''))).join('')
+      log.innerHTML = chatList.length ? chatList.map((m, i) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''), voiceHtml)).join('')
         : `<div class="chatEmpty">${esc(t_('pChatEmpty'))}</div>`;
-      log.scrollTop = log.scrollHeight;
+      log.scrollTop = log.scrollHeight; vTick();
       if (ping) { if (chatMin) { unread += ping; badge(); } $('pChat').classList.remove('ping'); void $('pChat').offsetWidth; $('pChat').classList.add('ping'); }
     }
     setMin(chatMin);
-    $('pChatLog').onclick = e => { const b = e.target.closest('.vMsg'); if (b) playVoice(chatList.find(m => m.k === b.dataset.k)); };
+    $('pChatLog').onclick = e => {
+      const b = e.target.closest('.vMsg'); if (b) return playVoice(chatList.find(m => m.k === b.dataset.k));
+      const pn = e.target.closest('.vPanel'), m = pn && chatList.find(x => x.k === pn.dataset.k); if (!m) return;
+      const w = e.target.closest('.vWave');
+      if (w) { // bấm vào sóng âm: tua đến chỗ đó
+        const r = w.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        if (vSrc !== m.k) { vSrc = m.k; voice.src = m.voice; }
+        const go = () => { try { voice.currentTime = f * vDur(m); } catch (er) {} voice.play().catch(() => {}); vTick(); };
+        if (voice.readyState >= 1) go(); else voice.addEventListener('loadedmetadata', go, { once: true });
+        return;
+      }
+      if (!e.target.closest('.vPlay')) return;
+      if (vSrc === m.k && !voice.paused) voice.pause(); // ⏸ → dừng, nút biến lại thành ▶
+      else { if (vSrc !== m.k) { vSrc = m.k; voice.src = m.voice; } voice.play().catch(() => {}); }
+      vTick();
+    };
     // Bản vẽ trực tiếp: ảnh nhỏ gửi tối đa ~1,5 lần mỗi giây khi bảng vẽ thay đổi
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
     window.addEventListener('pointerup', () => { if (board.enabled) streamDirty = true; });
