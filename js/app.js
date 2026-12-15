@@ -85,6 +85,12 @@
     I18N.apply();
   }
   const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
+  // Sao chép chữ: clipboard API (HTTPS / localhost), nếu không được thì dùng ô chữ ẩn (trang http trong mạng LAN)
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+  }
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
 
   /* ================= MÁY DẪN (C) ================= */
@@ -115,7 +121,24 @@
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Chơi online: link / QR riêng cho máy gợi ý của từng đội (thấy hình mẫu, gửi chữ / giọng nói)
-    for (const t of ALL_TEAMS) { const a = $('glink' + t), url = Net.shareUrl(`room=${room}&team=${t}&role=guide`); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); }
+    const guideUrl = t => Net.shareUrl(`room=${room}&team=${t}&role=guide`), roomUrl = Net.shareUrl(`join=${room}`);
+    for (const t of ALL_TEAMS) { const a = $('glink' + t), url = guideUrl(t); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); }
+    // Mời người chơi ở xa (Quan): một link chung (người chơi tự chọn đội + vai) và lời mời có sẵn mọi link, sao chép hoặc chia sẻ một lần
+    const teamInvite = t => `${teamName(teams, t)}\n${t_('drawerLbl')}: ${joinUrl(t)}\n${t_('guideLbl')}: ${guideUrl(t)}`;
+    const inviteText = only => [t_('inviteHead', { room }), only ? teamInvite(only) : t_('inviteAll', { url: roomUrl }), ...(only ? [] : teamsOf(game).map(teamInvite))].join('\n\n');
+    const copied = (ok, el) => { const m = $('qrCopied'); if (el) { const o = el.textContent; el.textContent = ok ? t_('copied') : t_('copyFail'); setTimeout(() => { el.textContent = o; }, 1800); return; }
+      m.textContent = ok ? t_('copied') : t_('copyFail'); setTimeout(() => { m.textContent = ''; }, 2500); };
+    $('btnInvite').onclick = () => {
+      $('qrModalTitle').textContent = t_('inviteTitle'); $('qrModalHint').textContent = t_('inviteHint');
+      $('qrModalCode').innerHTML = qrSvg(roomUrl); $('qrModalLink').href = $('qrModalLink').textContent = roomUrl;
+      $('qrModalActs').classList.remove('hidden'); $('qrShare').classList.toggle('hidden', !navigator.share); $('qrModal').classList.remove('hidden');
+    };
+    $('qrCopy').onclick = async () => copied(await copyText(inviteText()));
+    $('qrShare').onclick = () => navigator.share({ title: 'Santa Picasso', text: inviteText() }).catch(() => {});
+    document.querySelectorAll('.copyTeam').forEach(b => b.onclick = async () => {
+      const txt = inviteText(b.dataset.team);
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: 'Santa Picasso', text: txt }).catch(() => {});
+      copied(await copyText(txt), b); });
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
       // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
@@ -133,7 +156,7 @@
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
     });
-    $('qrModalClose').onclick = () => $('qrModal').classList.add('hidden');
+    $('qrModalClose').onclick = () => { $('qrModal').classList.add('hidden'); $('qrModalActs').classList.add('hidden'); $('qrCopied').textContent = ''; };
     // Album của ván vừa chơi: QR để phụ huynh / người chơi mở trên điện thoại hoặc iPad
     $('btnAlbum').onclick = () => {
       const url = albumUrl(room, game.archive);
@@ -174,7 +197,7 @@
 
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
-    net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
+    net.on(room, 'game', v => { game = v || {}; render(); renderTeams(); if (game.phase === 'drawing') pauseBtn(); });
     // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
     net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
 
@@ -919,6 +942,32 @@
     window.addEventListener('langchange', () => { lastModel = null; quick(); renderLog(); });
   }
 
+  /* ---- Link chung của phòng (?join=MÃ): mỗi người tự chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) ---- */
+  function openChooser(room) {
+    showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
+    const box = $('chooser'); box.classList.remove('hidden');
+    let game, teams = {}, busyBtn = false;
+    const paint = () => {
+      if (busyBtn || curScreen() !== 'home') return;
+      if (game === undefined) { box.innerHTML = '⏳'; return; }
+      if (!game) { box.innerHTML = `<p class="err">${esc(t_('roomNotFound', { room }))}</p>`; return; }
+      const online = isOnline(game);
+      box.innerHTML = `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` + teamsOf(game).map(t => {
+        const tm = teams[t] || {}, taken = tm.online && tm.device && tm.device !== DEVICE_ID, gn = guideCount(tm);
+        return `<div class="chRow"><span class="chName t${t}">${esc(teamName(teams, t))}</span><span class="chBtns">` +
+          `<button class="chBtn" data-t="${t}" data-r="draw"${taken ? ' disabled' : ''}>${esc(taken ? t_('chTaken') : t_('roleDraw'))}</button>` +
+          (online ? `<button class="chBtn guide" data-t="${t}" data-r="guide">${esc(t_('roleGuide'))}${gn ? ` <small>(${gn})</small>` : ''}</button>` : '') + '</span></div>';
+      }).join('');
+    };
+    paint();
+    net.on(room, 'game', v => { game = v; paint(); }); net.on(room, 'teams', v => { teams = v || {}; paint(); });
+    box.onclick = async e => { const b = e.target.closest('.chBtn'); if (!b || b.disabled) return;
+      busyBtn = true; b.disabled = true; $('joinErr').textContent = '';
+      try { await (b.dataset.r === 'guide' ? startGuide(room, b.dataset.t) : startPlayer(room, b.dataset.t)); }
+      catch (err) { $('joinErr').textContent = err.message; busyBtn = false; paint(); } };
+    window.addEventListener('langchange', paint);
+  }
+
   /* ================= Cài đặt: chọn hình ================= */
   // Lưu trên máy này (máy C) danh sách hình KHÔNG dùng (số = hình có sẵn, "c:..."/"u:..." = ảnh tự thêm),
   // để hình mới thêm sau này mặc định được chọn
@@ -1578,12 +1627,13 @@
     if (st.scr === 'settings' || st.scr === 'help') { if (st.scr === 'settings') renderSettings(); else renderHelp(); show(st.scr); }
     else if (st.scr === 'admin') { if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) openAdmin(); else location.reload(); }
     else if (st.scr === 'join') { show('home'); showJoin(); }
-    else if (!st.scr && !location.search.replace(/^\?/, '').split('&').some(kv => /^(admin|album|watch|host|room)=/.test(kv))) { hideJoin(); show('home'); }
+    else if (!st.scr && !location.search.replace(/^\?/, '').split('&').some(kv => /^(admin|album|watch|host|room|join)=/.test(kv))) { hideJoin(); show('home'); }
     else location.reload(); // album, phòng chơi, link có tham số: mở lại như lúc đầu
   });
   let noAuto = false; try { noAuto = !!sessionStorage.getItem('santa-noauto'); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
   if (params.get('admin')) askAdmin();
   else if (params.get('album')) openAlbum(params.get('album').toUpperCase().replace(/[^A-Z0-9]/g, ''), params.get('s'));
+  else if (params.get('join')) openChooser(params.get('join').toUpperCase().replace(/[^A-Z0-9]/g, ''));
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {

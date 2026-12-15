@@ -132,6 +132,8 @@ Khi chưa có secret nào, workflow chỉ báo cảnh báo và bỏ qua, không 
 - **✏️ Máy vẽ**: bảng vẽ như bình thường, không thấy hình mẫu. Lời gợi ý của đội hiện ở thanh phía trên bảng vẽ; tin nhắn thoại tự phát (bấm ▶ để nghe lại).
 - **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 20 giây). Một đội có thể có nhiều máy gợi ý.
 
+Mời người chơi ở xa: bấm **📤 Mời người chơi** để có một link chung `?join=<mã phòng>` (mỗi người tự chọn đội và vai, máy vẽ đã có người thì nút bị khoá) và nút **📋 Sao chép lời mời** chép sẵn link chung cùng link riêng của từng đội để dán vào Zalo/Messenger. Mỗi thẻ đội còn có nút **📋 Sao chép link đội**.
+
 Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhất một máy gợi ý. Chấm điểm vẫn như cũ (micro máy C, khán giả 👏, hoặc nhập tay). Ghi âm cần HTTPS (bản online) hoặc localhost.
 
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)

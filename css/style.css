@@ -778,3 +778,18 @@ body[data-screen="guide"] #appSide { display:none; }
 @media (max-aspect-ratio: 1/1) { .gMain { flex-direction:column; } }
 .playMode .seg button { font-size:16px; padding:4px 12px; white-space:nowrap; }
 .lobbyMain.many .playHint { max-width:240px; font-size:12px; }
+/* mời người chơi online: link chung + sao chép */
+.copyTeam { font-size:13px; padding:4px 12px; background:#eef0ff; color:var(--ink); box-shadow:none; }
+#btnInvite { font-size:clamp(16px, 2.4vh, 20px); padding:8px 20px; }
+#qrModalActs { margin-top:6px; }
+.copied { margin:0; min-height:1.2em; font-weight:700; }
+#joinCard.choosing #btnJoin, #joinCard.choosing .rolePick, #joinCard.choosing .teamPick { display:none !important; }
+.chooser { display:flex; flex-direction:column; gap:10px; }
+.chHead { font-size:18px; text-align:center; }
+.chRow { display:flex; flex-direction:column; gap:6px; background:#f4f3ff; border-radius:16px; padding:8px 10px; }
+.chName { font-weight:800; font-size:18px; }
+.chBtns { display:flex; gap:8px; }
+.chBtn { flex:1; font-size:16px; padding:8px 10px; background:var(--green); color:#fff; box-shadow:0 4px 0 #15803d; }
+.chBtn.guide { background:var(--purple); box-shadow:0 4px 0 #6d28d9; }
+.chBtn:disabled { background:#ccc; box-shadow:none; color:#666; cursor:default; }
+.playMode > span:first-child { white-space:nowrap; }
