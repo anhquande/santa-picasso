@@ -961,7 +961,7 @@
       const can = online && p === 'drawing' && !game.paused;
       $('gChat').classList.toggle('off', !can);
       document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
-      if (!can && rec && rec.state === 'recording') rec.stop();
+      if (!can && rec && rec.state !== 'inactive') rec.stop();
       const res = game.results && game.results[r];
       if (!online) status(t_('gHallMode'));
       else if (!p || p === 'lobby') status(t_('gWaitStart', { team: esc(me), room: esc(room) }));
@@ -989,31 +989,57 @@
     quick();
     $('gQuick').onclick = e => { const b = e.target.closest('.qMsg'); if (b) send({ text: b.textContent }); };
     const micMsg = (txt, bad) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
-    // Bấm 🎤: hiện panel ghi âm che ô gõ chữ + nút Gửi; trong panel: ✖ huỷ, Gửi ➤ dừng và gửi (tự gửi khi hết VOICE_MAX giây).
-    const recPanel = (on, sending) => { $('gRecPanel').classList.toggle('hidden', !on); $('gRecPanel').parentNode.classList.toggle('recording', !!on); $('gRecPanel').classList.toggle('sending', !!sending);
-      $('gRecSend').disabled = !!sending; $('gRecCancel').disabled = !!sending; };
+    // Bấm 🎤: panel ghi âm kiểu WhatsApp che ô gõ chữ + nút Gửi (Quan): chấm đỏ + thời gian + sóng âm trực tiếp,
+    // 🗑 xoá (không gửi), ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. Tự gửi khi đủ VOICE_MAX giây (không tính lúc tạm dừng).
+    const recPanel = (on, sending) => { const P = $('gRecPanel'); P.classList.toggle('hidden', !on); P.parentNode.classList.toggle('recording', !!on);
+      P.classList.toggle('sending', !!sending); if (!on) P.classList.remove('paused');
+      ['gRecSend', 'gRecCancel', 'gRecPause'].forEach(id => { $(id).disabled = !!sending; }); };
     const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     $('gMic').onclick = async () => {
       if (rec) return;
       micMsg('');
-      if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micMsg(t_('micNo', { err: window.isSecureContext ? 'MediaRecorder' : 'HTTPS' }), true);
+      // AudioContext tạo ngay trong lần bấm (iPad chỉ cho chạy âm thanh trong thao tác của người dùng)
+      let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); } catch (e) {}
+      const fail = m => { if (ac) ac.close().catch(() => {}); return micMsg(m, true); };
+      if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail(t_('micNo', { err: window.isSecureContext ? 'MediaRecorder' : 'HTTPS' }));
       let ms; try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-      catch (e) { return micMsg(t_('micNo', { err: e.message }), true); }
+      catch (e) { return fail(t_('micNo', { err: e.message })); }
       const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
       let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
-      catch (e) { ms.getTracks().forEach(x => x.stop()); return micMsg(t_('micNo', { err: e.message }), true); }
-      const parts = [], t0 = Date.now(); rec = mr; let cancelled = false;
+      catch (e) { ms.getTracks().forEach(x => x.stop()); return fail(t_('micNo', { err: e.message })); }
+      const parts = []; rec = mr; let cancelled = false, recMs = 0, runFrom = Date.now();
+      const elapsed = () => (recMs + (mr.state === 'recording' ? Date.now() - runFrom : 0)) / 1000;
+      // sóng âm: mỗi 100 ms thêm một vạch theo độ to của micro, vạch mới nhất ở bên phải
+      let an = null, buf = null; const levels = [];
+      try { an = ac.createAnalyser(); an.fftSize = 512;
+        ac.createMediaStreamSource(ms).connect(an); buf = new Uint8Array(an.fftSize); } catch (e) { an = null; }
+      const cv = $('gRecWave');
+      const draw = () => { const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1; if (!w) return;
+        if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+        const step = 5, n = Math.floor(w / step), list = levels.slice(-n); g.fillStyle = '#8696a0';
+        list.forEach((v, i) => { const bh = Math.max(3, v * h); const x = w - (list.length - i) * step;
+          g.beginPath(); (g.roundRect ? g.roundRect(x, (h - bh) / 2, 3, bh, 1.5) : g.rect(x, (h - bh) / 2, 3, bh)); g.fill(); }); };
+      const sample = () => { if (mr.state !== 'recording') return; let v = 0.05;
+        if (an) { an.getByteTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) { const d = (buf[i] - 128) / 128; sum += d * d; }
+          v = Math.min(1, Math.sqrt(Math.sqrt(sum / buf.length)) * 1.6); }
+        levels.push(v); if (levels.length > 200) levels.shift(); draw(); };
       mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-      const tick = () => { const el = (Date.now() - t0) / 1000, left = Math.max(0, VOICE_MAX - Math.floor(el));
-        $('gRecTime').textContent = mmss(Math.floor(Math.min(el, VOICE_MAX))) + ' / ' + mmss(VOICE_MAX);
-        $('gRecBar').style.width = Math.min(100, el / VOICE_MAX * 100) + '%';
-        if (left <= 0 && mr.state === 'recording') mr.stop(); };
-      const iv = setInterval(tick, 250);
-      $('gRecSend').onclick = () => { if (mr.state === 'recording') mr.stop(); };
-      $('gRecCancel').onclick = () => { cancelled = true; if (mr.state === 'recording') mr.stop(); };
+      const tick = () => { const el = elapsed(); $('gRecTime').textContent = mmss(Math.floor(Math.min(el, VOICE_MAX)));
+        if (el >= VOICE_MAX && mr.state !== 'inactive') mr.stop(); };
+      const iv = setInterval(tick, 250), iw = setInterval(sample, 100);
+      const canPause = typeof mr.pause === 'function';
+      $('gRecPause').classList.toggle('hidden', !canPause);
+      $('gRecPause').onclick = () => {
+        if (mr.state === 'recording') { recMs += Date.now() - runFrom; mr.pause(); $('gRecPanel').classList.add('paused'); }
+        else if (mr.state === 'paused') { runFrom = Date.now(); mr.resume(); $('gRecPanel').classList.remove('paused'); }
+        tick(); };
+      $('gRecSend').onclick = () => { if (mr.state !== 'inactive') mr.stop(); };
+      $('gRecCancel').onclick = () => { cancelled = true; if (mr.state !== 'inactive') mr.stop(); };
       mr.onstop = async () => {
-        clearInterval(iv); ms.getTracks().forEach(x => x.stop());
-        const dur = Math.round((Date.now() - t0) / 100) / 10, blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
+        const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
+        clearInterval(iv); clearInterval(iw); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
+        const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
         const done = msg => { rec = null; recPanel(false); render(); if (msg !== undefined) micMsg(...[].concat(msg)); };
         if (cancelled) return done('');
         if (dur < 0.6 || !blob.size) return done(t_('voiceShort'));
@@ -1022,7 +1048,7 @@
         if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
         try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
-      mr.start(); $('gRecBar').style.width = '0%'; recPanel(true); tick();
+      mr.start(); recPanel(true); tick(); draw();
     };
     function renderLog() {
       const log = $('gLog');
