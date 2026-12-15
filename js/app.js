@@ -246,8 +246,8 @@
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
       const dur = Math.max(5, Math.round(parseFloat($('setDur').value || 3) * 60));
-      await net.set(room, 'drawings', null);
-      await net.set(room, 'game', { phase: 'drawing', round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
+      await net.set(room, 'drawings', null); net.set(room, 'fans', null).catch(() => {});
+      await net.set(room, 'game', { phase: 'drawing', fans: $('setFans').checked, round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, custom: customMap(order), endsAt: net.now() + dur * 1000,
         teamCount: T.length, scores: zeroScores(T.length), results: {}, gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
     };
@@ -290,7 +290,7 @@
       $('manualClaps').value = res ? res.claps : '';
       $('meterMsg').className = 'meterMsg'; $('meterMsg').textContent = res ? t_('measured') : t_(watch ? 'watchWaitClap' : 'pressMeasure');
       measuredUI(!!res);
-      updateNextBtn();
+      updateNextBtn(); fanUI();
     }
     function updateNextBtn() {
       const r = game.round, t = game.revealTeam;
@@ -299,21 +299,26 @@
       b.classList.toggle('hidden', !res[t]);
       b.textContent = next ? t_('nextTeam', { team: teamName(teams, next) }) : t_('seeRound');
     }
-    async function saveClaps(claps) {
-      const r = game.round, t = game.revealTeam;
+    async function saveClaps(claps, fans) { // fans = {claps, n}: phần của khán giả (đã cộng trong claps)
+      const r = game.round, t = game.revealTeam, v = fans && fans.n ? { claps, fans: fans.claps, fanN: fans.n } : { claps };
       // cập nhật ngay tại chỗ, không chờ Firebase báo về (tránh nút "Tiếp" không hiện)
-      game.results = game.results || {}; game.results[r] = { ...(game.results[r] || {}), [t]: { claps } };
+      game.results = game.results || {}; game.results[r] = { ...(game.results[r] || {}), [t]: v };
       updateNextBtn();
-      await net.set(room, `game/results/${r}/${t}`, { claps });
+      await net.set(room, `game/results/${r}/${t}`, v);
       updateNextBtn();
     }
     $('btnManual').onclick = async () => { const v = parseInt($('manualClaps').value); if (isNaN(v)) return;
       $('clapNum').textContent = v; await saveClaps(v); measuredUI(true); };
     $('btnMeasure').onclick = async () => {
       if (measuring) return; measuring = true; $('btnMeasure').disabled = true;
-      const msg = $('meterMsg');
+      const msg = $('meterMsg'), r = game.round, t = game.revealTeam;
+      let fanSum = 0, fanN = 0, offFans = null;
       try {
         await meter.init();
+        // Khán giả góp tiếng vỗ tay: mỗi máy ghi fans/<r>/<t>/<máy> = số tiếng vỗ tay của nó (đo lại thì xoá số cũ)
+        if (game.fans !== false) { await net.set(room, `fans/${r}/${t}`, null).catch(() => {});
+          offFans = net.on(room, `fans/${r}/${t}`, v => { const a = Object.values(v || {}).map(x => Math.max(0, Math.round(+x) || 0)).filter(x => x > 0);
+            fanSum = a.reduce((s, x) => s + x, 0); fanN = a.length; }); }
         if (!meter.calibratedRound || meter.calibratedRound !== game.round) {
           msg.className = 'meterMsg'; msg.textContent = t_('quiet'); net.set(room, 'live', { claps: 0, above: 0, k: 'quiet', r: game.round, t: game.revealTeam, at: Date.now() }).catch(() => {});
           await meter.calibrate(1500); meter.calibratedRound = game.round;
@@ -324,18 +329,26 @@
         const live = (claps, above, k, p) => net.set(room, 'live', { claps, above, k, p: p || null, r: game.round, t: game.revealTeam, at: Date.now() }).catch(() => {});
         live(0, 0, 'clapNow');
         const res = await meter.measure(game.measure * 1000, ({ claps, above, remain }) => {
+          claps += fanSum;
           if (Date.now() - lastLive > 250) { lastLive = Date.now(); live(claps, above, 'secLeft', { s: Math.ceil(remain / 1000) }); }
           $('clapNum').textContent = claps;
           $('barFill').style.width = Math.min(100, above / 35 * 100) + '%';
           while (shown < claps) { shown += 3; spawnClap(); }
           msg.className = 'meterMsg'; msg.textContent = t_('secLeft', { s: Math.ceil(remain / 1000) });
         });
-        $('barFill').style.width = '0'; msg.textContent = t_('result', { n: res.claps }); beep(1200, 0.2);
-        live(res.claps, 0, 'result', { n: res.claps });
-        $('manualClaps').value = res.claps;
-        await saveClaps(res.claps);
+        $('barFill').style.width = '0';
+        // máy khán giả bắt đầu đo trễ hơn một chút (mạng): chờ số cuối của họ
+        if (offFans && fanN) { msg.textContent = t_('fanWait'); await new Promise(ok => setTimeout(ok, 1800)); }
+        if (offFans) { offFans(); offFans = null; }
+        const total = res.claps + fanSum, fans = { claps: fanSum, n: fanN };
+        const rk = fanN ? 'resultFans' : 'result', rp = { n: total, f: fanSum, k: fanN };
+        $('clapNum').textContent = total; msg.textContent = t_(rk, rp); beep(1200, 0.2);
+        live(total, 0, rk, rp);
+        $('manualClaps').value = total;
+        await saveClaps(total, fans);
         measuredUI(true);
       } catch (e) { msg.textContent = t_('micErr', { err: e.message }); $('hostReveal').classList.add('micFail'); }
+      if (offFans) offFans();
       measuring = false; $('btnMeasure').disabled = false;
     };
     // Đã đo xong: ẩn nút đo to, chỉ còn nút "Tiếp" nổi bật; "Đo lại" là nút nhỏ phòng khi cần
@@ -360,14 +373,55 @@
       await save({ phase: r >= game.totalRounds ? 'final' : 'roundEnd', scores, revealTeam: null });
     };
     // khán giả: nhận số tiếng vỗ tay trực tiếp từ máy C
-    if (watch) { let wShown = 0;
+    if (watch) { let wShown = 0, liveSeen = false;
       net.on(room, 'live', v => {
+        const first = !liveSeen; liveSeen = true; lastLive = v;
         if (!v || game.phase !== 'reveal' || v.r !== game.round || v.t !== game.revealTeam) return;
+        if (!first) fanLive(v); // giá trị cũ lúc mới mở trang không tính
         $('clapNum').textContent = v.claps || 0; $('barFill').style.width = Math.min(100, (v.above || 0) / 35 * 100) + '%';
         const m = $('meterMsg'); m.className = 'meterMsg'; m.textContent = t_(v.k, v.p || undefined);
         if (v.k === 'clapNow' || (v.claps || 0) < wShown) wShown = 0;
         while (wShown < (v.claps || 0)) { wShown += 3; spawnClap(); }
       });
+    }
+    // ---- khán giả góp tiếng vỗ tay (Quan) ----
+    // Máy khán giả bấm 🙌: dùng micro của nó (cần HTTPS hoặc localhost), không có micro thì bấm nút 👏 (mỗi lần = 2).
+    // Đo theo nhịp máy C qua "live": 'quiet' = đo tiếng ồn nền, 'clapNow' = đo trong game.measure giây.
+    let fan = null, fanBusy = false, lastLive = null;
+    const FAN_TAP = 2;
+    function fanUI() {
+      const on = watch && game.fans !== false && game.phase === 'reveal';
+      $('fanBox').classList.toggle('hidden', !on); if (!on) return;
+      $('btnFanJoin').classList.toggle('hidden', !!fan);
+      if (!fanBusy) { $('btnFanTap').classList.add('hidden'); $('fanMsg').textContent = fan ? t_(fan.mode === 'mic' ? 'fanMic' : 'fanTap') : ''; }
+    }
+    $('btnFanJoin').onclick = async () => {
+      if (fan || fanBusy) return; fanBusy = true; $('btnFanJoin').disabled = true;
+      try { await meter.init(); $('fanMsg').textContent = t_('fanQuiet'); await meter.calibrate(1200); fan = { mode: 'mic' }; }
+      catch (e) { fan = { mode: 'tap' }; }
+      fan.at = lastLive && lastLive.at; // lượt đo đang diễn ra (nếu có) thì bỏ qua
+      fanBusy = false; $('btnFanJoin').disabled = false; fanUI();
+    };
+    async function fanLive(v) {
+      if (!fan || fanBusy || game.fans === false) return;
+      if (v.k === 'quiet' && fan.mode === 'mic') { fanBusy = true; $('fanMsg').textContent = t_('fanQuiet');
+        try { await meter.calibrate(1400); } catch (e) {} fanBusy = false; fanUI(); return; }
+      if (v.k !== 'clapNow' || v.at === fan.at) return;
+      fan.at = v.at; fanBusy = true;
+      const path = `fans/${v.r}/${v.t}/${DEVICE_ID}`, ms = (game.measure || 8) * 1000, msg = $('fanMsg');
+      let lastW = 0, n = 0;
+      const put = (x, force) => { msg.textContent = t_('fanMine', { n: x });
+        if (force || Date.now() - lastW > 400) { lastW = Date.now(); return net.set(room, path, x).catch(() => {}); } };
+      try {
+        if (fan.mode === 'mic') n = (await meter.measure(ms, ({ claps }) => put(claps))).claps;
+        else {
+          const b = $('btnFanTap'); let lastTap = 0; b.classList.remove('hidden');
+          b.onpointerdown = e => { e.preventDefault(); const now = performance.now(); if (now - lastTap < 80) return; lastTap = now; n += FAN_TAP; put(n); };
+          put(0, true); await new Promise(ok => setTimeout(ok, ms)); b.onpointerdown = null; b.classList.add('hidden');
+        }
+        await put(n, true);
+      } catch (e) {}
+      fanBusy = false; $('btnFanJoin').classList.toggle('hidden', !!fan);
     }
     net.on(room, 'game/results', v => { if (v) game.results = v; if (game.phase === 'reveal') updateNextBtn(); });
 
