@@ -895,8 +895,8 @@
       $('gLiveDot').classList.toggle('hidden', !(p === 'drawing' && img && !game.paused));
       const can = online && p === 'drawing' && !game.paused;
       $('gChat').classList.toggle('off', !can);
-      document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (b.id !== 'gMic' || !rec) b.disabled = !can; });
-      if (!can && rec) rec.stop();
+      document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
+      if (!can && rec && rec.state === 'recording') rec.stop();
       const res = game.results && game.results[r];
       if (!online) status(t_('gHallMode'));
       else if (!p || p === 'lobby') status(t_('gWaitStart', { team: esc(me), room: esc(room) }));
@@ -924,28 +924,40 @@
     quick();
     $('gQuick').onclick = e => { const b = e.target.closest('.qMsg'); if (b) send({ text: b.textContent }); };
     const micMsg = (txt, bad) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
+    // Bấm 🎤: hiện panel ghi âm che ô gõ chữ + nút Gửi; trong panel: ✖ huỷ, Gửi ➤ dừng và gửi (tự gửi khi hết VOICE_MAX giây).
+    const recPanel = (on, sending) => { $('gRecPanel').classList.toggle('hidden', !on); $('gRecPanel').parentNode.classList.toggle('recording', !!on); $('gRecPanel').classList.toggle('sending', !!sending);
+      $('gRecSend').disabled = !!sending; $('gRecCancel').disabled = !!sending; };
+    const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     $('gMic').onclick = async () => {
-      if (rec) { rec.stop(); return; }
+      if (rec) return;
+      micMsg('');
       if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micMsg(t_('micNo', { err: window.isSecureContext ? 'MediaRecorder' : 'HTTPS' }), true);
       let ms; try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
       catch (e) { return micMsg(t_('micNo', { err: e.message }), true); }
       const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
       let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
       catch (e) { ms.getTracks().forEach(x => x.stop()); return micMsg(t_('micNo', { err: e.message }), true); }
-      const parts = [], t0 = Date.now(); rec = mr;
+      const parts = [], t0 = Date.now(); rec = mr; let cancelled = false;
       mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-      const tick = () => { const left = Math.max(0, VOICE_MAX - Math.floor((Date.now() - t0) / 1000)); micMsg(t_('micRec', { s: left })); if (left <= 0 && mr.state === 'recording') mr.stop(); };
+      const tick = () => { const el = (Date.now() - t0) / 1000, left = Math.max(0, VOICE_MAX - Math.floor(el));
+        $('gRecTime').textContent = mmss(Math.floor(Math.min(el, VOICE_MAX))) + ' / ' + mmss(VOICE_MAX);
+        $('gRecBar').style.width = Math.min(100, el / VOICE_MAX * 100) + '%';
+        if (left <= 0 && mr.state === 'recording') mr.stop(); };
       const iv = setInterval(tick, 250);
+      $('gRecSend').onclick = () => { if (mr.state === 'recording') mr.stop(); };
+      $('gRecCancel').onclick = () => { cancelled = true; if (mr.state === 'recording') mr.stop(); };
       mr.onstop = async () => {
-        clearInterval(iv); ms.getTracks().forEach(x => x.stop()); rec = null; $('gMic').classList.remove('rec'); $('gMic').textContent = '🎤'; render();
+        clearInterval(iv); ms.getTracks().forEach(x => x.stop());
         const dur = Math.round((Date.now() - t0) / 100) / 10, blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
-        if (dur < 0.6 || !blob.size) return micMsg(t_('voiceShort'));
+        const done = msg => { rec = null; recPanel(false); render(); if (msg !== undefined) micMsg(...[].concat(msg)); };
+        if (cancelled) return done('');
+        if (dur < 0.6 || !blob.size) return done(t_('voiceShort'));
+        recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
         const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
-        if (!data || data.length > 900000) return micMsg(t_('voiceBig'), true);
-        micMsg(t_('voiceSending'));
-        try { micMsg(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { micMsg(e.message, true); }
+        if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
+        try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
-      mr.start(); $('gMic').classList.add('rec'); $('gMic').textContent = '⏹'; tick();
+      mr.start(); $('gRecBar').style.width = '0%'; recPanel(true); tick();
     };
     function renderLog() {
       const log = $('gLog');
