@@ -38,9 +38,26 @@
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
+  /* ---- Nút Back = quay về trang trước (Quan) ----
+     Mỗi màn hình mở từ trong app là một mục lịch sử trình duyệt ({scr, d}; d = số bước tính từ trang đầu tiên),
+     nên nút ⬅ trong app, nút Back của trình duyệt và vuốt lùi trên iPad/điện thoại đều về đúng trang trước.
+     Mở thẳng từ link (không có trang trước trong app) thì Back về trang chủ. */
+  const navDepth = () => (history.state && history.state.d) || 0;
+  const navPush = (scr, url) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
+  const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
+  let leaveGuard = null, navLeaving = false, navUndo = false; // leaveGuard(): máy C / bảng vẽ hỏi trước khi rời ván đang chơi
   const showJoin = () => { $('joinCard').classList.remove('hidden'); $('hostCard').classList.add('hidden'); $('home').classList.add('joining'); };
-  $('btnBackHome').onclick = () => { $('home').classList.remove('joining'); $('joinCard').classList.add('hidden'); $('hostCard').classList.remove('hidden'); $('joinErr').textContent = ''; };
-  $('btnShowJoin').onclick = () => { showJoin(); $('inRoom').focus(); };
+  const hideJoin = () => { $('home').classList.remove('joining'); $('joinCard').classList.add('hidden'); $('hostCard').classList.remove('hidden'); $('joinErr').textContent = ''; };
+  function navBack() {
+    if (navDepth() > 0) { navLeaving = true; history.back(); return; } // popstate bên dưới vẽ lại trang trước
+    const cur = document.body.dataset.screen || 'home';
+    if (cur.startsWith('host') || cur === 'player') { location.href = location.pathname; return; }
+    navLeft(cur); if (cur === 'home') return hideJoin();
+    history.replaceState(null, '', location.pathname); hideJoin(); show('home');
+  }
+  let navLeft = () => {}; // dọn dẹp khi rời trang quản trị / album (gán ở dưới)
+  $('btnBackHome').onclick = navBack;
+  $('btnShowJoin').onclick = () => { navPush('join'); showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
   // Bản online: ảnh tự thêm lưu trên Firebase (pics/...), máy khác tải ảnh theo đường dẫn
@@ -74,21 +91,19 @@
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
-      history.replaceState(null, '', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
+      (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('watch') ? navSet : navPush)('host', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
     } else {
       if (resume && !(await net.get(room, 'game'))) { forgetHost(room); alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
       rememberHost(room); // trang chủ hiện nút "Quay lại phòng" (Quan)
-      history.replaceState(null, '', '?host=' + room);
+      (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('host') ? navSet : navPush)('host', '?host=' + room);
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
       net.set(room, 'seen', net.now()).catch(() => {}); // lần dùng cuối: phòng không 📌 lưu tự xoá sau KEEP_HOURS
       if (!resume) setTimeout(() => cleanupRooms().catch(() => {}), 3000); // dọn phòng cũ hết hạn (không chặn ván mới)
     }
     $('roomCode').textContent = room;
     // ⬅ Trang chủ: phòng vẫn mở (máy vẽ vẫn nối), tải lại trang để bỏ mọi listener; đang chơi thì hỏi trước
-    $('btnHome').onclick = () => {
-      if (!watch && game.phase && game.phase !== 'lobby' && game.phase !== 'final' && !confirm(t_('leaveConfirm'))) return;
-      location.href = location.pathname;
-    };
+    leaveGuard = () => watch || !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveConfirm'));
+    $('btnHome').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
@@ -524,12 +539,28 @@
     if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
     if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
     await net.set(room, `teams/${team}/device`, DEVICE_ID);
-    history.replaceState(null, '', `?room=${room}&team=${team}`);
+    (history.state && history.state.scr === 'player' ? navSet : navPush)('player', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
     let stopPresence = net.presence(room, `teams/${team}/online`), kicked = false;
     show('player'); wakeLock();
     const board = new Board($('board'));
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
+    // ⬅ trên bảng vẽ: về trang vào phòng; đang chơi thì hỏi trước. Trang trước không tự vào lại phòng (santa-noauto)
+    leaveGuard = () => { const ok = kicked || game.phase === 'final' || confirm(t_('leaveBoard'));
+      if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
+      return ok; };
+    // Giữ ⬅ 5 giây mới rời bảng vẽ (Quan: trẻ con bấm nhầm). Vòng quanh nút giảm dần, hết vòng thì quay lại; thả tay sớm thì thôi
+    { const btn = $('pBack'), HOLD = 5000; let t0 = 0, raf = 0, hintTm = 0;
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.classList.remove('holding'); btn.style.setProperty('--p', 1); };
+      const tick = () => { const p = 1 - (performance.now() - t0) / HOLD;
+        if (p > 0) { btn.style.setProperty('--p', p); raf = requestAnimationFrame(tick); return; }
+        stop(); leaveGuard = null; try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} navBack(); };
+      btn.onpointerdown = e => { e.preventDefault(); if (raf) return; try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+        t0 = performance.now(); btn.classList.add('holding'); $('pBackHint').classList.add('hidden'); raf = requestAnimationFrame(tick); };
+      btn.onpointerup = btn.onpointercancel = () => { if (!raf) return;
+        if (performance.now() - t0 < HOLD) { clearTimeout(hintTm); $('pBackHint').classList.remove('hidden'); hintTm = setTimeout(() => $('pBackHint').classList.add('hidden'), 2500); }
+        stop(); };
+      btn.oncontextmenu = e => e.preventDefault(); }
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
     const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
@@ -768,12 +799,12 @@
   $('picAll').onclick = () => { needOneMsg = false; setOff([]); renderSettings(); };
   $('picNone').onclick = () => { needOneMsg = true; setOff(Santa.ids().slice(1)); renderSettings(); };
   $('btnSettings').onclick = async () => { if ((document.body.dataset.screen || 'home') !== 'home') return; needOneMsg = false; curGrp = 'easy'; cuMsg('');
-    renderSettings(); show('settings');
+    renderSettings(); navPush('settings'); show('settings');
     // tải lại danh sách ảnh tự thêm (có thể vừa chép thêm ảnh vào thư mục)
     await Santa.loadCustom();
     try { const d = await CustomPics.folder(); if (d) await CustomPics.sync(d); } catch (e) {}
     if (document.body.dataset.screen === 'settings') renderSettings(); };
-  $('setBack').onclick = () => show('home');
+  $('setBack').onclick = navBack;
   window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
 
   /* ---- Ảnh của bạn: thêm ảnh từ máy tính hoặc từ URL, lưu vào thư mục assets/custom ---- */
@@ -847,8 +878,8 @@
     [helpI - 1, helpI + 1].forEach(i => { if (i >= 0 && i < HELP_IMG.length) new Image().src = helpSrc(i); }); // tải trước ảnh kế bên
   }
   const helpGo = d => { helpI = Math.max(0, Math.min(HELP_IMG.length - 1, helpI + d)); renderHelp(); };
-  $('btnHelp').onclick = () => { if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); show('help'); };
-  $('helpBack').onclick = () => show('home');
+  $('btnHelp').onclick = () => { if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); navPush('help'); show('help'); };
+  $('helpBack').onclick = navBack; // mở từ Cài đặt thì quay lại Cài đặt
   $('helpPrev').onclick = () => helpGo(-1); $('helpNext').onclick = () => helpGo(1);
   $('helpDots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { helpI = +b.dataset.i; renderHelp(); } };
   window.addEventListener('keydown', e => { if (document.body.dataset.screen !== 'help') return; if (e.key === 'ArrowRight') helpGo(1); if (e.key === 'ArrowLeft') helpGo(-1); });
@@ -907,7 +938,8 @@
   $('pwIn').onkeydown = e => { if (e.key === 'Enter') $('pwOk').click(); };
   $('pwCancel').onclick = () => { $('pwModal').classList.add('hidden'); if (params.get('admin')) history.replaceState(null, '', location.pathname); };
   async function openAdmin() {
-    show('admin'); history.replaceState(null, '', '?admin=1');
+    const st = history.state && history.state.scr;
+    (st === 'admin' || (!st && new URLSearchParams(location.search).get('admin')) ? navSet : navPush)('admin', '?admin=1'); show('admin');
     await admLoad(); clearInterval(admTimer);
     // không tải lại khi đang gõ ghi chú (để không mất chữ đang gõ)
     admTimer = setInterval(() => { if (curScreen() === 'admin' && !(document.activeElement && document.activeElement.classList.contains('admNote'))) admLoad(); }, 10000);
@@ -1003,7 +1035,7 @@
     const g = e.target.closest('.albToggle'); if (g) { const c = g.dataset.code; admOpen.has(c) ? admOpen.delete(c) : admOpen.add(c); admRender(); } };
   $('admDelSel').onclick = () => admDelete([...admSel]);
   $('admRefresh').onclick = admLoad;
-  $('admBack').onclick = () => { clearInterval(admTimer); history.replaceState(null, '', location.pathname); show('home'); };
+  $('admBack').onclick = navBack;
   window.addEventListener('langchange', () => { if (curScreen() === 'admin') admRender(); });
 
   /* ================= Album: xem lại ván đã chơi và tải tranh ================= */
@@ -1275,7 +1307,7 @@
   }
   async function albumLoad(id) {
     const { room } = album; album.id = id; album.h = null; album.posters = {};
-    history.replaceState(null, '', `?album=${room}&s=${id}`);
+    navSet('album', `?album=${room}&s=${id}`);
     $('albBody').innerHTML = ''; $('albInfo').textContent = '…';
     try { album.h = await net.get(room, `history/${id}`); } catch (e) { $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')'; return; }
     if (!album.h) { $('albErr').textContent = t_('albumErr'); return; }
@@ -1306,7 +1338,7 @@
     $('albBody').innerHTML = posters + rows;
   }
   $('albSel').onchange = e => albumLoad(e.target.value);
-  $('albBack').onclick = () => { album = null; history.replaceState(null, '', location.pathname); show('home'); };
+  $('albBack').onclick = navBack;
   $('albBody').onclick = async e => {
     const h = album && album.h; if (!h) return;
     const d = e.target.closest('.albDl');
@@ -1368,6 +1400,24 @@
     catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
   };
   $('btnJoin').onclick = () => joinWith(SWAP || false);
+  // Rời trang quản trị / album: dừng tự tải lại, bỏ album đang xem
+  navLeft = cur => { if (cur === 'admin') clearInterval(admTimer); if (cur === 'album') album = null; };
+  // Back / Forward của trình duyệt (và nút ⬅ trong app): hiện lại màn hình của mục lịch sử
+  window.addEventListener('popstate', e => {
+    if (navUndo) { navUndo = false; return; }
+    const cur = curScreen(), st = e.state || {}, leaving = navLeaving; navLeaving = false;
+    if (cur.startsWith('host') || cur === 'player') { // đang ở phòng chơi: tải lại trang trước cho sạch listener
+      if (!leaving && leaveGuard && !leaveGuard()) { navUndo = true; history.go(1); return; } // bấm Huỷ: ở lại
+      leaveGuard = null; location.reload(); return;
+    }
+    navLeft(cur);
+    if (st.scr === 'settings' || st.scr === 'help') { if (st.scr === 'settings') renderSettings(); else renderHelp(); show(st.scr); }
+    else if (st.scr === 'admin') { if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) openAdmin(); else location.reload(); }
+    else if (st.scr === 'join') { show('home'); showJoin(); }
+    else if (!st.scr && !location.search.replace(/^\?/, '').split('&').some(kv => /^(admin|album|watch|host|room)=/.test(kv))) { hideJoin(); show('home'); }
+    else location.reload(); // album, phòng chơi, link có tham số: mở lại như lúc đầu
+  });
+  let noAuto = false; try { noAuto = !!sessionStorage.getItem('santa-noauto'); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
   if (params.get('admin')) askAdmin();
   else if (params.get('album')) openAlbum(params.get('album').toUpperCase().replace(/[^A-Z0-9]/g, ''), params.get('s'));
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
@@ -1383,7 +1433,8 @@
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);
     }
-    if (params.get('auto') && okT) $('btnJoin').click();
+    if (noAuto) {} // vừa bấm ⬅ trên bảng vẽ: không tự vào lại phòng
+    else if (params.get('auto') && okT) $('btnJoin').click();
     else if (okT) { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
       let left = 10; const box = $('autoJoin'); box.classList.remove('hidden');
       const tick = () => { box.innerHTML = t_('autoJoin', { s: `<b>${left}</b>` }); };
@@ -1396,5 +1447,6 @@
       $('btnJoin').addEventListener('click', () => { clearInterval(iv); box.classList.add('hidden'); });
     }
   }
+  else if (history.state && history.state.scr === 'join') showJoin(); // tải lại / quay lại trang "Vào phòng"
   else showResume();
 })();
