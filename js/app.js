@@ -43,6 +43,9 @@
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
+  // Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
+  const chatBubble = (m, cls) => `<div class="bub ${cls}">` + (m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
+    (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
@@ -608,7 +611,10 @@
         stop(); };
       btn.oncontextmenu = e => e.preventDefault(); }
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
-    const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
+    const fit = () => { const w = $('board').parentElement, W = w.clientWidth, c = $('pChat');
+      // iPad dọc + khung chat mở: bảng vẽ chỉ cao vừa đủ, phần còn lại bên dưới dành cho khung chat
+      w.parentElement.style.flex = matchMedia('(orientation: portrait)').matches && !c.classList.contains('hidden') && !c.classList.contains('min') ? `0 1 ${Math.round(W * 3 / 4) + 12}px` : '';
+      const H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
     window.addEventListener('resize', fit); fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
@@ -765,25 +771,32 @@
     const playVoice = m => { if (!m || !m.voice) return; voice.src = m.voice; voice.play().catch(() => {}); };
     function chatSync() {
       const on = isOnline(game) && !kicked;
-      $('pChat').classList.toggle('hidden', !on);
+      if ($('pChat').classList.contains('hidden') === on) { $('pChat').classList.toggle('hidden', !on); fit(); }
       const r = on && game.phase && game.phase !== 'lobby' ? game.round : null;
       if (r === chatR) return; chatR = r; if (chatOff) { chatOff(); chatOff = null; }
       chatList = []; heard = null; renderPChat();
       if (r) chatOff = net.on(room, `chat/${r}/${team}`, v => {
         chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
         const fresh = heard ? chatList.filter(m => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
-        heard = new Set(chatList.map(m => m.k)); renderPChat(fresh.length > 0);
+        heard = new Set(chatList.map(m => m.k)); renderPChat(fresh.length);
         const v1 = fresh.filter(m => m.voice).pop(); if (v1 && game.phase === 'drawing') playVoice(v1);
       });
     }
+    // Khung chat bên phải (dạng app chat): tin cũ ở trên, tin mới nhất ở dưới cùng, to và nền vàng. Bấm tiêu đề để thu gọn / mở ra
+    let chatMin = false, unread = 0;
+    try { chatMin = localStorage.getItem('santa-chat-min') === '1'; } catch (e) {}
+    const setMin = v => { chatMin = v; $('pChat').classList.toggle('min', v); if (!v) unread = 0; badge();
+      try { localStorage.setItem('santa-chat-min', v ? '1' : ''); } catch (e) {} fit(); if (!v) { const l = $('pChatLog'); l.scrollTop = l.scrollHeight; } };
+    const badge = () => { $('pChatBadge').textContent = unread > 9 ? '9+' : unread; $('pChatBadge').classList.toggle('hidden', !chatMin || !unread); };
+    $('pChatHead').onclick = () => setMin(!chatMin);
     function renderPChat(ping) {
       const log = $('pChatLog');
-      if (!chatList.length) { log.innerHTML = `<span class="pChatEmpty">${esc(t_('pChatEmpty'))}</span>`; return; }
-      log.innerHTML = chatList.map((m, i) => `<span class="cMsg${i === chatList.length - 1 ? ' last' : ''}">` +
-        (m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : esc(m.text || '')) + '</span>').join('');
-      log.scrollLeft = log.scrollWidth;
-      if (ping) { $('pChat').classList.remove('ping'); void $('pChat').offsetWidth; $('pChat').classList.add('ping'); }
+      log.innerHTML = chatList.length ? chatList.map((m, i) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''))).join('')
+        : `<div class="chatEmpty">${esc(t_('pChatEmpty'))}</div>`;
+      log.scrollTop = log.scrollHeight;
+      if (ping) { if (chatMin) { unread += ping; badge(); } $('pChat').classList.remove('ping'); void $('pChat').offsetWidth; $('pChat').classList.add('ping'); }
     }
+    setMin(chatMin);
     $('pChatLog').onclick = e => { const b = e.target.closest('.vMsg'); if (b) playVoice(chatList.find(m => m.k === b.dataset.k)); };
     // Bản vẽ trực tiếp: ảnh nhỏ gửi tối đa ~1,5 lần mỗi giây khi bảng vẽ thay đổi
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
@@ -860,7 +873,7 @@
       const r = game.phase && game.phase !== 'lobby' ? game.round : null;
       if (r === subR) return; subR = r; offs.forEach(f => f()); offs = []; chatList = []; drawing = null; renderLog();
       if (!r) return;
-      offs.push(net.on(room, `chat/${r}/${team}`, v => { chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (b.at || 0) - (a.at || 0)); renderLog(); }));
+      offs.push(net.on(room, `chat/${r}/${team}`, v => { chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); renderLog(); }));
       offs.push(net.on(room, `drawings/${r}/${team}`, v => { drawing = v; render(); }));
     };
     net.on(room, 'teams', v => { teams = v || {}; render(); });
@@ -935,8 +948,9 @@
       mr.start(); $('gMic').classList.add('rec'); $('gMic').textContent = '⏹'; tick();
     };
     function renderLog() {
-      $('gLog').innerHTML = chatList.length ? chatList.map(m => `<div class="gMsg">${m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : esc(m.text || '')}</div>`).join('')
-        : `<div class="gEmpty small">${esc(t_('gLogEmpty'))}</div>`;
+      const log = $('gLog');
+      log.innerHTML = chatList.length ? chatList.map(m => chatBubble(m, 'out')).join('') : `<div class="chatEmpty">${esc(t_('gLogEmpty'))}</div>`;
+      log.scrollTop = log.scrollHeight;
     }
     $('gLog').onclick = e => { const b = e.target.closest('.vMsg'), m = b && chatList.find(x => x.k === b.dataset.k); if (m) { voice.src = m.voice; voice.play().catch(() => {}); } };
     window.addEventListener('langchange', () => { lastModel = null; quick(); renderLog(); });
