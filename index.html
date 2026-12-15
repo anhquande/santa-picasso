@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612160600">
+<link rel="stylesheet" href="css/style.css?v=202612160700">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -257,7 +257,7 @@
       <button id="bFull">⛶</button>
     </div>
   </div>
-  <div id="pChat" class="pChat hidden"><span class="pChatIco">🗣️</span><div id="pChatLog" class="pChatLog"><span class="pChatEmpty" data-i18n="pChatEmpty"></span></div></div>
+  <div class="pBody">
   <div class="boardArea">
     <div class="boardWrap"><canvas id="board"></canvas><div id="stickerSel" class="stickerSel hidden"><button class="stkDel" aria-label="Delete">✖</button><div class="stkRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stkResize"></div><button class="stkFwd" data-i18n-title="layerUp" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="9" y="3" width="12" height="12" rx="2" fill="currentColor"/></svg></button><button class="stkBack" data-i18n-title="layerDown" aria-label="Backward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="3" y="9" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div id="pOverlay" class="overlay"><div id="pMsg"></div></div>
@@ -265,28 +265,40 @@
     <!-- Cột cọ vẽ bên phải: mỗi loại cọ một độ dày nét -->
     <div id="brushCol" class="brushCol"><button class="brush" data-w="4" data-brush="pencil" data-i18n-title="brushPencil" aria-label="brushPencil"><canvas width="120" height="84"></canvas></button><button class="brush on" data-w="8" data-i18n-title="brushMarker" aria-label="brushMarker"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="14" data-i18n-title="brushCrayon" aria-label="brushCrayon"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="24" data-i18n-title="brushPaint" aria-label="brushPaint"><canvas width="120" height="84"></canvas></button><button class="brush" data-w="18" data-brush="chalk" data-i18n-title="brushChalk" aria-label="brushChalk"><canvas width="120" height="84"></canvas></button></div>
   </div>
+  <!-- Chơi online: khung chat lời gợi ý, dạng sidebar bên phải (iPad dọc: bên dưới bảng vẽ) -->
+  <aside id="pChat" class="chatSide pChat hidden">
+    <button id="pChatHead" class="chatHead" data-i18n-title="chatFold"><span class="chatIco">💬</span><span class="chatTitle" data-i18n="chatTitle"></span><span id="pChatBadge" class="chatBadge hidden"></span><span class="chatFold" aria-hidden="true"></span></button>
+    <div id="pChatLog" class="chatLog"></div>
+  </aside>
+  </div>
 </section>
 
 <!-- ===== Chơi online: máy gợi ý (thấy hình mẫu + bản vẽ trực tiếp, gửi chữ / giọng nói) ===== -->
 <section id="guide" class="screen hidden">
   <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><div id="gTimer" class="pTimer"></div></div>
-  <div class="gMain">
-    <div class="gPane"><div class="gLbl" data-i18n="model"></div><div id="gModel" class="gBox"></div></div>
-    <div class="gPane"><div class="gLbl"><span data-i18n="liveDrawing"></span> <span id="gLiveDot" class="liveDot hidden">LIVE</span></div><div class="gBox"><img id="gLive" class="hidden" alt=""><div id="gLiveEmpty" class="gEmpty"></div></div></div>
-  </div>
-  <div id="gStatus" class="gStatus"></div>
-  <div id="gChat" class="gChat">
-    <div id="gQuick" class="gQuick"></div>
-    <div class="gSend"><input id="gText" maxlength="200" autocomplete="off" data-i18n-ph="chatPh"><button id="gSendBtn" class="big" data-i18n="send"></button><button id="gMic" class="big gMic" data-i18n-title="voiceHint">🎤</button>
-      <div id="gRecPanel" class="gRecPanel hidden"><button id="gRecCancel" class="gRecCancel" data-i18n-title="recCancel" aria-label="Cancel">✖</button><span class="recDot"></span><span class="recInfo"><span class="recLbl" data-i18n="recLbl"></span><span id="gRecTime" class="recTime">0:00</span><span class="recBar"><i id="gRecBar"></i></span></span><button id="gRecSend" class="big gRecSend" data-i18n="recSend"></button></div></div>
-    <div id="gMicMsg" class="gMicMsg"></div>
-    <div id="gLog" class="gLog"></div>
+  <div class="gBody">
+    <div class="gLeft">
+      <div class="gMain">
+        <div class="gPane"><div class="gLbl" data-i18n="model"></div><div id="gModel" class="gBox"></div></div>
+        <div class="gPane"><div class="gLbl"><span data-i18n="liveDrawing"></span> <span id="gLiveDot" class="liveDot hidden">LIVE</span></div><div class="gBox"><img id="gLive" class="hidden" alt=""><div id="gLiveEmpty" class="gEmpty"></div></div></div>
+      </div>
+      <div id="gStatus" class="gStatus"></div>
+    </div>
+    <!-- khung chat dạng sidebar bên phải: tin đã gửi ở trên, ô nhập ở dưới cùng -->
+    <aside id="gChat" class="chatSide gChat">
+      <div class="chatHead"><span class="chatIco">💬</span><span class="chatTitle" data-i18n="gChatTitle"></span></div>
+      <div id="gLog" class="chatLog"></div>
+      <div id="gQuick" class="gQuick"></div>
+      <div id="gMicMsg" class="gMicMsg"></div>
+      <div class="gSend"><button id="gMic" class="gMic" data-i18n-title="voiceHint">🎤</button><input id="gText" maxlength="200" autocomplete="off" data-i18n-ph="chatPh"><button id="gSendBtn" class="gSendBtn" data-i18n-title="send" aria-label="Send">➤</button>
+        <div id="gRecPanel" class="gRecPanel hidden"><button id="gRecCancel" class="gRecCancel" data-i18n-title="recCancel" aria-label="Cancel">✖</button><span class="recInfo"><span class="recLbl"><span class="recDot"></span><span data-i18n="recLbl"></span></span><span id="gRecTime" class="recTime">0:00</span><span class="recBar"><i id="gRecBar"></i></span></span><button id="gRecSend" class="gRecSend" data-i18n-title="recSend" aria-label="Send">➤</button></div></div>
+    </aside>
   </div>
 </section>
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612160600"></script>
+<script src="js/i18n.js?v=202612160700"></script>
 <script src="js/qrcode.js?v=202612150100"></script>
 <script src="js/config.js?v=202612150100"></script>
 <script src="js/net.js?v=202612150100"></script>
@@ -295,6 +307,6 @@
 <script src="js/board.js?v=202612160100"></script>
 <script src="js/applause.js?v=202612150100"></script>
 <script src="js/fireworks.js?v=202612150100"></script>
-<script src="js/app.js?v=202612160600"></script>
+<script src="js/app.js?v=202612160700"></script>
 </body>
 </html>

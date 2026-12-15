@@ -728,16 +728,7 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .liveThumb { height:clamp(40px, 8vh, 80px); aspect-ratio:4/3; background:#fff; border-radius:10px; border:3px solid #fff; object-fit:contain; }
 .rolePick { display:flex; gap:16px; }
 .rolePick label { flex-direction:row; align-items:center; font-size:18px; }
-/* máy vẽ: thanh lời gợi ý phía trên bảng vẽ */
-.pChat { display:flex; align-items:center; gap:8px; width:100%; background:#fff; color:var(--ink); text-shadow:none; border-radius:18px; padding:6px 10px; min-height:52px; border:4px solid var(--gold); }
-.pChat.hidden { display:none; }
-.pChat.ping { animation: chatPing .9s ease-out; }
 @keyframes chatPing { 0% { box-shadow:0 0 0 0 rgba(255,200,61,.95); transform:scale(1.02); } 100% { box-shadow:0 0 0 16px rgba(255,200,61,0); transform:scale(1); } }
-.pChatIco { font-size:26px; }
-.pChatLog { flex:1; display:flex; gap:8px; align-items:center; overflow-x:auto; white-space:nowrap; scrollbar-width:thin; }
-.pChatEmpty { opacity:.55; font-size:16px; }
-.cMsg { background:#eef0ff; border-radius:12px; padding:4px 10px; font-size:16px; opacity:.6; flex:none; }
-.cMsg.last { font-size:clamp(20px, 3.2vh, 30px); font-weight:800; opacity:1; background:var(--gold); }
 .vMsg { font-size:inherit; padding:2px 10px; background:#6a6cff; color:#fff; box-shadow:none; border-radius:999px; }
 /* máy gợi ý */
 #guide { padding:8px; gap:8px; justify-content:flex-start; }
@@ -757,39 +748,10 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .gStatus .gScores { font-size:15px; font-weight:600; margin-top:2px; }
 .gStatus .gScores .me, .pScores .me { text-decoration:underline; }
 .gStatus .albLink { color:#fff; margin-left:8px; }
-.gChat { width:100%; display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.18); border-radius:20px; padding:8px; }
-.gChat.off .gQuick, .gChat.off .gSend { opacity:.5; }
 body[data-screen="guide"] #appSide { display:none; }
 .gTop #langSwitch { margin-left:auto; }
 .gTop .pTimer { margin-left:6px; }
-.gQuick { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; }
-.gQuick .qMsg { flex:none; font-size:15px; padding:4px 10px; background:#fff; color:var(--ink); box-shadow:none; border-radius:999px; text-shadow:none; }
-.gSend { display:flex; gap:8px; align-items:center; position:relative; }
-/* Panel ghi âm: che ô gõ chữ + nút Gửi khi đang ghi */
-.gSend.recording > :not(.gRecPanel) { display:none; }
-.gRecPanel { flex:1; min-width:0; min-height:48px; display:flex; align-items:center; gap:10px; padding:4px 6px; background:#fff; color:var(--ink); text-shadow:none; border-radius:16px; box-shadow:0 0 0 3px #e53935; }
-.gRecPanel .gRecCancel { flex:none; width:44px; height:44px; padding:0; font-size:20px; border-radius:50%; background:#eee; color:var(--ink); box-shadow:none; text-shadow:none; }
-.gRecPanel .recDot { flex:none; width:16px; height:16px; border-radius:50%; background:#e53935; animation: recBlink 1s infinite; }
-.gRecPanel .recInfo { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; column-gap:10px; row-gap:4px; }
-.gRecPanel .recLbl { font-weight:800; color:#e53935; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.gRecPanel .recTime { font-weight:800; font-variant-numeric:tabular-nums; }
-.gRecPanel .recBar { flex:1 1 100%; height:6px; border-radius:3px; background:#f3d4d4; overflow:hidden; }
-.gRecPanel .recBar i { display:block; height:100%; width:0; background:#e53935; transition:width .25s linear; }
-.gRecPanel .gRecSend { flex:none; background:#e53935; color:#fff; }
-.gRecPanel.sending .recDot { animation:none; background:#999; }
-@keyframes recBlink { 50% { opacity:.25; } }
-@media (max-width: 480px) { .gRecPanel { gap:8px; } .gRecPanel .recLbl { font-size:14px; } .gRecPanel .recTime { font-size:14px; } .gRecPanel .gRecCancel { width:38px; height:38px; font-size:17px; } }
-.gSend input { flex:1; min-width:0; font-size:18px; padding:10px 14px; border-radius:14px; }
-.gSend .big { padding:10px 16px; font-size:18px; }
-.gMic { min-width:58px; }
 .gMic.rec { background:#e53935; animation: pulse 1s infinite; }
-.gMicMsg { font-size:14px; min-height:1em; }
-.gMicMsg:empty { display:none; }
-.gMicMsg.bad { color:#ffe08a; font-weight:700; }
-.gLog { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; }
-.gMsg { flex:none; background:#fff; color:var(--ink); text-shadow:none; border-radius:12px; padding:4px 10px; font-size:15px; }
-.gMsg:first-child { background:var(--gold); font-weight:700; }
-@media (max-aspect-ratio: 1/1) { .gMain { flex-direction:column; } }
 .playMode .seg button { font-size:16px; padding:4px 12px; white-space:nowrap; }
 .lobbyMain.many .playHint { max-width:240px; font-size:12px; }
 /* mời người chơi online: link chung + sao chép */
@@ -844,4 +806,85 @@ body[data-screen="guide"] #appSide { display:none; }
   #hostLobby.online .lobbyMain .lobbySide .settings label:not(.chk) input { width:100%; max-width:110px; }
   #hostLobby.online .lobbyMain .lobbySide .settings { flex-wrap:wrap; }
   #hostLobby.online .lobbyMain.many .playHint { order:0; }
+}
+
+/* ===== Khung chat lời gợi ý (chơi online): sidebar bên phải như các app chat ===== */
+.pBody { flex:1; width:100%; min-height:0; display:flex; gap:10px; }
+.pBody .boardArea { min-width:0; }
+.chatSide { flex:none; width:clamp(220px, 24vw, 320px); min-height:0; display:flex; flex-direction:column; background:#fff; color:var(--ink); text-shadow:none;
+  border-radius:22px; border:5px solid var(--gold); box-shadow:0 6px 0 rgba(42,35,80,.18); overflow:hidden; }
+.chatSide.hidden { display:none; }
+.chatHead { flex:none; display:flex; align-items:center; gap:8px; padding:8px 12px; background:#f4f3ff; border-bottom:2px solid #e6e2ff; color:var(--ink);
+  font-size:17px; font-weight:800; text-align:left; border-radius:0; box-shadow:none; text-shadow:none; }
+button.chatHead { cursor:pointer; width:100%; }
+.chatIco { font-size:22px; line-height:1; }
+.chatTitle { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chatFold::before { content:'⟩'; font-size:22px; opacity:.6; }
+.chatBadge { background:#e53935; color:#fff; font-size:13px; font-weight:800; min-width:22px; height:22px; line-height:22px; padding:0 6px; border-radius:999px; text-align:center; }
+.chatBadge.hidden { display:none; }
+.chatLog { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:10px; scrollbar-width:thin; overscroll-behavior:contain;
+  background:linear-gradient(#fff, #fbfaff); }
+.chatLog > :first-child { margin-top:auto; } /* ít tin: dồn xuống dưới, gần ô nhập như app chat */
+.chatEmpty { margin:auto; text-align:center; opacity:.55; font-size:15px; padding:8px; }
+.bub { max-width:88%; display:flex; flex-direction:column; gap:2px; padding:7px 12px; border-radius:18px; font-size:16px; line-height:1.25; word-wrap:break-word; overflow-wrap:anywhere; }
+.chatLog .bub:last-child { animation: bubIn .25s ease-out; }
+.bub .bTime { font-size:11px; opacity:.55; align-self:flex-end; font-weight:600; }
+.bub.in { align-self:flex-start; background:#eef0ff; border-bottom-left-radius:6px; }
+.bub.out { align-self:flex-end; background:var(--purple); color:#fff; border-bottom-right-radius:6px; }
+.bub.out .bTime { opacity:.75; }
+.bub.out .vMsg { background:#fff; color:var(--purple); }
+@keyframes bubIn { from { transform:translateY(8px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
+/* máy vẽ: tin mới nhất to, nền vàng để trẻ nhìn thấy ngay */
+.pChat .bub.in { opacity:.75; }
+.pChat .bub.in.last { opacity:1; background:var(--gold); font-size:clamp(20px, 3vh, 26px); font-weight:800; max-width:96%; }
+.pChat.ping { animation: chatPing .9s ease-out; }
+@keyframes chatPing { 0% { box-shadow:0 0 0 0 rgba(255,200,61,.95); } 100% { box-shadow:0 0 0 18px rgba(255,200,61,0); } }
+/* thu gọn: chỉ còn một dải hẹp với 💬 và số tin chưa đọc */
+.pChat.min { width:62px; }
+.pChat.min .chatHead { flex:1; flex-direction:column; justify-content:flex-start; padding:12px 4px; border-bottom:none; }
+.pChat.min .chatTitle, .pChat.min .chatLog { display:none; }
+.pChat.min .chatFold::before { content:'⟨'; }
+/* máy gợi ý */
+.gBody { flex:1; width:100%; min-height:0; display:flex; gap:10px; }
+.gLeft { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.gChat { width:clamp(260px, 28vw, 380px); }
+.gChat.off .gQuick, .gChat.off .gSend { opacity:.5; }
+.gQuick { flex:none; display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px 0; max-height:30%; overflow-y:auto; border-top:2px solid #f0eefc; scrollbar-width:thin; }
+.gQuick .qMsg { flex:none; font-size:14px; padding:4px 10px; background:#f4f3ff; color:var(--ink); box-shadow:none; border-radius:999px; text-shadow:none; border:2px solid #e6e2ff; }
+.gMicMsg { font-size:13px; padding:4px 12px 0; }
+.gMicMsg:empty { display:none; }
+.gMicMsg.bad { color:#c62828; font-weight:700; }
+.gSend { flex:none; display:flex; gap:6px; align-items:center; padding:8px 10px 10px; }
+.gSend input { flex:1; min-width:0; font-size:17px; padding:10px 14px; border-radius:999px; border:2px solid #e6e2ff; background:#f8f7ff; }
+.gSend button { flex:none; width:46px; height:46px; padding:0; border-radius:50%; font-size:20px; box-shadow:none; }
+.gSendBtn { background:var(--purple); color:#fff; }
+.gMic { background:#eef0ff; }
+.gMic.rec { background:#e53935; color:#fff; animation: pulse 1s infinite; }
+/* Panel ghi âm (Quan): che ô gõ chữ + nút Gửi khi đang ghi */
+.gSend.recording > :not(.gRecPanel) { display:none; }
+.gRecPanel { flex:1; min-width:0; min-height:46px; display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:999px; background:#fff0f0; box-shadow:0 0 0 2px #e53935; }
+.gSend .gRecPanel button { width:40px; height:40px; font-size:18px; }
+.gRecPanel .gRecCancel { background:#eee; color:var(--ink); }
+.gRecPanel .gRecSend { background:#e53935; color:#fff; }
+.gRecPanel .recInfo { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; column-gap:8px; row-gap:3px; font-size:14px; }
+.gRecPanel .recLbl { display:flex; align-items:center; gap:5px; font-weight:800; color:#e53935; white-space:nowrap; overflow:hidden; }
+.gRecPanel .recDot { flex:none; width:10px; height:10px; border-radius:50%; background:#e53935; animation: recBlink 1s infinite; }
+.gRecPanel .recTime { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.gRecPanel .recBar { flex:1 1 100%; height:5px; border-radius:3px; background:#f3d4d4; overflow:hidden; }
+.gRecPanel .recBar i { display:block; height:100%; width:0; background:#e53935; transition:width .25s linear; }
+.gRecPanel.sending .recDot { animation:none; background:#999; }
+@keyframes recBlink { 50% { opacity:.25; } }
+/* iPad dọc: bảng vẽ cần hết chiều ngang, nên khung chat nằm ngay dưới bảng vẽ (chỗ trống) */
+@media (orientation: portrait) {
+  .pBody { flex-direction:column; }
+  .pChat { width:100%; flex:1 1 auto; min-height:min(24vh, 240px); }
+  .pChat.min { width:100%; height:auto; }
+  .pChat.min .chatHead { flex-direction:row; padding:6px 12px; }
+  .pChat .chatFold::before { content:'⌄'; } .pChat.min .chatFold::before { content:'⌃'; }
+}
+/* màn hình hẹp (điện thoại dọc): khung chat của máy gợi ý xuống dưới */
+@media (max-aspect-ratio: 1/1) {
+  .gMain { flex-direction:column; }
+  .gBody { flex-direction:column; }
+  .gChat { width:100%; flex:none; height:min(46vh, 420px); }
 }
