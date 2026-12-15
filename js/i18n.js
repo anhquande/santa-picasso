@@ -4,6 +4,7 @@
 (function () {
   const D = {
     vi: {
+      admKeep: '📌 Lưu', keepBtn: 'Lưu', kept: 'Đã lưu', keepTip: 'Bấm để giữ phòng này và các ván đã lưu của nó. Không lưu thì phòng tự xoá {h} giờ sau lần dùng cuối.', keepOffTip: 'Phòng đang được giữ. Bấm để bỏ lưu (sẽ tự xoá sau {h} giờ).', keepLeft: '🕒 tự xoá sau {h} giờ', keepActive: '🟢 đang chơi, chưa xoá', admKeepInfo: 'phòng không 📌 lưu sẽ tự xoá {h} giờ sau lần dùng cuối', admCleaned: '🧹 Đã tự xoá {n} phòng hết hạn: {rooms}',
       downloadPdf: '📄 Tải PDF kết quả', images: 'Ảnh (.zip)',
       notePh: '📝 Ghi chú cho ván này, VD: ván giữa Hồng Nhung, Mai Linh và Lilly trong tiệc Giáng sinh', noteErr: 'Không lưu được ghi chú', admView: 'Xem',
       downloadAll: '📦 Tải tất cả (.zip)', admAlbums: '📸 Ván đã lưu', admAlbumTip: '{n} ván đã lưu, ván mới nhất: {date}. Bấm để xem lại và tải tranh.',
@@ -53,6 +54,7 @@
         'Hai tay ôm cây thông nhỏ', 'Cầm cốc cacao nóng, tay kia chống hông', 'Đứng trên mái nhà cạnh ống khói đang bốc khói, vác bao quà, trời đêm có trăng và sao', 'Cầm cốc cacao, đứng trước lò sưởi có lửa, trên lò treo hai chiếc tất đỏ và xanh', 'Vẫy tay, tay kia chỉ vào người tuyết đội mũ đen, quàng khăn đỏ, mũi cà rốt', 'Chống gậy kẹo, đứng trước ba ngọn núi tuyết, có mặt trời và hai cây thông nhỏ', 'Giơ ngôi sao bên cạnh cây thông Noel lớn có quả châu, dưới gốc có hai hộp quà', 'Giơ cái chuông, đứng cạnh chiếc xe trượt tuyết màu đỏ chở đầy quà', 'Ôm hộp quà, vẫy tay trước ngôi nhà có cửa sổ sáng đèn và vòng hoa trên cửa', 'Nhảy lên cầm bóng bay, đứng cạnh cột đèn đường trong đêm tuyết, có một cây thông'],
     },
     en: {
+      admKeep: '📌 Keep', keepBtn: 'Keep', kept: 'Kept', keepTip: 'Click to keep this room and its saved games. Rooms that are not kept are deleted {h} hours after their last use.', keepOffTip: 'This room is kept. Click to stop keeping it (it will be deleted after {h} hours).', keepLeft: '🕒 deleted in {h} h', keepActive: '🟢 in use, not deleted', admKeepInfo: 'rooms without 📌 Keep are deleted {h} hours after their last use', admCleaned: '🧹 Deleted {n} expired room(s): {rooms}',
       downloadPdf: '📄 Results PDF', images: 'Images (.zip)',
       notePh: '📝 Note for this game, e.g. game between Anna, Ben and Lilly at the Christmas party', noteErr: 'Could not save the note', admView: 'View',
       downloadAll: '📦 Download all (.zip)', admAlbums: '📸 Saved games', admAlbumTip: '{n} saved games, newest: {date}. Click to view and download the drawings.',
@@ -102,6 +104,7 @@
         'Hugging a small Christmas tree', 'Holding hot cocoa, other hand on hip', 'Standing on a roof next to a smoking chimney, carrying a sack, at night with a moon and stars', 'Holding a mug of cocoa in front of a burning fireplace with a red and a green stocking', 'Waving, the other hand pointing at a snowman with a black hat, red scarf and carrot nose', 'Leaning on a candy cane in front of three snowy mountains, with a sun and two little pine trees', 'Holding up a star next to a big Christmas tree with baubles and two presents underneath', 'Ringing a bell next to a red sleigh full of presents', 'Holding a gift and waving in front of a house with a glowing window and a wreath on the door', 'Jumping with a balloon next to a street lamp on a snowy night, with one pine tree'],
     },
     de: {
+      admKeep: '📌 Behalten', keepBtn: 'Behalten', kept: 'Behalten', keepTip: 'Klicken, um diesen Raum und seine gespeicherten Spiele zu behalten. Andere Räume werden {h} Stunden nach der letzten Nutzung gelöscht.', keepOffTip: 'Dieser Raum wird behalten. Klicken, um das aufzuheben (er wird dann nach {h} Stunden gelöscht).', keepLeft: '🕒 wird in {h} Std. gelöscht', keepActive: '🟢 in Benutzung, nicht gelöscht', admKeepInfo: 'Räume ohne 📌 werden {h} Stunden nach der letzten Nutzung gelöscht', admCleaned: '🧹 {n} abgelaufene(n) Raum/Räume gelöscht: {rooms}',
       downloadPdf: '📄 Ergebnis als PDF', images: 'Bilder (.zip)',
       notePh: '📝 Notiz zu diesem Spiel, z. B. Spiel von Anna, Ben und Lilly auf der Weihnachtsfeier', noteErr: 'Notiz konnte nicht gespeichert werden', admView: 'Ansehen',
       downloadAll: '📦 Alle herunterladen (.zip)', admAlbums: '📸 Gespeicherte Spiele', admAlbumTip: '{n} gespeicherte Spiele, neuestes: {date}. Klicken zum Ansehen und Herunterladen.',
@@ -151,6 +154,7 @@
         'Umarmt einen kleinen Tannenbaum', 'Hält heißen Kakao, andere Hand an der Hüfte', 'Steht auf einem Dach neben einem rauchenden Schornstein, trägt einen Sack, nachts mit Mond und Sternen', 'Hält eine Tasse Kakao vor einem brennenden Kamin mit einem roten und einem grünen Strumpf', 'Winkt und zeigt mit der anderen Hand auf einen Schneemann mit schwarzem Hut, rotem Schal und Karottennase', 'Stützt sich auf eine Zuckerstange vor drei verschneiten Bergen, mit Sonne und zwei kleinen Tannen', 'Hält einen Stern neben einem großen Weihnachtsbaum mit Kugeln und zwei Geschenken darunter', 'Läutet eine Glocke neben einem roten Schlitten voller Geschenke', 'Hält ein Geschenk und winkt vor einem Haus mit hellem Fenster und Kranz an der Tür', 'Springt mit einem Luftballon neben einer Straßenlaterne in einer Schneenacht, mit einer Tanne'],
     },
     fr: {
+      admKeep: '📌 Garder', keepBtn: 'Garder', kept: 'Gardée', keepTip: 'Cliquez pour garder cette salle et ses parties enregistrées. Les autres salles sont supprimées {h} heures après leur dernière utilisation.', keepOffTip: 'Cette salle est gardée. Cliquez pour ne plus la garder (elle sera supprimée après {h} heures).', keepLeft: '🕒 supprimée dans {h} h', keepActive: '🟢 en cours, pas supprimée', admKeepInfo: 'les salles sans 📌 sont supprimées {h} heures après leur dernière utilisation', admCleaned: '🧹 {n} salle(s) expirée(s) supprimée(s) : {rooms}',
       downloadPdf: '📄 Résultats en PDF', images: 'Images (.zip)',
       notePh: '📝 Note pour cette partie, ex. partie entre Anna, Ben et Lilly à la fête de Noël', noteErr: 'Impossible d\'enregistrer la note', admView: 'Voir',
       downloadAll: '📦 Tout télécharger (.zip)', admAlbums: '📸 Parties enregistrées', admAlbumTip: '{n} parties enregistrées, la plus récente : {date}. Cliquez pour voir et télécharger les dessins.',
