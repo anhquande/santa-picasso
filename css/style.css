@@ -104,6 +104,9 @@ button:disabled { opacity:.5; cursor:default; }
 #clapRain { position:absolute; inset:0; pointer-events:none; }
 .clapP { position:absolute; bottom:-40px; font-size:36px; animation: rise 1.6s ease-out forwards; }
 @keyframes rise { to { transform: translateY(-90vh) rotate(25deg); opacity:0; } }
+/* khán giả: emoji riêng (🙌💖🎉⭐🥳), nhỏ hơn, bay lượn lờ để không lẫn với 👏 của máy chủ */
+.clapP.fan { font-size:30px; animation: riseFan 1.8s ease-out forwards; }
+@keyframes riseFan { 30% { transform: translate(-18px, -27vh) rotate(-12deg); } 65% { transform: translate(18px, -58vh) rotate(12deg); opacity:.9; } to { transform: translate(0, -88vh) scale(1.15); opacity:0; } }
 
 /* Kết quả */
 .versus { display:flex; gap: 2vw; align-items:center; width:100%; justify-content:center; min-height:0; }
