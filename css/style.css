@@ -632,3 +632,10 @@ body[data-screen="album"] .gearBtn { display:none; }
 #hostResult.dense .vs-col .claps { font-size: clamp(24px, 5vh, 40px); }
 #hostResult.dense .versus.many .vs-col .claps { font-size: clamp(20px, 4vh, 34px); }
 #hostResult.dense h1 { margin: 4px 0; }
+/* Trang quản trị: 📌 lưu phòng (không lưu thì tự xoá) */
+#admTable .keepCol { white-space:nowrap; text-align:center; }
+.keepBtn { padding:2px 10px; border-radius:999px; font-size:14px; font-weight:800; background:#f3f0ff; color:var(--purple); box-shadow:none; text-shadow:none; border:2px dashed #c4b5fd; }
+.keepBtn.on { background:#fff4c2; color:#8a5a00; border:2px solid var(--gold); }
+.keepLeft { font-size:12px; color:#888; margin-top:2px; }
+.admCleaned { margin:0; font-weight:700; color:#16803c; text-shadow:none; }
+.admCleaned:empty { display:none; }

@@ -93,6 +93,7 @@ Trên máy C có nút **👀 Khán giả** ở đầu thanh bên trái. Nút nà
 Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf2026`). Trang này liệt kê các phòng, phòng nào đang có người online, và cho xoá từng phòng hoặc xoá hàng loạt.
 - Cần Rules có `"rooms": { ".read": true, ... }` (đã có trong `database.rules.json`).
 - Mật khẩu chỉ là khoá nhẹ, được kiểm tra trong trình duyệt. Ai biết cách có thể đọc hoặc xoá dữ liệu phòng trực tiếp qua Firebase.
+- 📌 **Lưu phòng**: bấm 📌 Lưu ở cột cuối để giữ phòng (và album các ván đã chơi) mãi mãi. Phòng không được lưu sẽ tự xoá 24 giờ sau lần dùng cuối (trừ khi đang có người online). Việc dọn phòng chạy khi mở trang quản trị và khi máy C tạo phòng mới. Các phòng tạo trước khi có tính năng này được tự đánh dấu 📌.
 - Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/app.js`.
 
 ## Deploy lên GitHub Pages
