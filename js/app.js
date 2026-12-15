@@ -76,12 +76,19 @@
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
       history.replaceState(null, '', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
     } else {
+      if (resume && !(await net.get(room, 'game'))) { forgetHost(room); alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
+      rememberHost(room); // trang chủ hiện nút "Quay lại phòng" (Quan)
       history.replaceState(null, '', '?host=' + room);
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
       net.set(room, 'seen', net.now()).catch(() => {}); // lần dùng cuối: phòng không 📌 lưu tự xoá sau KEEP_HOURS
       if (!resume) setTimeout(() => cleanupRooms().catch(() => {}), 3000); // dọn phòng cũ hết hạn (không chặn ván mới)
     }
     $('roomCode').textContent = room;
+    // ⬅ Trang chủ: phòng vẫn mở (máy vẽ vẫn nối), tải lại trang để bỏ mọi listener; đang chơi thì hỏi trước
+    $('btnHome').onclick = () => {
+      if (!watch && game.phase && game.phase !== 'lobby' && game.phase !== 'final' && !confirm(t_('leaveConfirm'))) return;
+      location.href = location.pathname;
+    };
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
@@ -1261,6 +1268,29 @@
   };
   window.addEventListener('langchange', () => { if (curScreen() === 'album') { album && (album.posters = {}); albumRender(); } });
 
+  /* ================= Quay lại phòng đã tạo ================= */
+  // Máy C nhớ phòng cuối cùng mình tạo/mở (theo từng chế độ: Firebase thật, emulator, thử nghiệm)
+  const LAST_HOST = 'santa-last-host', hostKind = () => net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb';
+  const readLast = () => { try { const v = JSON.parse(localStorage.getItem(LAST_HOST)); return v && v.room && v.k === hostKind() ? v : null; } catch (e) { return null; } };
+  function rememberHost(room) { try { localStorage.setItem(LAST_HOST, JSON.stringify({ room, k: hostKind(), t: Date.now() })); } catch (e) {} }
+  function forgetHost(room) { const v = readLast(); if (v && v.room === room) try { localStorage.removeItem(LAST_HOST); } catch (e) {} }
+  async function showResume() {
+    const v = readLast(); if (!v) return;
+    let game, teams;
+    try { [game, teams] = await Promise.all([net.get(v.room, 'game'), net.get(v.room, 'teams')]); } catch (e) { return; }
+    if (!game) return forgetHost(v.room); // phòng đã bị xoá
+    if (curScreen() !== 'home') return;
+    const paint = () => {
+      const T = teamsOf(game), n = T.filter(t => teams && teams[t] && teams[t].online).length;
+      $('btnResume').textContent = t_('resumeRoom', { room: v.room });
+      $('resumeInfo').textContent = game.phase === 'lobby' ? t_('resumeLobby', { n, total: T.length })
+        : game.phase === 'final' ? t_('resumeFinal') : t_('resumeRound', { r: game.round || 1, total: game.totalRounds || '' });
+    };
+    paint(); window.addEventListener('langchange', paint);
+    $('btnResume').onclick = () => { $('resumeBox').classList.add('hidden'); startHost(v.room, true); };
+    $('resumeBox').classList.remove('hidden');
+  }
+
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
   $('btnCreate').onclick = () => startHost(genCode(), false);
@@ -1301,4 +1331,5 @@
       $('btnJoin').addEventListener('click', () => { clearInterval(iv); box.classList.add('hidden'); });
     }
   }
+  else showResume();
 })();
