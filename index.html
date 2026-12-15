@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612152000">
+<link rel="stylesheet" href="css/style.css?v=202612160100">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -36,6 +36,10 @@
         <label><input type="radio" name="team" value="C"> <span class="tC"><span data-i18n="team"></span> C</span></label>
         <label><input type="radio" name="team" value="D"> <span class="tD"><span data-i18n="team"></span> D</span></label>
       </div>
+      <div class="rolePick manualJoin">
+        <label><input type="radio" name="role" value="draw" checked> <span data-i18n="roleDraw"></span></label>
+        <label><input type="radio" name="role" value="guide"> <span data-i18n="roleGuide"></span></label>
+      </div>
       <button id="btnJoin" class="big green" data-i18n="join"></button>
       <p id="joinErr" class="err"></p>
       <div id="teamBusy" class="teamBusy hidden"><p data-i18n="teamBusy"></p></div>
@@ -49,13 +53,15 @@
   <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span><span class="modeIcon hidden"></span></h1>
   <div class="lobbyMain" id="lobbyMain">
     <div class="joinBox" id="joinBox">
-      <div class="joinCol" data-team="A"><div class="nameRow"><span class="teamAv" id="avA"></span><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div>
-      <div class="joinCol" data-team="B"><div class="nameRow"><span class="teamAv" id="avB"></span><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div>
-      <div class="joinCol" data-team="C"><div class="nameRow"><span class="teamAv" id="avC"></span><b class="tC teamNameEdit" id="nmC" data-team="C" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="C" title="🎲">🎲</button></div><div id="qrC" class="qr"></div><a id="linkC" target="_blank"></a><div id="stC" class="st"></div></div>
-      <div class="joinCol" data-team="D"><div class="nameRow"><span class="teamAv" id="avD"></span><b class="tD teamNameEdit" id="nmD" data-team="D" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="D" title="🎲">🎲</button></div><div id="qrD" class="qr"></div><a id="linkD" target="_blank"></a><div id="stD" class="st"></div></div>
+      <div class="joinCol" data-team="A"><div class="nameRow"><span class="teamAv" id="avA"></span><b class="tA teamNameEdit" id="nmA" data-team="A" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="A" title="🎲">🎲</button></div><div class="qrPair"><div class="qrCell drawCell"><div class="roleLbl onlineOnly" data-i18n="drawerLbl"></div><div id="qrA" class="qr"></div><a id="linkA" target="_blank"></a><div id="stA" class="st"></div></div><div class="qrCell guideCell onlineOnly"><div class="roleLbl" data-i18n="guideLbl"></div><div id="gqrA" class="qr"></div><a id="glinkA" target="_blank"></a><div id="gstA" class="st"></div></div></div></div>
+      <div class="joinCol" data-team="B"><div class="nameRow"><span class="teamAv" id="avB"></span><b class="tB teamNameEdit" id="nmB" data-team="B" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="B" title="🎲">🎲</button></div><div class="qrPair"><div class="qrCell drawCell"><div class="roleLbl onlineOnly" data-i18n="drawerLbl"></div><div id="qrB" class="qr"></div><a id="linkB" target="_blank"></a><div id="stB" class="st"></div></div><div class="qrCell guideCell onlineOnly"><div class="roleLbl" data-i18n="guideLbl"></div><div id="gqrB" class="qr"></div><a id="glinkB" target="_blank"></a><div id="gstB" class="st"></div></div></div></div>
+      <div class="joinCol" data-team="C"><div class="nameRow"><span class="teamAv" id="avC"></span><b class="tC teamNameEdit" id="nmC" data-team="C" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="C" title="🎲">🎲</button></div><div class="qrPair"><div class="qrCell drawCell"><div class="roleLbl onlineOnly" data-i18n="drawerLbl"></div><div id="qrC" class="qr"></div><a id="linkC" target="_blank"></a><div id="stC" class="st"></div></div><div class="qrCell guideCell onlineOnly"><div class="roleLbl" data-i18n="guideLbl"></div><div id="gqrC" class="qr"></div><a id="glinkC" target="_blank"></a><div id="gstC" class="st"></div></div></div></div>
+      <div class="joinCol" data-team="D"><div class="nameRow"><span class="teamAv" id="avD"></span><b class="tD teamNameEdit" id="nmD" data-team="D" tabindex="0" data-i18n-title="renameHint"></b><button class="dice" data-team="D" title="🎲">🎲</button></div><div class="qrPair"><div class="qrCell drawCell"><div class="roleLbl onlineOnly" data-i18n="drawerLbl"></div><div id="qrD" class="qr"></div><a id="linkD" target="_blank"></a><div id="stD" class="st"></div></div><div class="qrCell guideCell onlineOnly"><div class="roleLbl" data-i18n="guideLbl"></div><div id="gqrD" class="qr"></div><a id="glinkD" target="_blank"></a><div id="gstD" class="st"></div></div></div></div>
     </div>
     <div class="lobbySide">
       <div class="settings">
+        <div class="teamCount playMode"><span data-i18n="playMode"></span><span class="seg" id="playMode"><button data-p="hall" data-i18n="playHall"></button><button data-p="online" data-i18n="playOnline"></button></span></div>
+        <p class="playHint onlineOnly" data-i18n="onlineHint"></p>
         <div class="teamCount"><span data-i18n="setTeams"></span><span class="seg" id="teamCount"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></span></div>
         <label><span data-i18n="setDur"></span> <input id="setDur" type="number" min="0.25" step="0.25" value="3"></label>
         <label><span data-i18n="setRounds"></span> <input id="setRounds" type="number" min="1" max="8" value="4"></label>
@@ -76,10 +82,10 @@
       <div id="poseName" class="poseName"></div>
       <div id="timer" class="timer">3:00</div>
       <div class="teamStatus small">
-        <div class="stRow" data-team="A"><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
-        <div class="stRow" data-team="B"><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
-        <div class="stRow" data-team="C"><div id="dC" class="st"></div><button class="qrBtn" data-team="C" data-i18n="rejoinBtn"></button></div>
-        <div class="stRow" data-team="D"><div id="dD" class="st"></div><button class="qrBtn" data-team="D" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="A"><img id="lvA" class="liveThumb onlineOnly hidden" alt=""><div id="dA" class="st"></div><button class="qrBtn" data-team="A" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="B"><img id="lvB" class="liveThumb onlineOnly hidden" alt=""><div id="dB" class="st"></div><button class="qrBtn" data-team="B" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="C"><img id="lvC" class="liveThumb onlineOnly hidden" alt=""><div id="dC" class="st"></div><button class="qrBtn" data-team="C" data-i18n="rejoinBtn"></button></div>
+        <div class="stRow" data-team="D"><img id="lvD" class="liveThumb onlineOnly hidden" alt=""><div id="dD" class="st"></div><button class="qrBtn" data-team="D" data-i18n="rejoinBtn"></button></div>
       </div>
       <div class="hostBtns"><button id="btnPause" class="big"></button>
       <button id="btnStopEarly" class="ghost" data-i18n="stopEarly"></button></div>
@@ -248,6 +254,7 @@
       <button id="bFull">⛶</button>
     </div>
   </div>
+  <div id="pChat" class="pChat hidden"><span class="pChatIco">🗣️</span><div id="pChatLog" class="pChatLog"><span class="pChatEmpty" data-i18n="pChatEmpty"></span></div></div>
   <div class="boardArea">
     <div class="boardWrap"><canvas id="board"></canvas><div id="stickerSel" class="stickerSel hidden"><button class="stkDel" aria-label="Delete">✖</button><div class="stkRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stkResize"></div><button class="stkFwd" data-i18n-title="layerUp" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="9" y="3" width="12" height="12" rx="2" fill="currentColor"/></svg></button><button class="stkBack" data-i18n-title="layerDown" aria-label="Backward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="12" height="12" rx="2" fill="#cfc6ff"/><rect x="3" y="9" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
       <div id="pOverlay" class="overlay"><div id="pMsg"></div></div>
@@ -257,17 +264,33 @@
   </div>
 </section>
 
+<!-- ===== Chơi online: máy gợi ý (thấy hình mẫu + bản vẽ trực tiếp, gửi chữ / giọng nói) ===== -->
+<section id="guide" class="screen hidden">
+  <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><div id="gTimer" class="pTimer"></div></div>
+  <div class="gMain">
+    <div class="gPane"><div class="gLbl" data-i18n="model"></div><div id="gModel" class="gBox"></div></div>
+    <div class="gPane"><div class="gLbl"><span data-i18n="liveDrawing"></span> <span id="gLiveDot" class="liveDot hidden">LIVE</span></div><div class="gBox"><img id="gLive" class="hidden" alt=""><div id="gLiveEmpty" class="gEmpty"></div></div></div>
+  </div>
+  <div id="gStatus" class="gStatus"></div>
+  <div id="gChat" class="gChat">
+    <div id="gQuick" class="gQuick"></div>
+    <div class="gSend"><input id="gText" maxlength="200" autocomplete="off" data-i18n-ph="chatPh"><button id="gSendBtn" class="big" data-i18n="send"></button><button id="gMic" class="big gMic" data-i18n-title="voiceHint">🎤</button></div>
+    <div id="gMicMsg" class="gMicMsg"></div>
+    <div id="gLog" class="gLog"></div>
+  </div>
+</section>
+
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612152000"></script>
+<script src="js/i18n.js?v=202612160100"></script>
 <script src="js/qrcode.js?v=202612150100"></script>
 <script src="js/config.js?v=202612150100"></script>
 <script src="js/net.js?v=202612150100"></script>
 <script src="js/santa.js?v=202612150100"></script>
 <script src="js/custom.js?v=202612150100"></script>
-<script src="js/board.js?v=202612150100"></script>
+<script src="js/board.js?v=202612160100"></script>
 <script src="js/applause.js?v=202612150100"></script>
 <script src="js/fireworks.js?v=202612150100"></script>
-<script src="js/app.js?v=202612152000"></script>
+<script src="js/app.js?v=202612160100"></script>
 </body>
 </html>

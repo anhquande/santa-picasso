@@ -127,6 +127,13 @@ Khi chưa có secret nào, workflow chỉ báo cảnh báo và bỏ qua, không 
 - Hết giờ, hình tự gửi về C. C hiện từng bài: bấm **Đo vỗ tay** → cả phòng im lặng 1,5 giây để đo tiếng ồn nền → đếm 3‑2‑1 → vỗ tay, hò hét. Con số 👏 là độ to vượt trên nền cộng dồn theo thời gian. Có ô *Sửa tay* nếu micro trục trặc.
 - Mỗi round thứ tự trình chiếu đổi lượt A/B cho công bằng. Đội thắng nhiều round nhất vô địch.
 
+## Chơi online (mỗi đội 2 máy)
+Ở phòng chờ, chọn **Chế độ chơi → 🌐 Online** (mặc định là 🎄 Tại hội trường). Mỗi thẻ đội có 2 mã QR / link:
+- **✏️ Máy vẽ**: bảng vẽ như bình thường, không thấy hình mẫu. Lời gợi ý của đội hiện ở thanh phía trên bảng vẽ; tin nhắn thoại tự phát (bấm ▶ để nghe lại).
+- **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 20 giây). Một đội có thể có nhiều máy gợi ý.
+
+Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhất một máy gợi ý. Chấm điểm vẫn như cũ (micro máy C, khán giả 👏, hoặc nhập tay). Ghi âm cần HTTPS (bản online) hoặc localhost.
+
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
 Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - **Micro gần khán giả**: máy C đặt trên sân khấu thì ở xa, nghe tiếng vỗ tay kém. Tốt nhất tạo phòng trên một điện thoại (ví dụ iPhone) đặt gần khán giả, còn laptop mở **👀 Khán giả** để chiếu lên máy chiếu. Cách này cần chế độ online, vì điện thoại chỉ được dùng micro trên trang HTTPS.

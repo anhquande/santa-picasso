@@ -4,13 +4,13 @@
     document.body.dataset.screen = id; setTitle(); placeLang(id); };
   // Chọn ngôn ngữ: bảng vẽ đặt ở thanh trên (cạnh ⛶), các màn hình khác ở thanh menu (Quan)
   function placeLang(id) { const ls = $('langSwitch'); if (!ls) return;
-    const dest = id === 'player' ? document.querySelector('#player .tools') : $('sideBottom');
+    const dest = id === 'player' ? document.querySelector('#player .tools') : id === 'guide' ? document.querySelector('#guide .gTop') : $('sideBottom');
     if (ls.parentNode !== dest) id === 'player' ? dest.insertBefore(ls, $('bFull')) : dest.appendChild(ls); } // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
   // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
   function setTitle() {
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
-    const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: id === 'album' && album ? album.room : g('roomCode'), r: rn, team: g('pTeam') };
-    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', admin: 'ttlAdmin', album: 'ttlAlbum' }[id];
+    const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: id === 'album' && album ? album.room : g('roomCode'), r: rn, team: g(id === 'guide' ? 'gTeam' : 'pTeam') };
+    const key = { hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', guide: 'ttlGuide', admin: 'ttlAdmin', album: 'ttlAlbum' }[id];
     const t = key ? I18N.t(key, p) : I18N.t('title');
     const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
     if (document.title !== full) document.title = full;
@@ -31,10 +31,18 @@
   const topTeams = (T, val) => { const mx = Math.max(...T.map(val)); const w = T.filter(t => val(t) === mx); return w.length === T.length ? [] : w; };
   // Tổng tiếng vỗ tay của một đội qua mọi lượt đã chơi (results có thể là mảng khi Firebase thấy key số)
   const totalClaps = (results, t) => Object.values(results || {}).reduce((s, x) => s + ((x && x[t] && x[t].claps) || 0), 0);
+  // Chế độ chơi: tại hội trường (mặc định, game.play trống) hoặc online (game.play = 'online'): mỗi đội 1 máy vẽ + máy gợi ý
+  const isOnline = g => !!g && g.play === 'online';
+  const guideCount = tm => Object.values((tm && tm.guides) || {}).filter(v => v === true).length;
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // 0,05 giây im lặng (WAV 8 kHz): dùng để "mở khoá" loa trên iPad ở lần chạm đầu tiên
+  const SILENT_WAV = (() => { const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
@@ -51,7 +59,7 @@
   function navBack() {
     if (navDepth() > 0) { navLeaving = true; history.back(); return; } // popstate bên dưới vẽ lại trang trước
     const cur = document.body.dataset.screen || 'home';
-    if (cur.startsWith('host') || cur === 'player') { location.href = location.pathname; return; }
+    if (cur.startsWith('host') || cur === 'player' || cur === 'guide') { location.href = location.pathname; return; }
     navLeft(cur); if (cur === 'home') return hideJoin();
     history.replaceState(null, '', location.pathname); hideJoin(); show('home');
   }
@@ -82,7 +90,7 @@
   /* ================= MÁY DẪN (C) ================= */
   async function startHost(room, resume, watch) {
     // watch = khán giả: chỉ xem như máy C, không điều khiển, không ghi dữ liệu, không dùng micro
-    let game = {}, teams = {}, drawings = {}, beepCtx = null, archiving = false;
+    let game = {}, teams = {}, drawings = {}, streams = {}, beepCtx = null, archiving = false;
     const meter = new Applause();
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
@@ -106,6 +114,8 @@
     $('btnHome').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
+    // Chơi online: link / QR riêng cho máy gợi ý của từng đội (thấy hình mẫu, gửi chữ / giọng nói)
+    for (const t of ALL_TEAMS) { const a = $('glink' + t), url = Net.shareUrl(`room=${room}&team=${t}&role=guide`); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); }
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
     document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
       // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
@@ -154,6 +164,8 @@
       await net.update(room, `teams/${t}`, { nameIdx: i, name: null });
     });
     // Chọn số đội (2–4) ở phòng chờ
+    $('playMode').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || watch || game.phase !== 'lobby') return;
+      save({ play: b.dataset.p === 'online' ? 'online' : null }); };
     $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
       const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
@@ -163,12 +175,17 @@
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
     net.on(room, 'game', v => { game = v || {}; render(); if (game.phase === 'drawing') pauseBtn(); });
+    // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
+    net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
 
     function renderTeams() {
       // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
       const T = teamsOf(game), n = T.length;
-      const missing = T.filter(t => !(teams[t] && teams[t].online));
+      const online = isOnline(game);
+      const missing = T.filter(t => !(teams[t] && teams[t].online) || (online && !guideCount(teams[t])));
       $('btnStart').disabled = missing.length > 0;
+      ['hostLobby', 'hostDraw'].forEach(id => $(id).classList.toggle('online', online));
+      document.querySelectorAll('#playMode [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === (online ? 'online' : 'hall')));
       document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
       $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
       document.querySelectorAll('.joinCol[data-team], .stRow[data-team]').forEach(el => el.classList.toggle('hidden', !T.includes(el.dataset.team)));
@@ -178,6 +195,10 @@
         // Đội đã có máy vẽ: làm mờ QR + ẩn link ở phòng chờ để người khác không quét được nữa
         $('qr' + t).closest('.joinCol').classList.toggle('joined', !!on);
         $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
+        const gn = guideCount(teams[t]);
+        $('gst' + t).className = 'st' + (gn ? ' on' : ''); $('gst' + t).textContent = gn ? t_('guidesOn', { n: gn }) : t_('notJoined');
+        const lv = streams[t], img = online && game.phase === 'drawing' && lv && lv.r === game.round && lv.img;
+        $('lv' + t).classList.toggle('hidden', !img); if (img && $('lv' + t).getAttribute('src') !== img) $('lv' + t).src = img;
         if (!$('nm' + t).querySelector('input')) showName(t);
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
@@ -262,7 +283,8 @@
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
       const dur = Math.max(5, Math.round(parseFloat($('setDur').value || 3) * 60));
       await net.set(room, 'drawings', null); net.set(room, 'fans', null).catch(() => {});
-      await net.set(room, 'game', { phase: 'drawing', fans: $('setFans').checked, round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
+      await Promise.all(['stream', 'chat'].map(k => net.set(room, k, null).catch(() => {})));
+      await net.set(room, 'game', { phase: 'drawing', ...(isOnline(game) ? { play: 'online' } : {}), fans: $('setFans').checked, round: 1, totalRounds: Math.max(1, parseInt($('setRounds').value) || 4),
         duration: dur, measure: Math.max(3, parseInt($('setMeasure').value) || 8), order, custom: customMap(order), endsAt: net.now() + dur * 1000,
         teamCount: T.length, scores: zeroScores(T.length), results: {}, gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
     };
@@ -510,7 +532,8 @@
     function spawnClapRes() { const p = document.createElement('div'); p.className = 'clapP'; p.textContent = ['🎉', '🎅', '⭐', '🎁'][Math.floor(Math.random() * 4)];
       p.style.left = Math.random() * 95 + '%'; p.style.position = 'fixed'; document.body.appendChild(p); setTimeout(() => p.remove(), 1700); }
     $('btnNextRound').onclick = async () => {
-      if (game.phase === 'final') { await net.set(room, 'drawings', null); return net.set(room, 'game', { phase: 'lobby', teamCount: nTeams(game), scores: zeroScores(nTeams(game)) }); }
+      if (game.phase === 'final') { await net.set(room, 'drawings', null); await Promise.all(['stream', 'chat'].map(k => net.set(room, k, null).catch(() => {})));
+        return net.set(room, 'game', { phase: 'lobby', teamCount: nTeams(game), scores: zeroScores(nTeams(game)), ...(isOnline(game) ? { play: 'online' } : {}) }); }
       const r = game.round + 1;
       await save({ phase: 'drawing', round: r, endsAt: net.now() + game.duration * 1000, paused: false });
     };
@@ -700,7 +723,7 @@
     const keyPrefix = () => `santa-strokes:${room}:${team}:`;
     const saveKey = () => `${keyPrefix()}${game.gameId || ''}:${game.round}`;
     const purgeSaved = () => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix())).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
-    board.onchange = () => { try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
+    board.onchange = () => { streamDirty = true; try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
       const r = game.round; if (kicked || !r || submitted[r]) return; submitted[r] = true;
       // vào lại sau khi đã nộp: không ghi đè bài đã gửi
@@ -710,10 +733,45 @@
       render();
     }
     net.on(room, 'teams', v => { teams = v || {}; pTeam.textContent = teamName(teams, team); });
-    net.on(room, 'game', v => { game = v || {}; render(); });
+    net.on(room, 'game', v => { game = v || {}; render(); chatSync(); streamDirty = true; });
+    // ===== Chơi online: nhận lời gợi ý (chữ / giọng nói) từ máy gợi ý của đội, gửi bản vẽ trực tiếp cho máy gợi ý =====
+    let chatOff = null, chatR = null, chatList = [], heard = null, streamDirty = false;
+    const voice = new Audio();
+    // iPad chỉ cho phát âm thanh sau một lần chạm: lần chạm đầu tiên phát một tiếng im lặng để "mở khoá" loa
+    document.addEventListener('pointerdown', () => { voice.src = SILENT_WAV; voice.play().catch(() => {}); }, { capture: true, once: true });
+    const playVoice = m => { if (!m || !m.voice) return; voice.src = m.voice; voice.play().catch(() => {}); };
+    function chatSync() {
+      const on = isOnline(game) && !kicked;
+      $('pChat').classList.toggle('hidden', !on);
+      const r = on && game.phase && game.phase !== 'lobby' ? game.round : null;
+      if (r === chatR) return; chatR = r; if (chatOff) { chatOff(); chatOff = null; }
+      chatList = []; heard = null; renderPChat();
+      if (r) chatOff = net.on(room, `chat/${r}/${team}`, v => {
+        chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+        const fresh = heard ? chatList.filter(m => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
+        heard = new Set(chatList.map(m => m.k)); renderPChat(fresh.length > 0);
+        const v1 = fresh.filter(m => m.voice).pop(); if (v1 && game.phase === 'drawing') playVoice(v1);
+      });
+    }
+    function renderPChat(ping) {
+      const log = $('pChatLog');
+      if (!chatList.length) { log.innerHTML = `<span class="pChatEmpty">${esc(t_('pChatEmpty'))}</span>`; return; }
+      log.innerHTML = chatList.map((m, i) => `<span class="cMsg${i === chatList.length - 1 ? ' last' : ''}">` +
+        (m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : esc(m.text || '')) + '</span>').join('');
+      log.scrollLeft = log.scrollWidth;
+      if (ping) { $('pChat').classList.remove('ping'); void $('pChat').offsetWidth; $('pChat').classList.add('ping'); }
+    }
+    $('pChatLog').onclick = e => { const b = e.target.closest('.vMsg'); if (b) playVoice(chatList.find(m => m.k === b.dataset.k)); };
+    // Bản vẽ trực tiếp: ảnh nhỏ gửi tối đa ~1,5 lần mỗi giây khi bảng vẽ thay đổi
+    $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
+    window.addEventListener('pointerup', () => { if (board.enabled) streamDirty = true; });
+    setInterval(() => {
+      if (!streamDirty || kicked || !isOnline(game) || game.phase !== 'drawing' || submitted[game.round] || document.hidden) return;
+      streamDirty = false; net.set(room, `stream/${team}`, { img: board.snapshot(), r: game.round, at: net.now() }).catch(() => {});
+    }, 700);
     // Máy khác đã thay chỗ máy này: dừng vẽ, không gửi bài, không báo online nữa; có nút lấy lại
     net.on(room, `teams/${team}/device`, v => {
-      if (v && v !== DEVICE_ID && !kicked) { kicked = true; if (stopPresence) stopPresence(); stopPresence = null; finishSticker(); render(); }
+      if (v && v !== DEVICE_ID && !kicked) { kicked = true; if (stopPresence) stopPresence(); stopPresence = null; finishSticker(); render(); chatSync(); }
     });
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
@@ -736,7 +794,7 @@
       if (p === 'collect' && !submitted[r]) { if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); } submit(); return; }
       board.enabled = false; $('pTimer').textContent = '';
       const res = game.results && game.results[r];
-      if (p === 'lobby' || !p) overlay(t_('waitStart', { team: esc(me), room: esc(room) }));
+      if (p === 'lobby' || !p) overlay(t_(isOnline(game) ? 'waitStartOnline' : 'waitStart', { team: esc(me), room: esc(room) }));
       else if (p === 'drawing' || p === 'collect') overlay(t_('waitOthers'));
       else if (p === 'reveal') overlay(game.revealTeam === team ? t_('judgingYou') : t_('judgingOther'));
       else if (p === 'roundEnd') { const won = res && res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
@@ -747,13 +805,118 @@
           scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t)) +
           (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); }
     }
-    window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); });
+    window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); renderPChat(); });
     setInterval(() => {
       if (kicked || game.phase !== 'drawing' || game.paused) return;
       const left = game.endsAt - net.now();
       $('pTimer').textContent = '⏱ ' + fmt(left);
       if (left <= 0) submit();
     }, 250);
+  }
+
+  /* ================= Chơi online: MÁY GỢI Ý ================= */
+  // Thấy hình mẫu và bản vẽ trực tiếp của máy vẽ cùng đội; gửi lời gợi ý bằng chữ hoặc giọng nói (chat/<lượt>/<đội>/<key>).
+  // Một đội có thể có nhiều máy gợi ý (teams/<t>/guides/<máy> = true khi đang mở).
+  const VOICE_MAX = 20; // giây mỗi tin nhắn thoại
+  async function startGuide(room, team) {
+    const game0 = await net.get(room, 'game');
+    if (!game0) throw new Error(t_('roomNotFound', { room }));
+    if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
+    await uniqueTabId();
+    (history.state && history.state.scr === 'guide' ? navSet : navPush)('guide', `?room=${room}&team=${team}&role=guide`);
+    net.presence(room, `teams/${team}/guides/${DEVICE_ID}`);
+    show('guide'); wakeLock();
+    let game = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, rec = null;
+    leaveGuard = () => { const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
+      if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
+      return ok; };
+    $('gBack').onclick = () => { if (!leaveGuard || leaveGuard()) { leaveGuard = null; navBack(); } };
+    const voice = new Audio();
+    // lượt mới: theo dõi tin nhắn và bài đã nộp của lượt đó
+    const subscribe = () => {
+      const r = game.phase && game.phase !== 'lobby' ? game.round : null;
+      if (r === subR) return; subR = r; offs.forEach(f => f()); offs = []; chatList = []; drawing = null; renderLog();
+      if (!r) return;
+      offs.push(net.on(room, `chat/${r}/${team}`, v => { chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (b.at || 0) - (a.at || 0)); renderLog(); }));
+      offs.push(net.on(room, `drawings/${r}/${team}`, v => { drawing = v; render(); }));
+    };
+    net.on(room, 'teams', v => { teams = v || {}; render(); });
+    net.on(room, `stream/${team}`, v => { stream = v; render(); });
+    net.on(room, 'game', v => { game = v || {}; subscribe(); render(); });
+    const status = html => { if ($('gStatus').dataset.h !== html) { $('gStatus').dataset.h = html; $('gStatus').innerHTML = html; } };
+    const scoreLine = (val, ico) => teamsOf(game).map(t => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}</span>`).join(' · ');
+    function render() {
+      const p = game.phase, r = game.round, me = teamName(teams, team), online = isOnline(game);
+      $('gTeam').textContent = me; $('gTeam').className = 'pTeam ' + team;
+      Santa.learn(game.custom);
+      const pose = p && p !== 'lobby' && game.order ? game.order[(r - 1) % game.order.length] : null;
+      const mk = pose == null ? 'none|' + I18N.lang : pose + '|' + I18N.lang;
+      if (mk !== lastModel) { lastModel = mk;
+        $('gModel').innerHTML = pose == null ? `<div class="gEmpty">${esc(t_('gModelLater'))}</div>` : Santa.render(pose) + `<div class="gPoseName">${esc(Santa.name(pose))}</div>`; }
+      const img = (p !== 'drawing' && drawing) || (pose != null && stream && stream.r === r ? stream.img : null);
+      $('gLive').classList.toggle('hidden', !img); if (img && $('gLive').getAttribute('src') !== img) $('gLive').src = img;
+      $('gLiveEmpty').classList.toggle('hidden', !!img); $('gLiveEmpty').textContent = t_(pose == null ? 'gModelLater' : 'liveEmpty');
+      $('gLiveDot').classList.toggle('hidden', !(p === 'drawing' && img && !game.paused));
+      const can = online && p === 'drawing' && !game.paused;
+      $('gChat').classList.toggle('off', !can);
+      document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (b.id !== 'gMic' || !rec) b.disabled = !can; });
+      if (!can && rec) rec.stop();
+      const res = game.results && game.results[r];
+      if (!online) status(t_('gHallMode'));
+      else if (!p || p === 'lobby') status(t_('gWaitStart', { team: esc(me), room: esc(room) }));
+      else if (p === 'drawing') status(game.paused ? t_('pausedP') : t_('gDescribe'));
+      else if (p === 'collect') status(t_('timeUp'));
+      else if (p === 'reveal') status(game.revealTeam === team ? t_('gJudgingYou') : t_('judgingOther'));
+      else if (p === 'roundEnd') { const won = res && res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
+        status((won.includes(team) ? t_(won.length > 1 ? 'youTieRound' : 'youWinRound', { r }) : res && res.winner === 'draw' ? t_('roundDrawP', { r }) : t_('loseRound', { r })) +
+          '<div class="gScores">' + scoreLine(t => res && res[t] ? res[t].claps || 0 : 0, '👏') + '</div>'); }
+      else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
+        status((w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) + '<div class="gScores">' + scoreLine(t => sc[t] || 0, '⭐') + '</div>' +
+          (game.archive ? `<a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); }
+    }
+    setInterval(() => {
+      if (game.phase !== 'drawing') { $('gTimer').textContent = ''; return; }
+      $('gTimer').textContent = game.paused ? '⏸ ' + fmt(game.remain) : '⏱ ' + fmt(game.endsAt - net.now());
+    }, 250);
+    // ---- gửi lời gợi ý ----
+    const send = m => { if (!isOnline(game) || game.phase !== 'drawing' || !game.round) return Promise.resolve(false);
+      const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
+      return net.set(room, `chat/${game.round}/${team}/${k}`, { ...m, at }).then(() => true); };
+    $('gSendBtn').onclick = () => { const v = $('gText').value.trim().slice(0, 200); if (!v) return; $('gText').value = ''; send({ text: v }); $('gText').focus(); };
+    $('gText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click(); };
+    const quick = () => { $('gQuick').innerHTML = t_('quickMsgs').map(q => `<button class="qMsg">${esc(q)}</button>`).join(''); render(); };
+    quick();
+    $('gQuick').onclick = e => { const b = e.target.closest('.qMsg'); if (b) send({ text: b.textContent }); };
+    const micMsg = (txt, bad) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
+    $('gMic').onclick = async () => {
+      if (rec) { rec.stop(); return; }
+      if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micMsg(t_('micNo', { err: window.isSecureContext ? 'MediaRecorder' : 'HTTPS' }), true);
+      let ms; try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) { return micMsg(t_('micNo', { err: e.message }), true); }
+      const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
+      let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
+      catch (e) { ms.getTracks().forEach(x => x.stop()); return micMsg(t_('micNo', { err: e.message }), true); }
+      const parts = [], t0 = Date.now(); rec = mr;
+      mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      const tick = () => { const left = Math.max(0, VOICE_MAX - Math.floor((Date.now() - t0) / 1000)); micMsg(t_('micRec', { s: left })); if (left <= 0 && mr.state === 'recording') mr.stop(); };
+      const iv = setInterval(tick, 250);
+      mr.onstop = async () => {
+        clearInterval(iv); ms.getTracks().forEach(x => x.stop()); rec = null; $('gMic').classList.remove('rec'); $('gMic').textContent = '🎤'; render();
+        const dur = Math.round((Date.now() - t0) / 100) / 10, blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
+        if (dur < 0.6 || !blob.size) return micMsg(t_('voiceShort'));
+        const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
+        if (!data || data.length > 900000) return micMsg(t_('voiceBig'), true);
+        micMsg(t_('voiceSending'));
+        try { micMsg(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { micMsg(e.message, true); }
+      };
+      mr.start(); $('gMic').classList.add('rec'); $('gMic').textContent = '⏹'; tick();
+    };
+    function renderLog() {
+      $('gLog').innerHTML = chatList.length ? chatList.map(m => `<div class="gMsg">${m.voice ? `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : esc(m.text || '')}</div>`).join('')
+        : `<div class="gEmpty small">${esc(t_('gLogEmpty'))}</div>`;
+    }
+    $('gLog').onclick = e => { const b = e.target.closest('.vMsg'), m = b && chatList.find(x => x.k === b.dataset.k); if (m) { voice.src = m.voice; voice.play().catch(() => {}); } };
+    window.addEventListener('langchange', () => { lastModel = null; quick(); renderLog(); });
   }
 
   /* ================= Cài đặt: chọn hình ================= */
@@ -1396,7 +1559,8 @@
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
     if (!room) return $('joinErr').textContent = t_('enterRoom');
     $('teamBusy').classList.add('hidden');
-    try { $('joinErr').textContent = ''; await startPlayer(room, team, undefined, force); }
+    const guide = (document.querySelector('input[name=role]:checked') || {}).value === 'guide';
+    try { $('joinErr').textContent = ''; await (guide ? startGuide(room, team) : startPlayer(room, team, undefined, force)); }
     catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
   };
   $('btnJoin').onclick = () => joinWith(SWAP || false);
@@ -1406,7 +1570,7 @@
   window.addEventListener('popstate', e => {
     if (navUndo) { navUndo = false; return; }
     const cur = curScreen(), st = e.state || {}, leaving = navLeaving; navLeaving = false;
-    if (cur.startsWith('host') || cur === 'player') { // đang ở phòng chơi: tải lại trang trước cho sạch listener
+    if (cur.startsWith('host') || cur === 'player' || cur === 'guide') { // đang ở phòng chơi: tải lại trang trước cho sạch listener
       if (!leaving && leaveGuard && !leaveGuard()) { navUndo = true; history.go(1); return; } // bấm Huỷ: ở lại
       leaveGuard = null; location.reload(); return;
     }
@@ -1425,10 +1589,11 @@
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
     const t = params.get('team'), okT = ALL_TEAMS.includes(t); if (okT) document.querySelector(`input[name=team][value=${t}]`).checked = true;
+    const asGuide = params.get('role') === 'guide'; if (asGuide) document.querySelector('input[name=role][value=guide]').checked = true;
     if (okT) { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
       const room = params.get('room').toUpperCase();
       let tms = null;
-      const showWelcome = () => { $('welcome').innerHTML = t_('welcome', { room: esc(room), team: `<span class="t${t}">${esc(teamName(tms, t))}</span>` }); };
+      const showWelcome = () => { $('welcome').innerHTML = t_(asGuide ? 'welcomeGuide' : 'welcome', { room: esc(room), team: `<span class="t${t}">${esc(teamName(tms, t))}</span>` }); };
       net.get(room, 'teams').then(v => { tms = v; showWelcome(); }).catch(() => {});
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);

@@ -567,9 +567,9 @@ body.spectator .teamCount { display:none; }
 #pMsg #btnReclaim { margin-top:14px; font-size:18px; }
 /* đội đã có máy vẽ: QR mờ, link ẩn */
 .joinCol .qr { position:relative; }
-.joinCol.joined .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
-.joinCol.joined .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
-.joinCol.joined a { visibility:hidden; }
+.joinCol.joined .drawCell .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
+.joinCol.joined .drawCell .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
+.joinCol.joined .drawCell a { visibility:hidden; }
 /* 👆 công cụ chọn hình dán */
 .selectTool { display:block; width:min(58px, 7vh); height:min(58px, 7vh); padding:0; margin-top:max(6px, 1vh); background:rgba(255,255,255,.35); border-radius:16px; box-shadow:none; font-size:min(34px, 4.2vh); line-height:1; transform-origin:left center; transition: transform .12s; }
 .selectTool.on { background:#fff; transform: translateX(10px) scale(1.15); box-shadow:0 3px 0 rgba(42,35,80,.25); }
@@ -713,3 +713,68 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .pBack.holding { transform:scale(1.08); }
 .pBack.holding::before { opacity:1; }
 .pBackHint { position:absolute; left:0; top:calc(100% + 8px); z-index:30; white-space:nowrap; background:#fff; color:var(--ink); font-size:14px; font-weight:700; padding:4px 12px; border-radius:12px; box-shadow:0 3px 10px rgba(42,35,80,.3); pointer-events:none; }
+/* ===== Chế độ chơi online: 2 máy mỗi đội (✏️ máy vẽ + 🗣️ máy gợi ý) ===== */
+#hostLobby:not(.online) .onlineOnly, #hostDraw:not(.online) .onlineOnly { display:none !important; }
+.playHint { margin:0; font-size:14px; max-width:420px; text-align:center; opacity:.95; }
+.qrPair { display:flex; gap:8px; justify-content:center; width:100%; }
+.qrCell { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; flex:1; }
+.roleLbl { font-weight:800; font-size:14px; color:var(--ink); }
+#hostLobby.online .joinCol { width:auto; min-width:min(42vw, 300px); }
+#hostLobby.online .joinCol .qr svg { width:min(18vh, 12vw, 150px); height:min(18vh, 12vw, 150px); }
+#hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { min-width:0; }
+#hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:min(15vh, 9vw, 120px); height:min(15vh, 9vw, 120px); }
+#hostLobby.online .joinCol .st { font-size:14px; padding:4px 6px; }
+#hostLobby.online .joinCol a { font-size:10px; }
+.liveThumb { height:clamp(40px, 8vh, 80px); aspect-ratio:4/3; background:#fff; border-radius:10px; border:3px solid #fff; object-fit:contain; }
+.rolePick { display:flex; gap:16px; }
+.rolePick label { flex-direction:row; align-items:center; font-size:18px; }
+/* máy vẽ: thanh lời gợi ý phía trên bảng vẽ */
+.pChat { display:flex; align-items:center; gap:8px; width:100%; background:#fff; color:var(--ink); text-shadow:none; border-radius:18px; padding:6px 10px; min-height:52px; border:4px solid var(--gold); }
+.pChat.hidden { display:none; }
+.pChat.ping { animation: chatPing .9s ease-out; }
+@keyframes chatPing { 0% { box-shadow:0 0 0 0 rgba(255,200,61,.95); transform:scale(1.02); } 100% { box-shadow:0 0 0 16px rgba(255,200,61,0); transform:scale(1); } }
+.pChatIco { font-size:26px; }
+.pChatLog { flex:1; display:flex; gap:8px; align-items:center; overflow-x:auto; white-space:nowrap; scrollbar-width:thin; }
+.pChatEmpty { opacity:.55; font-size:16px; }
+.cMsg { background:#eef0ff; border-radius:12px; padding:4px 10px; font-size:16px; opacity:.6; flex:none; }
+.cMsg.last { font-size:clamp(20px, 3.2vh, 30px); font-weight:800; opacity:1; background:var(--gold); }
+.vMsg { font-size:inherit; padding:2px 10px; background:#6a6cff; color:#fff; box-shadow:none; border-radius:999px; }
+/* máy gợi ý */
+#guide { padding:8px; gap:8px; justify-content:flex-start; }
+.gTop .pBack { flex:none; }
+.gRole { font-weight:800; font-size:18px; }
+.gMain { flex:1; width:100%; min-height:0; display:flex; gap:10px; }
+.gPane { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px; }
+.gLbl { font-weight:800; font-size:16px; display:flex; align-items:center; gap:6px; }
+.gBox { flex:1; min-height:0; background:#fff; color:var(--ink); text-shadow:none; border-radius:22px; border:5px solid var(--gold); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:6px; }
+.gBox > svg, .gBox > img { flex:1; min-height:0; max-width:100%; max-height:100%; width:100%; object-fit:contain; }
+.gBox img.hidden { display:none; }
+.gPoseName { font-weight:800; font-size:15px; text-align:center; }
+.gEmpty { opacity:.6; text-align:center; padding:12px; font-size:18px; }
+.gEmpty.small { font-size:14px; padding:4px; }
+.liveDot { background:#e53935; color:#fff; font-size:11px; font-weight:800; padding:1px 7px; border-radius:999px; animation: pulse 1.2s infinite; }
+.gStatus { width:100%; text-align:center; font-size:clamp(15px, 2.2vh, 20px); font-weight:700; }
+.gStatus .gScores { font-size:15px; font-weight:600; margin-top:2px; }
+.gStatus .gScores .me, .pScores .me { text-decoration:underline; }
+.gStatus .albLink { color:#fff; margin-left:8px; }
+.gChat { width:100%; display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.18); border-radius:20px; padding:8px; }
+.gChat.off .gQuick, .gChat.off .gSend { opacity:.5; }
+body[data-screen="guide"] #appSide { display:none; }
+.gTop #langSwitch { margin-left:auto; }
+.gTop .pTimer { margin-left:6px; }
+.gQuick { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; }
+.gQuick .qMsg { flex:none; font-size:15px; padding:4px 10px; background:#fff; color:var(--ink); box-shadow:none; border-radius:999px; text-shadow:none; }
+.gSend { display:flex; gap:8px; align-items:center; }
+.gSend input { flex:1; min-width:0; font-size:18px; padding:10px 14px; border-radius:14px; }
+.gSend .big { padding:10px 16px; font-size:18px; }
+.gMic { min-width:58px; }
+.gMic.rec { background:#e53935; animation: pulse 1s infinite; }
+.gMicMsg { font-size:14px; min-height:1em; }
+.gMicMsg:empty { display:none; }
+.gMicMsg.bad { color:#ffe08a; font-weight:700; }
+.gLog { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; }
+.gMsg { flex:none; background:#fff; color:var(--ink); text-shadow:none; border-radius:12px; padding:4px 10px; font-size:15px; }
+.gMsg:first-child { background:var(--gold); font-weight:700; }
+@media (max-aspect-ratio: 1/1) { .gMain { flex-direction:column; } }
+.playMode .seg button { font-size:16px; padding:4px 12px; white-space:nowrap; }
+.lobbyMain.many .playHint { max-width:240px; font-size:12px; }
