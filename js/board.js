@@ -185,6 +185,9 @@
       const w = o.toDataURL('image/webp', 0.7);
       return w.startsWith('data:image/webp') ? w : o.toDataURL('image/jpeg', 0.65);
     }
+    // Ảnh nhỏ cho máy gợi ý xem trực tiếp khi chơi online (gửi vài lần mỗi giây, nên nhẹ hơn exportImage)
+    snapshot() { const o = document.createElement('canvas'); o.width = 480; o.height = 360; const x = o.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 360); x.drawImage(this.c, 0, 0, 480, 360); return o.toDataURL('image/jpeg', 0.6); }
   }
   // Ô xem trước của cọ: vẽ một nét lượn đúng loại cọ và màu lên canvas nhỏ (k = tỉ lệ độ dày)
   Board.preview = (canvas, brush, width, color, k) => {
