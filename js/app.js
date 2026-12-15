@@ -549,7 +549,18 @@
     leaveGuard = () => { const ok = kicked || game.phase === 'final' || confirm(t_('leaveBoard'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
       return ok; };
-    $('pBack').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
+    // Giữ ⬅ 5 giây mới rời bảng vẽ (Quan: trẻ con bấm nhầm). Vòng quanh nút giảm dần, hết vòng thì quay lại; thả tay sớm thì thôi
+    { const btn = $('pBack'), HOLD = 5000; let t0 = 0, raf = 0, hintTm = 0;
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.classList.remove('holding'); btn.style.setProperty('--p', 1); };
+      const tick = () => { const p = 1 - (performance.now() - t0) / HOLD;
+        if (p > 0) { btn.style.setProperty('--p', p); raf = requestAnimationFrame(tick); return; }
+        stop(); leaveGuard = null; try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} navBack(); };
+      btn.onpointerdown = e => { e.preventDefault(); if (raf) return; try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+        t0 = performance.now(); btn.classList.add('holding'); $('pBackHint').classList.add('hidden'); raf = requestAnimationFrame(tick); };
+      btn.onpointerup = btn.onpointercancel = () => { if (!raf) return;
+        if (performance.now() - t0 < HOLD) { clearTimeout(hintTm); $('pBackHint').classList.remove('hidden'); hintTm = setTimeout(() => $('pBackHint').classList.add('hidden'), 2500); }
+        stop(); };
+      btn.oncontextmenu = e => e.preventDefault(); }
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
     const fit = () => { const w = $('board').parentElement, W = w.clientWidth, H = w.clientHeight;
       const s = Math.min(W / 4, H / 3); $('board').style.width = s * 4 + 'px'; $('board').style.height = s * 3 + 'px'; };
