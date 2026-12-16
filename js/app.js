@@ -124,10 +124,10 @@
     leaveGuard = () => watch || !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveConfirm'));
     $('btnHome').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
-    for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); }
+    for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); $('qr' + t).onclick = () => window.open(url, '_blank'); $('qr' + t).title = url; }
     // Chơi online: link / QR riêng cho máy gợi ý của từng đội (thấy hình mẫu, gửi chữ / giọng nói)
     const guideUrl = t => Net.shareUrl(`room=${room}&team=${t}&role=guide`), roomUrl = Net.shareUrl(`join=${room}`);
-    for (const t of ALL_TEAMS) { const a = $('glink' + t), url = guideUrl(t); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); }
+    for (const t of ALL_TEAMS) { const a = $('glink' + t), url = guideUrl(t); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); $('gqr' + t).onclick = () => window.open(url, '_blank'); $('gqr' + t).title = url; }
     // Mời người chơi ở xa (Quan): một link chung (người chơi tự chọn đội + vai) và lời mời có sẵn mọi link, sao chép hoặc chia sẻ một lần
     const teamInvite = t => `${teamName(teams, t)}\n${t_('drawerLbl')}: ${joinUrl(t)}\n${t_('guideLbl')}: ${guideUrl(t)}`;
     const inviteText = only => [t_('inviteHead', { room }), only ? teamInvite(only) : t_('inviteAll', { url: roomUrl }), ...(only ? [] : teamsOf(game).map(teamInvite))].join('\n\n');
@@ -210,7 +210,7 @@
     let players = {}, chain = {}, chAdvancing = '', chLastSec = null;
     net.on(room, 'players', v => { players = v || {}; renderTeams(); if (game.phase === 'chain') { renderChain(); chainCheck(); } });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') { renderChain(); chainCheck(); } else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
-    $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl;
+    $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); document.querySelectorAll('#hostLobby .playHint').forEach(h => h.onclick = () => h.classList.toggle('open')); $('chainQr').title = roomUrl;
     $('chainCopy').onclick = async () => copied(await copyText(t_('chInvite', { room, url: roomUrl })), $('chainCopy'));
     $('chainPlayers').onclick = e => { const b = e.target.closest('.chRm'); if (b && !watch) net.set(room, `players/${b.dataset.id}`, null); };
     const plist = () => Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => (a.at || 0) - (b.at || 0));
