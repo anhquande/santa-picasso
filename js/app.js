@@ -207,7 +207,7 @@
     net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
 
     // ===== Tam sao thất bản trên máy C: danh sách người chơi, tiến độ từng bước, trình diễn câu chuyện =====
-    let players = {}, chain = {}, chAdvancing = '', chLastN = null, chLastSec = null, stSel = null;
+    let players = {}, chain = {}, chAdvancing = '', chLastSec = null;
     net.on(room, 'players', v => { players = v || {}; renderTeams(); if (game.phase === 'chain') { renderChain(); chainCheck(); } });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') { renderChain(); chainCheck(); } else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
     $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl;
@@ -260,7 +260,7 @@
     function chainNext(key) {
       if (game.phase !== 'chain' || game.gameId + ':' + (game.step || 0) !== key) return;
       const s = (game.step || 0) + 1, steps = game.steps || chainN(game);
-      if (s >= steps) { beep(1000, 0.3); return save({ phase: 'show', sv: { i: 0, n: 1, max: 0 }, up: null, upAt: null, paused: null, remain: null }); }
+      if (s >= steps) { beep(1000, 0.3); return save({ phase: 'final', sv: null, up: null, upAt: null, paused: null, remain: null }); }
       beep(880, 0.15);
       return save({ step: s, endsAt: net.now() + (s % 2 ? game.tDraw : game.tDesc) * 1000, up: null, upAt: null, paused: null, remain: null, done: 0 });
     }
@@ -276,26 +276,10 @@
     $('chPause').onclick = () => { if (game.phase !== 'chain' || game.up) return;
       if (game.paused) save({ paused: false, endsAt: net.now() + (game.remain || 0) }); else save({ paused: true, remain: Math.max(0, game.endsAt - net.now()) }); };
     $('chSkip').onclick = () => { if (game.phase === 'chain') save({ endsAt: net.now(), paused: false }); };
-    // trình diễn: "Tiếp" hiện từng bước của câu chuyện (máy C tự phát tin thoại), hết câu chuyện thì sang câu chuyện sau
-    function renderStory() {
-      if (!game.ring) return;
-      const final = game.phase === 'final', sv = game.sv || { i: 0, n: 1 }, N = chainN(game), steps = game.steps || N;
-      const i = final && watch && stSel != null ? stSel : sv.i, n = final ? steps : sv.n;
-      paintStory(game, chain['s' + i], i, n, final, final ? N - 1 : (sv.max != null ? sv.max : sv.i));
-      $('stNext').textContent = t_(n < steps ? 'stNext' : i < N - 1 ? 'stNextStory' : 'stFinish');
-      $('stNext').classList.toggle('hidden', final); $('stAll').classList.toggle('hidden', final || n >= steps);
-      $('stAgain').classList.toggle('hidden', !final); $('stAlbum').classList.toggle('hidden', !(final && game.archive));
-      if (!watch && !final && chLastN && chLastN.i === i && n > chLastN.n) stPlay(entMsgs((chain['s' + i] || {})['e' + (n - 1)]));
-      chLastN = { i, n };
-    }
-    $('stNext').onclick = () => { const sv = game.sv || { i: 0, n: 1 }, N = chainN(game), steps = game.steps || N;
-      if (sv.n < steps) save({ sv: { ...sv, n: sv.n + 1 } });
-      else if (sv.i < N - 1) save({ sv: { i: sv.i + 1, n: 1, max: Math.max(sv.max || 0, sv.i + 1) } });
-      else save({ phase: 'final', sv: { i: sv.i, n: steps, max: N - 1 } }); };
-    $('stAll').onclick = () => { const sv = game.sv || { i: 0, n: 1 }; save({ sv: { ...sv, n: game.steps || chainN(game) } }); };
-    $('stTabs').onclick = e => { const b = e.target.closest('.stTab'); if (!b || b.disabled) return; const k = +b.dataset.i, sv = game.sv || { i: 0, n: 1 }, steps = game.steps || chainN(game);
-      if (watch) { if (game.phase === 'final') { stSel = k; renderStory(); } return; }
-      if (k !== sv.i) save({ sv: { i: k, n: game.phase === 'final' || k < (sv.max || 0) ? steps : 1, max: sv.max || 0 } }); };
+    // trình diễn: máy C / khán giả tự xem, độc lập với mọi máy khác (storyPlayer)
+    const sp = storyPlayer(() => game, i => chain['s' + i], () => !watch);
+    function renderStory() { if (game.ring) sp.paint(); }
+    $('stTabs').onclick = e => { const b = e.target.closest('.stTab'); if (b && !b.disabled) sp.go(+b.dataset.i); };
     $('stLog').onclick = e => { const b = e.target.closest('.stV'); if (b) stVoice(b, i => chain['s' + i]); };
     $('stAgain').onclick = async () => { await net.set(room, 'chain', null); await net.set(room, 'game', { phase: 'lobby', play: 'chain' }); };
     $('stAlbum').onclick = () => $('btnAlbum').onclick();
@@ -1315,7 +1299,7 @@
      Ở bước s, người thứ j làm câu chuyện i = (j - s) mod N, nên A gửi cho B, B gửi cho C, C gửi cho A.
      Dữ liệu: chain/s<i>/e<s> = {by, done, img} (vẽ) hoặc {by, done, msgs: {k: {text} | {voice, dur}, at}} (tả).
      Hết giờ (game.up) thì mọi máy tự gửi phần đang làm; máy C chuyển bước khi đủ bài hoặc sau 12 giây chờ.
-     Cuối cùng game.phase = 'show': máy C trình diễn từng câu chuyện dạng chat (game.sv = {i, n, max}). */
+     Xong bước cuối thì game.phase = 'final': mỗi máy tự trình diễn các câu chuyện dạng chat, độc lập (storyPlayer). */
   const isChain = g => !!g && g.play === 'chain';
   const isAct = g => !!g && g.play === 'activity';
   const isSolo = g => isChain(g) || isAct(g); // không chia đội: mỗi người một máy, vào phòng bằng tên
@@ -1333,8 +1317,18 @@
   const chColor = (g, pid) => CH_COLORS[Math.max(0, ((g && g.ring) || []).indexOf(pid)) % CH_COLORS.length];
   const chName = (g, pid) => (g && g.names && g.names[pid]) || '?';
   const chSecs = (v, d) => Math.max(15, Math.min(600, Math.round(parseFloat(v) || d)));
+  // Thời gian trình diễn tự động: gõ chữ (ms mỗi ký tự, tối đa ST_TYPE_MAX), đọc, nghe tin thoại, xem tranh
+  const ST_TYPE = 40, ST_TYPE_MAX = 4500, ST_STORY_GAP = 3000;
+  const entChars = e => entMsgs(e).reduce((a, m) => a + (m.text ? [...m.text].length : 0), 0);
+  const entVoice = e => entMsgs(e).reduce((a, m) => a + (m.voice ? Math.max(1, m.dur || 1) : 0), 0);
+  const stTypeOut = c => Math.min(c * ST_TYPE, ST_TYPE_MAX);
+  // bước vừa hiện đứng yên bao lâu trước khi người kế tiếp bắt đầu "gõ"
+  const stDwell = e => { if (!entHas(e)) return 2200; if (e.img) return 6000;
+    const c = entChars(e), v = entVoice(e); return stTypeOut(c) + (c ? 1800 + Math.min(c * 50, 6000) : 0) + (v ? v * 1000 + 1200 : 0); };
+  // "… đang gõ / đang vẽ / đang ghi âm" hiện bao lâu trước khi bước s xuất hiện
+  const stTypeMs = (e, s) => s % 2 ? 2600 : 1400 + Math.min(entChars(e) * 25, 2000);
   // Một câu chuyện dạng chat: mỗi bước là một bong bóng (người tả bên trái, người vẽ bên phải). dl = nút tải tranh (album)
-  function storyHtml(g, story, i, n, dl) {
+  function storyHtml(g, story, i, n, dl, ty) {
     let h = '';
     for (let s = 0; s < Math.min(n, g.steps || chainN(g)); s++) {
       const e = (story && story['e' + s]) || {}, pid = e.by || chWho(g, i, s), nm = chName(g, pid), msgs = entMsgs(e);
@@ -1344,7 +1338,31 @@
         : `<div class="stNone">${esc(t_('stNothing'))}</div>`;
       h += `<div class="stEnt ${s % 2 ? 'draw' : 'desc'}" data-i="${i}" data-s="${s}"><div class="stWho"><span class="stAv" style="background:${chColor(g, pid)}">${esc([...nm][0] || '?')}</span><b>${esc(nm)}</b> <span class="stAct">${esc(act)}</span></div><div class="stBody">${body}</div></div>`;
     }
+    const s = n, steps = g.steps || chainN(g);
+    if (ty && s < steps) { // người kế tiếp "đang gõ…" (ba chấm nhảy như trong ứng dụng chat)
+      const e = (story && story['e' + s]) || {}, pid = e.by || chWho(g, i, s), nm = chName(g, pid), msgs = entMsgs(e);
+      const act = t_(s % 2 ? 'stDrawingNow' : msgs.length && msgs.every(m => m.voice) ? 'stRecNow' : 'stTypingNow');
+      h += `<div class="stEnt typing ${s % 2 ? 'draw' : 'desc'}"><div class="stWho"><span class="stAv" style="background:${chColor(g, pid)}">${esc([...nm][0] || '?')}</span><b>${esc(nm)}</b> <span class="stAct">${esc(act)}</span></div><div class="stBody"><div class="stDots"><i></i><i></i><i></i></div></div></div>`;
+    }
     return h;
+  }
+  // Chữ của tin nhắn vừa đến hiện dần từng ký tự, như người đó đang gõ
+  function stTypewriter(ent, scroll) {
+    const els = [...ent.querySelectorAll('.stTxt')], texts = els.map(el => [...el.textContent]), total = texts.reduce((a, t) => a + t.length, 0);
+    if (!total) return;
+    const per = stTypeOut(total) / total; let k = 0, c = 0;
+    els.forEach(el => { el.textContent = ''; el.classList.add('hidden'); });
+    els[0].classList.remove('hidden'); els[0].classList.add('typingNow');
+    const tick = () => {
+      if (!ent.isConnected) return;
+      if (c >= texts[k].length) { els[k].classList.remove('typingNow'); k++; c = 0;
+        if (k >= els.length) { scroll(); return; }
+        els[k].classList.remove('hidden'); els[k].classList.add('typingNow'); }
+      c++; els[k].textContent = texts[k].slice(0, c).join('');
+      if (c % 12 === 0) scroll();
+      setTimeout(tick, per);
+    };
+    setTimeout(tick, per);
   }
   // Phát tin thoại trong câu chuyện (bấm ▶ 🔊), hoặc lần lượt cả bước vừa hiện (máy C tự phát)
   const stAudio = new Audio(); let stQueue = [];
@@ -1352,18 +1370,61 @@
   const stVoice = (btn, storyOf) => { const ent = btn.closest('.stEnt'); if (!ent) return;
     const story = storyOf(+ent.dataset.i), m = entMsgs(story && story['e' + ent.dataset.s]).find(x => x.k === btn.dataset.k); if (m) stPlay([m]); };
   // Màn hình câu chuyện (máy C, khán giả, máy người chơi): tiêu đề, nút chọn câu chuyện, đoạn chat
-  function paintStory(g, story, i, n, final, maxI) {
+  function paintStory(g, story, i, n, final, maxI, ty) {
     const N = chainN(g);
     $('stTitle').textContent = (final ? t_('stEnd', { n: N }) + ' · ' : '') + t_('stTitle', { i: i + 1, n: N, name: chName(g, g.ring[i]) });
     const tabs = [...Array(N)].map((_, k) => `<button class="stTab${k === i ? ' on' : ''}" data-i="${k}"${k > maxI ? ' disabled' : ''} style="--c:${chColor(g, g.ring[k])}">${k + 1}</button>`).join('');
     if ($('stTabs').dataset.h !== tabs) { $('stTabs').dataset.h = tabs; $('stTabs').innerHTML = tabs; }
-    const html = story === undefined ? '⏳' : storyHtml(g, story, i, n), log = $('stLog');
+    const html = story === undefined && !ty ? '⏳' : storyHtml(g, story, i, n, false, ty), log = $('stLog');
     if (log.dataset.h === html) return false;
-    const grew = log.dataset.i === String(i) && html.length > (log.dataset.h || '').length;
-    log.dataset.h = html; log.dataset.i = i; log.innerHTML = html;
-    const last = log.lastElementChild;
-    if (grew && last) { last.classList.add('new'); setTimeout(() => last.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); } else log.scrollTop = 0;
+    const oldN = +(log.dataset.n || 0), oldTy = log.dataset.ty === '1', same = log.dataset.i === String(i);
+    const grew = same && (n > oldN || (!!ty && !oldTy && n === oldN));
+    log.dataset.h = html; log.dataset.i = i; log.dataset.n = n; log.dataset.ty = ty ? '1' : ''; log.innerHTML = html;
+    const last = log.lastElementChild, scroll = () => last && last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (grew && last) {
+      last.classList.add('new'); setTimeout(scroll, 60);
+      if (!last.classList.contains('typing')) stTypewriter(last, scroll);
+    } else if (!same) log.scrollTop = 0;
     return true;
+  }
+
+  // Trình diễn câu chuyện trên từng máy, độc lập (Quan): máy C, người chơi và khán giả đều tự xem, không ai chờ ai.
+  // Tự chạy như chat: "… đang gõ" → tin nhắn hiện dần → đứng yên cho mọi người đọc → bước sau → câu chuyện sau.
+  // Mỗi máy có nút ⏸ / ▶, ⏩ hiện cả câu chuyện, chọn câu chuyện bất kỳ (bấm số), 🔁 xem lại khi hết.
+  // st = {i, n, ty, p, end}: câu chuyện i, đã hiện n bước, ty = đang "gõ" bước n, p = tạm dừng, end = đã xem hết
+  function storyPlayer(getGame, getStory, host) {
+    const st = { i: 0, n: 0, ty: 1, p: false, end: false }; let key = null, timer = null, sig = '', last = null;
+    const restart = k => { Object.assign(st, { i: k, n: 0, ty: 1, end: false }); sig = ''; };
+    const P = {
+      st,
+      go(k) { restart(k); P.paint(); },
+      all() { const g = getGame(); st.n = g.steps || chainN(g); st.ty = 0; sig = ''; P.paint(); },
+      toggle() { if (st.end) { st.p = false; return P.go(0); } st.p = !st.p; if (st.p) stAudio.pause(); sig = ''; P.paint(); },
+      paint() {
+        const g = getGame(); if (!g.ring) return;
+        const k = g.gameId || ''; if (k !== key) { key = k; st.p = false; restart(0); last = null; }
+        const N = chainN(g), steps = g.steps || N, story = getStory(st.i);
+        paintStory(g, story, st.i, st.n, st.end, N - 1, st.ty);
+        $('stPause').textContent = t_(st.end ? 'stReplay' : st.p ? 'stResume' : 'stPause'); $('stPause').classList.toggle('paused', st.p);
+        $('stAll').classList.toggle('hidden', st.n >= steps);
+        $('stAgain').classList.toggle('hidden', !(host() && g.phase === 'final')); $('stAlbum').classList.toggle('hidden', !(g.phase === 'final' && g.archive));
+        if (last && last.i === st.i && st.n > last.n && story) stPlay(entMsgs(story['e' + (st.n - 1)]));
+        last = { i: st.i, n: st.n };
+        // hẹn bước tiếp theo
+        const s2 = [st.i, st.n, st.ty ? 1 : 0, st.p ? 1 : 0, st.end ? 1 : 0, story === undefined ? 0 : 1].join(':');
+        if (s2 === sig) return; sig = s2; clearTimeout(timer);
+        if (st.p || st.end || story === undefined) return;
+        const S = story || {}; let wait, next;
+        if (st.ty) { wait = stTypeMs(S['e' + st.n], st.n); next = () => { st.n++; st.ty = 0; }; }
+        else if (st.n < steps) { wait = stDwell(S['e' + (st.n - 1)]); next = () => { st.ty = 1; }; }
+        else if (st.i < N - 1) { wait = stDwell(S['e' + (steps - 1)]) + ST_STORY_GAP; next = () => restart(st.i + 1); }
+        else { wait = stDwell(S['e' + (steps - 1)]); next = () => { st.end = true; }; }
+        timer = setTimeout(() => { if (sig !== s2) return; next(); sig = ''; P.paint(); }, wait);
+      },
+    };
+    $('stPause').onclick = () => P.toggle();
+    $('stAll').onclick = () => P.all();
+    return P;
   }
 
   /* ---- Máy người chơi (Tam sao thất bản): tả trên màn hình "guide", vẽ trên bảng vẽ "player" ---- */
@@ -1381,7 +1442,7 @@
     show('player'); wakeLock();
     const { board, finishSticker, fit } = setupBoardUI();
     const pc = pChatUI(fit);
-    let game = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, localSel = null, played = null, modelSig = '', listSig = '';
+    let game = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, played = null, modelSig = '', listSig = '';
     leaveGuard = () => { const ok = !game.phase || !['chain'].includes(game.phase) || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
       return ok; };
@@ -1392,7 +1453,8 @@
     setI18n($('pChat').querySelector('.chatTitle'), 'chToDraw'); setI18n($('gChat').querySelector('.chatTitle'), 'chMyDesc'); setI18n($('gRole'), 'chRoleDesc'); $('gText').dataset.i18nPh = 'chDescPh'; $('gText').placeholder = t_('chDescPh');
     const pos = () => { const j = (game.ring || []).indexOf(me); if (j < 0 || game.phase !== 'chain') return null;
       const s = game.step || 0; return { j, s, i: chStory(game, j, s), kind: chKind(s), key: `${game.gameId}:${s}` }; };
-    const viewI = () => { const sv = game.sv || {}; return game.phase === 'final' && localSel != null ? localSel : sv.i || 0; };
+    const viewI = () => sp.st.i;
+    const sp = storyPlayer(() => game, i => { if (i !== storyI) { sync(); return undefined; } return story; }, () => false);
     const saveKey = P => `santa-chain:${room}:${P.key}`;
     const purgeSaved = () => { try { Object.keys(localStorage).filter(k => k.startsWith(`santa-chain:${room}:`)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
     board.onchange = () => { const P = pos(); if (P && P.kind === 'draw') try { localStorage.setItem(saveKey(P), board.serialize()); } catch (e) {} };
@@ -1402,7 +1464,7 @@
       if (want === storyI) return; storyI = want; story = undefined; if (storyOff) { storyOff(); storyOff = null; }
       if (want != null) storyOff = net.on(room, `chain/s${want}`, v => { story = v || null; render(); });
     }
-    net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') { purgeSaved(); localSel = null; } sync(); render(); });
+    net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') purgeSaved(); sync(); render(); });
     net.on(room, 'players', v => { players = v || {}; if (!game.phase || game.phase === 'lobby') render(); });
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('bDone').classList.toggle('hidden', !on); board.enabled = !!on && !game.paused; if (!on) finishSticker(); fit(); };
     function render() {
@@ -1484,12 +1546,8 @@
       if (!game.paused && story !== undefined && (left <= 0 || game.up) && myDone !== P.key && !(e && e.done)) P.kind === 'draw' ? finishDraw(P) : finishDesc(P);
     }, 250);
     // ---- trình diễn: xem câu chuyện giống màn hình lớn; xong ván thì tự chọn câu chuyện để xem lại ----
-    function storyView() {
-      const final = game.phase === 'final', sv = game.sv || { i: 0, n: 1 }, N = chainN(game), steps = game.steps || N, i = viewI();
-      paintStory(game, story, i, final ? steps : (i === sv.i ? sv.n : steps), final, final ? N - 1 : (sv.max != null ? sv.max : sv.i));
-      $('stAlbum').classList.toggle('hidden', !(final && game.archive));
-    }
-    $('stTabs').onclick = e => { const b = e.target.closest('.stTab'); if (!b || b.disabled || game.phase !== 'final') return; localSel = +b.dataset.i; sync(); render(); };
+    const storyView = () => sp.paint();
+    $('stTabs').onclick = e => { const b = e.target.closest('.stTab'); if (b && !b.disabled) sp.go(+b.dataset.i); };
     $('stLog').onclick = e => { const b = e.target.closest('.stV'); if (b) stVoice(b, () => story); };
     $('stAlbum').onclick = () => window.open(albumUrl(room, game.archive), '_blank');
     window.addEventListener('langchange', () => { modelSig = listSig = ''; $('stLog').dataset.h = ''; render(); });
