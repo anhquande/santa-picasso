@@ -115,10 +115,40 @@ Cuối cùng: tab **Actions** → *Deploy to Firebase* → **Run workflow** đ�
 Khi chưa có secret `FIREBASE_SERVICE_ACCOUNT`, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi. Secret `FIREBASE_TOKEN` cũ không còn dùng nữa, có thể xoá.
 
 ## Cách chơi
-- **Máy C** (laptop nối TV/máy chiếu): mở link → *Tạo phòng mới* → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
+- **Máy C** (laptop nối TV/máy chiếu): mở link → trang chủ chọn **🎄 Chơi tại chỗ → 🙈 Vẽ mù** (tạo phòng mới) → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
 - **Máy A, B**: mở link đội hiện trên máy C (hoặc nhập mã phòng) → chọn đội → *Vào phòng*. Trên iPad bật *Chỉ nhận bút* để lòng bàn tay chạm màn hình không vẽ bậy; nút ⛶ để toàn màn hình.
 - Hết giờ, hình tự gửi về C. C hiện từng bài: bấm **Đo vỗ tay** → cả phòng im lặng 1,5 giây để đo tiếng ồn nền → đếm 3‑2‑1 → vỗ tay, hò hét. Con số 👏 là độ to vượt trên nền cộng dồn theo thời gian. Có ô *Sửa tay* nếu micro trục trặc.
 - Mỗi round thứ tự trình chiếu đổi lượt A/B cho công bằng. Đội thắng nhiều round nhất vô địch.
+
+## Các trò chơi
+Trang chủ chia trò chơi thành 2 nhóm; bấm vào một trò là tạo phòng với trò đó (ở phòng chờ vẫn đổi được):
+- **🎄 Chơi tại chỗ**: **🙈 Vẽ mù** (một màn hình lớn, mỗi đội một iPad, cả phòng vỗ tay chấm điểm).
+- **🌐 Chơi online**: **🙈 Vẽ mù online** (mỗi đội máy vẽ + máy gợi ý), **🔁 Tam sao thất bản**, **🃏 Activity**.
+
+## Vẽ mù online (mỗi đội 2 máy)
+Ở trang chủ chọn **🌐 Chơi online → 🙈 Vẽ mù online** (hoặc đổi ở phòng chờ). Mỗi thẻ đội có 2 mã QR / link:
+- **✏️ Máy vẽ**: bảng vẽ như bình thường, không thấy hình mẫu. Lời gợi ý của đội hiện ở thanh phía trên bảng vẽ; tin nhắn thoại tự phát (bấm ▶ để nghe lại).
+- **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 60 giây). Một đội có thể có nhiều máy gợi ý.
+
+Mời người chơi ở xa: bấm **📤 Mời người chơi** để có một link chung `?join=<mã phòng>` (mỗi người tự chọn đội và vai, máy vẽ đã có người thì nút bị khoá) và nút **📋 Sao chép lời mời** chép sẵn link chung cùng link riêng của từng đội để dán vào Zalo/Messenger. Mỗi thẻ đội còn có nút **📋 Sao chép link đội**.
+
+Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhất một máy gợi ý. Chấm điểm vẫn như cũ (micro máy C, khán giả 👏, hoặc nhập tay). Ghi âm cần HTTPS (bản online) hoặc localhost.
+
+## Tam sao thất bản (không chia đội)
+Ở phòng chờ, chọn **Chế độ chơi → 🔁 Tam sao thất bản**. Cần từ 3 người chơi, mỗi người một máy: quét mã QR chung (link `?join=MÃ`) và nhập tên.
+- Bước 1: ai cũng nghĩ ra một hình và tả nó (gõ chữ hoặc bấm 🎤 để nói).
+- Bước 2: lời tả được chuyền cho người kế tiếp trong vòng tròn (A → B → C → A), người đó vẽ theo.
+- Bước 3: bức vẽ lại được chuyền tiếp, người nhận tả lại bức vẽ… cứ thế cho đến khi mỗi câu chuyện đi qua đủ mọi người.
+- Mỗi bước có thời gian riêng (mặc định 60 giây tả, 60 giây vẽ). Bấm ✅ Xong để gửi sớm; hết giờ thì tự gửi.
+- Cuối cùng máy C trình diễn từng câu chuyện dạng đoạn chat (bấm ▶ Tiếp để hiện từng bước, tin thoại tự phát). Câu chuyện được lưu vào 📸 Album (tải từng tranh hoặc .zip có cả tin thoại và `stories.txt`).
+
+## 🃏 Activity (vẽ để đoán từ, không chia đội)
+Ở phòng chờ, chọn **Chế độ chơi → 🃏 Activity**. Cần từ 2 người chơi, mỗi người một máy: quét mã QR chung (link `?join=MÃ`) và nhập tên.
+- Mỗi lượt một người lật thẻ, chọn một trong 3 từ (danh từ hoặc động từ): từ dễ 1 điểm, vừa 2 điểm, khó 3 điểm. Không chọn trong 30 giây thì tự lấy từ 2 điểm.
+- Người đó vẽ từ vừa chọn (mặc định 90 giây). Những người còn lại xem tranh trực tiếp trên máy mình và gõ đáp án.
+- Máy tự chấm (không phân biệt hoa thường, dấu, khoảng trắng). Đáp án hợp lệ nhưng máy không nhận ra thì người dẫn bấm ✔ tên người đó ở máy C.
+- Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
+- Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
 
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
 Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
@@ -133,6 +163,7 @@ Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - `index.html`, `css/style.css`
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
 - `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
+- `js/words.js`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
 - `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
 - `js/applause.js`: đo âm lượng bằng Web Audio
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
