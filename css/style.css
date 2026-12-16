@@ -42,20 +42,9 @@ button:disabled { opacity:.5; cursor:default; }
 .screen .tA, .screen .tB { background:#fff; padding:0 14px; border-radius:999px; text-shadow:none; display:inline-block; }
 .card .tA, .card .tB, .joinCol .tA, .joinCol .tB, .teamPick .tA, .teamPick .tB { background:none; padding:0; }
 .code { background:#fff; color:var(--red); padding:0 18px; border-radius:20px; letter-spacing:8px; text-shadow:none; box-shadow:0 5px 0 rgba(42,35,80,.2); }
-/* Ô tham gia: QR + link */
-.joinBox { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
-.joinCol { background:#fff; color:#222; text-shadow:none; border-radius:24px; border:5px solid #fff; padding:10px 14px; display:flex; flex-direction:column; align-items:center; gap:6px; width: min(30vh + 40px, 26vw, 280px); }
-.joinCol .st { font-size:16px; padding:6px 10px; width:100%; text-align:center; color:#222; background:#eee; }
-.joinCol .st.on { background: rgba(46,157,74,.9); color:#fff; }
-.lobbyMain { display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:nowrap; }
-.lobbySide { display:flex; flex-direction:column; gap:14px; align-items:center; max-width:340px; }
-.lobbySide .settings { flex-direction:column; }
 #langSwitch { position:fixed; top:8px; right:8px; z-index:20; display:flex; gap:4px; }
 #langSwitch button { padding:3px 10px; font-size:14px; background:rgba(255,255,255,.3); color:#fff; box-shadow:none; }
 #langSwitch button.on { background:#fff; color:#222; font-weight:700; }
-.joinCol b { font-size:24px; filter:none !important; }
-.joinCol .qr svg { width: min(30vh, 22vw, 240px); height: min(30vh, 22vw, 240px); display:block; }
-.joinCol a { color:#1e6fd9; font-size:12px; word-break:break-all; text-align:center; }
 .links { background:rgba(0,0,0,.25); padding:12px 18px; border-radius:12px; font-size:15px; }
 .links a { color:#ffe28a; word-break:break-all; }
 .teamStatus { display:flex; gap:16px; }
@@ -63,8 +52,6 @@ button:disabled { opacity:.5; cursor:default; }
 .st { background:rgba(255,255,255,.12); padding:8px 14px; border-radius:12px; font-size: clamp(15px, 2.4vh, 20px); }
 .st.on { background: var(--green); }
 .st.done { background: var(--gold); color:var(--ink); text-shadow:none; }
-.settings { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; background:rgba(255,255,255,.18); padding:14px; border-radius:24px; }
-.settings input { width:150px; padding:6px 10px; }
 
 /* Máy C: đang vẽ */
 #hostDraw { padding:16px; }
@@ -143,16 +130,9 @@ button:disabled { opacity:.5; cursor:default; }
   .revealLayout .side { flex:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; }
   .revealLayout .refBox svg { height: 20vh; }
   .revealLayout .meter { width:auto; min-width:40%; }
-  .lobbyMain { flex-direction:column; }
-  .lobbySide .settings { flex-direction:row; flex-wrap:nowrap; align-items:flex-end; }
-  .lobbySide .settings label { display:flex; flex-direction:column; align-items:center; gap:4px; }
-  .lobbySide .settings input { width:110px; }
-  .joinCol { width: min(30vh, 42vw, 300px); }
-  .joinCol .qr svg { width: min(20vh, 34vw); height: min(20vh, 34vw); }
   .vs-mid { font-size:22px; }
   .cards { flex-direction:column; align-items:center; }
   #board { top:0; transform:translateX(-50%); }
-  .lobbySide { gap:8px; }
 }
 @media (max-height: 700px) { .card p { display:none; } }
 
@@ -278,11 +258,6 @@ body:not([data-screen="player"]) #palette { display:none; }
 .model { flex:1.2; }
 .drawLayout { gap:16px; }
 .drawAnim { width:70px; }
-@media (orientation: landscape) {
-  .joinBox { flex-wrap:nowrap; }
-  .joinCol { width: min(30vh + 40px, 22vw, 280px); }
-  .joinCol .qr svg { width: min(30vh, 18vw, 240px); height: min(30vh, 18vw, 240px); }
-}
 .tools { flex:1; min-width:0; flex-wrap:wrap; justify-content:flex-end; row-gap:4px; }
 
 /* Nút quản trị + trang quản trị */
@@ -395,7 +370,6 @@ body[data-screen]:not([data-screen="home"]):not([data-screen="settings"]):not([d
 /* Hình Medium (khổ ngang): cho khung hình mẫu rộng hơn khi máy nằm ngang */
 .poseName.long { font-size: clamp(16px, 1.7vw, 22px); padding:4px 12px; }
 @media (orientation: landscape) { .drawLayout.wide .model { flex:1.75; } .drawLayout.wide .timer { font-size: clamp(48px, min(8vw, 15vh), 130px); } }
-#btnStart:disabled { opacity:.45; filter:grayscale(.5); cursor:not-allowed; }
 .startHint { margin:0; font-weight:800; color:#fff59d; min-height:0; text-align:center; }
 .startHint:empty { display:none; }
 
@@ -459,12 +433,6 @@ body:not([data-screen="player"]) .watchBadge { flex-direction:row; gap:6px; font
 body:not([data-screen="player"]) .watchBadge .eye { font-size:18px; }
 body:not([data-screen="player"]) .gearBtn, body:not([data-screen="player"]) .adminBtn { font-size:18px; padding:2px 8px; border-radius:12px; }
 
-/* Thẻ đội ở phòng chờ: avatar trái, tên giữ đúng 2 dòng, 🎲 phải-trên => QR các thẻ cùng kích thước và vị trí */
-.joinCol .nameRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; }
-.joinCol .teamAv { font-size:26px; line-height:1; justify-self:start; min-width:1em; }
-.joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(15px, 2.4vh, 20px) !important; padding:0 4px !important; min-width:0; }
-.joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
-.joinCol .dice { align-self:start; justify-self:end; padding:2px 6px; font-size:18px; }
 
 /* Bảng vẽ: bảng màu dạng cột bút sáp (màu đang chọn to hơn, nhô ra phía bảng vẽ); cục tẩy ở dưới cùng */
 .palette.crayons { display:flex; flex-direction:column; align-items:flex-start; gap:max(2px, .5vh); padding:4px 0; background:none; border:none; box-shadow:none; width:min(118px, 13vh); }
@@ -520,29 +488,6 @@ body:not([data-screen="player"]) .stickerTool { display:none; }
 .pTeam.C { background:var(--C); } .pTeam.D { background:var(--D); }
 .jumpBtn.tC { color:var(--C) !important; background:#e3f7ea !important; padding:2px 10px !important; } .jumpBtn.tD { color:var(--D) !important; background:#f3e8ff !important; padding:2px 10px !important; }
 .teamPick { flex-wrap:wrap; justify-content:center; row-gap:6px; }
-/* chọn số đội */
-.teamCount { display:flex; align-items:center; gap:10px; justify-content:space-between; width:100%; }
-.teamCount .seg { display:inline-flex; background:rgba(255,255,255,.25); border-radius:999px; padding:3px; gap:3px; }
-.teamCount .seg button { padding:4px 16px; font-size:20px; font-weight:800; background:transparent; color:#fff; box-shadow:none; border-radius:999px; }
-.teamCount .seg button.on { background:#fff; color:var(--ink); }
-body.spectator .teamCount { display:none; }
-/* 3–4 đội: thẻ QR thành một hàng, phần cài đặt nằm ngang bên dưới */
-.lobbyMain.many { flex-direction:column; gap:14px; }
-.lobbyMain.many .lobbySide { flex-direction:row; max-width:none; align-items:center; }
-.lobbyMain.many .lobbySide .settings { flex-direction:row; flex-wrap:nowrap; align-items:flex-end; }
-.lobbyMain.many .lobbySide .settings label, .lobbyMain.many .teamCount { display:flex; flex-direction:column; align-items:center; gap:4px; width:auto; }
-.lobbyMain.many .lobbySide .settings input { width:110px; }
-.joinBox[data-n="3"], .joinBox[data-n="4"] { flex-wrap:nowrap; gap:16px; }
-.joinBox[data-n="3"] .joinCol { width: min(26vh + 40px, 28vw, 280px); }
-.joinBox[data-n="3"] .joinCol .qr svg { width: min(26vh, 24vw, 240px); height: min(26vh, 24vw, 240px); }
-.joinBox[data-n="4"] .joinCol { width: min(26vh + 30px, 22vw, 260px); padding:8px 10px; }
-.joinBox[data-n="4"] .joinCol .qr svg { width: min(26vh, 19vw, 230px); height: min(26vh, 19vw, 230px); }
-.joinBox[data-n="4"] .joinCol a { font-size:11px; }
-@media (orientation: portrait) {
-  .joinBox[data-n="3"], .joinBox[data-n="4"] { flex-wrap:wrap; }
-  .joinBox[data-n="4"] .joinCol { width: min(24vh, 42vw, 300px); }
-  .joinBox[data-n="4"] .joinCol .qr svg { width: min(17vh, 34vw); height: min(17vh, 34vw); }
-}
 /* kết quả 3–4 đội: lưới xếp hạng */
 .versus.many { gap:1.4vw; align-items:stretch; }
 .versus.many .vs-col { max-width:none; flex:1 1 0; min-width:0; padding:10px; }
@@ -565,11 +510,6 @@ body.spectator .teamCount { display:none; }
 .teamBusy { background:#fff3cd; color:var(--ink); text-shadow:none; border-radius:16px; padding:10px 14px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
 .teamBusy p { margin:0; font-weight:700; }
 #pMsg #btnReclaim { margin-top:14px; font-size:18px; }
-/* đội đã có máy vẽ: QR mờ, link ẩn */
-.joinCol .qr { position:relative; }
-.joinCol.joined .drawCell .qr svg { filter: blur(7px); opacity:.3; pointer-events:none; }
-.joinCol.joined .drawCell .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size: min(10vh, 7vw, 80px); }
-.joinCol.joined .drawCell a { visibility:hidden; }
 /* 👆 công cụ chọn hình dán */
 .selectTool { display:block; width:min(58px, 7vh); height:min(58px, 7vh); padding:0; margin-top:max(6px, 1vh); background:rgba(255,255,255,.35); border-radius:16px; box-shadow:none; font-size:min(34px, 4.2vh); line-height:1; transform-origin:left center; transition: transform .12s; }
 .selectTool.on { background:#fff; transform: translateX(10px) scale(1.15); box-shadow:0 3px 0 rgba(42,35,80,.25); }
@@ -643,45 +583,9 @@ body[data-screen="album"] .gearBtn { display:none; }
 .admCleaned { margin:0; font-weight:700; color:#16803c; text-shadow:none; }
 .admCleaned:empty { display:none; }
 
-/* ===== Điện thoại (iPhone...): phòng chờ gọn, cuộn được thay vì bị cắt ===== */
-@media (max-width: 600px), (max-height: 500px) {
-  #hostLobby { overflow-y:auto; justify-content:flex-start; -webkit-overflow-scrolling:touch; }
-  #hostLobby > h1 { margin-top:auto; font-size:clamp(20px, 6vw, 30px); }
-  #hostLobby > .lobbyMain { margin-bottom:auto; }
-  #hostLobby .code { letter-spacing:4px; padding:0 12px; }
-  .lobbyMain, .lobbyMain.many { width:100%; gap:12px; }
-  .joinBox, .joinBox[data-n="3"], .joinBox[data-n="4"] { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:100%; max-width:460px; }
-  .joinCol, .joinBox[data-n="3"] .joinCol, .joinBox[data-n="4"] .joinCol { width:auto; min-width:0; padding:8px; gap:4px; border-width:3px; border-radius:18px; }
-  .joinCol .qr { width:100%; display:flex; justify-content:center; }
-  .joinCol .qr svg, .joinBox[data-n="3"] .joinCol .qr svg, .joinBox[data-n="4"] .joinCol .qr svg { width:100%; max-width:170px; height:auto; aspect-ratio:1; }
-  .joinCol a, .joinBox[data-n="4"] .joinCol a { font-size:10px; }
-  .joinCol .st { font-size:14px; padding:4px 6px; }
-  .joinCol .teamAv { font-size:20px; }
-  .joinCol .teamNameEdit { font-size:15px !important; }
-  .joinCol .dice { font-size:15px; padding:1px 5px; }
-  .lobbySide, .lobbyMain.many .lobbySide { flex-direction:column; max-width:460px; width:100%; gap:10px; }
-  .lobbySide .settings, .lobbyMain.many .lobbySide .settings { flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:8px 10px; padding:10px; border-radius:18px; width:100%; }
-  .lobbySide .settings label, .lobbyMain.many .lobbySide .settings label { display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 1 0; min-width:0; font-size:13px; text-align:center; line-height:1.2; }
-  .lobbySide .settings input, .lobbyMain.many .lobbySide .settings input { width:100%; max-width:110px; font-size:18px; padding:4px 8px; }
-  .lobbySide .teamCount, .lobbyMain.many .teamCount { flex:1 1 100%; flex-direction:row; justify-content:center; gap:10px; }
-  .teamCount .seg button { padding:2px 14px; font-size:18px; }
-  #btnStart { font-size:20px; padding:10px 24px; }
-}
-/* điện thoại nằm ngang: thẻ QR một hàng, cài đặt bên phải */
 @media (max-height: 500px) and (orientation: landscape) {
-  .lobbyMain, .lobbyMain.many { flex-direction:row; align-items:flex-start; justify-content:center; }
-  .joinBox, .joinBox[data-n="3"], .joinBox[data-n="4"] { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(0, 1fr); max-width:none; flex:1 1 auto; width:auto; }
-  #hostLobby > h1 { font-size:24px; }
-  .joinCol .qr svg, .joinBox[data-n="3"] .joinCol .qr svg, .joinBox[data-n="4"] .joinCol .qr svg { max-width:min(40vh, 170px); }
-  .lobbySide { width:auto; flex:0 0 min(280px, 34vw); }
   /* 3–4 đội: thẻ một hàng ngang hết bề rộng, cài đặt bên dưới */
-  .lobbyMain.many { flex-direction:column; align-items:center; }
-  .lobbyMain.many .joinBox { width:100%; }
-  .lobbyMain.many .lobbySide { flex-direction:row; flex:none; width:100%; max-width:none; justify-content:center; }
-  .lobbyMain.many .lobbySide .settings { flex-wrap:nowrap; width:auto; }
-  .lobbyMain.many .lobbySide .teamCount { flex:none; flex-direction:column; gap:2px; }
 }
-@media (max-width: 600px), (max-height: 500px) { #hostLobby { padding-bottom:48px; } }
 /* thanh trên rất hẹp: nút 👀 chỉ còn biểu tượng để không đè lên 🎤 */
 @media (max-width: 420px) { body:not([data-screen="player"]) .sideWatch span:not(.eye) { display:none; } body:not([data-screen="player"]) .sideWatch { padding:2px 8px; } }
 
@@ -694,8 +598,6 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 @media (max-width: 420px) { body:not([data-screen="player"]) .homeNavBtn span:not(.arw) { display:none; } body:not([data-screen="player"]) .homeNavBtn { padding:2px 8px; } }
 
 /* Khán giả góp tiếng vỗ tay (màn chấm bài trên máy khán giả) */
-.settings .chk { display:flex !important; flex-direction:row !important; align-items:center; gap:8px; cursor:pointer; }
-.settings .chk input { width:22px !important; height:22px; padding:0; accent-color: var(--gold); }
 .fanBox { width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
 .fanBox .big { font-size: clamp(18px, 3vh, 26px); }
 .fanMsg { font-size: clamp(14px, 2.4vh, 18px); opacity:.9; }
@@ -715,16 +617,6 @@ body[data-screen^="host"] .homeNavBtn { display:inline-block; }
 .pBackHint { position:absolute; left:0; top:calc(100% + 8px); z-index:30; white-space:nowrap; background:#fff; color:var(--ink); font-size:14px; font-weight:700; padding:4px 12px; border-radius:12px; box-shadow:0 3px 10px rgba(42,35,80,.3); pointer-events:none; }
 /* ===== Chế độ chơi online: 2 máy mỗi đội (✏️ máy vẽ + 🗣️ máy gợi ý) ===== */
 #hostLobby:not(.online) .onlineOnly, #hostDraw:not(.online) .onlineOnly { display:none !important; }
-.playHint { margin:0; font-size:14px; max-width:420px; text-align:center; opacity:.95; }
-.qrPair { display:flex; gap:8px; justify-content:center; width:100%; }
-.qrCell { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; flex:1; }
-.roleLbl { font-weight:800; font-size:14px; color:var(--ink); }
-#hostLobby.online .joinCol { width:auto; min-width:min(42vw, 300px); }
-#hostLobby.online .joinCol .qr svg { width:min(18vh, 12vw, 150px); height:min(18vh, 12vw, 150px); }
-#hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { min-width:0; }
-#hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:min(15vh, 9vw, 120px); height:min(15vh, 9vw, 120px); }
-#hostLobby.online .joinCol .st { font-size:14px; padding:4px 6px; }
-#hostLobby.online .joinCol a { font-size:10px; }
 .liveThumb { height:clamp(40px, 8vh, 80px); aspect-ratio:4/3; background:#fff; border-radius:10px; border:3px solid #fff; object-fit:contain; }
 .rolePick { display:flex; gap:16px; }
 .rolePick label { flex-direction:row; align-items:center; font-size:18px; }
@@ -765,11 +657,6 @@ body[data-screen="guide"] #appSide { display:none; }
 .gTop #langSwitch { margin-left:auto; }
 .gTop .pTimer { margin-left:6px; }
 .gMic.rec { background:#e53935; animation: pulse 1s infinite; }
-.playMode .seg button { font-size:16px; padding:4px 12px; white-space:nowrap; }
-.lobbyMain.many .playHint { max-width:240px; font-size:12px; }
-/* mời người chơi online: link chung + sao chép */
-.copyTeam { font-size:13px; padding:4px 12px; background:#eef0ff; color:var(--ink); box-shadow:none; }
-#btnInvite { font-size:clamp(16px, 2.4vh, 20px); padding:8px 20px; }
 #qrModalActs { margin-top:6px; }
 .copied { margin:0; min-height:1.2em; font-weight:700; }
 #joinCard.choosing #btnJoin, #joinCard.choosing .rolePick, #joinCard.choosing .teamPick { display:none !important; }
@@ -781,45 +668,6 @@ body[data-screen="guide"] #appSide { display:none; }
 .chBtn { flex:1; font-size:16px; padding:8px 10px; background:var(--green); color:#fff; box-shadow:0 4px 0 #15803d; }
 .chBtn.guide { background:var(--purple); box-shadow:0 4px 0 #6d28d9; }
 .chBtn:disabled { background:#ccc; box-shadow:none; color:#666; cursor:default; }
-.playMode > span:first-child { white-space:nowrap; }
-/* ===== Phòng chờ chế độ online: thẻ có 2 QR nên cao hơn, giữ mọi thứ vừa màn hình ===== */
-.lobbyBtns { display:contents; } /* chế độ hội trường: như cũ, 2 nút là con trực tiếp của .lobbySide */
-#hostLobby.online .lobbyBtns { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; justify-content:center; gap:10px; }
-#hostLobby.online .lobbyBtns .big { font-size:clamp(17px, 2.6vh, 24px); padding:10px 22px; white-space:nowrap; }
-#hostLobby.online .roleLbl { font-size:13px; white-space:nowrap; }
-#hostLobby.online .playHint { font-size:12px; line-height:1.3; }
-/* 2 đội: cột cài đặt bên phải gọn lại (nhãn + ô nhập trên một dòng) */
-#hostLobby.online .lobbyMain:not(.many) .lobbySide { gap:10px; }
-#hostLobby.online .lobbyMain:not(.many) .settings { gap:8px; padding:12px; }
-#hostLobby.online .lobbyMain:not(.many) .settings label:not(.chk) { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; width:100%; }
-#hostLobby.online .lobbyMain:not(.many) .settings label:not(.chk) input { width:80px; padding:4px 8px; }
-/* 3–4 đội: hàng cài đặt được xuống dòng, lời giải thích nằm riêng một dòng */
-#hostLobby.online .lobbyMain.many { gap:10px; }
-#hostLobby.online .lobbyMain.many .lobbySide { flex-wrap:nowrap; justify-content:center; gap:12px; max-width:100%; width:100%; }
-#hostLobby.online .lobbyMain.many .lobbySide .settings { flex-wrap:wrap; justify-content:center; gap:6px 14px; padding:10px 14px; flex:0 1 auto; min-width:0; max-width:100%; }
-#hostLobby.online .lobbyMain.many .playHint { order:99; flex:1 1 100%; max-width:none; }
-#hostLobby.online .lobbyMain.many .lobbySide .settings input { width:90px; padding:4px 8px; }
-#hostLobby.online .lobbyMain.many .lobbyBtns { flex-direction:column; flex:none; }
-#hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { flex:0 1 auto; max-width:calc((100vw - 40px) / var(--cols, 3) - 16px); }
-#hostLobby.online .joinBox[data-n="4"] { --cols:4; }
-#hostLobby.online .joinBox[data-n="4"] .joinCol .qrPair { gap:4px; }
-@media (orientation: portrait) {
-  #hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { max-width:calc((100vw - 40px) / 2 - 16px); }
-  #hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:min(15vh, 16vw, 140px); height:min(15vh, 16vw, 140px); }
-}
-/* điện thoại: QR lấp đầy ô, nhãn không xuống dòng */
-@media (max-width: 600px), (max-height: 500px) {
-  #hostLobby.online .joinCol, #hostLobby.online .joinBox[data-n="3"] .joinCol, #hostLobby.online .joinBox[data-n="4"] .joinCol { min-width:0; max-width:none; width:auto; padding:6px; }
-  #hostLobby.online .joinCol .qrPair { gap:4px; }
-  #hostLobby.online .joinCol .qr svg, #hostLobby.online .joinBox[data-n="3"] .joinCol .qr svg, #hostLobby.online .joinBox[data-n="4"] .joinCol .qr svg { width:100%; height:auto; max-width:150px; aspect-ratio:1; }
-  #hostLobby.online .roleLbl { font-size:11px; }
-  #hostLobby.online .joinCol a { font-size:9px; }
-  #hostLobby.online .joinCol .st { font-size:12px; padding:3px 4px; }
-  #hostLobby.online .lobbyMain .lobbySide .settings label:not(.chk) { flex-direction:column; width:auto; flex:1 1 0; }
-  #hostLobby.online .lobbyMain .lobbySide .settings label:not(.chk) input { width:100%; max-width:110px; }
-  #hostLobby.online .lobbyMain .lobbySide .settings { flex-wrap:wrap; }
-  #hostLobby.online .lobbyMain.many .playHint { order:0; }
-}
 
 /* ===== Khung chat lời gợi ý (chơi online): sidebar bên phải như các app chat ===== */
 .pBody { flex:1; width:100%; min-height:0; display:flex; gap:10px; }
@@ -911,15 +759,6 @@ button.chatHead { cursor:pointer; width:100%; }
 .chatLog .bub:has(> .vPanel) { align-self:stretch; max-width:none; }
 
 /* ===== Tam sao thất bản (game.play = 'chain'): không chia đội, mỗi người một máy ===== */
-#hostLobby:not(.chain) .chainOnly, #hostLobby:not(.act) .actOnly, #hostLobby:not(.solo) .soloOnly { display:none !important; }
-#hostLobby.solo .teamOnly, #hostLobby.solo .joinBox, #hostLobby.solo .onlineOnly { display:none !important; }
-.playMode .seg { flex-wrap:wrap; justify-content:center; }
-.chainBox { display:flex; gap:20px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
-.chainJoin, .chainList { background:#fff; color:var(--ink); text-shadow:none; border-radius:24px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
-.chainJoin { align-items:center; }
-.chainJoin .qr svg { width:min(34vh, 30vw, 300px); height:min(34vh, 30vw, 300px); display:block; }
-.chainJoin a { color:#1e6fd9; font-size:13px; word-break:break-all; text-align:center; max-width:300px; }
-.chainList { width:min(34vw, 380px); min-height:min(34vh, 300px); }
 .chainHead { font-size:20px; font-weight:800; }
 .chainPlayers { flex:1; display:flex; flex-wrap:wrap; align-content:flex-start; gap:8px; overflow-y:auto; max-height:44vh; }
 .chP { display:inline-flex; align-items:center; gap:6px; background:#f4f3ff; border:3px solid var(--c, #ccc); border-radius:999px; padding:4px 12px; font-size:18px; font-weight:800; }
@@ -1000,13 +839,8 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .albStLog { max-height:none; overflow:visible; background:#fff; }
 .albStLog .stImg { max-height:420px; }
 @media (max-width: 600px), (max-height: 500px) {
-  .chainList { width:100%; min-height:0; }
-  .chainJoin .qr svg { width:min(60vw, 220px); height:min(60vw, 220px); }
   .stEnt { max-width:94%; }
 }
-/* chế độ chơi có 3 nút: nhãn ở trên, các nút xếp gọn trong một khung bo góc */
-.settings .playMode { flex-direction:column; align-items:center; gap:4px; width:100%; }
-.playMode .seg { border-radius:20px; display:flex; flex-wrap:wrap; justify-content:center; }
 
 /* ===== Activity: vẽ để đoán từ, đi trên bàn cờ ===== */
 .actLayout { width: 100%; display: grid; grid-template-columns: minmax(220px, 26%) 1fr minmax(220px, 22%); gap: 14px; height: calc(100vh - 80px); padding: 10px 14px; box-sizing: border-box; }
@@ -1081,10 +915,124 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 #home:not(.joining) .sub { margin:4px 0 10px; }
 #home:not(.joining) .logoTitle { font-size:clamp(36px, min(7vw, 7.5vh), 80px); }
 @media (max-height: 820px) { #home:not(.joining) .logoSvg svg { height:min(12vh, 100px); } #hostCard { gap:8px; } .gameTile { padding:8px 12px; } .gameTile small { font-size:13px; } .gameGrp { gap:6px; padding:8px; } }
-/* Phòng chờ: chế độ chơi chia 2 hàng Tại chỗ / Online */
-.playMode > span:first-child { display:none; } /* 2 hàng đã có nhãn nhóm */
-.playMode .pmRow { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; }
-.playMode .pmRow.hall { flex-direction:row; justify-content:center; gap:8px; }
-.playMode .pmLbl { font-size:13px; font-weight:700; opacity:.9; white-space:nowrap; min-width:0; }
 #home { overflow-y:auto; justify-content:safe center; } /* màn hình thấp / điện thoại: cuộn được, không cắt mất thẻ trò chơi */
 @media (max-width: 600px) { #home:not(.joining) .logoSvg svg { height:70px; } #home:not(.joining) .logoTitle { font-size:34px; } .gameTile small { font-size:13px; } }
+
+/* ===== Phòng chờ (máy C), thiết kế lại: trái = thẻ QR, phải = bảng cài đặt; nút Bắt đầu luôn thấy được =====
+   Kích thước QR tính bằng container query (cqw/cqh) theo vùng còn trống, nên không bị tràn hay cắt ở bất kỳ màn hình nào. */
+#hostLobby { justify-content:flex-start; gap:clamp(6px, 1.4vh, 14px); padding-top:54px; }
+#hostLobby > h1 { flex:none; font-size:clamp(22px, min(4vw, 5vh), 44px); line-height:1.15; }
+#hostLobby .code { padding:0 14px; letter-spacing:6px; border-radius:16px; }
+.lobbyMain { flex:1 1 0; min-height:0; width:100%; max-width:1800px; display:grid; grid-template-columns:minmax(0, 1fr) clamp(260px, 25vw, 340px); gap:clamp(10px, 1.6vw, 22px); align-items:stretch; }
+/* --- thẻ đội --- */
+.joinBox { --c:2; --r:1; --q:1; --g:clamp(10px, 1.4vw, 18px); --pad:28px; --qg:8px; --chrome:118px; --maxq:280px;
+  container-type:size; min-width:0; min-height:0; display:grid; grid-template-columns:repeat(var(--c), auto); align-content:center; justify-content:center; align-items:start; gap:var(--g); }
+.joinBox[data-n="3"] { --c:3; } .joinBox[data-n="4"] { --c:4; }
+#hostLobby.online .joinBox { --q:2; --chrome:178px; --maxq:230px; }
+#hostLobby.online .joinBox[data-n="4"] { --c:2; --r:2; }
+.joinCol { --qs: max(64px, min(var(--maxq),
+    calc(((100cqw - (var(--c) - 1) * var(--g)) / var(--c) - var(--pad) - (var(--q) - 1) * var(--qg)) / var(--q)),
+    calc((100cqh - (var(--r) - 1) * var(--g)) / var(--r) - var(--chrome))));
+  width:calc(var(--qs) * var(--q) + (var(--q) - 1) * var(--qg) + var(--pad)); max-width:100%; min-width:0;
+  background:#fff; color:#222; text-shadow:none; border-radius:22px; border:4px solid #fff; padding:8px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 6px 0 rgba(42,35,80,.18); }
+.joinCol .nameRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px; width:100%; }
+.joinCol .teamAv { font-size:24px; line-height:1; justify-self:start; min-width:1em; }
+.joinCol b { filter:none !important; }
+.joinCol .teamNameEdit { display:flex; align-items:center; justify-content:center; height:2.4em; line-height:1.2; font-size:clamp(14px, 2.2vh, 20px) !important; padding:0 4px !important; min-width:0; text-align:center; }
+.joinCol .nmTxt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:break-word; }
+.joinCol .dice { justify-self:end; padding:2px 6px; font-size:17px; }
+.qrPair { display:flex; gap:var(--qg); justify-content:center; width:100%; }
+.qrCell { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; flex:1; }
+.roleLbl { font-weight:800; font-size:14px; color:var(--ink); white-space:nowrap; line-height:1.2; }
+.joinCol .qr { position:relative; cursor:pointer; }
+.joinCol .qr svg { width:var(--qs); height:var(--qs); display:block; }
+.joinCol a, .chainJoin a { display:none; } /* link dài dưới QR: bỏ, bấm vào QR để mở */
+.joinCol .st { width:100%; justify-content:center; text-align:center; color:#222; background:#eee; font-size:clamp(13px, 2vh, 16px); padding:4px 8px; border-radius:10px; gap:6px; }
+.joinCol .st.on { background:rgba(46,157,74,.9); color:#fff; }
+.copyTeam { font-size:13px; padding:3px 12px; background:#eef0ff; color:var(--ink); box-shadow:none; white-space:nowrap; }
+/* đội đã có máy vẽ: QR mờ + 🔒 */
+.joinCol.joined .drawCell .qr svg { filter:blur(7px); opacity:.3; pointer-events:none; }
+.joinCol.joined .drawCell .qr::after { content:'🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--qs) * .35); }
+/* --- Tam sao thất bản / Activity: một QR chung + danh sách người chơi --- */
+.chainBox { --g:clamp(10px, 1.4vw, 18px); container-type:size; min-width:0; min-height:0; display:flex; gap:var(--g); align-content:center; align-items:center; justify-content:center; flex-wrap:wrap; }
+.chainJoin, .chainList { background:#fff; color:var(--ink); text-shadow:none; border-radius:22px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 0 rgba(42,35,80,.18); }
+.chainJoin { --qs: max(120px, min(320px, calc(100cqh - 80px), calc((100cqw - var(--g)) / 2 - 32px))); align-items:center; }
+.chainJoin .qr svg { width:var(--qs); height:var(--qs); display:block; cursor:pointer; }
+.chainList { width:min(calc(var(--qs, 300px) + 32px), 100%); height:calc(var(--qs, 300px) + 60px); min-height:0; box-sizing:border-box; }
+.chainPlayers { overflow-y:auto; }
+.chainBox .chainList { --qs: max(120px, min(320px, calc(100cqh - 80px), calc((100cqw - var(--g)) / 2 - 32px))); }
+.chainPlayers { max-height:none; min-height:0; }
+/* --- bảng bên phải --- */
+.lobbySide { min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; }
+.settings { flex:0 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; background:rgba(255,255,255,.18); padding:12px; border-radius:22px; }
+.settings > label:not(.chk) { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(14px, 2.1vh, 17px); line-height:1.2; }
+.settings > label:not(.chk) input { flex:none; width:84px; font-size:18px; padding:3px 10px; border-radius:12px; }
+.settings .chk { display:flex; flex-direction:row; align-items:center; text-align:left; gap:8px; cursor:pointer; font-size:clamp(14px, 2.1vh, 17px); line-height:1.2; }
+.settings .chk input { flex:none; width:22px; height:22px; padding:0; accent-color:var(--gold); }
+.playMode { padding-bottom:8px; border-bottom:2px solid rgba(255,255,255,.25); }
+.teamCount:not(.playMode) { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(14px, 2.1vh, 17px); }
+.teamCount:not(.playMode) .seg { display:inline-flex; background:rgba(255,255,255,.25); border-radius:999px; padding:3px; gap:3px; }
+.teamCount:not(.playMode) .seg button { padding:2px 14px; font-size:18px; font-weight:800; background:transparent; color:#fff; box-shadow:none; border-radius:999px; }
+.teamCount:not(.playMode) .seg button.on { background:#fff; color:var(--ink); }
+.lobbyBtns { flex:none; display:flex; flex-direction:column; gap:10px; }
+.lobbyBtns .big { width:100%; font-size:clamp(18px, 2.8vh, 24px); padding:10px 16px; white-space:nowrap; }
+#btnStart:disabled { opacity:.45; filter:grayscale(.5); cursor:not-allowed; }
+/* ẩn / hiện theo chế độ */
+#hostLobby:not(.online) .onlineOnly { display:none !important; }
+#hostLobby:not(.chain) .chainOnly, #hostLobby:not(.act) .actOnly, #hostLobby:not(.solo) .soloOnly { display:none !important; }
+#hostLobby.solo .teamOnly, #hostLobby.solo .joinBox, #hostLobby.solo .onlineOnly { display:none !important; }
+#hostLobby:not(.solo) .chainBox { display:none; }
+body.spectator .teamCount { display:none; }
+body.spectator .lobbyMain { grid-template-columns:minmax(0, 1fr); }
+/* 👀 khán giả: ở phòng chờ chỉ còn biểu tượng nhỏ (Quan: link không quan trọng) */
+body[data-screen="hostLobby"] .sideWatch span:not(.eye) { display:none; }
+body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-width:2px; }
+/* --- màn hình dọc (iPad dọc, điện thoại) và màn hình thấp (điện thoại ngang): cuộn được, QR theo bề rộng --- */
+@media (orientation: portrait), (max-height: 560px) {
+  #hostLobby { overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+  .lobbyMain { flex:none; }
+  .joinBox, .chainBox { container-type:inline-size; }
+  .joinCol { --qs: max(64px, min(var(--maxq), calc(((100cqw - (var(--c) - 1) * var(--g)) / var(--c) - var(--pad) - (var(--q) - 1) * var(--qg)) / var(--q)))); }
+  .chainJoin, .chainBox .chainList { --qs: max(120px, min(300px, calc((100cqw - var(--g)) / 2 - 32px))); }
+  .chainList { height:auto; min-height:calc(var(--qs) + 40px); }
+}
+@media (orientation: portrait) {
+  .lobbyMain { grid-template-columns:minmax(0, 1fr); max-width:720px; }
+  .joinBox[data-n="3"], .joinBox[data-n="4"] { --c:2; }
+  .joinBox[data-n="3"] .joinCol[data-team="C"] { grid-column:1 / -1; justify-self:center; } /* số đội lẻ trên 2 cột: thẻ cuối nằm giữa */
+  #hostLobby.online .joinBox[data-n="4"] { --r:1; }
+  .lobbySide { width:100%; max-width:520px; justify-self:center; }
+  .settings { overflow:visible; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #hostLobby.online .joinBox { --c:1; --maxq:180px; }
+  .chainBox { flex-direction:column; }
+  .chainJoin, .chainBox .chainList { --qs: min(260px, calc(100cqw - 40px)); }
+  .chainList { width:100%; }
+  .joinBox { --g:10px; --pad:22px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #hostLobby { padding-top:48px; }
+  .lobbyMain { grid-template-columns:minmax(0, 1fr) clamp(220px, 30vw, 300px); }
+  .lobbySide { align-self:start; }
+  .settings { overflow:visible; }
+  .joinBox { --maxq:180px; }
+  .joinBox[data-n="4"] { --c:2; }
+}
+/* Phòng chờ: chọn trò chơi bằng dropdown + nút ℹ️ (hộp giới thiệu / cách chơi) */
+.settings .playMode { display:flex; align-items:center; gap:8px; width:100%; }
+.playMode .pmLbl { font-weight:700; white-space:nowrap; }
+#playSel { flex:1; min-width:0; font:inherit; font-size:17px; font-weight:700; color:var(--ink); background:#fff; border:3px solid var(--gold); border-radius:14px; padding:6px 10px; cursor:pointer; }
+#playSel:disabled { cursor:default; opacity:.85; }
+.infoBtn { flex:none; width:40px; height:40px; padding:0; border-radius:50%; font-size:22px; line-height:1; background:#fff; box-shadow:0 3px 0 rgba(42,35,80,.25); }
+.gameInfoBox { max-width:min(92vw, 600px); max-height:90vh; overflow-y:auto; text-align:left; align-items:stretch; }
+.gameInfoBox h2 { text-align:center; }
+.gameInfoBox h3 { margin:6px 0 0; font-size:19px; }
+.giWho { text-align:center; font-weight:700; color:#6d28d9; }
+.giDesc { text-align:center; font-size:17px; }
+.giSteps { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; font-size:16px; line-height:1.4; }
+.gameInfoBox #giClose { align-self:center; }
+
+#playSel { font-size:16px; padding:5px 8px; }
+.settings .playMode { flex-wrap:wrap; row-gap:4px; } .settings .playMode .pmLbl { display:block; flex:1 1 100%; font-size:13px; }
