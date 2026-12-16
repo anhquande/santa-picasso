@@ -136,6 +136,14 @@ Mời người chơi ở xa: bấm **📤 Mời người chơi** để có một
 
 Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhất một máy gợi ý. Chấm điểm vẫn như cũ (micro máy C, khán giả 👏, hoặc nhập tay). Ghi âm cần HTTPS (bản online) hoặc localhost.
 
+## Tam sao thất bản (không chia đội)
+Ở phòng chờ, chọn **Chế độ chơi → 🔁 Tam sao thất bản**. Cần từ 3 người chơi, mỗi người một máy: quét mã QR chung (link `?join=MÃ`) và nhập tên.
+- Bước 1: ai cũng nghĩ ra một hình và tả nó (gõ chữ hoặc bấm 🎤 để nói).
+- Bước 2: lời tả được chuyền cho người kế tiếp trong vòng tròn (A → B → C → A), người đó vẽ theo.
+- Bước 3: bức vẽ lại được chuyền tiếp, người nhận tả lại bức vẽ… cứ thế cho đến khi mỗi câu chuyện đi qua đủ mọi người.
+- Mỗi bước có thời gian riêng (mặc định 60 giây tả, 60 giây vẽ). Bấm ✅ Xong để gửi sớm; hết giờ thì tự gửi.
+- Cuối cùng máy C trình diễn từng câu chuyện dạng đoạn chat (bấm ▶ Tiếp để hiện từng bước, tin thoại tự phát). Câu chuyện được lưu vào 📸 Album (tải từng tranh hoặc .zip có cả tin thoại và `stories.txt`).
+
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
 Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - **Micro gần khán giả**: máy C đặt trên sân khấu thì ở xa, nghe tiếng vỗ tay kém. Tốt nhất tạo phòng trên một điện thoại (ví dụ iPhone) đặt gần khán giả, còn laptop mở **👀 Khán giả** để chiếu lên máy chiếu. Cách này cần chế độ online, vì điện thoại chỉ được dùng micro trên trang HTTPS.
