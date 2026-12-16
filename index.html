@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612170200">
+<link rel="stylesheet" href="css/style.css?v=202612170900">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -21,9 +21,17 @@
   <p class="sub" data-i18n="tagline"></p>
   <div class="cards">
     <div class="card" id="hostCard">
-      <p data-i18n="hostCardText"></p>
       <div id="resumeBox" class="resumeBox hidden"><button id="btnResume" class="big green"></button><div id="resumeInfo" class="resumeInfo"></div></div>
-      <button id="btnCreate" class="big" data-i18n="createRoom"></button>
+      <!-- Chọn trò = tạo phòng (Quan): 1 trò chơi tại chỗ, 3 trò online, tách thành 2 nhóm -->
+      <h2 class="pickHead" data-i18n="pickGame"></h2>
+      <div class="gamePick">
+        <div class="gameGrp hall"><div class="grpHead"><b data-i18n="grpHall"></b><small data-i18n="grpHallSub"></small></div>
+          <button class="gameTile" data-p="hall"><b data-i18n="playHall"></b><small data-i18n="descHall"></small></button></div>
+        <div class="gameGrp online"><div class="grpHead"><b data-i18n="grpOnline"></b><small data-i18n="grpOnlineSub"></small></div>
+          <button class="gameTile" data-p="online"><b data-i18n="playOnline"></b><small data-i18n="descOnline"></small></button>
+          <button class="gameTile" data-p="chain"><b data-i18n="playChain"></b><small data-i18n="descChain"></small></button>
+          <button class="gameTile" data-p="activity"><b data-i18n="playAct"></b><small data-i18n="descAct"></small></button></div>
+      </div>
       <button id="btnShowJoin" class="linkBtn" data-i18n="showJoin"></button>
     </div>
     <div class="card hidden" id="joinCard">
@@ -66,7 +74,7 @@
     </div>
     <div class="lobbySide">
       <div class="settings">
-        <div class="teamCount playMode"><span data-i18n="playMode"></span><span class="seg" id="playMode"><button data-p="hall" data-i18n="playHall"></button><button data-p="online" data-i18n="playOnline"></button><button data-p="chain" data-i18n="playChain"></button><button data-p="activity" data-i18n="playAct"></button></span></div>
+        <div class="teamCount playMode" id="playMode"><span data-i18n="playMode"></span><div class="pmRow hall"><span class="pmLbl" data-i18n="grpHall"></span><span class="seg"><button data-p="hall" data-i18n="playHall"></button></span></div><div class="pmRow online"><span class="pmLbl" data-i18n="grpOnline"></span><span class="seg"><button data-p="online" data-i18n="playOnline"></button><button data-p="chain" data-i18n="playChain"></button><button data-p="activity" data-i18n="playAct"></button></span></div></div>
         <p class="playHint onlineOnly" data-i18n="onlineHint"></p>
         <p class="playHint chainOnly" data-i18n="chainHint"></p>
         <p class="playHint actOnly" data-i18n="actHint"></p>
@@ -340,7 +348,7 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612170200"></script>
+<script src="js/i18n.js?v=202612170900"></script>
 <script src="js/qrcode.js?v=202612150100"></script>
 <script src="js/config.js?v=202612150100"></script>
 <script src="js/net.js?v=202612170100"></script>
@@ -349,7 +357,7 @@
 <script src="js/board.js?v=202612160100"></script>
 <script src="js/applause.js?v=202612150100"></script>
 <script src="js/fireworks.js?v=202612150100"></script>
-<script src="js/words.js?v=202612170200"></script>
-<script src="js/app.js?v=202612170200"></script>
+<script src="js/words.js?v=202612170900"></script>
+<script src="js/app.js?v=202612170900"></script>
 </body>
 </html>

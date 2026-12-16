@@ -99,14 +99,14 @@
   async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
 
   /* ================= MÁY DẪN (C) ================= */
-  async function startHost(room, resume, watch) {
+  async function startHost(room, resume, watch, play) {
     // watch = khán giả: chỉ xem như máy C, không điều khiển, không ghi dữ liệu, không dùng micro
     let game = {}, teams = {}, drawings = {}, streams = {}, beepCtx = null, archiving = false;
     const meter = new Applause();
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
       const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2) }, teams: tm });
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}) }, teams: tm });
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
@@ -2377,7 +2377,8 @@
 
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
-  $('btnCreate').onclick = () => startHost(genCode(), false);
+  // Trang chủ: bấm vào một trò = tạo phòng với chế độ đó (vẫn đổi được ở phòng chờ)
+  document.querySelectorAll('.gameTile').forEach(b => b.onclick = () => startHost(genCode(), false, false, b.dataset.p));
   const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
   const joinWith = async force => {
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
