@@ -765,7 +765,6 @@ body[data-screen="guide"] #appSide { display:none; }
 .gTop #langSwitch { margin-left:auto; }
 .gTop .pTimer { margin-left:6px; }
 .gMic.rec { background:#e53935; animation: pulse 1s infinite; }
-.playMode .seg button { font-size:16px; padding:4px 12px; white-space:nowrap; }
 .lobbyMain.many .playHint { max-width:240px; font-size:12px; }
 /* mời người chơi online: link chung + sao chép */
 .copyTeam { font-size:13px; padding:4px 12px; background:#eef0ff; color:var(--ink); box-shadow:none; }
@@ -781,7 +780,6 @@ body[data-screen="guide"] #appSide { display:none; }
 .chBtn { flex:1; font-size:16px; padding:8px 10px; background:var(--green); color:#fff; box-shadow:0 4px 0 #15803d; }
 .chBtn.guide { background:var(--purple); box-shadow:0 4px 0 #6d28d9; }
 .chBtn:disabled { background:#ccc; box-shadow:none; color:#666; cursor:default; }
-.playMode > span:first-child { white-space:nowrap; }
 /* ===== Phòng chờ chế độ online: thẻ có 2 QR nên cao hơn, giữ mọi thứ vừa màn hình ===== */
 .lobbyBtns { display:contents; } /* chế độ hội trường: như cũ, 2 nút là con trực tiếp của .lobbySide */
 #hostLobby.online .lobbyBtns { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; justify-content:center; gap:10px; }
@@ -913,7 +911,6 @@ button.chatHead { cursor:pointer; width:100%; }
 /* ===== Tam sao thất bản (game.play = 'chain'): không chia đội, mỗi người một máy ===== */
 #hostLobby:not(.chain) .chainOnly, #hostLobby:not(.act) .actOnly, #hostLobby:not(.solo) .soloOnly { display:none !important; }
 #hostLobby.solo .teamOnly, #hostLobby.solo .joinBox, #hostLobby.solo .onlineOnly { display:none !important; }
-.playMode .seg { flex-wrap:wrap; justify-content:center; }
 .chainBox { display:flex; gap:20px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
 .chainJoin, .chainList { background:#fff; color:var(--ink); text-shadow:none; border-radius:24px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
 .chainJoin { align-items:center; }
@@ -1004,9 +1001,6 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
   .chainJoin .qr svg { width:min(60vw, 220px); height:min(60vw, 220px); }
   .stEnt { max-width:94%; }
 }
-/* chế độ chơi có 3 nút: nhãn ở trên, các nút xếp gọn trong một khung bo góc */
-.settings .playMode { flex-direction:column; align-items:center; gap:4px; width:100%; }
-.playMode .seg { border-radius:20px; display:flex; flex-wrap:wrap; justify-content:center; }
 
 /* ===== Activity: vẽ để đoán từ, đi trên bàn cờ ===== */
 .actLayout { width: 100%; display: grid; grid-template-columns: minmax(220px, 26%) 1fr minmax(220px, 22%); gap: 14px; height: calc(100vh - 80px); padding: 10px 14px; box-sizing: border-box; }
@@ -1081,10 +1075,22 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 #home:not(.joining) .sub { margin:4px 0 10px; }
 #home:not(.joining) .logoTitle { font-size:clamp(36px, min(7vw, 7.5vh), 80px); }
 @media (max-height: 820px) { #home:not(.joining) .logoSvg svg { height:min(12vh, 100px); } #hostCard { gap:8px; } .gameTile { padding:8px 12px; } .gameTile small { font-size:13px; } .gameGrp { gap:6px; padding:8px; } }
-/* Phòng chờ: chế độ chơi chia 2 hàng Tại chỗ / Online */
-.playMode > span:first-child { display:none; } /* 2 hàng đã có nhãn nhóm */
-.playMode .pmRow { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; }
-.playMode .pmRow.hall { flex-direction:row; justify-content:center; gap:8px; }
-.playMode .pmLbl { font-size:13px; font-weight:700; opacity:.9; white-space:nowrap; min-width:0; }
 #home { overflow-y:auto; justify-content:safe center; } /* màn hình thấp / điện thoại: cuộn được, không cắt mất thẻ trò chơi */
 @media (max-width: 600px) { #home:not(.joining) .logoSvg svg { height:70px; } #home:not(.joining) .logoTitle { font-size:34px; } .gameTile small { font-size:13px; } }
+/* Phòng chờ: chọn trò chơi bằng dropdown + nút ℹ️ (hộp giới thiệu / cách chơi) */
+.settings .playMode { display:flex; align-items:center; gap:8px; width:100%; }
+.playMode .pmLbl { font-weight:700; white-space:nowrap; }
+#playSel { flex:1; min-width:0; font:inherit; font-size:17px; font-weight:700; color:var(--ink); background:#fff; border:3px solid var(--gold); border-radius:14px; padding:6px 10px; cursor:pointer; }
+#playSel:disabled { cursor:default; opacity:.85; }
+.infoBtn { flex:none; width:40px; height:40px; padding:0; border-radius:50%; font-size:22px; line-height:1; background:#fff; box-shadow:0 3px 0 rgba(42,35,80,.25); }
+.gameInfoBox { max-width:min(92vw, 600px); max-height:90vh; overflow-y:auto; text-align:left; align-items:stretch; }
+.gameInfoBox h2 { text-align:center; }
+.gameInfoBox h3 { margin:6px 0 0; font-size:19px; }
+.giWho { text-align:center; font-weight:700; color:#6d28d9; }
+.giDesc { text-align:center; font-size:17px; }
+.giSteps { margin:0; padding-left:26px; display:flex; flex-direction:column; gap:6px; font-size:16px; line-height:1.4; }
+.gameInfoBox #giClose { align-self:center; }
+.lobbyMain.many .settings .playMode { width:auto; flex:none; align-self:center; }
+.lobbyMain.many #playSel { flex:none; width:auto; max-width:300px; }
+#hostLobby.online .lobbyMain.many .settings .playMode { flex:1 1 100%; justify-content:center; }
+@media (max-width: 600px), (max-height: 500px) { .playMode .pmLbl { display:none; } #playSel { font-size:15px; } }
