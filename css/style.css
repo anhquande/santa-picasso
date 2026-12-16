@@ -911,8 +911,8 @@ button.chatHead { cursor:pointer; width:100%; }
 .chatLog .bub:has(> .vPanel) { align-self:stretch; max-width:none; }
 
 /* ===== Tam sao thất bản (game.play = 'chain'): không chia đội, mỗi người một máy ===== */
-#hostLobby:not(.chain) .chainOnly { display:none !important; }
-#hostLobby.chain .teamOnly, #hostLobby.chain .joinBox, #hostLobby.chain .onlineOnly { display:none !important; }
+#hostLobby:not(.chain) .chainOnly, #hostLobby:not(.act) .actOnly, #hostLobby:not(.solo) .soloOnly { display:none !important; }
+#hostLobby.solo .teamOnly, #hostLobby.solo .joinBox, #hostLobby.solo .onlineOnly { display:none !important; }
 .playMode .seg { flex-wrap:wrap; justify-content:center; }
 .chainBox { display:flex; gap:20px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
 .chainJoin, .chainList { background:#fff; color:var(--ink); text-shadow:none; border-radius:24px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
@@ -998,3 +998,54 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 /* chế độ chơi có 3 nút: nhãn ở trên, các nút xếp gọn trong một khung bo góc */
 .settings .playMode { flex-direction:column; align-items:center; gap:4px; width:100%; }
 .playMode .seg { border-radius:20px; display:flex; flex-wrap:wrap; justify-content:center; }
+
+/* ===== Activity: vẽ để đoán từ, đi trên bàn cờ ===== */
+.actLayout { width: 100%; display: grid; grid-template-columns: minmax(220px, 26%) 1fr minmax(220px, 22%); gap: 14px; height: calc(100vh - 80px); padding: 10px 14px; box-sizing: border-box; }
+.actBoardBox { overflow: auto; background: rgba(255,255,255,.08); border-radius: 16px; padding: 8px; }
+.actTrack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.actCell { position: relative; aspect-ratio: 1; min-height: 40px; border-radius: 10px; background: #fff7e6; color: #5a3b1a; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.actCell:nth-child(odd) { background: #ffe9c2; }
+.actCell.start { background: #c8f0c8; }
+.actCell.goal { background: #ffd34d; }
+.actN { position: absolute; top: 2px; left: 5px; font-size: 11px; opacity: .6; }
+.actToks { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.actTok { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.actTok.moved { animation: actHop .6s ease 3; }
+@keyframes actHop { 50% { transform: translateY(-8px) scale(1.2); } }
+.actMid { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.actHead { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 1.4em; font-weight: 800; }
+.actPts { color: #ffd34d; }
+.actTimer { font-variant-numeric: tabular-nums; background: rgba(0,0,0,.3); padding: 2px 12px; border-radius: 12px; }
+.actTimer:empty { display: none; }
+.actTimer.warn { color: #ff6b6b; }
+.actCanvas { position: relative; flex: 1; min-height: 0; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.actCanvas img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.actMsg { color: #333; text-align: center; font-size: 1.4em; padding: 16px; }
+.actMsg.over { position: absolute; inset: 0; background: rgba(255,255,255,.9); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.actMsg:empty { display: none; }
+.actBig { font-size: 3em; font-weight: 800; }
+.actSide { min-height: 0; width: auto; }
+.actMark { border-top-color: #eee !important; }
+.actMark { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-top: 1px solid rgba(255,255,255,.15); }
+.actMark:empty { display: none; }
+.actMarkL { width: 100%; font-size: .85em; opacity: .8; }
+.actMark button { font-size: .9em; padding: 6px 10px; }
+.gName { display: block; font-size: .8em; font-weight: 800; }
+.actWordBar { font-weight: 800; color: #ffd34d; font-size: 1.15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+.overlay > div:has(.actCard) { max-height: 100%; overflow: auto; box-sizing: border-box; }
+.actCardT { font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+.actCard { display: flex; flex-direction: column; gap: 10px; width: min(460px, 80vw); margin: 0 auto; }
+.actPick { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: #fff; color: #333; font: inherit; font-size: 24px; border: 3px solid #ffd34d; cursor: pointer; text-align: left; }
+.actPick b { font-weight: 800; }
+.actPick span { font-size: 18px; white-space: nowrap; }
+.actPick:disabled { opacity: .5; }
+.actCardH { margin-top: 12px; opacity: .9; font-size: 18px; }
+.actPosL { margin-top: 12px; font-size: 18px; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
+.actPosL .me { text-decoration: underline; font-weight: 800; }
+#guide.act .gLivePane, #guide.act .gMic, #guide.act .gQuick, #guide.act #gDone { display: none !important; }
+.actAlb .albCell figcaption, .actAlb .albMeta { color: var(--ink); text-shadow: none; }
+.actAlb .albCell.win { outline: 3px solid #ffd34d; }
+@media (max-width: 900px), (max-height: 500px) {
+  .actLayout { grid-template-columns: 1fr; height: auto; }
+  .actCanvas { min-height: 50vh; }
+}

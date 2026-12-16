@@ -144,6 +144,14 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 - Mỗi bước có thời gian riêng (mặc định 60 giây tả, 60 giây vẽ). Bấm ✅ Xong để gửi sớm; hết giờ thì tự gửi.
 - Cuối cùng máy C trình diễn từng câu chuyện dạng đoạn chat (bấm ▶ Tiếp để hiện từng bước, tin thoại tự phát). Câu chuyện được lưu vào 📸 Album (tải từng tranh hoặc .zip có cả tin thoại và `stories.txt`).
 
+## 🃏 Activity (vẽ để đoán từ, không chia đội)
+Ở phòng chờ, chọn **Chế độ chơi → 🃏 Activity**. Cần từ 2 người chơi, mỗi người một máy: quét mã QR chung (link `?join=MÃ`) và nhập tên.
+- Mỗi lượt một người lật thẻ, chọn một trong 3 từ (danh từ hoặc động từ): từ dễ 1 điểm, vừa 2 điểm, khó 3 điểm. Không chọn trong 30 giây thì tự lấy từ 2 điểm.
+- Người đó vẽ từ vừa chọn (mặc định 90 giây). Những người còn lại xem tranh trực tiếp trên máy mình và gõ đáp án.
+- Máy tự chấm (không phân biệt hoa thường, dấu, khoảng trắng). Đáp án hợp lệ nhưng máy không nhận ra thì người dẫn bấm ✔ tên người đó ở máy C.
+- Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
+- Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
+
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
 Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - **Micro gần khán giả**: máy C đặt trên sân khấu thì ở xa, nghe tiếng vỗ tay kém. Tốt nhất tạo phòng trên một điện thoại (ví dụ iPhone) đặt gần khán giả, còn laptop mở **👀 Khán giả** để chiếu lên máy chiếu. Cách này cần chế độ online, vì điện thoại chỉ được dùng micro trên trang HTTPS.
@@ -157,6 +165,7 @@ Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - `index.html`, `css/style.css`
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
 - `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
+- `js/words.js`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
 - `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
 - `js/applause.js`: đo âm lượng bằng Web Audio
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)

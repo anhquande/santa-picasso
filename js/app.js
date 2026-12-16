@@ -11,7 +11,7 @@
     const id = document.body.dataset.screen || 'home', g = x => (document.getElementById(x) || {}).textContent || '';
     const rn = (document.querySelector('.rNum') || {}).textContent || '', p = { room: id === 'album' && album ? album.room : g('roomCode'), r: rn, team: g(id === 'guide' ? 'gTeam' : 'pTeam') };
     const chP = document.body.classList.contains('chainP') && (id === 'player' || id === 'guide'); if (chP) p.team = g('pTeam');
-    const key = chP ? 'ttlChainP' : { hostChain: 'ttlChain', hostStory: 'ttlStory', hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', guide: 'ttlGuide', admin: 'ttlAdmin', album: 'ttlAlbum' }[id];
+    const key = chP ? 'ttlChainP' : { hostAct: 'ttlAct', hostChain: 'ttlChain', hostStory: 'ttlStory', hostLobby: 'ttlLobby', hostDraw: 'ttlDraw', hostReveal: 'ttlReveal', hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult', settings: 'ttlSettings', help: 'ttlHelp', player: 'ttlPlayer', guide: 'ttlGuide', admin: 'ttlAdmin', album: 'ttlAlbum' }[id];
     const t = key ? I18N.t(key, p) : I18N.t('title');
     const full = (document.body.classList.contains('spectator') ? '👀 ' : '') + t;
     if (document.title !== full) document.title = full;
@@ -193,7 +193,7 @@
     });
     // Chọn số đội (2–4) ở phòng chờ
     $('playMode').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || watch || game.phase !== 'lobby') return;
-      save({ play: ['online', 'chain'].includes(b.dataset.p) ? b.dataset.p : null }); };
+      save({ play: ['online', 'chain', 'activity'].includes(b.dataset.p) ? b.dataset.p : null }); };
     $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
       const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
@@ -215,14 +215,14 @@
     $('chainPlayers').onclick = e => { const b = e.target.closest('.chRm'); if (b && !watch) net.set(room, `players/${b.dataset.id}`, null); };
     const plist = () => Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => (a.at || 0) - (b.at || 0));
     function renderChainLobby() {
-      const L = plist(), on = L.filter(p => p.online);
+      const L = plist(), on = L.filter(p => p.online), MIN = isAct(game) ? ACT_MIN : CH_MIN;
       $('chainN').textContent = on.length;
       const html = L.length ? L.map((p, k) => `<span class="chP${p.online ? ' on' : ''}" style="--c:${CH_COLORS[k % CH_COLORS.length]}"><i></i>${esc(p.name)}${!p.online && !watch ? `<button class="chRm" data-id="${esc(p.id)}" title="${esc(t_('chRemove'))}">✖</button>` : ''}</span>`).join('')
         : `<div class="chEmpty">${esc(t_('chNoPlayers'))}</div>`;
       if ($('chainPlayers').dataset.h !== html) { $('chainPlayers').dataset.h = html; $('chainPlayers').innerHTML = html; }
-      $('chainNeed').textContent = on.length >= CH_MIN ? t_('chReady', { n: on.length }) : t_('chNeed', { n: on.length, min: CH_MIN });
-      $('chainNeed').classList.toggle('ok', on.length >= CH_MIN);
-      $('btnStart').disabled = on.length < CH_MIN;
+      $('chainNeed').textContent = on.length >= MIN ? t_('chReady', { n: on.length }) : t_('chNeed', { n: on.length, min: MIN });
+      $('chainNeed').classList.toggle('ok', on.length >= MIN);
+      $('btnStart').disabled = on.length < MIN;
     }
     async function startChainGame() {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < CH_MIN) return;
@@ -300,6 +300,119 @@
     $('stAgain').onclick = async () => { await net.set(room, 'chain', null); await net.set(room, 'game', { phase: 'lobby', play: 'chain' }); };
     $('stAlbum').onclick = () => $('btnAlbum').onclick();
 
+    // ===== Activity trên máy C: chọn thẻ, chấm đáp án, đi trên bàn cờ =====
+    let actTurn = null, actFinishing = null, actOffs = [], actWord = null, actGuesses = [], actStream = null, actAuto = null, actPickTm = null;
+    net.on(room, 'stream/act', v => { actStream = v; if (isAct(game) && game.phase === 'act') renderAct(); });
+    async function startActGame() {
+      const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < ACT_MIN) return;
+      const names = Object.fromEntries(ring.map(id => [id, String(players[id].name).slice(0, 20)]));
+      wakeLock(); beep(880, 0.05);
+      await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
+      const g = { phase: 'act', play: 'activity', ring, names, pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
+        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, lang: I18N.lang, used: [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+      await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
+    }
+    // Thẻ: 3 từ (1, 2, 3 điểm) chưa dùng trong ván, theo ngôn ngữ của máy C lúc bắt đầu
+    async function actStartTurn(n, drawer) {
+      const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en, used = new Set(game.used || []);
+      const c = [1, 2, 3].map(p => { const all = bank[p], free = all.filter(w => !used.has(w)); const list = free.length ? free : all; return { w: list[Math.floor(Math.random() * list.length)], p }; });
+      await net.set(room, `act/t${n}/w`, { c });
+      await net.set(room, 'stream/act', null).catch(() => {});
+      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: [...(game.used || []), ...c.map(x => x.w)].slice(-200) });
+    }
+    // lượt mới: theo dõi thẻ đã chọn và các lượt đoán của lượt đó
+    function actSync() {
+      const n = isAct(game) && game.phase === 'act' && game.turn ? game.turn.n : null;
+      if (n === actTurn) return; actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null;
+      clearTimeout(actPickTm); clearTimeout(actAuto); actAuto = null;
+      if (!n) return;
+      actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) actWord = v; }));
+      actOffs.push(net.on(room, `act/t${n}/pick`, v => { if (v != null && !watch) actPicked(n, +v); }));
+      actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); renderAct(); }));
+      // người vẽ không chọn thẻ sau 30 giây: tự lấy từ 2 điểm
+      if (!watch) actPickTm = setTimeout(() => { if (game.turn && game.turn.n === n && game.turn.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
+    }
+    const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
+    function actPicked(n, i) {
+      const t = game.turn || {}; if (t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
+      beep(880, 0.15); save({ turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
+    }
+    function actCheck() {
+      const t = game.turn || {}, cur = actCur(); if (watch || t.state !== 'draw' || !cur) return;
+      const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, cur.w));
+      if (hit) actFinish(hit.by);
+    }
+    function actFinish(winner) {
+      const t = game.turn || {}; if (watch || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
+      const cur = actCur(), pts = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
+      if (winner) { moved[winner] = pts; if (game.both !== false) moved[t.drawer] = (moved[t.drawer] || 0) + pts; }
+      for (const [id, d] of Object.entries(moved)) pos[id] = Math.min(game.goal, (pos[id] || 0) + d);
+      const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
+      if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, winner: winner || null }).catch(() => {});
+      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, word: cur ? cur.w.split('|')[0] : '?', moved, doneAt: net.now() } });
+    }
+    function actNextTurn() {
+      const t = game.turn || {}; if (watch || t.state !== 'done') return;
+      if (game.champ) return save({ phase: 'final' });
+      const R = game.ring, k = R.indexOf(t.drawer);
+      let nx = R[(k + 1) % R.length];
+      for (let j = 1; j <= R.length; j++) { const id = R[(k + j) % R.length]; if (players[id] && players[id].online) { nx = id; break; } }
+      actStartTurn((t.n || 0) + 1, nx);
+    }
+    $('actNext').onclick = actNextTurn;
+    $('actSkip').onclick = () => { const t = game.turn || {}; if (t.state === 'draw') actFinish(null); else if (t.state === 'card') net.set(room, `act/t${t.n}/pick`, 1); };
+    $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw') return;
+      save({ turn: t.paused ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) } : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) } }); };
+    $('actMark').onclick = e => { const b = e.target.closest('[data-id]'); if (b) actFinish(b.dataset.id); };
+    $('actAgain').onclick = async () => { await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {}))); await net.set(room, 'game', { phase: 'lobby', play: 'activity' }); };
+    $('actAlbum').onclick = () => $('btnAlbum').onclick();
+    setInterval(() => {
+      const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
+      if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
+      const left = t.endsAt - net.now(); $('actTimer').textContent = '⏱ ' + fmt(left); $('actTimer').classList.toggle('warn', left < 10000);
+      if (left <= 0 && !watch) actFinish(null);
+    }, 250);
+    // Bàn cờ: các ô xếp hình chữ S, mỗi người một quân (chữ cái đầu, màu riêng)
+    function actTrackHtml(g) {
+      const goal = g.goal || 15, cols = 5, pos = g.pos || {}, moved = (g.turn && g.turn.state === 'done' && g.turn.moved) || {};
+      let h = '';
+      for (let c = 0; c <= goal; c++) {
+        const r = Math.floor(c / cols), col = r % 2 ? cols - 1 - (c % cols) : c % cols;
+        const here = (g.ring || []).filter(id => (pos[id] || 0) === c);
+        h += `<div class="actCell${c === 0 ? ' start' : c === goal ? ' goal' : ''}" style="grid-row:${r + 1};grid-column:${col + 1}"><span class="actN">${c === 0 ? '🚩' : c === goal ? '🏆' : c}</span><span class="actToks">${here.map(id =>
+          `<span class="actTok${moved[id] ? ' moved' : ''}" style="background:${chColor(g, id)}" title="${esc(chName(g, id))}">${esc([...chName(g, id)][0] || '?')}</span>`).join('')}</span></div>`;
+      }
+      return h;
+    }
+    function renderAct() {
+      actSync();
+      if (!isAct(game) || !game.ring) return;
+      const t = game.turn || {}, final = game.phase === 'final', dn = chName(game, t.drawer);
+      const tr = actTrackHtml(game); if ($('actTrack').dataset.h !== tr) { $('actTrack').dataset.h = tr; $('actTrack').innerHTML = tr; }
+      $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(game, t.drawer)}">${esc([...dn][0] || '?')}</span> ${esc(t_('actDrawing', { name: dn }))}`;
+      $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
+      if (t.state !== 'draw') $('actTimer').textContent = '';
+      const img = final ? null : t.state === 'done' ? null : actStream && actStream.n === t.n ? actStream.img : null;
+      const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
+      const win = t.winner ? chName(game, t.winner) : '';
+      const msg = final ? `<div class="actBig">🏆 ${esc((game.champ || []).map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>`
+        : t.state === 'card' ? `<div class="actBig">🃏</div><div>${esc(t_('actPicking', { name: dn }))}</div>`
+        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_('actNobody'))}</div>`
+        : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
+      $('actMsg').innerHTML = msg; $('actMsg').classList.toggle('over', t.state === 'done' || final);
+      const log = actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = $('actLog').scrollHeight; }
+      const mark = t.state === 'draw' ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chName(game, id))}</button>`).join('') : '';
+      if ($('actMark').dataset.h !== mark) { $('actMark').dataset.h = mark; $('actMark').innerHTML = mark; }
+      $('actPause').classList.toggle('hidden', t.state !== 'draw' || final); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
+      $('actSkip').classList.toggle('hidden', !(t.state === 'draw' || t.state === 'card') || final);
+      $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
+      $('actAgain').classList.toggle('hidden', !final); $('actAlbum').classList.toggle('hidden', !(final && game.archive));
+      // tự sang lượt sau 15 giây sau khi lộ đáp án
+      if (!watch && t.state === 'done' && !final && !actAuto) actAuto = setTimeout(() => { actAuto = null; if (game.turn && game.turn.n === t.n && game.turn.state === 'done' && game.phase === 'act') actNextTurn(); }, 15000);
+    }
+
     function renderTeams() {
       // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
       const T = teamsOf(game), n = T.length;
@@ -307,8 +420,9 @@
       const missing = T.filter(t => !(teams[t] && teams[t].online) || (online && !guideCount(teams[t])));
       $('btnStart').disabled = missing.length > 0;
       ['hostLobby', 'hostDraw'].forEach(id => $(id).classList.toggle('online', online));
-      document.querySelectorAll('#playMode [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === (online ? 'online' : isChain(game) ? 'chain' : 'hall')));
-      $('hostLobby').classList.toggle('chain', isChain(game)); if (isChain(game)) renderChainLobby();
+      document.querySelectorAll('#playMode [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === (online ? 'online' : isSolo(game) ? game.play : 'hall')));
+      $('hostLobby').classList.toggle('chain', isChain(game)); $('hostLobby').classList.toggle('act', isAct(game)); $('hostLobby').classList.toggle('solo', isSolo(game));
+      if (isSolo(game)) renderChainLobby();
       document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
       $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
       document.querySelectorAll('.joinCol[data-team], .stRow[data-team]').forEach(el => el.classList.toggle('hidden', !T.includes(el.dataset.team)));
@@ -336,15 +450,16 @@
       document.querySelectorAll('.rNum').forEach(e => e.textContent = `${game.round || ''}/${game.totalRounds || ''}`);
       // Ván xong: lưu vào album (một lần), rồi hiện nút "Xem lại & tải tranh"
       if (game.phase === 'final' && !game.archive && !watch && !archiving) { archiving = true;
-        (isChain(game) ? archiveChain(room, game) : archiveGame(room, game, teams)).then(id => save({ archive: id })).catch(e => console.warn('archive', e)).finally(() => { archiving = false; }); }
+        (isChain(game) ? archiveChain(room, game) : isAct(game) ? archiveAct(room, game) : archiveGame(room, game, teams)).then(id => save({ archive: id })).catch(e => console.warn('archive', e)).finally(() => { archiving = false; }); }
       $('btnAlbum').classList.toggle('hidden', !(game.phase === 'final' && game.archive));
       const key = [game.phase, game.round, game.revealTeam, game.restartId || '', nTeams(game)].join('|');
-      if (key === lastRendered && game.phase !== 'reveal' && !isChain(game)) return;
+      if (key === lastRendered && game.phase !== 'reveal' && !isSolo(game)) return;
       const changed = key !== lastRendered; lastRendered = key;
       Santa.learn(game.custom); // ảnh tự thêm mà máy này (khán giả) chưa biết
       if (game.phase === 'lobby') show('hostLobby');
       else if (isChain(game) && game.phase === 'chain') { show('hostChain'); renderChain(); }
       else if (isChain(game) && (game.phase === 'show' || game.phase === 'final')) { show('hostStory'); renderStory(); }
+      else if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) { show('hostAct'); renderAct(); }
       else if (game.phase === 'drawing' || game.phase === 'collect') {
         show('hostDraw');
         const pose = game.order[(game.round - 1) % game.order.length];
@@ -402,6 +517,7 @@
     };
     $('btnStart').onclick = async () => {
       if (isChain(game)) return startChainGame();
+      if (isAct(game)) return startActGame();
       const T = teamsOf(game);
       if (!T.every(t => teams[t] && teams[t].online)) return;
       wakeLock(); beep(880, 0.05);
@@ -1201,6 +1317,9 @@
      Hết giờ (game.up) thì mọi máy tự gửi phần đang làm; máy C chuyển bước khi đủ bài hoặc sau 12 giây chờ.
      Cuối cùng game.phase = 'show': máy C trình diễn từng câu chuyện dạng chat (game.sv = {i, n, max}). */
   const isChain = g => !!g && g.play === 'chain';
+  const isAct = g => !!g && g.play === 'activity';
+  const isSolo = g => isChain(g) || isAct(g); // không chia đội: mỗi người một máy, vào phòng bằng tên
+  const ACT_MIN = 2;
   const CH_MIN = 3;
   const chainN = g => ((g && g.ring) || []).length;
   const chStory = (g, j, s) => { const N = chainN(g); return ((j - s) % N + N) % N; }; // câu chuyện người j làm ở bước s
@@ -1376,6 +1495,127 @@
     window.addEventListener('langchange', () => { modelSig = listSig = ''; $('stLog').dataset.h = ''; render(); });
   }
 
+  /* ---- Activity: so đáp án (bỏ dấu, chữ hoa, mạo từ / loại từ ở đầu) ---- */
+  const ACT_ART = /^(a|an|the|der|die|das|den|ein|eine|einen|le|la|les|l|un|une|des|du|con|cai|chiec|qua|cay|mot|nhung|cac)\s+/;
+  const actNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, ' ').trim().replace(ACT_ART, '').replace(/(.{3,})s$/, '$1');
+  function actMatch(guess, word) {
+    const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
+    return String(word).split('|').some(w => { const a = actNorm(w); return a && (g.trim() === a || (a.length >= 3 && g.includes(' ' + a + ' '))); });
+  }
+
+  /* ---- Máy người chơi (Activity): người vẽ lật thẻ và vẽ trên bảng vẽ; người khác xem tranh trực tiếp và gõ đáp án ---- */
+  async function startAct(room, name) {
+    const game0 = await net.get(room, 'game');
+    if (!game0) throw new Error(t_('roomNotFound', { room }));
+    await uniqueTabId();
+    const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
+    name = String(name || old.name || '').trim().slice(0, 20) || '?';
+    await net.update(room, `players/${me}`, { name, at: old.at || net.now() });
+    try { localStorage.setItem('santa-name', name); } catch (e) {}
+    (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
+    net.presence(room, `players/${me}/online`);
+    document.body.classList.add('chainP', 'actP'); $('guide').classList.add('act');
+    show('player'); wakeLock();
+    const { board, finishSticker, fit } = setupBoardUI();
+    const pc = pChatUI(fit);
+    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '';
+    leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
+      if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
+      return ok; };
+    holdBack();
+    $('gBack').onclick = $('btnHome').onclick = () => { if (!leaveGuard || leaveGuard()) { leaveGuard = null; navBack(); } };
+    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    const setI18n = (el, key, p) => { el.dataset.i18n = key; el.textContent = t_(key, p); };
+    setI18n($('pChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gRole'), 'actRoleGuess');
+    $('gText').dataset.i18nPh = 'actGuessPh'; $('gText').placeholder = t_('actGuessPh');
+    const T = () => game.turn || {};
+    const iDraw = () => game.phase === 'act' && T().drawer === me;
+    function sync() {
+      const n = game.phase === 'act' && T().n ? T().n : null;
+      if (n === turnN) return; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = '';
+      if (!n) return;
+      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); render(); }));
+      if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; render(); }));
+      else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { $('gModel').dataset.img = imgSrc(v.img); render(); } }));
+    }
+    net.on(room, 'game', v => { game = v || {}; sync(); render(); });
+    net.on(room, 'players', v => { players = v || {}; if (game.phase !== 'act') render(); });
+    const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
+    const posLine = () => `<div class="actPosL">${[...(game.ring || [])].sort((a, b) => ((game.pos || {})[b] || 0) - ((game.pos || {})[a] || 0))
+      .map(id => `<span class="${id === me ? 'me' : ''}">${esc(chName(game, id))}: ${(game.pos || {})[id] || 0}/${game.goal}</span>`).join(' · ')}</div>`;
+    const resultHtml = t => `<div>${esc(t_('actAnswer'))} <b>${esc(t.word || '?')}</b></div><div>${esc(t.winner ? t_(t.winner === me ? 'actYouWon' : 'actWon', { name: chName(game, t.winner), n: t.pts || 0 }) : t_('actNobody'))}</div>` + posLine();
+    const guessBubbles = () => guesses.map(g => ({ k: g.k, text: `${chName(game, g.by)}: ${g.text || ''}`, at: g.at }));
+    function render() {
+      const p = game.phase, t = T(), inRing = (game.ring || []).includes(me);
+      $('pTeam').textContent = $('gTeam').textContent = name;
+      $('pTeam').style.color = $('gTeam').style.color = inRing ? chColor(game, me) : '';
+      if (!isAct(game) && p) { show('player'); setDraw(false); overlay(t_('chNotChain')); return; }
+      if (!p || p === 'lobby') { show('player'); setDraw(false); const n = Object.values(players).filter(x => x && x.online && x.name).length;
+        overlay(t_('chWaitLobby', { name: esc(name), room: esc(room), n })); return; }
+      if (p === 'final') { show('player'); setDraw(false); const ch = game.champ || [];
+        overlay(`<div>🏆 ${esc(ch.map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_(ch.includes(me) ? 'actYouChamp' : 'actChamp'))}</div>` + posLine() +
+          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); return; }
+      if (!inRing) { show('player'); setDraw(false); overlay(t_('chSpectate')); return; }
+      if (iDraw()) return drawerView(t);
+      guessView(t);
+    }
+    // ---- người vẽ ----
+    function drawerView(t) {
+      show('player');
+      const key = game.gameId + ':' + t.n;
+      if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
+      if (t.state === 'card') { setDraw(false);
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div><div class="actCard">${card.c.map((x, i) =>
+          `<button class="actPick" data-i="${i}"><b>${esc(x.w.split('|')[0])}</b><span>${'⭐'.repeat(x.p)} +${x.p}</span></button>`).join('')}</div><div class="actCardH">${esc(t_('actCardHint'))}</div>`);
+        return; }
+      const w = card && t.pick != null && card.c[t.pick];
+      if (t.state === 'draw') {
+        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]} · ${'⭐'.repeat(w.p)}` : '';
+        const list = guessBubbles(), sig = list.map(m => m.k).join(',');
+        if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
+        overlay(t.paused ? t_('pausedP') : null); return; }
+      // xong lượt: gửi bức vẽ cuối cùng (để lưu album), hiện đáp án
+      setDraw(false);
+      if (t.state === 'done' && sentImg !== key) { sentImg = key; if (!board.isEmpty()) net.set(room, `act/t${t.n}/img`, board.exportImage()).catch(() => {}); }
+      overlay(resultHtml(t));
+    }
+    $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || !iDraw() || t.state !== 'card') return;
+      document.querySelectorAll('.actPick').forEach(x => x.disabled = true); net.set(room, `act/t${t.n}/pick`, +b.dataset.i); });
+    board.onchange = () => { streamDirty = true; };
+    $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
+    setInterval(() => {
+      const t = T();
+      if (streamDirty && iDraw() && t.state === 'draw' && !document.hidden) { streamDirty = false; net.set(room, 'stream/act', { img: board.snapshot(), n: t.n, at: net.now() }).catch(() => {}); }
+      const txt = game.phase === 'act' && t.state === 'draw' ? (t.paused ? '⏸ ' + fmt(t.remain) : '⏱ ' + fmt(t.endsAt - net.now())) : '';
+      $('pTimer').textContent = $('gTimer').textContent = txt;
+    }, 700);
+    // ---- người đoán ----
+    function guessView(t) {
+      show('guide'); setDraw(false);
+      const dn = chName(game, t.drawer);
+      setI18n($('gModelLbl'), t.state === 'card' ? 'actPicking' : 'actDrawing', { name: dn });
+      const img = t.state === 'draw' ? $('gModel').dataset.img : '';
+      const model = t.state === 'card' ? `<div class="chPrompt">🃏<br>${esc(t_('actPicking', { name: dn }))}</div>`
+        : t.state === 'done' ? `<div class="chPrompt">${resultHtml(t)}</div>`
+        : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
+      if ($('gModel').dataset.h !== model) { $('gModel').dataset.h = model; $('gModel').innerHTML = model; }
+      const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('')
+        : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
+      const st = t.state === 'draw' ? (t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) : t.state === 'done' ? posLine() : '';
+      if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
+      const can = t.state === 'draw' && !t.paused;
+      $('gChat').classList.toggle('off', !can);
+      document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = !can; });
+    }
+    const send = m => { const t = T(); if (!m.text || iDraw() || t.state !== 'draw' || t.paused) return Promise.resolve(false);
+      const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
+      return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
+    voiceComposer(send, () => render());
+    window.addEventListener('langchange', () => { listSig = ''; $('gModel').dataset.h = ''; $('gLog').dataset.h = ''; render(); });
+  }
+
   /* ---- Link chung của phòng (?join=MÃ): mỗi người tự chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) ---- */
   function openChooser(room) {
     showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
@@ -1383,7 +1623,7 @@
     let game, teams = {}, busyBtn = false, players, autoTried = false;
     // Tam sao thất bản: không chọn đội, chỉ nhập tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
     const chainJoin = nm => { busyBtn = true; $('joinErr').textContent = '';
-      startChain(room, nm).catch(err => { $('joinErr').textContent = err.message; busyBtn = false; box.innerHTML = ''; paint(); }); };
+      (isAct(game) ? startAct : startChain)(room, nm).catch(err => { $('joinErr').textContent = err.message; busyBtn = false; box.innerHTML = ''; paint(); }); };
     const paintChain = () => {
       if (players === undefined) { box.innerHTML = '⏳'; return; }
       const known = players && players[DEVICE_ID] && players[DEVICE_ID].name;
@@ -1391,7 +1631,7 @@
       const note = game.phase && game.phase !== 'lobby' && !(game.ring || []).includes(DEVICE_ID) ? `<p class="chNote">${esc(t_('chRunning'))}</p>` : '';
       if (!$('chName')) {
         let nm = known || ''; try { nm = nm || localStorage.getItem('santa-name') || ''; } catch (e) {}
-        box.innerHTML = `<div class="chHead">${t_('chJoinHead', { room: esc(room) })}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(nm)}" placeholder="${esc(t_('chNamePh'))}"></label><div id="chNoteBox"></div><button id="chJoinBtn" class="big green">${esc(t_('chJoin'))}</button>`;
+        box.innerHTML = `<div class="chHead">${t_(isAct(game) ? 'actJoinHead' : 'chJoinHead', { room: esc(room) })}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(nm)}" placeholder="${esc(t_('chNamePh'))}"></label><div id="chNoteBox"></div><button id="chJoinBtn" class="big green">${esc(t_('chJoin'))}</button>`;
         const go = () => { const v = $('chName').value.trim(); if (!v) { $('joinErr').textContent = t_('chNeedName'); $('chName').focus(); return; } chainJoin(v); };
         $('chJoinBtn').onclick = go; $('chName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
       }
@@ -1401,7 +1641,7 @@
       if (busyBtn || curScreen() !== 'home') return;
       if (game === undefined) { box.innerHTML = '⏳'; return; }
       if (!game) { box.innerHTML = `<p class="err">${esc(t_('roomNotFound', { room }))}</p>`; return; }
-      if (isChain(game)) return paintChain();
+      if (isSolo(game)) return paintChain();
       if ($('chName')) box.innerHTML = '';
       const online = isOnline(game);
       box.innerHTML = `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` + teamsOf(game).map(t => {
@@ -1669,9 +1909,9 @@
     const code = esc(r.code), fmtD = ms => fmtWhen(ms);
     const list = Object.entries(r.hist || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
     return `<tr class="histRow"><td></td><td colspan="9"><div class="histList">${list.map(v => {
-      const T = ALL_TEAMS.slice(0, v.teamCount || 2), sc = v.scores || {}, ch = v.play === 'chain';
+      const T = ALL_TEAMS.slice(0, v.teamCount || 2), sc = v.scores || {}, ch = !!v.play;
       return `<div class="histItem"><span class="hDate">${esc(fmtD(v.at))}</span>
-        <span class="hInfo">${ch ? esc(t_('albumOptChain', { date: '', n: v.players || 0 }).replace(/^\s*·\s*/, '')) : `${esc(t_('albumOpt', { date: '', n: v.rounds || 0 }).replace(/^\s*·\s*/, ''))} · ${esc(T.map(t => `${teamName(v.teams, t)} ${sc[t] || 0}⭐`).join(' · '))}`}</span>
+        <span class="hInfo">${ch ? esc(t_(v.play === 'activity' ? 'albumOptAct' : 'albumOptChain', { date: '', n: v.players || 0 }).replace(/^\s*·\s*/, '')) : `${esc(t_('albumOpt', { date: '', n: v.rounds || 0 }).replace(/^\s*·\s*/, ''))} · ${esc(T.map(t => `${teamName(v.teams, t)} ${sc[t] || 0}⭐`).join(' · '))}`}</span>
         <input class="admNote" maxlength="300" data-code="${code}" data-id="${esc(v.id)}" value="${esc(v.note || '')}" placeholder="${esc(t_('notePh'))}">
         <span class="hBtns"><a class="jumpBtn" target="_blank" href="?album=${code}&s=${esc(v.id)}">📸 ${esc(t_('admView'))}</a>${ch ? '' : `<button class="jumpBtn admDl" data-kind="pdf" data-code="${code}" data-id="${esc(v.id)}">📄 PDF</button>`}<button class="jumpBtn admDl" data-kind="zip" data-code="${code}" data-id="${esc(v.id)}">📦 ${esc(t_('images'))}</button></span></div>`; }).join('')}</div></td></tr>`;
   }
@@ -1738,6 +1978,17 @@
     await pruneHist(room);
     return id;
   }
+  // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
+  async function archiveAct(room, game) {
+    await new Promise(r => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
+    const act = (await net.get(room, 'act')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now();
+    const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null };
+    await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, turns });
+    await net.set(room, `historyIdx/${id}`, { at, play: 'activity', players: chainN(game), rounds: Object.keys(turns).length });
+    await pruneHist(room);
+    return id;
+  }
+  const actTurns = h => Object.entries(h.turns || {}).map(([k, v]) => ({ n: +k.slice(1), ...v })).sort((a, b) => a.n - b.n);
   const dateLoc = () => ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined);
   const fmtWhen = ms => ms ? new Date(ms).toLocaleString(dateLoc(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
   const safeName = s => String(s).replace(/\p{Extended_Pictographic}|️|‍/gu, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -1862,8 +2113,21 @@
     files.push({ name: 'stories.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
     return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
   }
+  async function buildActZip(room, h, note) {
+    const files = [], lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('playAct')}`, ''];
+    if (note) lines.splice(1, 0, '📝 ' + note);
+    for (const x of actTurns(h)) {
+      const base = `${String(x.n).padStart(2, '0')}-${safeName(x.word)}-${safeName(chName(h, x.drawer))}`, img = imgSrc(x.img);
+      if (img) { const b = dataUrlToBlob(img); files.push({ name: `${base}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); }
+      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody')}`);
+    }
+    lines.push('', [...(h.ring || [])].map(id => `${chName(h, id)}: ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · '));
+    files.push({ name: 'results.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
+    return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
+  }
   async function buildZip(room, h, note) {
     if (h.play === 'chain') return buildChainZip(room, h, note);
+    if (h.play === 'activity') return buildActZip(room, h, note);
     const files = [], T = ALL_TEAMS.slice(0, h.teamCount || 2), lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)}`, ''];
     if (note) lines.splice(1, 0, '📝 ' + note);
     for (let r = 1; r <= (h.rounds || 0); r++) {
@@ -2018,10 +2282,18 @@
     if (curScreen() !== 'album' || !album) return;
     const { room, h, list } = album;
     $('albSel').classList.toggle('hidden', !list.length);
-    $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc((v.play === 'chain' ? t_('albumOptChain', { date: fmtWhen(v.at), n: v.players || 0 }) : t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 })) + (v.note ? ' · ' + v.note.slice(0, 40) : ''))}</option>`).join('');
+    $('albSel').innerHTML = list.map(v => `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc((v.play === 'chain' ? t_('albumOptChain', { date: fmtWhen(v.at), n: v.players || 0 }) : v.play === 'activity' ? t_('albumOptAct', { date: fmtWhen(v.at), n: v.players || 0 }) : t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 })) + (v.note ? ' · ' + v.note.slice(0, 40) : ''))}</option>`).join('');
     const note = (list.find(v => v.id === album.id) || {}).note;
     $('albNote').textContent = note ? '📝 ' + note : ''; $('albNote').classList.toggle('hidden', !note);
     if (!h) return;
+    if (h.play === 'activity') { // Activity: bảng xếp hạng + mỗi lượt một bức vẽ
+      const R = [...(h.ring || [])].sort((a, b) => ((h.pos || {})[b] || 0) - ((h.pos || {})[a] || 0));
+      $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ');
+      $('albBody').innerHTML = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button></div><div class="albGrid actAlb">` + actTurns(h).map(x =>
+        `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
+          <div class="albMeta"><span>${esc(x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody'))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
+      return;
+    }
     if (h.play === 'chain') { // Tam sao thất bản: mỗi câu chuyện một đoạn chat, tải từng tranh hoặc cả bộ (.zip)
       const N = chainN(h);
       $('albInfo').textContent = t_('albChainInfo', { room, date: fmtWhen(h.at), n: N });
@@ -2049,6 +2321,9 @@
   $('albBody').onclick = async e => {
     const h = album && album.h; if (!h) return;
     const v = e.target.closest('.stV'); if (v) return stVoice(v, i => (h.chain || {})['s' + i]);
+    const ad = e.target.closest('.actDl');
+    if (ad) { const x = actTurns(h).find(y => y.n === +ad.dataset.n), img = x && imgSrc(x.img); if (!img) return; const blob = dataUrlToBlob(img);
+      return saveBlob(blob, `santa-picasso-${album.room}-${x.n}-${safeName(x.word)}-${safeName(chName(h, x.drawer))}.${extOf(blob.type)}`); }
     const cd = e.target.closest('.chDl');
     if (cd) { const i = +cd.dataset.i, s = +cd.dataset.s, ent = ((h.chain || {})['s' + i] || {})['e' + s], img = ent && imgSrc(ent.img); if (!img) return;
       const blob = dataUrlToBlob(img);
@@ -2109,7 +2384,7 @@
     if (!room) return $('joinErr').textContent = t_('enterRoom');
     $('teamBusy').classList.add('hidden');
     const guide = (document.querySelector('input[name=role]:checked') || {}).value === 'guide';
-    try { if (isChain(await net.get(room, 'game'))) { history.replaceState(history.state, '', `?join=${room}`); return openChooser(room); } } catch (e) {} // Tam sao thất bản: nhập tên
+    try { if (isSolo(await net.get(room, 'game'))) { history.replaceState(history.state, '', `?join=${room}`); return openChooser(room); } } catch (e) {} // Tam sao thất bản: nhập tên
     try { $('joinErr').textContent = ''; await (guide ? startGuide(room, team) : startPlayer(room, team, undefined, force)); }
     catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
   };
