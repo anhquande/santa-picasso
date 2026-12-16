@@ -881,6 +881,7 @@ button.chatHead { cursor:pointer; width:100%; }
 .gRecPanel .recDot { flex:none; width:10px; height:10px; border-radius:50%; background:#ea0038; animation: recBlink 1s infinite; }
 .gRecPanel.paused .recDot, .gRecPanel.sending .recDot { animation:none; opacity:.35; }
 .gRecPanel .recTime { flex:none; min-width:42px; font-size:17px; font-weight:700; color:#54656f; font-variant-numeric:tabular-nums; }
+.gRecPanel .recTime.ending { color:#ea0038; }
 .gRecPanel .recWave { flex:1; min-width:0; height:30px; }
 .gRecPanel .recBtns { justify-content:space-between; }
 .gSend .gRecPanel button { width:46px; height:46px; padding:0; border-radius:50%; box-shadow:none; display:flex; align-items:center; justify-content:center; text-shadow:none; }
