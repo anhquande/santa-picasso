@@ -122,13 +122,18 @@ Cuối cùng: tab **Actions** → *Deploy to Firebase* → **Run workflow** đ�
 Khi chưa có secret nào, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi.
 
 ## Cách chơi
-- **Máy C** (laptop nối TV/máy chiếu): mở link → *Tạo phòng mới* → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
+- **Máy C** (laptop nối TV/máy chiếu): mở link → trang chủ chọn **🎄 Chơi tại chỗ → 🙈 Vẽ mù** (tạo phòng mới) → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
 - **Máy A, B**: mở link đội hiện trên máy C (hoặc nhập mã phòng) → chọn đội → *Vào phòng*. Trên iPad bật *Chỉ nhận bút* để lòng bàn tay chạm màn hình không vẽ bậy; nút ⛶ để toàn màn hình.
 - Hết giờ, hình tự gửi về C. C hiện từng bài: bấm **Đo vỗ tay** → cả phòng im lặng 1,5 giây để đo tiếng ồn nền → đếm 3‑2‑1 → vỗ tay, hò hét. Con số 👏 là độ to vượt trên nền cộng dồn theo thời gian. Có ô *Sửa tay* nếu micro trục trặc.
 - Mỗi round thứ tự trình chiếu đổi lượt A/B cho công bằng. Đội thắng nhiều round nhất vô địch.
 
-## Chơi online (mỗi đội 2 máy)
-Ở phòng chờ, chọn **Chế độ chơi → 🌐 Online** (mặc định là 🎄 Tại hội trường). Mỗi thẻ đội có 2 mã QR / link:
+## Các trò chơi
+Trang chủ chia trò chơi thành 2 nhóm; bấm vào một trò là tạo phòng với trò đó (ở phòng chờ vẫn đổi được):
+- **🎄 Chơi tại chỗ**: **🙈 Vẽ mù** (một màn hình lớn, mỗi đội một iPad, cả phòng vỗ tay chấm điểm).
+- **🌐 Chơi online**: **🙈 Vẽ mù online** (mỗi đội máy vẽ + máy gợi ý), **🔁 Tam sao thất bản**, **🃏 Activity**.
+
+## Vẽ mù online (mỗi đội 2 máy)
+Ở trang chủ chọn **🌐 Chơi online → 🙈 Vẽ mù online** (hoặc đổi ở phòng chờ). Mỗi thẻ đội có 2 mã QR / link:
 - **✏️ Máy vẽ**: bảng vẽ như bình thường, không thấy hình mẫu. Lời gợi ý của đội hiện ở thanh phía trên bảng vẽ; tin nhắn thoại tự phát (bấm ▶ để nghe lại).
 - **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 60 giây). Một đội có thể có nhiều máy gợi ý.
 
