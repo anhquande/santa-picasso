@@ -909,3 +909,143 @@ button.chatHead { cursor:pointer; width:100%; }
 }
 /* tin nhắn thoại đang mở: bong bóng rộng hết khung chat để thanh sóng âm dễ bấm */
 .chatLog .bub:has(> .vPanel) { align-self:stretch; max-width:none; }
+
+/* ===== Tam sao thất bản (game.play = 'chain'): không chia đội, mỗi người một máy ===== */
+#hostLobby:not(.chain) .chainOnly, #hostLobby:not(.act) .actOnly, #hostLobby:not(.solo) .soloOnly { display:none !important; }
+#hostLobby.solo .teamOnly, #hostLobby.solo .joinBox, #hostLobby.solo .onlineOnly { display:none !important; }
+.playMode .seg { flex-wrap:wrap; justify-content:center; }
+.chainBox { display:flex; gap:20px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
+.chainJoin, .chainList { background:#fff; color:var(--ink); text-shadow:none; border-radius:24px; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+.chainJoin { align-items:center; }
+.chainJoin .qr svg { width:min(34vh, 30vw, 300px); height:min(34vh, 30vw, 300px); display:block; }
+.chainJoin a { color:#1e6fd9; font-size:13px; word-break:break-all; text-align:center; max-width:300px; }
+.chainList { width:min(34vw, 380px); min-height:min(34vh, 300px); }
+.chainHead { font-size:20px; font-weight:800; }
+.chainPlayers { flex:1; display:flex; flex-wrap:wrap; align-content:flex-start; gap:8px; overflow-y:auto; max-height:44vh; }
+.chP { display:inline-flex; align-items:center; gap:6px; background:#f4f3ff; border:3px solid var(--c, #ccc); border-radius:999px; padding:4px 12px; font-size:18px; font-weight:800; }
+.chP i { width:10px; height:10px; border-radius:50%; background:#bbb; }
+.chP.on i { background:var(--green); }
+.chP:not(.on) { opacity:.55; }
+.chRm { padding:0 6px; font-size:13px; box-shadow:none; background:transparent; color:#c62828; }
+.chEmpty { opacity:.6; font-size:16px; }
+.chainNeed { font-weight:800; color:#c2410c; }
+.chainNeed.ok { color:#15803d; }
+/* máy C: tiến độ từng bước (không lộ nội dung) */
+#hostChain { gap:clamp(8px, 2vh, 20px); }
+.chProg { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+.chStepN { font-size:clamp(18px, 2.6vh, 24px); font-weight:800; opacity:.9; }
+.chStepLbl { margin:0; font-size:clamp(26px, 4.4vh, 44px); }
+.chDots { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; }
+.chDot { width:clamp(34px, 5vh, 48px); height:clamp(34px, 5vh, 48px); border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:clamp(16px, 2.6vh, 24px); }
+.chDot.past { background:rgba(255,255,255,.55); }
+.chDot.on { background:#fff; box-shadow:0 0 0 4px var(--gold); transform:scale(1.15); }
+.chArrow { opacity:.6; font-weight:800; }
+.chGrid { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; max-width:min(1200px, 96vw); }
+.chCard { display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink); text-shadow:none; border-radius:999px; padding:6px 16px 6px 6px; border:4px solid var(--c); font-size:clamp(18px, 2.6vh, 24px); }
+.chCard .chAv, .stAv { width:clamp(34px, 5vh, 44px); height:clamp(34px, 5vh, 44px); border-radius:50%; background:var(--c); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; }
+.chCard .chSt { font-size:1.2em; }
+.chCard.done { background:#e7f9ee; }
+.chCard.off { opacity:.5; }
+.chCard.busy .chSt, .chCard.wait .chSt { animation: pulse 1.4s infinite; }
+.chCount { font-size:clamp(18px, 2.6vh, 24px); font-weight:800; }
+/* máy C: trình diễn câu chuyện dạng chat */
+#hostStory { justify-content:flex-start; gap:10px; }
+.stBar { width:100%; max-width:1200px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; }
+.stTitle { margin:0; font-size:clamp(22px, 3.6vh, 34px); }
+.stTabs { display:flex; gap:6px; flex-wrap:wrap; }
+.stTab { width:42px; height:42px; padding:0; border-radius:50%; border:4px solid var(--c); font-size:18px; }
+.stTab.on { background:var(--c); color:#fff; }
+.stTab:disabled { opacity:.35; cursor:default; }
+.stLog { flex:1; min-height:0; width:100%; max-width:1200px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; padding:16px; background:rgba(255,255,255,.95); color:var(--ink); text-shadow:none; border-radius:28px; scrollbar-width:thin; }
+.stEnt { display:flex; flex-direction:column; gap:4px; max-width:78%; }
+.stEnt.desc { align-self:flex-start; }
+.stEnt.draw { align-self:flex-end; align-items:flex-end; }
+.stEnt.new { animation: bubIn .45s ease-out; }
+.stWho { display:flex; align-items:center; gap:8px; font-size:clamp(16px, 2.2vh, 20px); }
+.stAct { opacity:.6; font-weight:600; }
+.stBody { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+.stEnt.draw .stBody { align-items:flex-end; }
+.stTxt { background:#eef0ff; border-radius:20px; border-bottom-left-radius:6px; padding:10px 16px; font-size:clamp(20px, 3.2vh, 32px); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.stImg { display:block; max-width:100%; max-height:min(42vh, 480px); border-radius:18px; border:5px solid var(--gold); background:#fff; }
+.stNone { opacity:.55; font-style:italic; font-size:18px; }
+.stLog .vMsg { font-size:clamp(18px, 2.6vh, 24px); }
+.stBtns { flex:none; }
+body.chainView #hostStory .hostOnly, body.spectator #hostStory .hostOnly { display:none !important; }
+/* máy người chơi */
+.doneBtn { background:var(--green); color:#fff; box-shadow:0 4px 0 #15803d; font-weight:800; }
+.doneBtn.hidden { display:none; }
+.tools .doneBtn { font-size:18px; padding:8px 18px; }
+#gDone { margin:0 10px 10px; font-size:20px; padding:10px; }
+#gDone:disabled { opacity:.5; }
+#guide.chain .gLivePane, #guide.chain .gQuick { display:none; }
+.chPrompt { font-size:clamp(20px, 3.4vh, 32px); font-weight:800; text-align:center; padding:16px; line-height:1.35; }
+.chPrompt small { font-size:.6em; font-weight:600; opacity:.75; }
+.gBox .chRetell { width:100%; background:none; }
+.bub .bImg { display:block; max-width:100%; border-radius:12px; }
+body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chainP #btnAdmin, body.chainP #btnHelp { display:none !important; }
+/* trang vào phòng: nhập tên */
+.chNameRow { display:flex; flex-direction:column; gap:4px; font-weight:700; }
+.chNameRow input { font-size:22px; padding:8px 14px; }
+.chNote { font-size:14px; opacity:.8; margin:0; }
+/* album */
+.albStLog { max-height:none; overflow:visible; background:#fff; }
+.albStLog .stImg { max-height:420px; }
+@media (max-width: 600px), (max-height: 500px) {
+  .chainList { width:100%; min-height:0; }
+  .chainJoin .qr svg { width:min(60vw, 220px); height:min(60vw, 220px); }
+  .stEnt { max-width:94%; }
+}
+/* chế độ chơi có 3 nút: nhãn ở trên, các nút xếp gọn trong một khung bo góc */
+.settings .playMode { flex-direction:column; align-items:center; gap:4px; width:100%; }
+.playMode .seg { border-radius:20px; display:flex; flex-wrap:wrap; justify-content:center; }
+
+/* ===== Activity: vẽ để đoán từ, đi trên bàn cờ ===== */
+.actLayout { width: 100%; display: grid; grid-template-columns: minmax(220px, 26%) 1fr minmax(220px, 22%); gap: 14px; height: calc(100vh - 80px); padding: 10px 14px; box-sizing: border-box; }
+.actBoardBox { overflow: auto; background: rgba(255,255,255,.08); border-radius: 16px; padding: 8px; }
+.actTrack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.actCell { position: relative; aspect-ratio: 1; min-height: 40px; border-radius: 10px; background: #fff7e6; color: #5a3b1a; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.actCell:nth-child(odd) { background: #ffe9c2; }
+.actCell.start { background: #c8f0c8; }
+.actCell.goal { background: #ffd34d; }
+.actN { position: absolute; top: 2px; left: 5px; font-size: 11px; opacity: .6; }
+.actToks { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.actTok { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.actTok.moved { animation: actHop .6s ease 3; }
+@keyframes actHop { 50% { transform: translateY(-8px) scale(1.2); } }
+.actMid { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.actHead { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 1.4em; font-weight: 800; }
+.actPts { color: #ffd34d; }
+.actTimer { font-variant-numeric: tabular-nums; background: rgba(0,0,0,.3); padding: 2px 12px; border-radius: 12px; }
+.actTimer:empty { display: none; }
+.actTimer.warn { color: #ff6b6b; }
+.actCanvas { position: relative; flex: 1; min-height: 0; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.actCanvas img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.actMsg { color: #333; text-align: center; font-size: 1.4em; padding: 16px; }
+.actMsg.over { position: absolute; inset: 0; background: rgba(255,255,255,.9); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.actMsg:empty { display: none; }
+.actBig { font-size: 3em; font-weight: 800; }
+.actSide { min-height: 0; width: auto; }
+.actMark { border-top-color: #eee !important; }
+.actMark { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-top: 1px solid rgba(255,255,255,.15); }
+.actMark:empty { display: none; }
+.actMarkL { width: 100%; font-size: .85em; opacity: .8; }
+.actMark button { font-size: .9em; padding: 6px 10px; }
+.gName { display: block; font-size: .8em; font-weight: 800; }
+.actWordBar { font-weight: 800; color: #ffd34d; font-size: 1.15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+.overlay > div:has(.actCard) { max-height: 100%; overflow: auto; box-sizing: border-box; }
+.actCardT { font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+.actCard { display: flex; flex-direction: column; gap: 10px; width: min(460px, 80vw); margin: 0 auto; }
+.actPick { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: #fff; color: #333; font: inherit; font-size: 24px; border: 3px solid #ffd34d; cursor: pointer; text-align: left; }
+.actPick b { font-weight: 800; }
+.actPick span { font-size: 18px; white-space: nowrap; }
+.actPick:disabled { opacity: .5; }
+.actCardH { margin-top: 12px; opacity: .9; font-size: 18px; }
+.actPosL { margin-top: 12px; font-size: 18px; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
+.actPosL .me { text-decoration: underline; font-weight: 800; }
+#guide.act .gLivePane, #guide.act .gMic, #guide.act .gQuick, #guide.act #gDone { display: none !important; }
+.actAlb .albCell figcaption, .actAlb .albMeta { color: var(--ink); text-shadow: none; }
+.actAlb .albCell.win { outline: 3px solid #ffd34d; }
+@media (max-width: 900px), (max-height: 500px) {
+  .actLayout { grid-template-columns: 1fr; height: auto; }
+  .actCanvas { min-height: 50vh; }
+}
