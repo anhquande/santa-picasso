@@ -106,20 +106,13 @@ Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
 ## Tự động deploy lên Firebase Hosting (GitHub Action)
 Workflow `.github/workflows/firebase-deploy.yml` chạy mỗi khi có code mới trên `main`. Nó đưa trang lên https://santa-picasso.web.app và publish luôn `database.rules.json`, nên không cần chạy `firebase deploy` hay dán rules bằng tay nữa.
 
-Thiết lập một lần (chọn một trong hai cách):
-
-**Cách A, dễ nhất: token đăng nhập**
-1. Trên laptop đã cài firebase-tools, mở PowerShell và chạy `firebase login:ci`. Đăng nhập Google trong trình duyệt vừa mở.
-2. Khi xong, cửa sổ PowerShell in ra một token dài (bắt đầu bằng `1//`). Copy token đó.
-3. GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret**. Tên: `FIREBASE_TOKEN`, giá trị: dán token.
-
-**Cách B: khoá service account**
+Thiết lập một lần, bằng khoá service account (không hết hạn, khác với token `firebase login:ci` cũ):
 1. Firebase Console → ⚙️ **Project settings** → tab **Service accounts** → mục *Firebase Admin SDK* → nút **Generate new private key** ở cuối khung. Trình duyệt tải về một file `.json`.
-2. Tạo secret `FIREBASE_SERVICE_ACCOUNT` như trên, giá trị là toàn bộ nội dung file `.json`. Sau đó xoá file trên máy.
+2. GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret**. Tên: `FIREBASE_SERVICE_ACCOUNT`, giá trị: toàn bộ nội dung file `.json`. Sau đó xoá file trên máy.
 
 Cuối cùng: tab **Actions** → *Deploy to Firebase* → **Run workflow** để deploy lần đầu và kiểm tra.
 
-Khi chưa có secret nào, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi.
+Khi chưa có secret `FIREBASE_SERVICE_ACCOUNT`, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi. Secret `FIREBASE_TOKEN` cũ không còn dùng nữa, có thể xoá.
 
 ## Cách chơi
 - **Máy C** (laptop nối TV/máy chiếu): mở link → trang chủ chọn **🎄 Chơi tại chỗ → 🙈 Vẽ mù** (tạo phòng mới) → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
