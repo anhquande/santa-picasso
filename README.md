@@ -130,7 +130,7 @@ Khi chưa có secret nào, workflow chỉ báo cảnh báo và bỏ qua, không 
 ## Chơi online (mỗi đội 2 máy)
 Ở phòng chờ, chọn **Chế độ chơi → 🌐 Online** (mặc định là 🎄 Tại hội trường). Mỗi thẻ đội có 2 mã QR / link:
 - **✏️ Máy vẽ**: bảng vẽ như bình thường, không thấy hình mẫu. Lời gợi ý của đội hiện ở thanh phía trên bảng vẽ; tin nhắn thoại tự phát (bấm ▶ để nghe lại).
-- **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 20 giây). Một đội có thể có nhiều máy gợi ý.
+- **🗣️ Máy gợi ý**: thấy hình mẫu và bản vẽ trực tiếp của máy vẽ, gửi lời gợi ý bằng chữ, nút gợi ý nhanh (👍 Đúng rồi, 🔍 To hơn…) hoặc 🎤 tin nhắn thoại (tối đa 60 giây). Một đội có thể có nhiều máy gợi ý.
 
 Mời người chơi ở xa: bấm **📤 Mời người chơi** để có một link chung `?join=<mã phòng>` (mỗi người tự chọn đội và vai, máy vẽ đã có người thì nút bị khoá) và nút **📋 Sao chép lời mời** chép sẵn link chung cùng link riêng của từng đội để dán vào Zalo/Messenger. Mỗi thẻ đội còn có nút **📋 Sao chép link đội**.
 

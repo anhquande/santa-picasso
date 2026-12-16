@@ -918,7 +918,8 @@
   /* ================= Chơi online: MÁY GỢI Ý ================= */
   // Thấy hình mẫu và bản vẽ trực tiếp của máy vẽ cùng đội; gửi lời gợi ý bằng chữ hoặc giọng nói (chat/<lượt>/<đội>/<key>).
   // Một đội có thể có nhiều máy gợi ý (teams/<t>/guides/<máy> = true khi đang mở).
-  const VOICE_MAX = 20; // giây mỗi tin nhắn thoại
+  const VOICE_MAX = 60; // giây mỗi tin nhắn thoại
+  const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp quá 900k ký tự (base64 ×4/3), VD iPad bỏ qua audioBitsPerSecond
   async function startGuide(room, team) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
@@ -961,7 +962,7 @@
       const can = online && p === 'drawing' && !game.paused;
       $('gChat').classList.toggle('off', !can);
       document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
-      if (!can && rec && rec.state !== 'inactive') rec.stop();
+      if (!can && rec) rec.finish();
       const res = game.results && game.results[r];
       if (!online) status(t_('gHallMode'));
       else if (!p || p === 'lobby') status(t_('gWaitStart', { team: esc(me), room: esc(room) }));
@@ -990,7 +991,7 @@
     $('gQuick').onclick = e => { const b = e.target.closest('.qMsg'); if (b) send({ text: b.textContent }); };
     const micMsg = (txt, bad) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
     // Bấm 🎤: panel ghi âm kiểu WhatsApp che ô gõ chữ + nút Gửi (Quan): chấm đỏ + thời gian + sóng âm trực tiếp,
-    // 🗑 xoá (không gửi), ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. Tự gửi khi đủ VOICE_MAX giây (không tính lúc tạm dừng).
+    // 🗑 xoá (không gửi), ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. Tự gửi khi đủ VOICE_MAX giây (không tính lúc tạm dừng; 5 giây cuối thời gian đỏ lên).
     const recPanel = (on, sending) => { const P = $('gRecPanel'); P.classList.toggle('hidden', !on); P.parentNode.classList.toggle('recording', !!on);
       P.classList.toggle('sending', !!sending); if (!on) P.classList.remove('paused');
       ['gRecSend', 'gRecCancel', 'gRecPause'].forEach(id => { $(id).disabled = !!sending; }); };
@@ -1007,7 +1008,7 @@
       const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
       let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
       catch (e) { ms.getTracks().forEach(x => x.stop()); return fail(t_('micNo', { err: e.message })); }
-      const parts = []; rec = mr; let cancelled = false, recMs = 0, runFrom = Date.now();
+      const parts = []; rec = mr; let cancelled = false, recMs = 0, runFrom = Date.now(), bytes = 0;
       const elapsed = () => (recMs + (mr.state === 'recording' ? Date.now() - runFrom : 0)) / 1000;
       // sóng âm: mỗi 100 ms thêm một vạch theo độ to của micro, vạch mới nhất ở bên phải
       let an = null, buf = null; const levels = [];
@@ -1024,9 +1025,15 @@
         if (an) { an.getByteTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) { const d = (buf[i] - 128) / 128; sum += d * d; }
           v = Math.min(1, Math.sqrt(Math.sqrt(sum / buf.length)) * 1.6); }
         levels.push(v); if (levels.length > 200) levels.shift(); draw(); };
-      mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      // Dừng ghi: cộng phần đang ghi vào recMs TRƯỚC khi stop(), vì sau stop() mr.state đã là 'inactive'
+      // và elapsed() chỉ còn recMs (lỗi cũ: dur = 0 => "quá ngắn", không gửi gì).
+      mr.finish = () => { if (mr.state === 'inactive') return;
+        if (mr.state === 'recording') { recMs += Date.now() - runFrom; runFrom = Date.now(); }
+        mr.stop(); };
+      mr.ondataavailable = e => { if (e.data && e.data.size) { parts.push(e.data); bytes += e.data.size; if (bytes >= VOICE_BYTES) mr.finish(); } };
       const tick = () => { const el = elapsed(); $('gRecTime').textContent = mmss(Math.floor(Math.min(el, VOICE_MAX)));
-        if (el >= VOICE_MAX && mr.state !== 'inactive') mr.stop(); };
+        $('gRecTime').classList.toggle('ending', el >= VOICE_MAX - 5);
+        if (el >= VOICE_MAX) mr.finish(); };
       const iv = setInterval(tick, 250), iw = setInterval(sample, 100);
       const canPause = typeof mr.pause === 'function';
       $('gRecPause').classList.toggle('hidden', !canPause);
@@ -1034,13 +1041,13 @@
         if (mr.state === 'recording') { recMs += Date.now() - runFrom; mr.pause(); $('gRecPanel').classList.add('paused'); }
         else if (mr.state === 'paused') { runFrom = Date.now(); mr.resume(); $('gRecPanel').classList.remove('paused'); }
         tick(); };
-      $('gRecSend').onclick = () => { if (mr.state !== 'inactive') mr.stop(); };
-      $('gRecCancel').onclick = () => { cancelled = true; if (mr.state !== 'inactive') mr.stop(); };
+      $('gRecSend').onclick = () => mr.finish();
+      $('gRecCancel').onclick = () => { cancelled = true; mr.finish(); };
       mr.onstop = async () => {
         const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
         clearInterval(iv); clearInterval(iw); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
         const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
-        const done = msg => { rec = null; recPanel(false); render(); if (msg !== undefined) micMsg(...[].concat(msg)); };
+        const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); render(); if (msg !== undefined) micMsg(...[].concat(msg)); };
         if (cancelled) return done('');
         if (dur < 0.6 || !blob.size) return done(t_('voiceShort'));
         recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
@@ -1048,7 +1055,7 @@
         if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
         try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
-      mr.start(); recPanel(true); tick(); draw();
+      mr.start(1000); recPanel(true); tick(); draw();
     };
     function renderLog() {
       const log = $('gLog');
