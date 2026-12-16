@@ -192,8 +192,18 @@
       await net.update(room, `teams/${t}`, { nameIdx: i, name: null });
     });
     // Chọn số đội (2–4) ở phòng chờ
-    $('playMode').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || watch || game.phase !== 'lobby') return;
-      save({ play: ['online', 'chain', 'activity'].includes(b.dataset.p) ? b.dataset.p : null }); };
+    // Chọn trò chơi: dropdown gọn + nút ℹ️ mở hộp giới thiệu / cách chơi
+    $('playSel').onchange = () => { const p = $('playSel').value; if (watch || game.phase !== 'lobby') { renderTeams(); return; }
+      save({ play: ['online', 'chain', 'activity'].includes(p) ? p : null }); };
+    const GAME_INFO = { hall: ['playHall', 'descHall', 'grpHallSub'], online: ['playOnline', 'descOnline', 'grpOnlineSub'], chain: ['playChain', 'descChain', 'grpOnlineSub'], activity: ['playAct', 'descAct', 'grpOnlineSub'] };
+    const renderGameInfo = () => { const k = GAME_INFO[$('playSel').value] || GAME_INFO.hall;
+      $('giTitle').textContent = t_(k[0]); $('giDesc').textContent = t_(k[1]); $('giWho').textContent = t_(k[2]);
+      $('giSteps').innerHTML = (t_('howTo')[$('playSel').value] || []).map(x => `<li>${x}</li>`).join(''); };
+    $('btnGameInfo').onclick = () => { renderGameInfo(); $('gameInfoModal').classList.remove('hidden'); $('giClose').focus(); };
+    $('giClose').onclick = () => $('gameInfoModal').classList.add('hidden');
+    $('gameInfoModal').onclick = e => { if (e.target === $('gameInfoModal')) $('gameInfoModal').classList.add('hidden'); };
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') $('gameInfoModal').classList.add('hidden'); });
+    window.addEventListener('langchange', () => { if (!$('gameInfoModal').classList.contains('hidden')) renderGameInfo(); });
     $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
       const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
@@ -210,7 +220,7 @@
     let players = {}, chain = {}, chAdvancing = '', chLastSec = null;
     net.on(room, 'players', v => { players = v || {}; renderTeams(); if (game.phase === 'chain') { renderChain(); chainCheck(); } });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') { renderChain(); chainCheck(); } else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
-    $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); document.querySelectorAll('#hostLobby .playHint').forEach(h => h.onclick = () => h.classList.toggle('open')); $('chainQr').title = roomUrl;
+    $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); $('chainQr').title = roomUrl;
     $('chainCopy').onclick = async () => copied(await copyText(t_('chInvite', { room, url: roomUrl })), $('chainCopy'));
     $('chainPlayers').onclick = e => { const b = e.target.closest('.chRm'); if (b && !watch) net.set(room, `players/${b.dataset.id}`, null); };
     const plist = () => Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -404,7 +414,7 @@
       const missing = T.filter(t => !(teams[t] && teams[t].online) || (online && !guideCount(teams[t])));
       $('btnStart').disabled = missing.length > 0;
       ['hostLobby', 'hostDraw'].forEach(id => $(id).classList.toggle('online', online));
-      document.querySelectorAll('#playMode [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === (online ? 'online' : isSolo(game) ? game.play : 'hall')));
+      $('playSel').value = online ? 'online' : isSolo(game) ? game.play : 'hall'; $('playSel').disabled = !!watch || game.phase !== 'lobby';
       $('hostLobby').classList.toggle('chain', isChain(game)); $('hostLobby').classList.toggle('act', isAct(game)); $('hostLobby').classList.toggle('solo', isSolo(game));
       if (isSolo(game)) renderChainLobby();
       document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
