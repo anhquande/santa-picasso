@@ -1055,3 +1055,5 @@ body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-wi
 .actAskSkip { background:#f59e0b; color:#fff; border:none; box-shadow:0 4px 0 #b45309; font-weight:800; }
 .actAskNo { background:rgba(255,255,255,.25); color:#fff; border:2px solid #fff; }
 @media (max-width:600px) { .tools .actOkBtn, .tools .actSkipBtn { font-size:15px; padding:6px 10px; } .actAskT { font-size:20px; } .actAsk button { font-size:18px; } }
+/* Activity: chủ phòng kết thúc sớm */
+.actEnded { font-size: 18px; font-weight: 700; opacity: .85; margin-bottom: 6px; }

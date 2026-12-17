@@ -331,7 +331,7 @@
     }
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
     function actPicked(n, i) {
-      const t = game.turn || {}; if (t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
+      const t = game.turn || {}; if (game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
       beep(880, 0.15); save({ turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
     function actCheck() {
@@ -340,7 +340,7 @@
       if (hit) actFinish(hit.by);
     }
     function actFinish(winner, skip) {
-      const t = game.turn || {}; if (watch || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
+      const t = game.turn || {}; if (watch || game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
       const cur = actCur(), pts = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
       if (winner) { moved[winner] = pts; if (game.both !== false) moved[t.drawer] = (moved[t.drawer] || 0) + pts; }
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.min(game.goal, (pos[id] || 0) + d);
@@ -358,6 +358,14 @@
       actStartTurn((t.n || 0) + 1, nx);
     }
     $('actNext').onclick = actNextTurn;
+    // Chủ phòng kết thúc sớm: lượt đang dở không tính, ai dẫn đầu bàn cờ lúc này thì thắng (hòa thì cùng thắng)
+    $('actEnd').onclick = () => {
+      const t = game.turn || {}; if (watch || !isAct(game) || game.phase !== 'act' || !confirm(t_('actEndQ'))) return;
+      actFinishing = t.n; clearTimeout(actAuto); actAuto = null; clearTimeout(actPickTm);
+      const pos = game.pos || {}, top = Math.max(0, ...(game.ring || []).map(id => pos[id] || 0));
+      const champ = top > 0 ? game.ring.filter(id => (pos[id] || 0) === top) : null;
+      beep(660, 0.3); save({ phase: 'final', champ, ended: true, turn: t.state === 'done' ? t : { ...t, paused: null } });
+    };
     $('actSkip').onclick = () => { const t = game.turn || {}; if (t.state === 'draw') actFinish(null); else if (t.state === 'card') net.set(room, `act/t${t.n}/pick`, 1); };
     $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw') return;
       save({ turn: t.paused ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) } : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) } }); };
@@ -389,22 +397,23 @@
       const tr = actTrackHtml(game); if ($('actTrack').dataset.h !== tr) { $('actTrack').dataset.h = tr; $('actTrack').innerHTML = tr; }
       $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(game, t.drawer)}">${esc([...dn][0] || '?')}</span> ${esc(t_('actDrawing', { name: dn }))}`;
       $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
-      if (t.state !== 'draw') $('actTimer').textContent = '';
+      if (t.state !== 'draw' || final) $('actTimer').textContent = '';
       const img = final ? null : t.state === 'done' ? null : actStream && actStream.n === t.n ? actStream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
       const win = t.winner ? chName(game, t.winner) : '';
-      const msg = final ? `<div class="actBig">🏆 ${esc((game.champ || []).map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>`
+      const msg = final ? actFinalHtml(game)
         : t.state === 'card' ? `<div class="actBig">🃏</div><div>${esc(t_('actPicking', { name: dn }))}</div>`
         : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       $('actMsg').innerHTML = msg; $('actMsg').classList.toggle('over', t.state === 'done' || final);
       const log = actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = $('actLog').scrollHeight; }
-      const mark = t.state === 'draw' ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chName(game, id))}</button>`).join('') : '';
+      const mark = t.state === 'draw' && !final ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chName(game, id))}</button>`).join('') : '';
       if ($('actMark').dataset.h !== mark) { $('actMark').dataset.h = mark; $('actMark').innerHTML = mark; }
       $('actPause').classList.toggle('hidden', t.state !== 'draw' || final); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
       $('actSkip').classList.toggle('hidden', !(t.state === 'draw' || t.state === 'card') || final);
       $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
+      $('actEnd').classList.toggle('hidden', final);
       $('actAgain').classList.toggle('hidden', !final); $('actAlbum').classList.toggle('hidden', !(final && game.archive));
       // tự sang lượt sau 15 giây sau khi lộ đáp án
       if (!watch && t.state === 'done' && !final && !actAuto) actAuto = setTimeout(() => { actAuto = null; if (game.turn && game.turn.n === t.n && game.turn.state === 'done' && game.phase === 'act') actNextTurn(); }, 15000);
@@ -1639,7 +1648,7 @@
       if (!p || p === 'lobby') { show('player'); setDraw(false); const n = Object.values(players).filter(x => x && x.online && x.name).length;
         overlay(t_('chWaitLobby', { name: esc(name), room: esc(room), n })); return; }
       if (p === 'final') { show('player'); setDraw(false); const ch = game.champ || [];
-        overlay(`<div>🏆 ${esc(ch.map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_(ch.includes(me) ? 'actYouChamp' : 'actChamp'))}</div>` + posLine() +
+        overlay((game.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') + (ch.length ? `<div>🏆 ${esc(ch.map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_(ch.includes(me) ? 'actYouChamp' : 'actChamp'))}</div>` : `<div>${esc(t_('actNoChamp'))}</div>`) + posLine() +
           (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); return; }
       if (!inRing) { show('player'); setDraw(false); overlay(t_('chSpectate')); return; }
       if (iDraw()) return drawerView(t);
@@ -2090,12 +2099,20 @@
     await pruneHist(room);
     return id;
   }
+  // Màn kết thúc Activity trên máy C: người thắng (hoặc chưa ai ghi điểm), có kết thúc sớm không, bảng xếp hạng
+  function actFinalHtml(g) {
+    const ch = g.champ || [], pos = g.pos || {};
+    const rank = [...(g.ring || [])].sort((a, b) => (pos[b] || 0) - (pos[a] || 0)).map(id => `<span>${ch.includes(id) ? '🏆 ' : ''}${esc(chName(g, id))}: ${pos[id] || 0}/${g.goal}</span>`).join(' · ');
+    return (g.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') +
+      (ch.length ? `<div class="actBig">🏆 ${esc(ch.map(id => chName(g, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>` : `<div class="actBig">🤝</div><div>${esc(t_('actNoChamp'))}</div>`) +
+      `<div class="actPosL">${rank}</div>`;
+  }
   // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
   async function archiveAct(room, game) {
     await new Promise(r => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
     const act = (await net.get(room, 'act')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now();
     const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null };
-    await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, turns });
+    await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, ended: game.ended || null, turns });
     await net.set(room, `historyIdx/${id}`, { at, play: 'activity', players: chainN(game), rounds: Object.keys(turns).length });
     await pruneHist(room);
     return id;
@@ -2234,6 +2251,7 @@
       lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody')}`);
     }
     lines.push('', [...(h.ring || [])].map(id => `${chName(h, id)}: ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · '));
+    if (h.ended) lines.push(t_('actEnded'));
     files.push({ name: 'results.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
     return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
   }
@@ -2400,7 +2418,7 @@
     if (!h) return;
     if (h.play === 'activity') { // Activity: bảng xếp hạng + mỗi lượt một bức vẽ
       const R = [...(h.ring || [])].sort((a, b) => ((h.pos || {})[b] || 0) - ((h.pos || {})[a] || 0));
-      $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ');
+      $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ') + (h.ended ? ' · ' + t_('actEnded') : '');
       $('albBody').innerHTML = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button></div><div class="albGrid actAlb">` + actTurns(h).map(x =>
         `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
           <div class="albMeta"><span>${esc(x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody'))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
