@@ -314,16 +314,26 @@
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
-        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, lang: I18N.lang, used: [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
-    // Thẻ: 3 từ (1, 2, 3 điểm) chưa dùng trong ván, theo ngôn ngữ của máy C lúc bắt đầu
+    // Thẻ: 3 từ (1, 2, 3 điểm). Từ đã được chọn để vẽ (game.played, giữ qua "Chơi lại" cùng ngôn ngữ) không bao giờ ra lại (Quan);
+    // từ chỉ hiện trên thẻ mà không được chọn (game.used) thì tránh khi còn từ khác. So theo chữ hiển thị nên "fish" ở 2 cấp cũng chỉ ra 1 lần.
+    const actKey = w => String(w).split('|')[0].trim().toLowerCase();
+    function actDeal(bank, played, shown) {
+      const card = new Set(), all = [1, 2, 3].flatMap(p => bank[p] || []), rnd = l => l[Math.floor(Math.random() * l.length)];
+      return [1, 2, 3].map(p => {
+        const lvl = bank[p] || [], ok = w => !card.has(actKey(w)) && !played.has(actKey(w));
+        const tiers = [lvl.filter(w => ok(w) && !shown.has(actKey(w))), lvl.filter(ok), all.filter(w => ok(w) && !shown.has(actKey(w))), all.filter(ok), lvl.filter(w => !card.has(actKey(w))), lvl];
+        const w = rnd(tiers.find(l => l.length)); card.add(actKey(w)); return { w, p };
+      });
+    }
     async function actStartTurn(n, drawer) {
-      const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en, used = new Set(game.used || []);
-      const c = [1, 2, 3].map(p => { const all = bank[p], free = all.filter(w => !used.has(w)); const list = free.length ? free : all; return { w: list[Math.floor(Math.random() * list.length)], p }; });
+      const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en;
+      const c = actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey)));
       await net.set(room, `act/t${n}/w`, { c });
       await net.set(room, 'stream/act', null).catch(() => {});
-      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: [...(game.used || []), ...c.map(x => x.w)].slice(-200) });
+      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200) });
     }
     // lượt mới: theo dõi thẻ đã chọn và các lượt đoán của lượt đó
     function actSync() {
@@ -343,7 +353,7 @@
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
     function actPicked(n, i) {
       const t = game.turn || {}; if (game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
-      beep(880, 0.15); save({ turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
+      beep(880, 0.15); save({ played: [...(game.played || []), actKey(actWord.c[i].w)].slice(-500), turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (watch || t.state !== 'draw' || !cur) return;
@@ -381,7 +391,7 @@
     $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw') return;
       save({ turn: t.paused ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) } : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) } }); };
     $('actMark').onclick = e => { const b = e.target.closest('[data-id]'); if (b) actFinish(b.dataset.id); };
-    $('actAgain').onclick = async () => { await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {}))); await net.set(room, 'game', { phase: 'lobby', play: 'activity' }); };
+    $('actAgain').onclick = async () => { await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {}))); await net.set(room, 'game', { phase: 'lobby', play: 'activity', ...(game.played ? { played: game.played, lang: game.lang } : {}) }); };
     $('actAlbum').onclick = () => $('btnAlbum').onclick();
     setInterval(() => {
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
