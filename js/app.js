@@ -221,7 +221,7 @@
     net.on(room, 'players', v => { players = v || {}; renderTeams(); if (game.phase === 'chain') { renderChain(); chainCheck(); } });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') { renderChain(); chainCheck(); } else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
     $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); $('chainQr').title = roomUrl;
-    $('chainCopy').onclick = async () => copied(await copyText(t_('chInvite', { room, url: roomUrl })), $('chainCopy'));
+    $('chainCopy').onclick = async () => copied(await copyText(roomUrl), $('chainCopy')); // chỉ chép link, không kèm lời mời (Quan)
     $('chainPlayers').onclick = e => { const b = e.target.closest('.chRm'); if (b && !watch) net.set(room, `players/${b.dataset.id}`, null); };
     const plist = () => Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => (a.at || 0) - (b.at || 0));
     function renderChainLobby() {
