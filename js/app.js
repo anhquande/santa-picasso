@@ -1891,6 +1891,8 @@
     $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
   });
   let admRooms = [], admTimer = null; const admSel = new Set();
+  // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
+  const isJunk = r => !isActive(r) && r.phase === 'lobby' && !r.keep && !Object.keys(r.hist || {}).length;
   const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)) || Object.values(r.players || {}).some(p => p && p.online));
   // Lưu phòng theo đăng ký: admin bấm 📌 để giữ phòng (và các ván đã lưu của nó) mãi mãi.
   // Phòng không 📌 tự bị xoá KEEP_HOURS giờ sau lần dùng cuối (tạo phòng, máy C mở lại, ván lưu cuối), trừ khi đang có người online.
@@ -1964,6 +1966,8 @@
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>` + (nH && admOpen.has(r.code) ? histRows(r) : '');
     }).join('') : `<tr><td colspan="10" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
+    const nJ = admRooms.filter(isJunk).length;
+    $('admJunk').disabled = !nJ; $('admJunk').textContent = t_('selectJunk', { n: nJ }); $('admJunk').title = t_('selectJunkTip');
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
   }
   // Ô 📌: phòng đã lưu, hoặc còn bao lâu nữa thì tự xoá
@@ -2024,6 +2028,7 @@
         .catch(err => { $('admErr').textContent = t_('albumErr') + ' (' + err.message + ')'; });
       return; }
     const g = e.target.closest('.albToggle'); if (g) { const c = g.dataset.code; admOpen.has(c) ? admOpen.delete(c) : admOpen.add(c); admRender(); } };
+  $('admJunk').onclick = () => { admSel.clear(); admRooms.filter(isJunk).forEach(r => admSel.add(r.code)); admRender(); };
   $('admDelSel').onclick = () => admDelete([...admSel]);
   $('admRefresh').onclick = admLoad;
   $('admBack').onclick = navBack;
