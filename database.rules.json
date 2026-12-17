@@ -10,6 +10,14 @@
         ".validate": "$room.matches(/^[A-Z0-9]{4,6}$/)"
       }
     },
+    "feedback": {
+      ".read": true,
+      ".indexOn": ["t"],
+      "$fb": {
+        ".write": "!data.exists() || !newData.exists()",
+        ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && (!newData.child('text').exists() || newData.child('text').isString() && newData.child('text').val().length <= 1500) && (!newData.child('stars').exists() || newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5)"
+      }
+    },
     "pics": {
       "$lib": {
         ".read": true,

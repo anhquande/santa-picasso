@@ -1106,3 +1106,27 @@ body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-wi
 .a3Legend em { font-style: normal; color: #6b6488; font-weight: 700; }
 .a3Conf { position: absolute; left: 50%; top: 45%; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .a3Pawn.walk .a3Ring { animation: none; } .a3Cell.flash::after { animation: none; opacity: 0; } }
+
+/* Góp ý (beta): nút 💬 trên thanh menu, hộp thoại #fbModal, danh sách trên trang quản trị */
+body[data-screen=player] .fbNavBtn, body[data-screen=guide] .fbNavBtn { display:none; }
+.fbBox { display:flex; flex-direction:column; align-items:center; gap:10px; width:min(520px, 92vw); max-height:92vh; overflow:auto; }
+.fbBox .fbQ { font-weight:700; margin-top:4px; }
+.fbStars { display:flex; gap:6px; }
+.fbStars button { font-size:34px; line-height:1; background:none; border:none; color:#d6d1ea; padding:2px 4px; box-shadow:none; cursor:pointer; }
+.fbStars button.on { color:var(--gold); }
+.fbChoice { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.fbChoice button { background:#f1eefb; color:var(--ink); border:2px solid transparent; border-radius:999px; padding:6px 14px; font-size:17px; }
+.fbChoice button.on { border-color:var(--purple); background:#fff; }
+.fbBox textarea { width:100%; box-sizing:border-box; font:inherit; font-size:16px; border:2px solid #ddd6f3; border-radius:14px; padding:8px 10px; resize:vertical; }
+.fbMsg { min-height:1.3em; } .fbMsg.ok { color:#15803d; } .fbMsg.bad { color:#b45309; }
+#pMsg .fbOpen, .gStatus .fbOpen { border:none; cursor:pointer; font-family:inherit; }
+#pMsg .hostOwn, #pMsg .fbOpen { font-size:17px; }
+#stOwn { text-decoration:none; display:inline-flex; align-items:center; }
+.admRefs { margin:4px 0; opacity:.9; }
+.admFbH { margin:22px 0 8px; }
+.admFbSum { font-weight:700; margin:0 0 8px; }
+.admFeedback { display:flex; flex-direction:column; gap:8px; }
+.admFbItem { background:rgba(255,255,255,.12); border-radius:14px; padding:8px 12px; }
+.admFbHead { display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:var(--gold); }
+.admFbMeta { color:#fff; opacity:.8; font-size:14px; flex:1; }
+.admFbText { white-space:pre-wrap; margin-top:4px; }

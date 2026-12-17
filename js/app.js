@@ -38,6 +38,10 @@
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
+  // Kênh quảng bá (?ref=tiktok, ?ref=final ...): nhớ trong phiên, ghi vào rooms/<room>/ref khi tạo phòng để biết người tổ chức đến từ đâu
+  const REF = (() => { try { const r = (params.get('ref') || '').replace(/[^\w-]/g, '').slice(0, 24); if (r) sessionStorage.setItem('santaRef', r); return r || sessionStorage.getItem('santaRef') || ''; } catch (e) { return ''; } })();
+  // Trang chính thức: dấu trên poster/PDF và nút "Tổ chức ván của bạn" cho người chơi
+  const SITE = 'santa-picasso.web.app', SITE_URL = 'https://' + SITE + '/';
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // 0,05 giây im lặng (WAV 8 kHz): dùng để "mở khoá" loa trên iPad ở lần chạm đầu tiên
   const SILENT_WAV = (() => { const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
@@ -89,6 +93,13 @@
       el.setAttribute('data-i18n-title', net.emu ? 'modeOffline' : 'modeOnline'); el.classList.remove('hidden'); });
     I18N.apply();
   }
+  const hostOwnLink = () => `<br><a class="albLink hostOwn" target="_blank" rel="noopener" href="${SITE_URL}?ref=final">${esc(t_('hostOwn'))}</a><br><button class="albLink fbOpen">${esc(t_('fbShort'))}</button>`;
+  // Mã QR vẽ thẳng lên canvas (poster, PDF)
+  function drawQr(x, url, px, py, size) {
+    try { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), s = size / (n + 4);
+      x.fillStyle = '#fff'; x.fillRect(px, py, size, size); x.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(px + (c + 2) * s, py + (r + 2) * s, Math.ceil(s), Math.ceil(s)); } catch (e) {}
+  }
   const qrSvg = url => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
   // Sao chép chữ: clipboard API (HTTPS / localhost), nếu không được thì dùng ô chữ ẩn (trang http trong mạng LAN)
   async function copyText(txt) {
@@ -106,7 +117,7 @@
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
       const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}) }, teams: tm });
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
@@ -1245,7 +1256,7 @@
       else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
         overlay((w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) +
           scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t)) +
-          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); }
+          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '') + hostOwnLink()); }
     }
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); pc.render(); });
     setInterval(() => {
@@ -1394,7 +1405,7 @@
           '<div class="gScores">' + scoreLine(t => res && res[t] ? res[t].claps || 0 : 0, '👏') + '</div>'); }
       else if (p === 'final') { const sc = game.scores || {}, w = topTeams(teamsOf(game), t => sc[t] || 0);
         status((w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) + '<div class="gScores">' + scoreLine(t => sc[t] || 0, '⭐') + '</div>' +
-          (game.archive ? `<a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); }
+          (game.archive ? `<a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '') + hostOwnLink()); }
     }
     setInterval(() => {
       if (game.phase !== 'drawing') { $('gTimer').textContent = ''; return; }
@@ -1549,7 +1560,7 @@
         paintStory(g, story, st.i, st.n, st.end, N - 1, st.ty);
         $('stPause').textContent = t_(st.end ? 'stReplay' : st.p ? 'stResume' : 'stPause'); $('stPause').classList.toggle('paused', st.p);
         $('stAll').classList.toggle('hidden', st.n >= steps);
-        $('stAgain').classList.toggle('hidden', !(host() && g.phase === 'final')); $('stAlbum').classList.toggle('hidden', !(g.phase === 'final' && g.archive));
+        $('stAgain').classList.toggle('hidden', !(host() && g.phase === 'final')); $('stAlbum').classList.toggle('hidden', !(g.phase === 'final' && g.archive)); $('stOwn').classList.toggle('hidden', !(g.phase === 'final' && !host()));
         if (last && last.i === st.i && st.n > last.n && story) stPlay(entMsgs(story['e' + (st.n - 1)]));
         last = { i: st.i, n: st.n };
         // hẹn bước tiếp theo
@@ -1770,7 +1781,7 @@
         overlay(t_('chWaitLobby', { name: esc(name), room: esc(room), n })); return; }
       if (p === 'final') { show('player'); setDraw(false); const ch = game.champ || [];
         overlay((game.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') + (ch.length ? `<div>🏆 ${esc(ch.map(id => chAvName(game, id)).join(' & '))}</div><div>${esc(t_(ch.includes(me) ? 'actYouChamp' : 'actChamp'))}</div>` : `<div>${esc(t_('actNoChamp'))}</div>`) + posLine() +
-          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '')); return; }
+          (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '') + hostOwnLink()); return; }
       if (!inRing) { show('player'); setDraw(false); overlay(t_('chSpectate')); return; }
       if (iDraw()) return drawerView(t);
       guessView(t);
@@ -2090,6 +2101,41 @@
   };
   $('pwIn').onkeydown = e => { if (e.key === 'Enter') $('pwOk').click(); };
   $('pwCancel').onclick = () => { $('pwModal').classList.add('hidden'); if (params.get('admin')) history.replaceState(null, '', location.pathname); };
+  /* ================= Góp ý (beta) ================= */
+  // Hộp thoại #fbModal: số sao, có muốn chơi lại không, vài dòng nhận xét -> feedback/<key> (xem trên trang quản trị)
+  const fbState = { stars: 0, again: '' };
+  function openFb() {
+    fbState.stars = 0; fbState.again = ''; $('fbText').value = ''; $('fbMsg').textContent = ''; $('fbMsg').className = 'fbMsg'; $('fbSend').disabled = false;
+    document.querySelectorAll('#fbStars button, #fbAgain button').forEach(b => b.classList.remove('on'));
+    $('fbModal').classList.remove('hidden');
+  }
+  $('btnFeedback').onclick = openFb;
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.fbOpen')) openFb(); });
+  document.querySelectorAll('#fbStars button').forEach(b => b.onclick = () => { fbState.stars = +b.dataset.v;
+    document.querySelectorAll('#fbStars button').forEach(x => x.classList.toggle('on', +x.dataset.v <= fbState.stars)); });
+  document.querySelectorAll('#fbAgain button').forEach(b => b.onclick = () => { fbState.again = b.dataset.v;
+    document.querySelectorAll('#fbAgain button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('fbClose').onclick = () => $('fbModal').classList.add('hidden');
+  $('fbSend').onclick = async () => {
+    const text = $('fbText').value.trim().slice(0, 1500), msg = $('fbMsg');
+    if (!fbState.stars && !fbState.again && !text) { msg.className = 'fbMsg bad'; msg.textContent = t_('fbEmpty'); return; }
+    const q = new URLSearchParams(location.search), room = (q.get('host') || q.get('room') || q.get('join') || q.get('watch') || q.get('album') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    const v = { t: Date.now(), lang: I18N.lang, scr: curScreen(), ...(fbState.stars ? { stars: fbState.stars } : {}), ...(fbState.again ? { again: fbState.again } : {}),
+      ...(text ? { text } : {}), ...(room ? { room } : {}), ...(REF ? { ref: REF } : {}), mob: isMobile() };
+    $('fbSend').disabled = true;
+    try { await net.addFeedback(v); msg.className = 'fbMsg ok'; msg.textContent = t_('fbThanks'); setTimeout(() => $('fbModal').classList.add('hidden'), 1600); }
+    catch (e) { $('fbSend').disabled = false; msg.className = 'fbMsg bad'; msg.textContent = t_('fbErr') + ' (' + e.message + ')'; }
+  };
+  async function admFbLoad() {
+    let list; try { list = await net.listFeedback(); } catch (e) { $('admFeedback').textContent = t_('fbErr') + ' (' + e.message + ')'; return; }
+    list.sort((a, b) => (b.t || 0) - (a.t || 0));
+    const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined, again = { yes: '👍', maybe: '🤔', no: '👎' };
+    const rated = list.filter(f => f.stars), avg = rated.length ? (rated.reduce((n, f) => n + f.stars, 0) / rated.length).toFixed(1) : '–';
+    const yes = list.filter(f => f.again).length ? Math.round(100 * list.filter(f => f.again === 'yes').length / list.filter(f => f.again).length) + '%' : '–';
+    $('admFeedback').innerHTML = `<p class="admFbSum">${esc(t_('fbSummary', { n: list.length, avg, yes }))}</p>` + (list.length ? list.map(f => `<div class="admFbItem"><div class="admFbHead">${f.stars ? '★'.repeat(f.stars) + '☆'.repeat(5 - f.stars) : ''} ${again[f.again] || ''} <span class="admFbMeta">${esc(new Date(f.t || 0).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }))} · ${esc(f.lang || '')} · ${esc(f.scr || '')}${f.room ? ' · 🔑 ' + esc(f.room) : ''}${f.ref ? ' · ref=' + esc(f.ref) : ''}${f.mob ? ' · 📱' : ''}</span><button class="jumpBtn admFbDel" data-k="${esc(f.k)}" title="${esc(t_('fbDel'))}">🗑</button></div>${f.text ? `<div class="admFbText">${esc(f.text)}</div>` : ''}</div>`).join('') : '');
+    document.querySelectorAll('.admFbDel').forEach(b => b.onclick = async () => { if (!confirm(t_('fbDel') + '?')) return; await net.removeFeedback(b.dataset.k).catch(() => {}); admFbLoad(); });
+  }
+
   async function openAdmin() {
     const st = history.state && history.state.scr;
     (st === 'admin' || (!st && new URLSearchParams(location.search).get('admin')) ? navSet : navPush)('admin', '?admin=1'); show('admin');
@@ -2104,7 +2150,10 @@
       if (gone.length) { admRooms = admRooms.filter(r => !gone.includes(r.code)); $('admCleaned').textContent = t_('admCleaned', { n: gone.length, rooms: gone.join(', ') }); } }
     catch (e) { $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')'; }
     admRooms.sort((a, b) => (isActive(b) - isActive(a)) || ((b.created || 0) - (a.created || 0)));
-    admRender();
+    admRender(); admFbLoad();
+    // Nguồn người tổ chức (?ref= khi tạo phòng)
+    const refs = {}; admRooms.forEach(r => { if (r.ref) refs[r.ref] = (refs[r.ref] || 0) + 1; });
+    $('admRefs').textContent = Object.keys(refs).length ? t_('admRefs') + ' ' + Object.entries(refs).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
   }
   function admRender() {
     const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined;
@@ -2311,7 +2360,7 @@
   function roundRect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
   // Poster của một đội: mỗi lượt một hàng (hình mẫu | tranh của đội), kèm số tiếng vỗ tay
   async function buildPoster(room, h, t) {
-    const R = h.rounds, W = 1600, head = 170, rowH = 560, H = head + R * rowH + 30, F = '"Baloo 2", system-ui, sans-serif';
+    const R = h.rounds, W = 1600, head = 170, rowH = 560, foot = 150, H = head + R * rowH + 30 + foot, F = '"Baloo 2", system-ui, sans-serif';
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a7bfd'); g.addColorStop(1, '#8b5cf6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `800 64px ${F}`; x.fillText(teamName(h.teams, t), W / 2, 80);
@@ -2329,6 +2378,10 @@
       if (img) { try { fitDraw(x, await loadImg(img), W - 70 - bw, by, bw, bh); } catch (e) {} }
       else { x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), W - 70 - bw / 2, by + bh / 2); }
     }
+    // Chân poster: link + QR của trang game (ai xem poster cũng biết chơi ở đâu)
+    const fy = H - foot; drawQr(x, SITE_URL + '?ref=poster', W - 70 - 110, fy + 10, 110);
+    x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = `800 40px ${F}`; x.fillText('🎨 ' + SITE, W - 70 - 130, fy + 60);
+    x.font = `600 28px ${F}`; x.fillText(t_('wmLine'), W - 70 - 130, fy + 102);
     return new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(new Error('toBlob')), 'image/jpeg', 0.9));
   }
   // File hình mẫu cho .zip: hình có sẵn (SVG) đổi sang PNG để máy nào cũng mở được; ảnh riêng giữ nguyên file gốc
@@ -2431,7 +2484,8 @@
     const fitText = (x, s, max) => { while (s.length > 3 && x.measureText(s).width > max) s = s.slice(0, -2); return s; };
     // chữ to nhất (từ px xuống min) mà vừa chỗ; nếu vẫn dài thì cắt bớt
     const fitFont = (x, s, max, px, min, w = 800) => { for (; px > min; px -= 2) { x.font = `${w} ${px}px ${F}`; if (x.measureText(s).width <= max) return s; } return fitText(x, s, max); };
-    const finish = async c => { const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) }); };
+    const finish = async c => { const x = c.getContext('2d'); x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.85)'; x.textAlign = 'right'; x.font = `600 24px ${F}`; x.fillText('🎨 ' + SITE, PW - 70, PH - 16);
+      const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) }); };
     const val = t => sc[t] || 0, wins = topTeams(T, val), MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'], rankOf = t => 1 + T.filter(y => val(y) > val(t)).length;
     // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
     { const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'center';
