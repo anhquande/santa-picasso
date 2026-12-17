@@ -10,6 +10,15 @@
         ".validate": "$room.matches(/^[A-Z0-9]{4,6}$/)"
       }
     },
+    "stats": {
+      ".read": true,
+      "$game": {
+        ".validate": "$game.matches(/^(hall|online|chain|activity)$/)",
+        "likes": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000" },
+        "plays": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000" },
+        "$other": { ".validate": false }
+      }
+    },
     "pics": {
       "$lib": {
         ".read": true,
