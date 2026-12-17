@@ -838,6 +838,12 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .chNameRow input { font-size:22px; padding:8px 14px; }
 .chNameRow input.bad { border-color:#e53935; box-shadow:0 0 0 3px rgba(229,57,53,.25); }
 .chNote { font-size:14px; opacity:.8; margin:0; }
+.chAvRow { display:flex; flex-direction:column; gap:6px; font-weight:700; }
+.chAvs { display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:6px; }
+.chAvB { font-size:26px; line-height:1; padding:6px 0; border-radius:14px; background:#f4f3ff; border:3px solid transparent; box-shadow:none; min-height:46px; }
+.chAvB.on { border-color:var(--green); background:#e8f8ee; transform:scale(1.08); }
+.chAvB.taken { opacity:.25; filter:grayscale(1); cursor:not-allowed; }
+.chPAv { font-size:1.1em; line-height:1; }
 /* album */
 .albStLog { max-height:none; overflow:visible; background:#fff; }
 .albStLog .stImg { max-height:420px; }
@@ -856,6 +862,8 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .actN { position: absolute; top: 2px; left: 5px; font-size: 11px; opacity: .6; }
 .actToks { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
 .actTok { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.actTok { width: 26px; height: 26px; font-size: 16px; line-height: 1; }
+.stAv, .chCard .chAv { font-size: 1.35em; }
 .actTok.moved { animation: actHop .6s ease 3; }
 @keyframes actHop { 50% { transform: translateY(-8px) scale(1.2); } }
 .actMid { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
