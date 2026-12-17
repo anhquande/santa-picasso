@@ -326,6 +326,8 @@ body[data-screen="settings"] #btnSettings { background:#fff; }
 .setBar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
 .setBar h1 { margin:0; font-size:clamp(24px,4vh,34px); }
 .setBar .acts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.setScope { background:rgba(255,245,157,.16); border:2px solid rgba(255,245,157,.55); border-radius:12px; padding:8px 12px; font-weight:600; line-height:1.35; }
+.setScope b { color:#fff59d; }
 .setSub { font-weight:700; opacity:.9; }
 .setSub.warn { color:#fff59d; opacity:1; }
 .poseGrid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); gap:10px; }
