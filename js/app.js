@@ -395,23 +395,109 @@
       }, actHopIds.size ? 450 : 700);
       return actDisp;
     }
-    function actTrackHtml(g) {
-      const goal = g.goal || 15, cols = 5, pos = actDispPos(g), real = g.pos || {}, moved = (g.turn && g.turn.state === 'done' && g.turn.moved) || {};
-      let h = '';
-      for (let c = 0; c <= goal; c++) {
-        const r = Math.floor(c / cols), col = r % 2 ? cols - 1 - (c % cols) : c % cols;
-        const here = (g.ring || []).filter(id => (pos[id] || 0) === c);
-        h += `<div class="actCell${c === 0 ? ' start' : c === goal ? ' goal' : ''}" style="grid-row:${r + 1};grid-column:${col + 1}"><span class="actN">${c === 0 ? '🚩' : c === goal ? '🏆' : c}</span><span class="actToks">${here.map(id =>
-          `<span class="actTok${pos[id] < (real[id] || 0) ? ' walk' : ''}${actHopIds.has(id) ? ' hop' : moved[id] && pos[id] >= (real[id] || 0) ? ' moved' : ''}" style="background:${chColor(g, id)}" title="${esc(chName(g, id))}">${esc(chAv(g, id))}</span>`).join('')}</span></div>`;
+    // Bàn cờ 3D kiểu cờ cá ngựa (Quan): bàn gỗ nhìn chéo, các ô chạy vòng quanh mép (mỗi cạnh một màu),
+    // giữa là chuồng 4 màu + cúp; quân đứng thẳng có avatar, nhảy vòng cung từng ô. Không có xúc xắc.
+    // Bàn chỉ dựng lại khi đổi ván / số ô / người chơi; mỗi lần render chỉ dời quân (giữ được animation).
+    const A3 = { S: 460, key: '', n: 0, cs: 0, at: {}, box: '', reduce: matchMedia('(prefers-reduced-motion: reduce)') };
+    const A3_TINT = ['#cfe1ff', '#ffe0c7', '#d3f5dd', '#e6dcff'], A3_HUE = ['#2f80ff', '#ff7a1a', '#22c55e', '#8b5cf6'];
+    function a3RC(i) { const k = A3.n - 1; return i < k ? [k, i] : i < 2 * k ? [k - (i - k), k] : i < 3 * k ? [0, k - (i - 2 * k)] : [i - 3 * k, 0]; }
+    function a3XY(i) { const [r, c] = a3RC(i); return [c * A3.cs + A3.cs / 2, r * A3.cs + A3.cs / 2]; }
+    function a3Shade(hex, f) {
+      const v = parseInt(hex.slice(1), 16), t = f < 0 ? 0 : 255, q = Math.abs(f), m = x => Math.round((t - x) * q + x);
+      return '#' + ((1 << 24) + (m(v >> 16) << 16) + (m(v >> 8 & 255) << 8) + m(v & 255)).toString(16).slice(1);
+    }
+    function a3Pawn(c, k) {
+      return `<svg viewBox="0 0 44 78" aria-hidden="true"><defs><radialGradient id="a3h${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${a3Shade(c, -.45)}"/></radialGradient>`
+        + `<linearGradient id="a3b${k}" x1="0" x2="1"><stop offset="0" stop-color="${a3Shade(c, -.25)}"/><stop offset=".35" stop-color="${a3Shade(c, .35)}"/><stop offset="1" stop-color="${a3Shade(c, -.5)}"/></linearGradient></defs>`
+        + `<ellipse cx="22" cy="72" rx="20" ry="6" fill="${a3Shade(c, -.55)}"/><path d="M2 70 Q2 64 8 62 L36 62 Q42 64 42 70 Q22 78 2 70Z" fill="url(#a3b${k})"/>`
+        + `<path d="M9 63 Q14 44 17 30 L27 30 Q30 44 35 63Z" fill="url(#a3b${k})"/><ellipse cx="22" cy="30" rx="11" ry="4" fill="${a3Shade(c, -.3)}"/><circle cx="22" cy="19" r="14" fill="url(#a3h${k})"/></svg>`;
+    }
+    function a3Build(g) {
+      const goal = g.goal || 15, ring = g.ring || [], S = A3.S;
+      A3.n = Math.max(4, Math.ceil((goal + 1) / 4) + 1); A3.cs = S / A3.n; A3.at = {};
+      const total = 4 * (A3.n - 1), cs = A3.cs, side = i => Math.floor(i / (A3.n - 1)) % 4;
+      let h = '<div class="a3Shadow"></div><div class="a3Frame"></div><div class="a3Edge s"></div><div class="a3Edge n"></div><div class="a3Edge e"></div><div class="a3Edge w"></div><div class="a3Felt">';
+      for (let i = 0; i < total; i++) {
+        const [r, c] = a3RC(i), decor = i > goal;
+        const cls = i === 0 ? ' start' : i === goal ? ' goal' : decor ? ' decor' : '';
+        const ic = i === 0 ? '🚩' : i === goal ? '🏆' : decor ? '🎄' : i % 5 === 0 ? '⭐' : '';
+        h += `<div class="a3Cell${cls}" id="a3c${i}" style="left:${c * cs}px;top:${r * cs}px;width:${cs}px;height:${cs}px;--t:${A3_TINT[side(i)]}"><span class="a3N">${i && !decor ? i : ''}</span><span class="a3Ic">${ic}</span></div>`;
       }
-      return h;
+      const hs = (A3.n - 2) * cs;
+      h += `<div class="a3Home" style="left:${cs}px;top:${cs}px;width:${hs}px;height:${hs}px"><div class="a3Tri"></div>`
+        + [[4, 4, 3], [66, 4, 2], [66, 66, 1], [4, 66, 0]].map(([x, y, k]) => `<div class="a3Yard" style="left:${x}%;top:${y}%;background:${A3_HUE[k]}"><i></i></div>`).join('')
+        + '<div class="a3Star">🏆</div></div></div>';
+      h += ring.map((id, k) => `<div class="a3Pawn" id="a3p${k}" style="--pc:${chColor(g, id)}"><div class="a3Sh"></div><div class="a3Ring"></div><div class="a3Face"><div class="a3Stand">${a3Pawn(chColor(g, id), k)}`
+        + `<div class="a3Av">${esc(chAv(g, id))}</div><div class="a3Tag">${esc(chName(g, id))}</div><div class="a3Crown">👑</div></div></div></div>`).join('');
+      $('actTrack').innerHTML = h;
+      $('actTrack').style.setProperty('--ps', Math.min(1, A3.cs / 92).toFixed(2));
+      A3.box = '';
+    }
+    // co giãn + dời bàn (sau phép chiếu 3D) cho vừa giữa ô bên trái
+    function a3Fit() {
+      const sc = $('actScene'), bx = $('actBoardBox').getBoundingClientRect();
+      if (!bx.width || !bx.height) return;
+      const k = bx.width + 'x' + bx.height; if (A3.box === k) return; A3.box = k;
+      sc.style.setProperty('--fit', 1); sc.style.setProperty('--dx', '0px'); sc.style.setProperty('--dy', '0px');
+      const fr = sc.querySelector('.a3Frame'); if (!fr) return;
+      const r = fr.getBoundingClientRect(), s0 = sc.getBoundingClientRect(), lg = $('actLegend').offsetHeight + 16, top = 40;
+      const f = Math.min((bx.width - 16) / r.width, (bx.height - lg - top) / (r.height + top), 1.6);
+      const ox = s0.left + s0.width / 2, oy = s0.top + s0.height / 2, cx = r.left + r.width / 2, cy = r.top + r.height / 2 - top / 2;
+      sc.style.setProperty('--fit', f.toFixed(3));
+      sc.style.setProperty('--dx', (bx.left + bx.width / 2 - (ox + (cx - ox) * f)).toFixed(1) + 'px');
+      sc.style.setProperty('--dy', (bx.top + (bx.height - lg) / 2 + top / 2 - (oy + (cy - oy) * f)).toFixed(1) + 'px');
+    }
+    window.addEventListener('resize', () => { A3.box = ''; if (isAct(game) && game.ring) a3Fit(); });
+    function a3Confetti() {
+      if (A3.reduce.matches) return;
+      const box = $('actBoardBox');
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div'); c.className = 'a3Conf'; c.style.background = ['#ffc83d', '#ff4d6d', '#22c55e', '#2f80ff', '#8b5cf6', '#fff'][i % 6]; box.appendChild(c);
+        const a = Math.random() * Math.PI * 2, r = 100 + Math.random() * 180;
+        c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 140}px) rotate(${720 * Math.random()}deg)`, opacity: 0 }],
+          { duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => c.remove();
+      }
+    }
+    function actBoard3d(g) {
+      const ring = g.ring || [], goal = g.goal || 15, key = [g.gameId || '', goal, ring.join(','), ring.map(id => chAv(g, id)).join('')].join('|');
+      if (A3.key !== key) { A3.key = key; a3Build(g); }
+      const pos = actDispPos(g), real = g.pos || {}, final = g.phase === 'final', champ = g.champ || [];
+      const best = Math.max(0, ...ring.map(id => pos[id] || 0));
+      // vị trí từng quân: ô của nó; nhiều quân chung ô thì xếp vòng quanh tâm ô; quán quân lúc kết thúc vào chuồng giữa
+      const cellOf = id => final && champ.includes(id) && (pos[id] || 0) >= goal ? 'home' : Math.min(goal, pos[id] || 0);
+      const groups = {}; ring.forEach(id => (groups[cellOf(id)] = groups[cellOf(id)] || []).push(id));
+      ring.forEach((id, k) => {
+        const el = $('a3p' + k); if (!el) return;
+        const cell = cellOf(id), grp = groups[cell], j = grp.indexOf(id), m = grp.length;
+        let [x, y] = cell === 'home' ? [A3.S / 2, A3.S / 2] : a3XY(cell);
+        if (m > 1) { const rad = (cell === 'home' ? A3.cs * .5 : A3.cs * (m > 4 ? .3 : .22)), an = j / m * Math.PI * 2 + Math.PI / 4; x += Math.cos(an) * rad; y += Math.sin(an) * rad; }
+        const prev = A3.at[id], to = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+        const hop = prev && prev.cell !== cell && !A3.reduce.matches && (actHopIds.has(id) || cell === 'home');
+        if (hop) {
+          const mx = (prev.x + x) / 2, my = (prev.y + y) / 2, hgt = cell === 'home' ? 140 : 46;
+          el.style.transition = 'none';
+          el.animate([{ transform: `translate3d(${prev.x}px,${prev.y}px,0)` }, { transform: `translate3d(${mx}px,${my}px,${hgt}px)`, offset: .5 }, { transform: to }], { duration: cell === 'home' ? 700 : 420, easing: 'ease-in-out' });
+          el.querySelector('.a3Stand').animate([{ transform: 'rotateX(-90deg) scale(1.05,.9)' }, { transform: 'rotateX(-90deg) scale(.95,1.08)', offset: .3 }, { transform: 'rotateX(-90deg)', offset: .8 }, { transform: 'rotateX(-90deg) scale(1.12,.86)', offset: .93 }, { transform: 'rotateX(-90deg)' }], { duration: 480 });
+          if (cell !== 'home') { const c = $('a3c' + cell); if (c) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }
+          if (cell === goal || cell === 'home') setTimeout(a3Confetti, cell === 'home' ? 600 : 350);
+          if (cell === goal) setTimeout(() => { beep(900, 0.2); setTimeout(() => beep(1200, 0.25), 150); }, 380);
+        } else el.style.transition = prev ? 'transform .35s' : 'none';
+        el.style.transform = to;
+        A3.at[id] = { cell, x, y };
+        el.classList.toggle('walk', (pos[id] || 0) < (real[id] || 0) || actHopIds.has(id));
+        el.classList.toggle('lead', best > 0 && (pos[id] || 0) === best);
+        el.title = chName(g, id);
+      });
+      const lg = ring.map((id, k) => `<span class="${(pos[id] || 0) < (real[id] || 0) || actHopIds.has(id) ? 'on' : ''}"><i style="background:${chColor(g, id)}">${esc(chAv(g, id))}</i>${esc(chName(g, id))} <em>${(pos[id] || 0) >= goal ? '🏆' : (pos[id] || 0) + '/' + goal}</em></span>`).join('');
+      if ($('actLegend').dataset.h !== lg) { $('actLegend').dataset.h = lg; $('actLegend').innerHTML = lg; A3.box = ''; }
+      a3Fit();
     }
     function renderAct() {
       actSync();
       if (!isAct(game) || !game.ring) return;
       actCheck();
       const t = game.turn || {}, final = game.phase === 'final', dn = chName(game, t.drawer);
-      const tr = actTrackHtml(game); if ($('actTrack').dataset.h !== tr) { $('actTrack').dataset.h = tr; $('actTrack').innerHTML = tr; }
+      actBoard3d(game);
       $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(game, t.drawer)}">${esc(chAv(game, t.drawer))}</span> ${esc(t_('actDrawing', { name: dn }))}`;
       $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
       if (t.state !== 'draw' || final) $('actTimer').textContent = '';
