@@ -1329,6 +1329,17 @@
   const CH_COLORS = ['#2f80ff', '#ff7a1a', '#16a34a', '#a855f7', '#e53935', '#0891b2', '#db2777', '#ca8a04', '#4f46e5', '#059669'];
   const chColor = (g, pid) => CH_COLORS[Math.max(0, ((g && g.ring) || []).indexOf(pid)) % CH_COLORS.length];
   const chName = (g, pid) => (g && g.names && g.names[pid]) || '?';
+  // Tên người chơi không được trùng (Quan): so sánh không phân biệt hoa/thường và khoảng trắng thừa, giữ dấu (Lan ≠ Lân)
+  const nameKey = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey(p.name) === nameKey(name));
+  const nameTakenMsg = (players, name, me) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
+    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }); };
+  // Kiểm tra lại trên dữ liệu mới nhất ngay trước khi ghi (máy đã vào với tên này rồi thì cho vào lại)
+  async function checkName(room, me, name, old) {
+    if (old.name && nameKey(old.name) === nameKey(name)) return;
+    const players = await net.get(room, 'players');
+    if (nameTaken(players, name, me)) throw new Error(nameTakenMsg(players, name, me));
+  }
   const chSecs = (v, d) => Math.max(15, Math.min(600, Math.round(parseFloat(v) || d)));
   // Thời gian trình diễn tự động: gõ chữ (ms mỗi ký tự, tối đa ST_TYPE_MAX), đọc, nghe tin thoại, xem tranh
   const ST_TYPE = 40, ST_TYPE_MAX = 4500, ST_STORY_GAP = 3000;
@@ -1447,6 +1458,7 @@
     await uniqueTabId();
     const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
     name = String(name || old.name || '').trim().slice(0, 20) || '?';
+    await checkName(room, me, name, old);
     await net.update(room, `players/${me}`, { name, at: old.at || net.now() });
     try { localStorage.setItem('santa-name', name); } catch (e) {}
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
@@ -1582,6 +1594,7 @@
     await uniqueTabId();
     const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
     name = String(name || old.name || '').trim().slice(0, 20) || '?';
+    await checkName(room, me, name, old);
     await net.update(room, `players/${me}`, { name, at: old.at || net.now() });
     try { localStorage.setItem('santa-name', name); } catch (e) {}
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
@@ -1711,7 +1724,8 @@
     let game, teams = {}, busyBtn = false, players, autoTried = false;
     // Tam sao thất bản: không chọn đội, chỉ nhập tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
     const chainJoin = nm => { busyBtn = true; $('joinErr').textContent = '';
-      (isAct(game) ? startAct : startChain)(room, nm).catch(err => { $('joinErr').textContent = err.message; busyBtn = false; box.innerHTML = ''; paint(); }); };
+      (isAct(game) ? startAct : startChain)(room, nm).catch(err => { $('joinErr').textContent = err.message; busyBtn = false;
+        const v = $('chName') ? $('chName').value : nm; box.innerHTML = ''; paint(); if ($('chName')) { $('chName').value = v; $('chName').classList.toggle('bad', nameTaken(players, v, DEVICE_ID)); } }); };
     const paintChain = () => {
       if (players === undefined) { box.innerHTML = '⏳'; return; }
       const known = players && players[DEVICE_ID] && players[DEVICE_ID].name;
@@ -1720,7 +1734,12 @@
       if (!$('chName')) {
         let nm = known || ''; try { nm = nm || localStorage.getItem('santa-name') || ''; } catch (e) {}
         box.innerHTML = `<div class="chHead">${t_(isAct(game) ? 'actJoinHead' : 'chJoinHead', { room: esc(room) })}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(nm)}" placeholder="${esc(t_('chNamePh'))}"></label><div id="chNoteBox"></div><button id="chJoinBtn" class="big green">${esc(t_('chJoin'))}</button>`;
-        const go = () => { const v = $('chName').value.trim(); if (!v) { $('joinErr').textContent = t_('chNeedName'); $('chName').focus(); return; } chainJoin(v); };
+        const go = () => { const v = $('chName').value.trim(); if (!v) { $('joinErr').textContent = t_('chNeedName'); $('chName').focus(); return; }
+          if (nameTaken(players, v, DEVICE_ID) && nameKey(known) !== nameKey(v)) { $('joinErr').textContent = nameTakenMsg(players, v, DEVICE_ID); $('chName').classList.add('bad'); $('chName').focus(); return; }
+          chainJoin(v); };
+        // Báo ngay khi gõ trùng tên người đã vào phòng
+        $('chName').oninput = () => { const v = $('chName').value.trim(), bad = !!v && nameTaken(players, v, DEVICE_ID) && nameKey(known) !== nameKey(v);
+          $('chName').classList.toggle('bad', bad); $('joinErr').textContent = bad ? nameTakenMsg(players, v, DEVICE_ID) : ''; };
         $('chJoinBtn').onclick = go; $('chName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
       }
       $('chNoteBox').innerHTML = note;
@@ -1892,6 +1911,8 @@
     $('cfYes').onclick = () => done(true); $('cfNo').onclick = () => done(false);
   });
   let admRooms = [], admTimer = null; const admSel = new Set();
+  // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
+  const isJunk = r => !isActive(r) && r.phase === 'lobby' && !r.keep && !Object.keys(r.hist || {}).length;
   const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)) || Object.values(r.players || {}).some(p => p && p.online));
   // Lưu phòng theo đăng ký: admin bấm 📌 để giữ phòng (và các ván đã lưu của nó) mãi mãi.
   // Phòng không 📌 tự bị xoá KEEP_HOURS giờ sau lần dùng cuối (tạo phòng, máy C mở lại, ván lưu cuối), trừ khi đang có người online.
@@ -1965,6 +1986,8 @@
         <td><button class="danger small admDel" data-code="${code}">🗑️ ${t_('delete')}</button></td></tr>` + (nH && admOpen.has(r.code) ? histRows(r) : '');
     }).join('') : `<tr><td colspan="10" class="empty">${t_('admEmpty')}</td></tr>`;
     $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
+    const nJ = admRooms.filter(isJunk).length;
+    $('admJunk').disabled = !nJ; $('admJunk').textContent = t_('selectJunk', { n: nJ }); $('admJunk').title = t_('selectJunkTip');
     $('admDelSel').disabled = !admSel.size; $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
   }
   // Ô 📌: phòng đã lưu, hoặc còn bao lâu nữa thì tự xoá
@@ -2025,6 +2048,7 @@
         .catch(err => { $('admErr').textContent = t_('albumErr') + ' (' + err.message + ')'; });
       return; }
     const g = e.target.closest('.albToggle'); if (g) { const c = g.dataset.code; admOpen.has(c) ? admOpen.delete(c) : admOpen.add(c); admRender(); } };
+  $('admJunk').onclick = () => { admSel.clear(); admRooms.filter(isJunk).forEach(r => admSel.add(r.code)); admRender(); };
   $('admDelSel').onclick = () => admDelete([...admSel]);
   $('admRefresh').onclick = admLoad;
   $('admBack').onclick = navBack;
