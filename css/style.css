@@ -1156,3 +1156,10 @@ body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-wi
 .gLike:hover { border-color:#ff7aa8; }
 .gLike span { font-weight:800; }
 @media (max-width: 520px) { .gTile { padding:10px; gap:10px; } .gIco { width:72px; border-radius:18px; } .gIco span { font-size:40px; } .gIco i { width:34px; height:34px; font-size:20px; right:-6px; bottom:-6px; } .gDesc { font-size:13px; } }
+
+/* Activity: gợi ý dần (chủ đề, rồi câu gợi ý) — máy C, người đoán */
+.actHint { margin: 4px auto 0; padding: 6px 14px; border-radius: 14px; background: rgba(255, 211, 77, .16); border: 2px solid rgba(255, 211, 77, .55); color: #fff; font-weight: 700; text-align: center; animation: actHintIn .6s ease-out; }
+.actHint b { color: #ffd34d; }
+#actHint { font-size: 1.15em; }
+.gStatus .actHint { font-size: .95em; max-width: 640px; }
+@keyframes actHintIn { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
