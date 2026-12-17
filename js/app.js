@@ -343,11 +343,11 @@
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
     function actPicked(n, i) {
       const t = game.turn || {}; if (game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
-      beep(880, 0.15); save({ turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
+      beep(880, 0.15); save({ turn: { ...t, state: 'draw', pick: i, pts: actWord.c[i].p, pickAt: net.now(), endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (watch || t.state !== 'draw' || !cur) return;
-      const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, cur.w));
+      const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(game.lang, cur.p, cur.w).all));
       if (hit) actFinish(hit.by);
     }
     function actFinish(winner, skip) {
@@ -514,12 +514,15 @@
       if (t.state !== 'draw' || final) $('actTimer').textContent = '';
       const img = final ? null : t.state === 'done' ? null : actStream && actStream.n === t.n ? actStream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
-      const win = t.winner ? chName(game, t.winner) : '';
+      const win = t.winner ? chName(game, t.winner) : '', fresh = !final && actFresh(t);
       const msg = final ? actFinalHtml(game)
-        : t.state === 'card' ? `<div class="actBig">🃏</div><div>${esc(t_('actPicking', { name: dn }))}</div>`
+        : t.state === 'card' ? cardScene('wait', t.n, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
+        : fresh ? cardScene('reveal', t.n, cardPtsFace(t.pts || 1))
         : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
-      $('actMsg').innerHTML = msg; $('actMsg').classList.toggle('over', t.state === 'done' || final);
+      if ($('actMsg').dataset.h !== msg) { const m = $('actMsg'), cv = m.parentNode; m.dataset.h = msg; m.innerHTML = msg; if (fresh) setTimeout(renderAct, 3300);
+        const cap = m.querySelector('.cdCap'); cdFit(m, cv.clientHeight - 40 - (cap ? cap.offsetHeight : 0), cv.clientWidth - 24); }
+      $('actMsg').classList.toggle('over', t.state === 'done' || final); $('actMsg').classList.toggle('fx', !!fresh);
       const log = actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = $('actLog').scrollHeight; }
       const mark = t.state === 'draw' && !final ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chAvName(game, id))}</button>`).join('') : '';
@@ -1183,7 +1186,7 @@
     holdBack();
     const pTeam = $('pTeam'); pTeam.className = 'pTeam ' + team;
 
-    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) { delete $('pMsg').dataset.h; $('pMsg').innerHTML = html; } };
     // Bảng điểm nhỏ trên máy vẽ: đội mình in đậm, để thấy rõ khi các đội bằng điểm
     const scoreBox = (val, ico, sub) => { const T = teamsOf(game);
       const rows = [...T].sort((x, y) => val(y) - val(x) || (sub ? sub(y) - sub(x) : 0) || T.indexOf(x) - T.indexOf(y))
@@ -1608,7 +1611,8 @@
       return ok; };
     holdBack();
     $('gBack').onclick = $('btnHome').onclick = () => { if (!leaveGuard || leaveGuard()) { leaveGuard = null; navBack(); } };
-    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không bị chạy lại ở mỗi lần cập nhật
+    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html && $('pMsg').dataset.h !== html) { $('pMsg').dataset.h = html; $('pMsg').innerHTML = html; } };
     const setI18n = (el, key) => { el.dataset.i18n = key; el.textContent = t_(key); };
     setI18n($('pChat').querySelector('.chatTitle'), 'chToDraw'); setI18n($('gChat').querySelector('.chatTitle'), 'chMyDesc'); setI18n($('gRole'), 'chRoleDesc'); $('gText').dataset.i18nPh = 'chDescPh'; $('gText').placeholder = t_('chDescPh');
     const pos = () => { const j = (game.ring || []).indexOf(me); if (j < 0 || game.phase !== 'chain') return null;
@@ -1723,6 +1727,32 @@
     return String(word).split('|').some(w => { const a = actNorm(w); return a && (g.trim() === a || (a.length >= 3 && g.includes(' ' + a + ' ')) || (a.includes(' ') && gs === a.replace(/ /g, ''))); });
   }
 
+  // Kho từ của mọi ngôn ngữ xếp cùng thứ tự: từ ở vị trí i của "vi" là bản dịch của từ i ở "en", "de", "fr".
+  // actForms trả về các bản dịch (để hiện trên thẻ) và mọi cách viết (để ai đoán bằng tiếng của mình cũng đúng).
+  const ACT_LANGS = ['vi', 'en', 'de', 'fr'];
+  function actForms(lang, p, w) {
+    const W = window.ACT_WORDS || {}, i = ((W[lang] || {})[p] || []).indexOf(w);
+    const others = i < 0 ? [] : ACT_LANGS.filter(l => l !== lang && W[l] && W[l][p] && W[l][p][i]).map(l => ({ l, w: W[l][p][i] }));
+    return { others, all: [w, ...others.map(o => o.w)].join('|') };
+  }
+  /* ---- Activity: hoạt ảnh rút thẻ (Quan): hai chồng bài, một bàn tay rút một thẻ, thẻ bay ra giữa rồi lật lên.
+     mode 'deal' = người vẽ (thẻ lật ra 3 từ), 'wait' = máy C / người đoán (thẻ úp, chờ chọn), 'reveal' = vừa chọn xong (thẻ lật ra số điểm, rồi mờ dần).
+     Lượt chẵn rút chồng trái, lượt lẻ chồng phải, để mọi máy thấy giống nhau. */
+  function cardScene(mode, n, front, cls = '') {
+    const deck = '<div class="cdDeck"><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"></i></div>';
+    return `<div class="cd cd-${mode} ${n % 2 ? 'fromR' : 'fromL'} ${cls}"><div class="cdDecks">${deck}${deck}</div>` +
+      `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span>?</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
+      `<div class="cdHand" aria-hidden="true">🤚</div></div></div>`;
+  }
+  // vừa chọn thẻ (3 giây đầu của lượt vẽ): hiện thẻ lật ra số điểm
+  const actFresh = t => t.state === 'draw' && !!t.pickAt && net.now() - t.pickAt < 3000;
+  // thu nhỏ cảnh rút thẻ cho vừa khung (điện thoại, màn hình thấp); h, w = chỗ còn trống
+  function cdFit(box, h, w) {
+    const cd = box.querySelector('.cd'); if (!cd) return; cd.style.zoom = '';
+    const z = Math.min(1, h / cd.offsetHeight, w / cd.offsetWidth); if (z < 1) cd.style.zoom = Math.max(.3, z).toFixed(3);
+  }
+  const cardPtsFace = p => `<div class="cdPtsFace lv${p}"><div class="cdStars">${'⭐'.repeat(p)}</div><b>+${p}</b><small>${esc(t_('actPtsL', { n: p }))}</small></div>`;
+
   /* ---- Máy người chơi (Activity): người vẽ lật thẻ và vẽ trên bảng vẽ; người khác xem tranh trực tiếp và gõ đáp án ---- */
   async function startAct(room, name, av) {
     const game0 = await net.get(room, 'game');
@@ -1746,7 +1776,8 @@
       return ok; };
     holdBack();
     $('gBack').onclick = $('btnHome').onclick = () => { if (!leaveGuard || leaveGuard()) { leaveGuard = null; navBack(); } };
-    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) $('pMsg').innerHTML = html; };
+    // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không bị chạy lại ở mỗi lần cập nhật
+    const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html && $('pMsg').dataset.h !== html) { $('pMsg').dataset.h = html; $('pMsg').innerHTML = html; } };
     const setI18n = (el, key, p) => { el.dataset.i18n = key; el.textContent = t_(key, p); };
     setI18n($('pChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gRole'), 'actRoleGuess');
     $('gText').dataset.i18nPh = 'actGuessPh'; $('gText').placeholder = t_('actGuessPh');
@@ -1766,7 +1797,7 @@
     let okSent = null;
     function autoOk() {
       const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === t.n) return;
-      const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, w.w)); if (!hit) return;
+      const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(game.lang, w.p, w.w).all)); if (!hit) return;
       // máy C thường đã chấm xong trước; chỉ gửi nếu sau 1,5 giây vòng vẫn chưa kết thúc
       okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
         net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
@@ -1797,8 +1828,10 @@
       const key = game.gameId + ':' + t.n;
       if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
       if (t.state === 'card') { setDraw(false);
-        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div><div class="actCard">${card.c.map((x, i) =>
-          `<button class="actPick" data-i="${i}"><b>${esc(x.w.split('|')[0])}</b><span>${'⭐'.repeat(x.p)} +${x.p}</span></button>`).join('')}</div><div class="actCardH">${esc(t_('actCardHint'))}</div>`);
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', t.n, `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${card.c.map((x, i) => {
+          const o = actForms(game.lang, x.p, x.w).others.map(o => `<i>${o.l.toUpperCase()}</i> ${esc(o.w.split('|')[0])}`).join(' · ');
+          return `<button class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}</em><b>${esc(x.w.split('|')[0])}</b>${o ? `<small>${o}</small>` : ''}<span>+${x.p}</span></button>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`) +
+          `<div class="actCardH">${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
@@ -1828,7 +1861,9 @@
         net.set(room, `act/t${t.n}/cmd`, k === 'ok' ? { k, by: b.dataset.by, at: net.now() } : { k, at: net.now() }).catch(() => {}); return; }
       render(); });
     $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || !iDraw() || t.state !== 'card') return;
-      document.querySelectorAll('.actPick').forEach(x => x.disabled = true); net.set(room, `act/t${t.n}/pick`, +b.dataset.i); });
+      document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
+      b.closest('.cd').classList.add('chosen');
+      setTimeout(() => net.set(room, `act/t${t.n}/pick`, +b.dataset.i), 700); });
     board.onchange = () => { streamDirty = true; };
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
     setInterval(() => {
@@ -1843,10 +1878,13 @@
       const dn = chName(game, t.drawer);
       setI18n($('gModelLbl'), t.state === 'card' ? 'actPicking' : 'actDrawing', { name: dn });
       const img = t.state === 'draw' ? $('gModel').dataset.img : '';
-      const model = t.state === 'card' ? `<div class="chPrompt">🃏<br>${esc(t_('actPicking', { name: dn }))}</div>`
+      const fresh = actFresh(t);
+      const model = t.state === 'card' ? cardScene('wait', t.n, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
+        : fresh ? cardScene('reveal', t.n, cardPtsFace(t.pts || 1))
         : t.state === 'done' ? `<div class="chPrompt">${resultHtml(t)}</div>`
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
-      if ($('gModel').dataset.h !== model) { $('gModel').dataset.h = model; $('gModel').innerHTML = model; }
+      if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300);
+        const cap = m.querySelector('.cdCap'); cdFit(m, m.clientHeight - 16 - (cap ? cap.offsetHeight : 0), m.clientWidth - 16); }
       const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
