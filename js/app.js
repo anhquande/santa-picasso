@@ -320,7 +320,9 @@
     // Thẻ: 3 từ (1, 2, 3 điểm) chưa dùng trong ván, theo ngôn ngữ của máy C lúc bắt đầu
     async function actStartTurn(n, drawer) {
       const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en, used = new Set(game.used || []);
-      const c = [1, 2, 3].map(p => { const all = bank[p], free = all.filter(w => !used.has(w)); const list = free.length ? free : all; return { w: list[Math.floor(Math.random() * list.length)], p }; });
+      // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
+      const c = [1, 2, 3].map(p => { const all = bank[p], ids = all.map((w, i) => i), free = ids.filter(i => !used.has(all[i])); const list = free.length ? free : ids;
+        const i = list[Math.floor(Math.random() * list.length)]; return { w: all[i], p, x: actTrans(p, i) }; });
       await net.set(room, `act/t${n}/w`, { c });
       await net.set(room, 'stream/act', null).catch(() => {});
       await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: [...(game.used || []), ...c.map(x => x.w)].slice(-200) });
@@ -347,7 +349,7 @@
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (watch || t.state !== 'draw' || !cur) return;
-      const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, cur.w));
+      const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(cur)));
       if (hit) actFinish(hit.by);
     }
     function actFinish(winner, skip) {
@@ -1717,6 +1719,16 @@
   const ACT_ART = /^(a|an|the|der|die|das|den|ein|eine|einen|le|la|les|l|un|une|des|du|con|cai|chiec|qua|cay|mot|nhung|cac)\s+/;
   const actNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/ß/g, 'ss')
     .replace(/[^a-z0-9]+/g, ' ').trim().replace(ACT_ART, '').replace(/(.{3,})s$/, '$1');
+  // Cùng một từ trong mọi ngôn ngữ (ACT_WORDS[lang][mức][i] là cùng một nghĩa), dùng khi so đáp án và gợi ý cho người vẽ
+  function actTrans(p, i) {
+    const W = window.ACT_WORDS || {}, x = {};
+    for (const l of Object.keys(W)) { const w = W[l] && W[l][p] && W[l][p][i]; if (w) x[l] = w; }
+    return x;
+  }
+  // mọi cách viết được tính là đúng: từ trên thẻ + bản dịch (thẻ cũ không có x thì chỉ có từ trên thẻ)
+  const actForms = e => [e.w, ...Object.values(e.x || {})].join('|');
+  // từ trên thẻ bằng ngôn ngữ của máy này, nếu khác từ trên thẻ (để người vẽ hiểu từ khi phòng chơi bằng ngôn ngữ khác)
+  const actLocal = e => { const t = e && e.x && e.x[I18N.lang], d = t && t.split('|')[0]; return d && actNorm(d) !== actNorm(e.w.split('|')[0]) ? d : ''; };
   function actMatch(guess, word) {
     const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
     const gs = g.replace(/ /g, '');
@@ -1766,7 +1778,7 @@
     let okSent = null;
     function autoOk() {
       const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === t.n) return;
-      const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, w.w)); if (!hit) return;
+      const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(w))); if (!hit) return;
       // máy C thường đã chấm xong trước; chỉ gửi nếu sau 1,5 giây vòng vẫn chưa kết thúc
       okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
         net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
@@ -1798,11 +1810,11 @@
       if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
       if (t.state === 'card') { setDraw(false);
         overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div><div class="actCard">${card.c.map((x, i) =>
-          `<button class="actPick" data-i="${i}"><b>${esc(x.w.split('|')[0])}</b><span>${'⭐'.repeat(x.p)} +${x.p}</span></button>`).join('')}</div><div class="actCardH">${esc(t_('actCardHint'))}</div>`);
+          `<button class="actPick" data-i="${i}"><b>${esc(x.w.split('|')[0])}${actLocal(x) ? `<small>${esc(actLocal(x))}</small>` : ''}</b><span>${'⭐'.repeat(x.p)} +${x.p}</span></button>`).join('')}</div><div class="actCardH">${esc(t_('actCardHint'))}</div>`);
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
-        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]} · ${'⭐'.repeat(w.p)}` : '';
+        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]}${actLocal(w) ? ` (${actLocal(w)})` : ''} · ${'⭐'.repeat(w.p)}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
         if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
         overlay(ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }
