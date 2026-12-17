@@ -19,6 +19,28 @@
   setInterval(setTitle, 1000); window.addEventListener('langchange', setTitle);
   const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const t_ = I18N.t;
+  // Hướng dẫn trò chơi đang chơi (Quan: người mới vào phòng không biết làm gì). helpCtx = {play, role} của phòng đang ở,
+  // ghi mỗi khi nhận game; nút ❓ trong phòng mở hộp này thay cho trang hướng dẫn chung. role: host / watch / draw / guide / solo
+  let helpCtx = null;
+  const setHelpCtx = (g, role) => { helpCtx = { play: (g && g.play) || 'hall', role }; if (giRoom && !$('gameInfoModal').classList.contains('hidden')) { giCur = helpCtx; renderGameInfo(); } };
+  const GAME_INFO = { hall: ['playHall', 'descHall', 'grpHallSub'], online: ['playOnline', 'descOnline', 'grpOnlineSub'], chain: ['playChain', 'descChain', 'grpOnlineSub'], activity: ['playAct', 'descAct', 'grpOnlineSub'] };
+  let giCur = null, giRoom = false; // giRoom: hộp đang mở từ nút ❓ trong phòng (đổi trò ở phòng chờ thì cập nhật luôn)
+  const youKey = (play, role) => role === 'watch' ? (['hall', 'online'].includes(play) ? 'watchClap' : 'watch') : role === 'guide' ? 'guide' : role === 'draw' ? (play === 'online' ? 'onlineDraw' : 'hallDraw')
+    : role === 'solo' ? (play === 'activity' ? 'act' : 'chain') : null;
+  function renderGameInfo() { if (!giCur) return; const play = GAME_INFO[giCur.play] ? giCur.play : 'hall', k = GAME_INFO[play];
+    $('giTitle').textContent = t_(k[0]); $('giDesc').textContent = t_(k[1]); $('giWho').textContent = t_(k[2]);
+    const you = (t_('howToYou_') || {})[youKey(play, giCur.role)] || [];
+    $('giYouBox').classList.toggle('hidden', !you.length); $('giYou').innerHTML = you.map(x => `<li>${x}</li>`).join('');
+    $('giSteps').innerHTML = (t_('howTo')[play] || []).map(x => `<li>${x}</li>`).join(''); }
+  function openGameInfo(play, role, fromRoom) { giCur = { play, role }; giRoom = !!fromRoom; renderGameInfo(); $('gameInfoModal').classList.remove('hidden'); $('giClose').focus({ preventScroll: true }); document.querySelector('.gameInfoBox').scrollTop = 0; }
+  const closeGameInfo = () => $('gameInfoModal').classList.add('hidden');
+  $('giClose').onclick = closeGameInfo;
+  $('gameInfoModal').onclick = e => { if (e.target === $('gameInfoModal')) closeGameInfo(); };
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeGameInfo(); });
+  window.addEventListener('langchange', () => { if (!$('gameInfoModal').classList.contains('hidden')) renderGameInfo(); });
+  // Nút ❓ trên thanh menu: trong phòng = cách chơi trò này; ở trang chủ / cài đặt = trang hướng dẫn chung
+  const ROOM_SCREENS = ['hostLobby', 'hostDraw', 'hostReveal', 'hostResult', 'hostChain', 'hostStory', 'hostAct', 'player', 'guide'];
+  const roomHelp = () => { if (!helpCtx || !ROOM_SCREENS.includes(document.body.dataset.screen)) return false; openGameInfo(helpCtx.play, helpCtx.role, true); return true; };
   // Tách emoji đầu tên đội (avatar) khỏi phần chữ: "☃️ Jolly Snowmen" -> ['☃️', 'Jolly Snowmen']
   const splitAvatar = s => { const m = String(s).match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u); return m ? [m[1], m[2]] : ['', String(s)]; };
   // 2–4 đội: A, B, C, D. Số đội nằm ở game.teamCount (mặc định 2)
@@ -204,15 +226,7 @@
     // Chọn trò chơi: dropdown gọn + nút ℹ️ mở hộp giới thiệu / cách chơi
     $('playSel').onchange = () => { const p = $('playSel').value; if (watch || game.phase !== 'lobby') { renderTeams(); return; }
       save({ play: ['online', 'chain', 'activity'].includes(p) ? p : null }); };
-    const GAME_INFO = { hall: ['playHall', 'descHall', 'grpHallSub'], online: ['playOnline', 'descOnline', 'grpOnlineSub'], chain: ['playChain', 'descChain', 'grpOnlineSub'], activity: ['playAct', 'descAct', 'grpOnlineSub'] };
-    const renderGameInfo = () => { const k = GAME_INFO[$('playSel').value] || GAME_INFO.hall;
-      $('giTitle').textContent = t_(k[0]); $('giDesc').textContent = t_(k[1]); $('giWho').textContent = t_(k[2]);
-      $('giSteps').innerHTML = (t_('howTo')[$('playSel').value] || []).map(x => `<li>${x}</li>`).join(''); };
-    $('btnGameInfo').onclick = () => { renderGameInfo(); $('gameInfoModal').classList.remove('hidden'); $('giClose').focus(); };
-    $('giClose').onclick = () => $('gameInfoModal').classList.add('hidden');
-    $('gameInfoModal').onclick = e => { if (e.target === $('gameInfoModal')) $('gameInfoModal').classList.add('hidden'); };
-    window.addEventListener('keydown', e => { if (e.key === 'Escape') $('gameInfoModal').classList.add('hidden'); });
-    window.addEventListener('langchange', () => { if (!$('gameInfoModal').classList.contains('hidden')) renderGameInfo(); });
+    $('btnGameInfo').onclick = () => openGameInfo($('playSel').value, watch ? 'watch' : 'host');
     $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
       const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
     const save = patch => watch ? Promise.resolve() : net.update(room, 'game', patch);
@@ -221,7 +235,7 @@
 
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
-    net.on(room, 'game', v => { game = v || {}; render(); renderTeams(); if (game.phase === 'drawing') pauseBtn(); });
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, watch ? 'watch' : 'host'); render(); renderTeams(); if (game.phase === 'drawing') pauseBtn(); });
     // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
     net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
 
@@ -1202,7 +1216,7 @@
       render();
     }
     net.on(room, 'teams', v => { teams = v || {}; pTeam.textContent = teamName(teams, team); });
-    net.on(room, 'game', v => { game = v || {}; render(); chatSync(); streamDirty = true; });
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'draw'); render(); chatSync(); streamDirty = true; });
     // ===== Chơi online: nhận lời gợi ý (chữ / giọng nói) từ máy gợi ý của đội, gửi bản vẽ trực tiếp cho máy gợi ý =====
     let chatOff = null, chatR = null, heard = null, streamDirty = false;
     const pc = pChatUI(fit);
@@ -1379,7 +1393,7 @@
     };
     net.on(room, 'teams', v => { teams = v || {}; render(); });
     net.on(room, `stream/${team}`, v => { stream = v; render(); });
-    net.on(room, 'game', v => { game = v || {}; subscribe(); render(); });
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'guide'); subscribe(); render(); });
     const status = html => { if ($('gStatus').dataset.h !== html) { $('gStatus').dataset.h = html; $('gStatus').innerHTML = html; } };
     const scoreLine = (val, ico) => teamsOf(game).map(t => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}</span>`).join(' · ');
     function render() {
@@ -1624,7 +1638,7 @@
       if (want === storyI) return; storyI = want; story = undefined; if (storyOff) { storyOff(); storyOff = null; }
       if (want != null) storyOff = net.on(room, `chain/s${want}`, v => { story = v || null; render(); });
     }
-    net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') purgeSaved(); sync(); render(); });
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'solo'); if (game.phase === 'lobby') purgeSaved(); sync(); render(); });
     net.on(room, 'players', v => { players = v || {}; if (!game.phase || game.phase === 'lobby') render(); });
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('bDone').classList.toggle('hidden', !on); board.enabled = !!on && !game.paused; if (!on) finishSticker(); fit(); };
     function render() {
@@ -1760,7 +1774,7 @@
       if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
-    net.on(room, 'game', v => { game = v || {}; sync(); autoOk(); render(); });
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
     net.on(room, 'players', v => { players = v || {}; if (game.phase !== 'act') render(); });
     // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
     let okSent = null;
@@ -2079,7 +2093,8 @@
     [helpI - 1, helpI + 1].forEach(i => { if (i >= 0 && i < HELP_IMG.length) new Image().src = helpSrc(i); }); // tải trước ảnh kế bên
   }
   const helpGo = d => { helpI = Math.max(0, Math.min(HELP_IMG.length - 1, helpI + d)); renderHelp(); };
-  $('btnHelp').onclick = () => { if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); navPush('help'); show('help'); };
+  $('btnHelp').onclick = () => { if (roomHelp()) return; if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); navPush('help'); show('help'); };
+  $('gHelp').onclick = roomHelp;
   $('helpBack').onclick = navBack; // mở từ Cài đặt thì quay lại Cài đặt
   $('helpPrev').onclick = () => helpGo(-1); $('helpNext').onclick = () => helpGo(1);
   $('helpDots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { helpI = +b.dataset.i; renderHelp(); } };
