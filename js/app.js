@@ -320,7 +320,7 @@
       if (n === actTurn) return; actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null;
       clearTimeout(actPickTm); clearTimeout(actAuto); actAuto = null;
       if (!n) return;
-      actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) actWord = v; }));
+      actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { if (v != null && !watch) actPicked(n, +v); }));
       // người vẽ tự bấm "Đoán đúng" (chọn người) hoặc "Bỏ qua" trên máy của mình
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { const t = game.turn || {}; if (!v || watch || t.n !== n || t.state !== 'draw') return;
@@ -385,6 +385,7 @@
     function renderAct() {
       actSync();
       if (!isAct(game) || !game.ring) return;
+      actCheck();
       const t = game.turn || {}, final = game.phase === 'final', dn = chName(game, t.drawer);
       const tr = actTrackHtml(game); if ($('actTrack').dataset.h !== tr) { $('actTrack').dataset.h = tr; $('actTrack').innerHTML = tr; }
       $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(game, t.drawer)}">${esc([...dn][0] || '?')}</span> ${esc(t_('actDrawing', { name: dn }))}`;
@@ -1584,7 +1585,8 @@
     .replace(/[^a-z0-9]+/g, ' ').trim().replace(ACT_ART, '').replace(/(.{3,})s$/, '$1');
   function actMatch(guess, word) {
     const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
-    return String(word).split('|').some(w => { const a = actNorm(w); return a && (g.trim() === a || (a.length >= 3 && g.includes(' ' + a + ' '))); });
+    const gs = g.replace(/ /g, '');
+    return String(word).split('|').some(w => { const a = actNorm(w); return a && (g.trim() === a || (a.length >= 3 && g.includes(' ' + a + ' ')) || (a.includes(' ') && gs === a.replace(/ /g, ''))); });
   }
 
   /* ---- Máy người chơi (Activity): người vẽ lật thẻ và vẽ trên bảng vẽ; người khác xem tranh trực tiếp và gõ đáp án ---- */
@@ -1619,12 +1621,21 @@
       const n = game.phase === 'act' && T().n ? T().n : null;
       if (n === turnN) return; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = '';
       if (!n) return;
-      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); render(); }));
-      if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; render(); }));
+      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); autoOk(); render(); }));
+      if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
-    net.on(room, 'game', v => { game = v || {}; sync(); render(); });
+    net.on(room, 'game', v => { game = v || {}; sync(); autoOk(); render(); });
     net.on(room, 'players', v => { players = v || {}; if (game.phase !== 'act') render(); });
+    // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
+    let okSent = null;
+    function autoOk() {
+      const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === t.n) return;
+      const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, w.w)); if (!hit) return;
+      // máy C thường đã chấm xong trước; chỉ gửi nếu sau 1,5 giây vòng vẫn chưa kết thúc
+      okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
+        net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
+    }
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on);
       $('bActOk').classList.toggle('hidden', !on); $('bActSkip').classList.toggle('hidden', !on); if (!on) ask = null; board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
     const posLine = () => `<div class="actPosL">${[...(game.ring || [])].sort((a, b) => ((game.pos || {})[b] || 0) - ((game.pos || {})[a] || 0))
