@@ -371,14 +371,30 @@
       if (left <= 0 && !watch) actFinish(null);
     }, 250);
     // Bàn cờ: các ô xếp hình chữ S, mỗi người một quân (chữ cái đầu, màu riêng)
+    // Quân đi từng ô một (Quan): máy C và khán giả giữ vị trí đang hiện (actDisp), mỗi 0,45 s tiến 1 ô tới g.pos
+    let actDisp = null, actDispId = null, actStepTm = null, actHopIds = new Set();
+    function actDispPos(g) {
+      const pos = g.pos || {}, gid = g.gameId || '';
+      // lần đầu mở trang hoặc ván mới: hiện ngay vị trí thật, không chạy
+      // sau bước cuối: bỏ dấu "nhảy" để quân đã tới ô nhảy mừng (.moved)
+      if (!actDisp || actDispId !== gid) { actDisp = { ...pos }; actDispId = gid; actHopIds = new Set(); clearTimeout(actStepTm); actStepTm = null; }
+      for (const id of g.ring || []) if (actDisp[id] == null || (pos[id] || 0) < actDisp[id]) actDisp[id] = pos[id] || 0;
+      if (!actStepTm && (actHopIds.size || (g.ring || []).some(id => actDisp[id] < (pos[id] || 0)))) actStepTm = setTimeout(() => {
+        actStepTm = null; const p = game.pos || {}; actHopIds = new Set();
+        for (const id of game.ring || []) if (actDisp[id] < (p[id] || 0)) { actDisp[id]++; actHopIds.add(id); }
+        if (actHopIds.size) beep(600 + 40 * Math.max(...[...actHopIds].map(id => actDisp[id])), 0.06);
+        renderAct();
+      }, actHopIds.size ? 450 : 700);
+      return actDisp;
+    }
     function actTrackHtml(g) {
-      const goal = g.goal || 15, cols = 5, pos = g.pos || {}, moved = (g.turn && g.turn.state === 'done' && g.turn.moved) || {};
+      const goal = g.goal || 15, cols = 5, pos = actDispPos(g), real = g.pos || {}, moved = (g.turn && g.turn.state === 'done' && g.turn.moved) || {};
       let h = '';
       for (let c = 0; c <= goal; c++) {
         const r = Math.floor(c / cols), col = r % 2 ? cols - 1 - (c % cols) : c % cols;
         const here = (g.ring || []).filter(id => (pos[id] || 0) === c);
         h += `<div class="actCell${c === 0 ? ' start' : c === goal ? ' goal' : ''}" style="grid-row:${r + 1};grid-column:${col + 1}"><span class="actN">${c === 0 ? '🚩' : c === goal ? '🏆' : c}</span><span class="actToks">${here.map(id =>
-          `<span class="actTok${moved[id] ? ' moved' : ''}" style="background:${chColor(g, id)}" title="${esc(chName(g, id))}">${esc([...chName(g, id)][0] || '?')}</span>`).join('')}</span></div>`;
+          `<span class="actTok${pos[id] < (real[id] || 0) ? ' walk' : ''}${actHopIds.has(id) ? ' hop' : moved[id] && pos[id] >= (real[id] || 0) ? ' moved' : ''}" style="background:${chColor(g, id)}" title="${esc(chName(g, id))}">${esc([...chName(g, id)][0] || '?')}</span>`).join('')}</span></div>`;
       }
       return h;
     }
