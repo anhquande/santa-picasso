@@ -322,6 +322,9 @@
       if (!n) return;
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) actWord = v; }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { if (v != null && !watch) actPicked(n, +v); }));
+      // người vẽ tự bấm "Đoán đúng" (chọn người) hoặc "Bỏ qua" trên máy của mình
+      actOffs.push(net.on(room, `act/t${n}/cmd`, v => { const t = game.turn || {}; if (!v || watch || t.n !== n || t.state !== 'draw') return;
+        if (v.k === 'skip') actFinish(null, true); else if (v.k === 'ok' && v.by !== t.drawer && (game.ring || []).includes(v.by)) actFinish(v.by); }));
       actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); renderAct(); }));
       // người vẽ không chọn thẻ sau 30 giây: tự lấy từ 2 điểm
       if (!watch) actPickTm = setTimeout(() => { if (game.turn && game.turn.n === n && game.turn.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
@@ -336,15 +339,15 @@
       const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, cur.w));
       if (hit) actFinish(hit.by);
     }
-    function actFinish(winner) {
+    function actFinish(winner, skip) {
       const t = game.turn || {}; if (watch || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
       const cur = actCur(), pts = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
       if (winner) { moved[winner] = pts; if (game.both !== false) moved[t.drawer] = (moved[t.drawer] || 0) + pts; }
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.min(game.goal, (pos[id] || 0) + d);
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
-      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, winner: winner || null }).catch(() => {});
-      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, word: cur ? cur.w.split('|')[0] : '?', moved, doneAt: net.now() } });
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, winner: winner || null, skip: skip ? true : null }).catch(() => {});
+      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, word: cur ? cur.w.split('|')[0] : '?', moved, doneAt: net.now() } });
     }
     function actNextTurn() {
       const t = game.turn || {}; if (watch || t.state !== 'done') return;
@@ -392,7 +395,7 @@
       const win = t.winner ? chName(game, t.winner) : '';
       const msg = final ? `<div class="actBig">🏆 ${esc((game.champ || []).map(id => chName(game, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>`
         : t.state === 'card' ? `<div class="actBig">🃏</div><div>${esc(t_('actPicking', { name: dn }))}</div>`
-        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_('actNobody'))}</div>`
+        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       $('actMsg').innerHTML = msg; $('actMsg').classList.toggle('over', t.state === 'done' || final);
       const log = actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
@@ -1587,7 +1590,7 @@
     show('player'); wakeLock();
     const { board, finishSticker, fit } = setupBoardUI();
     const pc = pChatUI(fit);
-    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '';
+    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null;
     leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
       return ok; };
@@ -1609,10 +1612,11 @@
     }
     net.on(room, 'game', v => { game = v || {}; sync(); render(); });
     net.on(room, 'players', v => { players = v || {}; if (game.phase !== 'act') render(); });
-    const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
+    const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on);
+      $('bActOk').classList.toggle('hidden', !on); $('bActSkip').classList.toggle('hidden', !on); if (!on) ask = null; board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
     const posLine = () => `<div class="actPosL">${[...(game.ring || [])].sort((a, b) => ((game.pos || {})[b] || 0) - ((game.pos || {})[a] || 0))
       .map(id => `<span class="${id === me ? 'me' : ''}">${esc(chName(game, id))}: ${(game.pos || {})[id] || 0}/${game.goal}</span>`).join(' · ')}</div>`;
-    const resultHtml = t => `<div>${esc(t_('actAnswer'))} <b>${esc(t.word || '?')}</b></div><div>${esc(t.winner ? t_(t.winner === me ? 'actYouWon' : 'actWon', { name: chName(game, t.winner), n: t.pts || 0 }) : t_('actNobody'))}</div>` + posLine();
+    const resultHtml = t => `<div>${esc(t_('actAnswer'))} <b>${esc(t.word || '?')}</b></div><div>${esc(t.winner ? t_(t.winner === me ? 'actYouWon' : 'actWon', { name: chName(game, t.winner), n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: chName(game, t.drawer) }))}</div>` + posLine();
     const guessBubbles = () => guesses.map(g => ({ k: g.k, text: `${chName(game, g.by)}: ${g.text || ''}`, at: g.at }));
     function render() {
       const p = game.phase, t = T(), inRing = (game.ring || []).includes(me);
@@ -1642,12 +1646,28 @@
         setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]} · ${'⭐'.repeat(w.p)}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
         if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
-        overlay(t.paused ? t_('pausedP') : null); return; }
+        overlay(ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }
       // xong lượt: gửi bức vẽ cuối cùng (để lưu album), hiện đáp án
       setDraw(false);
       if (t.state === 'done' && sentImg !== key) { sentImg = key; if (!board.isEmpty()) net.set(room, `act/t${t.n}/img`, board.exportImage()).catch(() => {}); }
       overlay(resultHtml(t));
     }
+    // Người vẽ tự chấm: "✔ Đoán đúng" -> chọn người đoán đúng; "⏭️ Bỏ qua" -> hỏi lại rồi lộ đáp án, không ai được điểm
+    function askHtml(t) {
+      if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
+      // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
+      const last = {}; guesses.forEach(g => { last[g.by] = g; });
+      const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
+      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
+    }
+    const openAsk = k => { const t = T(); if (!iDraw() || t.state !== 'draw') return; finishSticker(); ask = k; render(); };
+    $('bActOk').onclick = () => openAsk('ok');
+    $('bActSkip').onclick = () => openAsk('skip');
+    $('pMsg').addEventListener('click', e => { if (!ask) return; const b = e.target.closest('button'); if (!b) return;
+      const t = T(), k = b.dataset.k; ask = null;
+      if (k && iDraw() && t.state === 'draw') { document.querySelectorAll('.actAsk button').forEach(x => x.disabled = true);
+        net.set(room, `act/t${t.n}/cmd`, k === 'ok' ? { k, by: b.dataset.by, at: net.now() } : { k, at: net.now() }).catch(() => {}); return; }
+      render(); });
     $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || !iDraw() || t.state !== 'card') return;
       document.querySelectorAll('.actPick').forEach(x => x.disabled = true); net.set(room, `act/t${t.n}/pick`, +b.dataset.i); });
     board.onchange = () => { streamDirty = true; };

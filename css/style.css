@@ -1036,3 +1036,19 @@ body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-wi
 
 #playSel { font-size:16px; padding:5px 8px; }
 .settings .playMode { flex-wrap:wrap; row-gap:4px; } .settings .playMode .pmLbl { display:block; flex:1 1 100%; font-size:13px; }
+
+/* Activity: người vẽ tự chấm "Đoán đúng" / "Bỏ qua" */
+.tools .actOkBtn, .tools .actSkipBtn { font-size:18px; padding:8px 16px; font-weight:800; color:#fff; }
+.actOkBtn { background:var(--green); box-shadow:0 4px 0 #15803d; }
+.actSkipBtn { background:#f59e0b; box-shadow:0 4px 0 #b45309; }
+.actOkBtn.hidden, .actSkipBtn.hidden { display:none; }
+.overlay > div:has(.actAsk) { max-height:100%; overflow:auto; box-sizing:border-box; }
+.actAskT { font-size:26px; font-weight:800; margin-bottom:12px; }
+.actAsk { display:flex; flex-direction:column; gap:10px; width:min(420px, 80vw); margin:0 auto; }
+.actAsk button { font:inherit; font-size:22px; padding:10px 16px; border-radius:14px; cursor:pointer; }
+.actAskWho { display:flex; flex-direction:column; align-items:flex-start; gap:2px; background:#fff; color:#333; border:3px solid var(--c, #ffd34d); text-align:left; }
+.actAskWho b { font-weight:800; color:var(--c, #333); }
+.actAskWho span { font-size:16px; opacity:.8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.actAskSkip { background:#f59e0b; color:#fff; border:none; box-shadow:0 4px 0 #b45309; font-weight:800; }
+.actAskNo { background:rgba(255,255,255,.25); color:#fff; border:2px solid #fff; }
+@media (max-width:600px) { .tools .actOkBtn, .tools .actSkipBtn { font-size:15px; padding:6px 10px; } .actAskT { font-size:20px; } .actAsk button { font-size:18px; } }
