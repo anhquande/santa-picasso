@@ -1156,3 +1156,14 @@ body[data-screen="hostLobby"] .sideWatch { padding:2px 8px !important; border-wi
 .gLike:hover { border-color:#ff7aa8; }
 .gLike span { font-weight:800; }
 @media (max-width: 520px) { .gTile { padding:10px; gap:10px; } .gIco { width:72px; border-radius:18px; } .gIco span { font-size:40px; } .gIco i { width:34px; height:34px; font-size:20px; right:-6px; bottom:-6px; } .gDesc { font-size:13px; } }
+
+/* ===== Activity: chủ phòng cũng chơi + bàn cờ trên máy người chơi (Quan) ===== */
+.actGuess { display:flex; gap:6px; padding:8px; border-top:1px solid #eee; }
+.actGuess input { flex:1; min-width:0; font:inherit; font-size:1em; padding:8px 10px; border-radius:12px; border:2px solid #ddd; }
+.actGuess input:focus { outline:none; border-color:var(--green); }
+.actGuess button { padding:6px 14px; font-size:1.1em; }
+.actMe { font-size:.9em; opacity:.95; }
+.actMe:empty { display:none; }
+.chP.me { outline:3px solid #ffd34d; }
+body.actP #hostAct .hostOnly, body.actP #hostAct .actGuess { display:none !important; }
+body.actHost #pBack { display:none !important; }
