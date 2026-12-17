@@ -82,6 +82,9 @@
     async listFeedback() { const v = (await this.db.ref('feedback').orderByChild('t').limitToLast(200).get()).val() || {};
       return Object.entries(v).map(([k, x]) => ({ k, ...x })); }
     removeFeedback(k) { return this.db.ref('feedback/' + k).remove(); }
+    // Thống kê chung của từng trò (trang chọn trò): stats/<trò> = {likes, plays}
+    onStats(cb) { const r = this.db.ref('stats'), h = s => cb(s.val() || {}); r.on('value', h, () => cb({})); return () => r.off('value', h); }
+    bumpStat(game, field, d) { return this.db.ref(`stats/${game}/${field}`).transaction(v => Math.max(0, (typeof v === 'number' ? v : 0) + d)); }
     onConnection(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
     // Trả về hàm dừng: huỷ onDisconnect và không tự bật lại (dùng khi máy khác thay chỗ máy này)
     presence(room, path) { const r = this.ref(room, path), c = this.db.ref('.info/connected');
@@ -121,6 +124,12 @@
     async listFeedback() { return Object.entries(this._fb()).map(([k, x]) => ({ k, ...x })); }
     removeFeedback(k) { const all = this._fb(); delete all[k]; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
     onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
+    _stats() { try { return JSON.parse(localStorage.getItem('santastats')) || {}; } catch (e) { return {}; } }
+    onStats(cb) { const f = () => cb(this._stats()), g = e => { if (e.key === 'santastats') f(); };
+      (this.statSubs = this.statSubs || []).push(f); window.addEventListener('storage', g); setTimeout(f, 0);
+      return () => { this.statSubs = this.statSubs.filter(x => x !== f); window.removeEventListener('storage', g); }; }
+    bumpStat(game, field, d) { const s = this._stats(), o = s[game] = s[game] || {}; o[field] = Math.max(0, (o[field] || 0) + d);
+      localStorage.setItem('santastats', JSON.stringify(s)); (this.statSubs || []).forEach(f => f()); return Promise.resolve(); }
     removeRoom(room) { localStorage.removeItem('santaroom:' + room); setTimeout(() => this._emit(room), 0); return Promise.resolve(); }
     presence(room, path) { this.set(room, path, true); const f = () => this.set(room, path, false); window.addEventListener('beforeunload', f);
       return () => window.removeEventListener('beforeunload', f); }

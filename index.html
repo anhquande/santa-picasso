@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612230100">
+<link rel="stylesheet" href="css/style.css?v=202612230200">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -20,19 +20,23 @@
   <div class="logoRow"><div id="logoSvg" class="logoSvg"></div><h1 class="logoTitle" data-i18n="appTitle"></h1></div>
   <p class="sub" data-i18n="tagline"></p>
   <div class="cards">
-    <div class="card" id="hostCard">
+    <!-- Trang chủ (Quan): chỉ 2 việc. Tạo phòng (mở danh sách trò chơi) hoặc gõ mã phòng rồi Vào -->
+    <div class="card homeCard" id="hostCard">
       <div id="resumeBox" class="resumeBox hidden"><button id="btnResume" class="big green"></button><div id="resumeInfo" class="resumeInfo"></div></div>
-      <!-- Chọn trò = tạo phòng (Quan): 1 trò chơi tại chỗ, 3 trò online, tách thành 2 nhóm -->
-      <h2 class="pickHead" data-i18n="pickGame"></h2>
-      <div class="gamePick">
-        <div class="gameGrp hall"><div class="grpHead"><b data-i18n="grpHall"></b><small data-i18n="grpHallSub"></small></div>
-          <button class="gameTile" data-p="hall"><b data-i18n="playHall"></b><small data-i18n="descHall"></small></button></div>
-        <div class="gameGrp online"><div class="grpHead"><b data-i18n="grpOnline"></b><small data-i18n="grpOnlineSub"></small></div>
-          <button class="gameTile" data-p="online"><b data-i18n="playOnline"></b><small data-i18n="descOnline"></small></button>
-          <button class="gameTile" data-p="chain"><b data-i18n="playChain"></b><small data-i18n="descChain"></small></button>
-          <button class="gameTile" data-p="activity"><b data-i18n="playAct"></b><small data-i18n="descAct"></small></button></div>
+      <button id="btnCreate" class="big createBtn"><span class="cbIco">🎨</span><span class="cbTxt"><b data-i18n="homeCreate"></b><small data-i18n="homeCreateSub"></small></span></button>
+      <div class="orLine"><span data-i18n="homeOr"></span></div>
+      <div class="codeJoin">
+        <label for="inCode" class="codeLbl" data-i18n="homeJoinLbl"></label>
+        <div class="codeRow"><input id="inCode" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="roomPh"><button id="btnCodeJoin" class="green" data-i18n="homeJoinBtn"></button></div>
+        <p id="codeErr" class="err"></p>
       </div>
-      <button id="btnShowJoin" class="linkBtn" data-i18n="showJoin"></button>
+      <div id="meLine" class="meLine hidden"></div>
+    </div>
+    <!-- Chọn trò chơi: mỗi trò một ô (biểu tượng, tên, mô tả, ❤️ lượt thích, 🎮 lượt chơi). Bấm ô = tạo phòng -->
+    <div class="card gamesCard hidden" id="gamesCard">
+      <h2 class="pickHead" data-i18n="pickGame"></h2>
+      <div id="gameGrid" class="gameGrid"></div>
+      <button id="btnGamesBack" class="linkBtn" data-i18n="back"></button>
     </div>
     <div class="card hidden" id="joinCard">
       <div id="welcome" class="welcome hidden"></div>
@@ -86,7 +90,7 @@
         <label class="actOnly"><span data-i18n="actGoalL"></span> <input id="actGoal" type="number" min="5" max="40" value="15"></label>
         <label class="chk actOnly"><input id="actBoth" type="checkbox" checked> <span data-i18n="actBothL"></span></label>
       </div>
-      <div class="lobbyBtns"><button id="btnInvite" class="big secondary onlineOnly hostOnly" data-i18n="inviteBtn"></button>
+      <div class="lobbyBtns"><button id="btnInvite" class="big secondary hostOnly" data-i18n="inviteBtn"></button>
       <button id="btnStart" class="big" data-i18n="start"></button></div>
     </div>
   </div>
@@ -189,6 +193,9 @@
   <div id="qrModalActs" class="hostBtns hidden"><button id="qrCopy" class="big green" data-i18n="copyInvite"></button><button id="qrShare" class="big secondary" data-i18n="shareInvite"></button></div><p id="qrCopied" class="copied"></p>
   <button id="qrModalClose" class="big green">OK 👍</button>
 </div></div>
+
+<!-- ===== Hồ sơ người chơi: tên + avatar, lưu trên máy này (đổi từ trang chủ) ===== -->
+<div id="profileModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox profileBox"><div id="profileBody"></div></div></div>
 
 <!-- ===== Phòng chờ: hộp giới thiệu + hướng dẫn trò chơi đang chọn (nút ℹ️) ===== -->
 <div id="gameInfoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="giTitle"><div class="modalBox gameInfoBox">
@@ -368,16 +375,16 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612230100"></script>
+<script src="js/i18n.js?v=202612230200"></script>
 <script src="js/qrcode.js?v=202612150100"></script>
 <script src="js/config.js?v=202612150100"></script>
-<script src="js/net.js?v=202612170100"></script>
+<script src="js/net.js?v=202612230200"></script>
 <script src="js/santa.js?v=202612150100"></script>
 <script src="js/custom.js?v=202612150100"></script>
 <script src="js/board.js?v=202612160100"></script>
 <script src="js/applause.js?v=202612150100"></script>
 <script src="js/fireworks.js?v=202612150100"></script>
 <script src="js/words.js?v=202612171000"></script>
-<script src="js/app.js?v=202612230100"></script>
+<script src="js/app.js?v=202612230200"></script>
 </body>
 </html>

@@ -63,8 +63,16 @@
   const navPush = (scr, url) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
   const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
   let leaveGuard = null, navLeaving = false, navUndo = false; // leaveGuard(): máy C / bảng vẽ hỏi trước khi rời ván đang chơi
-  const showJoin = () => { $('joinCard').classList.remove('hidden'); $('hostCard').classList.add('hidden'); $('home').classList.add('joining'); };
-  const hideJoin = () => { $('home').classList.remove('joining'); $('joinCard').classList.add('hidden'); $('hostCard').classList.remove('hidden'); $('joinErr').textContent = ''; };
+  // Trang chủ có 3 khung: main (Tạo phòng / nhập mã), games (chọn trò chơi), join (vào phòng: tên, đội)
+  let closeChooser = () => {}; // dừng màn hình "vào phòng" đang mở (gán trong openChooser)
+  function homeView(v) {
+    $('hostCard').classList.toggle('hidden', v !== 'main'); $('gamesCard').classList.toggle('hidden', v !== 'games'); $('joinCard').classList.toggle('hidden', v !== 'join');
+    $('home').classList.toggle('joining', v === 'join'); $('home').classList.toggle('picking', v === 'games');
+    if (v !== 'join') { $('joinErr').textContent = ''; closeChooser(); }
+    if (v === 'games') renderGames();
+  }
+  const showJoin = () => homeView('join');
+  const hideJoin = () => homeView('main');
   function navBack() {
     if (navDepth() > 0) { navLeaving = true; history.back(); return; } // popstate bên dưới vẽ lại trang trước
     const cur = document.body.dataset.screen || 'home';
@@ -74,7 +82,6 @@
   }
   let navLeft = () => {}; // dọn dẹp khi rời trang quản trị / album (gán ở dưới)
   $('btnBackHome').onclick = navBack;
-  $('btnShowJoin').onclick = () => { navPush('join'); showJoin(); $('inRoom').focus(); };
   if (params.get('room')) showJoin();
   try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
   // Bản online: ảnh tự thêm lưu trên Firebase (pics/...), máy khác tải ảnh theo đường dẫn
@@ -140,12 +147,14 @@
     const guideUrl = t => Net.shareUrl(`room=${room}&team=${t}&role=guide`), roomUrl = Net.shareUrl(`join=${room}`);
     for (const t of ALL_TEAMS) { const a = $('glink' + t), url = guideUrl(t); a.href = a.textContent = url; $('gqr' + t).innerHTML = qrSvg(url); $('gqr' + t).onclick = () => window.open(url, '_blank'); $('gqr' + t).title = url; }
     // Mời người chơi ở xa (Quan): một link chung (người chơi tự chọn đội + vai) và lời mời có sẵn mọi link, sao chép hoặc chia sẻ một lần
-    const teamInvite = t => `${teamName(teams, t)}\n${t_('drawerLbl')}: ${joinUrl(t)}\n${t_('guideLbl')}: ${guideUrl(t)}`;
-    const inviteText = only => [t_('inviteHead', { room }), only ? teamInvite(only) : t_('inviteAll', { url: roomUrl }), ...(only ? [] : teamsOf(game).map(teamInvite))].join('\n\n');
+    const teamInvite = t => isOnline(game) ? `${teamName(teams, t)}\n${t_('drawerLbl')}: ${joinUrl(t)}\n${t_('guideLbl')}: ${guideUrl(t)}` : `${teamName(teams, t)}: ${joinUrl(t)}`;
+    // Nút Mời có ở mọi trò (Quan): online = link chung + link từng đội; tại chỗ = link từng iPad; Tam sao / Activity = một link chung
+    const inviteText = only => isSolo(game) ? [t_('inviteHeadRoom', { room }), t_('inviteSolo', { url: roomUrl, code: room })].join('\n\n')
+      : [t_(isOnline(game) ? 'inviteHead' : 'inviteHeadRoom', { room }), only ? teamInvite(only) : t_(isOnline(game) ? 'inviteAll' : 'inviteAllHall', { url: roomUrl }), ...(only ? [] : teamsOf(game).map(teamInvite))].join('\n\n');
     const copied = (ok, el) => { const m = $('qrCopied'); if (el) { const o = el.textContent; el.textContent = ok ? t_('copied') : t_('copyFail'); setTimeout(() => { el.textContent = o; }, 1800); return; }
       m.textContent = ok ? t_('copied') : t_('copyFail'); setTimeout(() => { m.textContent = ''; }, 2500); };
     $('btnInvite').onclick = () => {
-      $('qrModalTitle').textContent = t_('inviteTitle'); $('qrModalHint').textContent = t_('inviteHint');
+      $('qrModalTitle').textContent = t_('inviteTitle'); $('qrModalHint').textContent = t_(isSolo(game) ? 'inviteHintSolo' : isOnline(game) ? 'inviteHint' : 'inviteHintHall', { room });
       $('qrModalCode').innerHTML = qrSvg(roomUrl); $('qrModalLink').href = $('qrModalLink').textContent = roomUrl;
       $('qrModalActs').classList.remove('hidden'); $('qrShare').classList.toggle('hidden', !navigator.share); $('qrModal').classList.remove('hidden');
     };
@@ -247,6 +256,7 @@
     }
     async function startChainGame() {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < CH_MIN) return;
+      countPlay('chain');
       const names = Object.fromEntries(ring.map(id => [id, String(players[id].name).slice(0, 20)]));
       const tDesc = chSecs($('chDescT').value, 60), tDraw = chSecs($('chDrawT').value, 60);
       wakeLock(); beep(880, 0.05);
@@ -310,6 +320,7 @@
     net.on(room, 'stream/act', v => { actStream = v; if (isAct(game) && game.phase === 'act') renderAct(); });
     async function startActGame() {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < ACT_MIN) return;
+      countPlay('activity');
       const names = Object.fromEntries(ring.map(id => [id, String(players[id].name).slice(0, 20)]));
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
@@ -551,9 +562,11 @@
         $('st' + t).className = 'st' + (on ? ' on' : '');
         // Đội đã có máy vẽ: làm mờ QR + ẩn link ở phòng chờ để người khác không quét được nữa
         $('qr' + t).closest('.joinCol').classList.toggle('joined', !!on);
-        $('st' + t).textContent = on ? t_('connected') : t_('notJoined');
-        const gn = guideCount(teams[t]);
-        $('gst' + t).className = 'st' + (gn ? ' on' : ''); $('gst' + t).textContent = gn ? t_('guidesOn', { n: gn }) : t_('notJoined');
+        // Tên người chơi trên thẻ đội (Quan): "✏️ 🐧 Minh", máy gợi ý "🗣️ Lan, Hùng"
+        const who = p => p && p.name ? (AVATARS.includes(p.av) ? p.av + ' ' : '') + String(p.name).slice(0, 20) : '', wd = on && who(teams[t].who);
+        $('st' + t).textContent = on ? (wd ? '✏️ ' + wd : t_('connected')) : t_('notJoined');
+        const gn = guideCount(teams[t]), gw = Object.entries((teams[t] && teams[t].guides) || {}).filter(([, v]) => v === true).map(([id]) => who(((teams[t].gwho) || {})[id])).filter(Boolean);
+        $('gst' + t).className = 'st' + (gn ? ' on' : ''); $('gst' + t).textContent = gn ? (gw.length ? '🗣️ ' + gw.join(', ') + (gn > gw.length ? ` +${gn - gw.length}` : '') : t_('guidesOn', { n: gn })) : t_('notJoined');
         const lv = streams[t], img = online && game.phase === 'drawing' && lv && lv.r === game.round && lv.img;
         $('lv' + t).classList.toggle('hidden', !img); if (img && $('lv' + t).getAttribute('src') !== img) $('lv' + t).src = img;
         if (!$('nm' + t).querySelector('input')) showName(t);
@@ -640,6 +653,7 @@
       if (isAct(game)) return startActGame();
       const T = teamsOf(game);
       if (!T.every(t => teams[t] && teams[t].online)) return;
+      countPlay(isOnline(game) ? 'online' : 'hall');
       wakeLock(); beep(880, 0.05);
       try { await meter.init(); } catch (e) { alert(t_('micFail', { err: e.message })); }
       const order = enabledPoses().sort(() => Math.random() - 0.5); // chỉ các hình được chọn trong Cài đặt
@@ -1165,6 +1179,7 @@
     if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
     if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
     await net.set(room, `teams/${team}/device`, DEVICE_ID);
+    { const pf = loadProfile(); net.set(room, `teams/${team}/who`, pf ? { name: pf.name, av: pf.av || null } : null).catch(() => {}); } // tên người vẽ hiện trên thẻ đội (Quan)
     (history.state && history.state.scr === 'player' ? navSet : navPush)('player', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
     let stopPresence = net.presence(room, `teams/${team}/online`), kicked = false;
@@ -1357,6 +1372,7 @@
     await uniqueTabId();
     (history.state && history.state.scr === 'guide' ? navSet : navPush)('guide', `?room=${room}&team=${team}&role=guide`);
     net.presence(room, `teams/${team}/guides/${DEVICE_ID}`);
+    { const pf = loadProfile(); if (pf) net.set(room, `teams/${team}/gwho/${DEVICE_ID}`, { name: pf.name, av: pf.av || null }).catch(() => {}); }
     show('guide'); wakeLock();
     let game = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, comp = null;
     leaveGuard = () => { const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
@@ -1858,51 +1874,80 @@
     window.addEventListener('langchange', () => { listSig = ''; $('gModel').dataset.h = ''; $('gLog').dataset.h = ''; render(); });
   }
 
-  /* ---- Link chung của phòng (?join=MÃ): mỗi người tự chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) ---- */
+  /* ---- Hồ sơ người chơi (Quan): tên + avatar, lưu trên máy này để lần sau vào phòng không phải hỏi lại ---- */
+  const loadProfile = () => { try { const name = (localStorage.getItem('santa-name') || '').trim(), av = localStorage.getItem('santa-av');
+    return name ? { name, av: AVATARS.includes(av) ? av : null } : null; } catch (e) { return null; } };
+  const saveProfile = (name, av) => { try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {} };
+  // Ô nhập tên + lưới avatar. o = {head, btn, name, av, players() (để báo tên / avatar đã có người lấy), known, note, cancel, submit(name, av)}
+  function profileUI(box, o) {
+    let av = o.av || null, note = '';
+    const P = () => (o.players && o.players()) || null;
+    const taken = v => !!v && !!o.players && nameTaken(P(), v, DEVICE_ID) && nameKey(o.known) !== nameKey(v);
+    box.innerHTML = `<div class="chHead">${o.head}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(o.name || '')}" placeholder="${esc(t_('chNamePh'))}"></label>` +
+      `<div class="chAvRow"><span>${esc(t_('chAvLbl'))}</span><div id="chAvs" class="chAvs"></div></div><div id="chNoteBox"></div><p class="err pfErr"></p><button id="chJoinBtn" class="big green">${esc(o.btn)}</button>` +
+      (o.cancel ? `<button type="button" class="linkBtn pfCancel">${esc(t_('back'))}</button>` : '');
+    const inp = box.querySelector('#chName'), errEl = box.querySelector('.pfErr'), err = m => { errEl.textContent = m; };
+    const go = () => { const v = inp.value.trim(); if (!v) { err(t_('chNeedName')); inp.focus(); return; }
+      if (taken(v)) { err(nameTakenMsg(P(), v, DEVICE_ID)); inp.classList.add('bad'); inp.focus(); return; }
+      err(''); o.submit(v, av); };
+    // Báo ngay khi gõ trùng tên người đã vào phòng
+    inp.oninput = () => { const v = inp.value.trim(), bad = taken(v); inp.classList.toggle('bad', bad); err(bad ? nameTakenMsg(P(), v, DEVICE_ID) : ''); };
+    box.querySelector('#chJoinBtn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
+    if (o.cancel) box.querySelector('.pfCancel').onclick = o.cancel;
+    const refresh = n => { if (n !== undefined) note = n; const pl = P();
+      // Avatar: giữ cái đã chọn; mặc định là avatar lần trước (nếu còn trống), không thì một cái ngẫu nhiên chưa ai lấy
+      if (!av || avTaken(pl, av, DEVICE_ID)) { let last = null; try { last = localStorage.getItem('santa-av'); } catch (e) {}
+        const free = AVATARS.filter(a => !avTaken(pl, a, DEVICE_ID));
+        av = AVATARS.includes(last) && free.includes(last) ? last : free.length ? free[Math.floor(Math.random() * free.length)] : AVATARS[0]; }
+      // avatar người khác đã lấy thì mờ đi, không chọn được
+      const avs = AVATARS.map(a => { const tk = avTaken(pl, a, DEVICE_ID);
+        return `<button type="button" class="chAvB${a === av ? ' on' : ''}${tk ? ' taken' : ''}" data-av="${a}"${tk ? ' disabled' : ''} aria-pressed="${a === av}">${a}</button>`; }).join('');
+      const g = box.querySelector('#chAvs'); if (g.dataset.h !== avs) { g.dataset.h = avs; g.innerHTML = avs; }
+      box.querySelector('#chNoteBox').innerHTML = note; };
+    box.querySelector('#chAvs').onclick = e => { const b = e.target.closest('.chAvB'); if (!b || b.disabled) return; av = b.dataset.av; refresh(); };
+    refresh(o.note || ''); if (!o.name) setTimeout(() => inp.focus(), 50);
+    return { refresh };
+  }
+
+  /* ---- Vào phòng (?join=MÃ, hoặc gõ mã ở trang chủ) ----
+     Chưa biết tên thì hỏi tên + avatar (lưu lại); đã biết thì: Tam sao / Activity vào thẳng, các trò chia đội thì chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) */
   function openChooser(room) {
-    showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
+    closeChooser(); showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
     const box = $('chooser'); box.classList.remove('hidden');
-    let game, teams = {}, busyBtn = false, players, autoTried = false, av = null;
-    // Tam sao thất bản: không chọn đội, chỉ nhập tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
+    let game, teams = {}, busyBtn = false, players, autoTried = false, av = null, form = null, closed = false;
+    let prof = loadProfile(), editing = !prof; // trò chia đội: hỏi tên trước khi chọn đội
+    // Tam sao thất bản / Activity: không chọn đội, chỉ cần tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
     const chainJoin = nm => { busyBtn = true; $('joinErr').textContent = '';
       (isAct(game) ? startAct : startChain)(room, nm, av).catch(err => { $('joinErr').textContent = err.message; busyBtn = false;
-        const v = $('chName') ? $('chName').value : nm; box.innerHTML = ''; paint(); if ($('chName')) { $('chName').value = v; $('chName').classList.toggle('bad', nameTaken(players, v, DEVICE_ID)); } }); };
+        const v = $('chName') ? $('chName').value : nm; form = null; box.innerHTML = ''; paint(); if ($('chName')) { $('chName').value = v; $('chName').classList.toggle('bad', nameTaken(players, v, DEVICE_ID)); } }); };
+    const freeAv = want => { const free = AVATARS.filter(a => !avTaken(players, a, DEVICE_ID));
+      return want && free.includes(want) ? want : free.length ? free[Math.floor(Math.random() * free.length)] : AVATARS[0]; };
     const paintChain = () => {
       if (players === undefined) { box.innerHTML = '⏳'; return; }
-      const known = players && players[DEVICE_ID] && players[DEVICE_ID].name;
-      if (known && !noAuto && !autoTried) { autoTried = true; av = players[DEVICE_ID].av || null; return chainJoin(known); }
-      // Avatar: giữ cái đã chọn; mặc định là avatar lần trước (nếu còn trống), không thì một cái ngẫu nhiên chưa ai lấy
-      const mine = players && players[DEVICE_ID] && players[DEVICE_ID].av;
-      if (!av || avTaken(players, av, DEVICE_ID)) { let last = mine; try { last = last || localStorage.getItem('santa-av'); } catch (e) {}
-        const free = AVATARS.filter(a => !avTaken(players, a, DEVICE_ID));
-        av = AVATARS.includes(last) && free.includes(last) ? last : free.length ? free[Math.floor(Math.random() * free.length)] : AVATARS[0]; }
+      const me = players && players[DEVICE_ID], known = me && me.name;
+      if (known && !noAuto && !autoTried) { autoTried = true; av = me.av || null; return chainJoin(known); }
+      // Đã lưu tên trên máy này và tên còn trống: vào thẳng, không hỏi lại (Quan)
+      if (!known && prof && !noAuto && !autoTried && !nameTaken(players, prof.name, DEVICE_ID)) { autoTried = true; av = freeAv(prof.av); return chainJoin(prof.name); }
       const note = game.phase && game.phase !== 'lobby' && !(game.ring || []).includes(DEVICE_ID) ? `<p class="chNote">${esc(t_('chRunning'))}</p>` : '';
-      if (!$('chName')) {
-        let nm = known || ''; try { nm = nm || localStorage.getItem('santa-name') || ''; } catch (e) {}
-        box.innerHTML = `<div class="chHead">${t_(isAct(game) ? 'actJoinHead' : 'chJoinHead', { room: esc(room) })}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(nm)}" placeholder="${esc(t_('chNamePh'))}"></label><div class="chAvRow"><span>${esc(t_('chAvLbl'))}</span><div id="chAvs" class="chAvs"></div></div><div id="chNoteBox"></div><button id="chJoinBtn" class="big green">${esc(t_('chJoin'))}</button>`;
-        const go = () => { const v = $('chName').value.trim(); if (!v) { $('joinErr').textContent = t_('chNeedName'); $('chName').focus(); return; }
-          if (nameTaken(players, v, DEVICE_ID) && nameKey(known) !== nameKey(v)) { $('joinErr').textContent = nameTakenMsg(players, v, DEVICE_ID); $('chName').classList.add('bad'); $('chName').focus(); return; }
-          chainJoin(v); };
-        // Báo ngay khi gõ trùng tên người đã vào phòng
-        $('chName').oninput = () => { const v = $('chName').value.trim(), bad = !!v && nameTaken(players, v, DEVICE_ID) && nameKey(known) !== nameKey(v);
-          $('chName').classList.toggle('bad', bad); $('joinErr').textContent = bad ? nameTakenMsg(players, v, DEVICE_ID) : ''; };
-        $('chJoinBtn').onclick = go; $('chName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
-        $('chAvs').onclick = e => { const b = e.target.closest('.chAvB'); if (!b || b.disabled) return; av = b.dataset.av; paintChain(); };
-      }
-      // avatar người khác đã lấy thì mờ đi, không chọn được
-      const avs = AVATARS.map(a => { const tk = avTaken(players, a, DEVICE_ID);
-        return `<button type="button" class="chAvB${a === av ? ' on' : ''}${tk ? ' taken' : ''}" data-av="${a}"${tk ? ' disabled' : ''} aria-pressed="${a === av}">${a}</button>`; }).join('');
-      if ($('chAvs').dataset.h !== avs) { $('chAvs').dataset.h = avs; $('chAvs').innerHTML = avs; }
-      $('chNoteBox').innerHTML = note;
+      if (!form || !$('chName')) {
+        form = profileUI(box, { head: t_(isAct(game) ? 'actJoinHead' : 'chJoinHead', { room: esc(room) }), btn: t_('chJoin'), name: known || (prof && prof.name) || '', av: (me && me.av) || av || (prof && prof.av),
+          players: () => players, known, note, submit: (v, a) => { av = a; chainJoin(v); } });
+      } else form.refresh(note);
     };
     const paint = () => {
-      if (busyBtn || curScreen() !== 'home') return;
+      if (closed || busyBtn || curScreen() !== 'home') return;
       if (game === undefined) { box.innerHTML = '⏳'; return; }
       if (!game) { box.innerHTML = `<p class="err">${esc(t_('roomNotFound', { room }))}</p>`; return; }
       if (isSolo(game)) return paintChain();
-      if ($('chName')) box.innerHTML = '';
+      if (editing) { // hỏi tên + avatar một lần, lần sau vào thẳng bước chọn đội
+        if (!form || !$('chName')) form = profileUI(box, { head: t_('profHead', { room: esc(room) }), btn: t_('profNext'), name: (prof && prof.name) || '', av: prof && prof.av,
+          submit: (v, a) => { saveProfile(v, a); prof = loadProfile(); editing = false; form = null; box.innerHTML = ''; paint(); } });
+        return;
+      }
+      form = null;
       const online = isOnline(game);
-      box.innerHTML = `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` + teamsOf(game).map(t => {
+      box.innerHTML = `<div class="meHello">${esc(t_('chHello', { who: (prof.av ? prof.av + ' ' : '') + prof.name }))} <button type="button" class="linkBtn chMe">${esc(t_('meEdit'))}</button></div>` +
+        `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` + teamsOf(game).map(t => {
         const tm = teams[t] || {}, taken = tm.online && tm.device && tm.device !== DEVICE_ID, gn = guideCount(tm);
         return `<div class="chRow"><span class="chName t${t}">${esc(teamName(teams, t))}</span><span class="chBtns">` +
           `<button class="chBtn" data-t="${t}" data-r="draw"${taken ? ' disabled' : ''}>${esc(taken ? t_('chTaken') : t_('roleDraw'))}</button>` +
@@ -1910,12 +1955,17 @@
       }).join('');
     };
     paint();
-    net.on(room, 'game', v => { game = v; paint(); }); net.on(room, 'teams', v => { teams = v || {}; paint(); }); net.on(room, 'players', v => { players = v || {}; paint(); });
-    box.onclick = async e => { const b = e.target.closest('.chBtn'); if (!b || b.disabled) return;
+    const offs = [net.on(room, 'game', v => { game = v; paint(); }), net.on(room, 'teams', v => { teams = v || {}; paint(); }), net.on(room, 'players', v => { players = v || {}; paint(); })];
+    box.onclick = async e => {
+      if (e.target.closest('.chMe')) { editing = true; box.innerHTML = ''; return paint(); }
+      const b = e.target.closest('.chBtn'); if (!b || b.disabled) return;
       busyBtn = true; b.disabled = true; $('joinErr').textContent = '';
-      try { await (b.dataset.r === 'guide' ? startGuide(room, b.dataset.t) : startPlayer(room, b.dataset.t)); }
+      try { await (b.dataset.r === 'guide' ? startGuide(room, b.dataset.t) : startPlayer(room, b.dataset.t)); offs.forEach(f => f()); }
       catch (err) { $('joinErr').textContent = err.message; busyBtn = false; paint(); } };
-    window.addEventListener('langchange', () => { if ($('chName') && !busyBtn) { const v = $('chName').value; box.innerHTML = ''; paint(); if ($('chName')) $('chName').value = v; } else paint(); });
+    const onLang = () => { if (closed) return; if ($('chName') && !busyBtn) { const v = $('chName').value; form = null; box.innerHTML = ''; paint(); if ($('chName')) $('chName').value = v; } else paint(); };
+    window.addEventListener('langchange', onLang);
+    closeChooser = () => { closed = true; offs.forEach(f => f()); window.removeEventListener('langchange', onLang); box.innerHTML = ''; box.onclick = null; box.classList.add('hidden');
+      $('joinCard').classList.remove('fromLink', 'choosing'); closeChooser = () => {}; };
   }
 
   /* ================= Cài đặt: chọn hình ================= */
@@ -2692,8 +2742,68 @@
 
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
-  // Trang chủ: bấm vào một trò = tạo phòng với chế độ đó (vẫn đổi được ở phòng chờ)
-  document.querySelectorAll('.gameTile').forEach(b => b.onclick = () => startHost(genCode(), false, false, b.dataset.p));
+  /* ================= Trang chủ (Quan): Tạo phòng / Vào phòng bằng mã ================= */
+  $('btnCreate').onclick = () => { navPush('games'); homeView('games'); };
+  $('btnGamesBack').onclick = navBack;
+  const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  $('inCode').oninput = () => { const el = $('inCode'), v = cleanCode(el.value); if (el.value !== v) el.value = v; $('codeErr').textContent = ''; };
+  async function joinByCode() {
+    const code = cleanCode($('inCode').value); $('codeErr').textContent = '';
+    if (!/^[A-Z0-9]{4,6}$/.test(code)) { $('codeErr').textContent = t_(code ? 'codeBad' : 'enterRoom'); $('inCode').focus(); return; }
+    $('btnCodeJoin').disabled = true; let g = null;
+    try { g = await net.get(code, 'game'); } catch (e) {}
+    $('btnCodeJoin').disabled = false;
+    if (!g) { $('codeErr').textContent = t_('roomNotFound', { room: code }); $('inCode').select(); return; }
+    navPush('chooser', '?join=' + code); openChooser(code);
+  }
+  $('btnCodeJoin').onclick = joinByCode;
+  $('inCode').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) joinByCode(); };
+  // "Bạn là 🐧 Minh · ✏️ Đổi": tên đã lưu trên máy này, đổi được bất cứ lúc nào
+  function paintMe() { const p = loadProfile(), el = $('meLine'); el.classList.toggle('hidden', !p); if (!p) return;
+    el.innerHTML = `<span>${esc(t_('meIs', { who: (p.av ? p.av + ' ' : '') + p.name }))}</span> <button type="button" class="linkBtn" id="btnMe">${esc(t_('meEdit'))}</button>`;
+    $('btnMe').onclick = openProfile; }
+  function openProfile() { const p = loadProfile() || {}, m = $('profileModal'), close = () => { m.classList.add('hidden'); $('profileBody').innerHTML = ''; };
+    profileUI($('profileBody'), { head: t_('profTitle'), btn: t_('save'), name: p.name, av: p.av, cancel: close, submit: (v, a) => { saveProfile(v, a); close(); paintMe(); } });
+    m.classList.remove('hidden'); }
+  paintMe(); window.addEventListener('langchange', paintMe);
+
+  /* ---- Chọn trò chơi: mỗi trò một ô (biểu tượng, tên, mô tả, số người, ❤️ lượt thích, 🎮 lượt chơi) ----
+     Thêm trò mới: thêm một dòng vào GAMES (+ chữ playX / descX / whoX trong js/i18n.js) */
+  const GAMES = [
+    { p: 'hall', ico: '🙈', badge: '👏', grp: 'hall', name: 'playHall', desc: 'descHall', who: 'whoHall', bg: 'linear-gradient(135deg,#ff6b6b,#ffb443)' },
+    { p: 'online', ico: '🙈', badge: '🌐', grp: 'online', name: 'playOnline', desc: 'descOnline', who: 'whoOnline', bg: 'linear-gradient(135deg,#4f7cff,#9b6bff)' },
+    { p: 'chain', ico: '🔁', badge: '✏️', grp: 'online', name: 'playChain', desc: 'descChain', who: 'whoChain', bg: 'linear-gradient(135deg,#16a36a,#7bd88f)' },
+    { p: 'activity', ico: '🃏', badge: '🏆', grp: 'online', name: 'playAct', desc: 'descAct', who: 'whoAct', bg: 'linear-gradient(135deg,#a259ff,#ff6fb5)' },
+  ];
+  const noEmoji = s => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+  let gStats = null, gStatsOff = null;
+  const getLiked = () => { try { return JSON.parse(localStorage.getItem('santa-liked')) || []; } catch (e) { return []; } };
+  const fmtN = n => Number(n || 0).toLocaleString(I18N.lang);
+  function renderGames() {
+    if (!gStatsOff) gStatsOff = net.onStats(v => { gStats = v || {}; if (!$('gamesCard').classList.contains('hidden')) renderGames(); });
+    const liked = getLiked();
+    $('gameGrid').innerHTML = GAMES.map(g => { const st = (gStats || {})[g.p] || {}, plays = st.plays || 0, likes = st.likes || 0, on = liked.includes(g.p);
+      return `<div class="gTile" role="button" tabindex="0" data-p="${g.p}" style="--g:${g.bg}">` +
+        `<div class="gIco" aria-hidden="true"><span>${g.ico}</span><i>${g.badge}</i></div>` +
+        `<div class="gInfo"><div class="gGrp ${g.grp}">${esc(t_(g.grp === 'hall' ? 'grpHall' : 'grpOnline'))}</div><b class="gName">${esc(noEmoji(t_(g.name)))}</b><p class="gDesc">${esc(t_(g.desc))}</p>` +
+        `<div class="gMeta"><span class="gWho">${esc(t_(g.who))}</span>` +
+        `<span class="gPlays">${gStats === null ? '' : plays ? esc(t_('gPlays', { n: fmtN(plays) })) : esc(t_('gNew'))}</span>` +
+        `<button type="button" class="gLike${on ? ' on' : ''}" aria-pressed="${on}" title="${esc(t_('gLike'))}">${on ? '❤️' : '🤍'} <span>${fmtN(likes)}</span></button></div></div></div>`; }).join('');
+  }
+  function countPlay(p) { net.bumpStat(p, 'plays', 1).catch(() => {}); }
+  $('gameGrid').onclick = e => {
+    const lk = e.target.closest('.gLike'), tile = e.target.closest('.gTile'); if (!tile) return;
+    const p = tile.dataset.p;
+    if (lk) { // ❤️ thích / bỏ thích (mỗi máy một lần, nhớ trong localStorage)
+      const liked = getLiked(), on = !liked.includes(p), d = on ? 1 : -1;
+      try { localStorage.setItem('santa-liked', JSON.stringify(on ? [...liked, p] : liked.filter(x => x !== p))); } catch (er) {}
+      gStats = gStats || {}; gStats[p] = { ...(gStats[p] || {}), likes: Math.max(0, ((gStats[p] || {}).likes || 0) + d) }; renderGames();
+      net.bumpStat(p, 'likes', d).catch(() => {}); return; }
+    startHost(genCode(), false, false, p); // bấm vào ô trò chơi = tạo phòng với trò đó, rồi đến phần thiết lập phòng
+  };
+  $('gameGrid').onkeydown = e => { const tile = e.target.classList.contains('gTile') && e.target; if (tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tile.click(); } };
+  window.addEventListener('langchange', () => { if (!$('gamesCard').classList.contains('hidden')) renderGames(); });
+
   const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
   const joinWith = async force => {
     const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
@@ -2719,6 +2829,7 @@
     if (st.scr === 'settings' || st.scr === 'help') { if (st.scr === 'settings') renderSettings(); else renderHelp(); show(st.scr); }
     else if (st.scr === 'admin') { if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) openAdmin(); else location.reload(); }
     else if (st.scr === 'join') { show('home'); showJoin(); }
+    else if (st.scr === 'games') { show('home'); homeView('games'); }
     else if (!st.scr && !location.search.replace(/^\?/, '').split('&').some(kv => /^(admin|album|watch|host|room|join)=/.test(kv))) { hideJoin(); show('home'); }
     else location.reload(); // album, phòng chơi, link có tham số: mở lại như lúc đầu
   });
@@ -2755,5 +2866,6 @@
     }
   }
   else if (history.state && history.state.scr === 'join') showJoin(); // tải lại / quay lại trang "Vào phòng"
+  else if (history.state && history.state.scr === 'games') { homeView('games'); showResume(); }
   else showResume();
 })();

@@ -896,7 +896,7 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 }
 
 /* ===== Trang chủ: chọn trò = tạo phòng, 2 nhóm Tại chỗ / Online (Quan) ===== */
-#hostCard { width:min(900px, 94vw); }
+#hostCard { width:min(540px, 94vw); }
 .pickHead { margin:0; font-size:clamp(18px, 2.6vh, 24px); text-align:center; color:var(--ink); }
 .gamePick { display:grid; grid-template-columns: 1fr 1.25fr; gap:14px; }
 .gameGrp { display:flex; flex-direction:column; gap:8px; border-radius:20px; padding:10px; }
@@ -1130,3 +1130,52 @@ body[data-screen=player] .fbNavBtn, body[data-screen=guide] .fbNavBtn { display:
 .admFbHead { display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:var(--gold); }
 .admFbMeta { color:#fff; opacity:.8; font-size:14px; flex:1; }
 .admFbText { white-space:pre-wrap; margin-top:4px; }
+/* ===== Trang chủ mới (Quan): Tạo phòng / Vào phòng bằng mã, rồi trang chọn trò chơi ===== */
+.homeCard { gap:14px; }
+.createBtn { display:flex; align-items:center; gap:14px; text-align:left; padding:14px 22px; border-radius:24px; }
+.createBtn .cbIco { font-size:clamp(34px, 5vh, 46px); line-height:1; text-shadow:none; }
+.createBtn .cbTxt { display:flex; flex-direction:column; gap:2px; }
+.createBtn .cbTxt b { font-size:clamp(22px, 3.2vh, 28px); line-height:1.1; }
+.createBtn .cbTxt small { font-size:15px; font-weight:600; opacity:.92; }
+.orLine { display:flex; align-items:center; gap:10px; color:#999; font-weight:700; font-size:15px; }
+.orLine::before, .orLine::after { content:''; flex:1; height:2px; background:rgba(0,0,0,.1); border-radius:2px; }
+.codeJoin { display:flex; flex-direction:column; gap:6px; }
+.codeLbl { font-size:18px; font-weight:800; flex-direction:row; }
+.codeRow { display:flex; gap:8px; }
+.codeRow input { flex:1; min-width:0; text-transform:uppercase; letter-spacing:6px; font-size:30px; font-weight:800; text-align:center; padding:8px 10px; }
+.codeRow input::placeholder { letter-spacing:2px; font-size:20px; font-weight:600; color:#bbb; }
+.codeRow button { flex:none; background:var(--green); color:#fff; font-size:22px; font-weight:800; padding:8px 20px; border-radius:18px; box-shadow:0 5px 0 #15803d; }
+.codeRow button:active { transform:translateY(2px); box-shadow:none; }
+.codeJoin .err:empty { display:none; }
+.meLine { text-align:center; font-size:15px; color:#555; font-weight:600; }
+.meLine.hidden { display:none; }
+.meLine .linkBtn, .meHello .linkBtn { font-size:15px; padding:2px 4px; margin:0; }
+.meHello { text-align:center; font-weight:700; font-size:16px; }
+.pfErr:empty { display:none; }
+.profileBox { width:min(440px, 92vw); display:flex; flex-direction:column; gap:12px; text-align:left; max-height:92vh; overflow-y:auto; }
+#home.picking .sub { display:none; }
+#home.picking .logoSvg svg { height:min(9vh, 80px) !important; }
+#gamesCard { width:min(1000px, 94vw); border-color:var(--gold); }
+#joinCard { border-color:#7ee0a1; }
+.gameGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:14px; }
+.gTile { display:flex; gap:14px; align-items:stretch; background:#fff; border:3px solid #eee9ff; border-radius:22px; padding:12px; cursor:pointer; text-align:left;
+  box-shadow:0 5px 0 rgba(42,35,80,.12); transition:transform .15s, border-color .15s, box-shadow .15s; }
+.gTile:hover, .gTile:focus-visible { transform:translateY(-3px); border-color:var(--gold); box-shadow:0 9px 0 rgba(42,35,80,.14); outline:none; }
+.gTile:active { transform:translateY(1px); box-shadow:0 2px 0 rgba(42,35,80,.12); }
+.gIco { position:relative; flex:none; width:clamp(84px, 11vh, 108px); aspect-ratio:1; border-radius:22px; background:var(--g); display:flex; align-items:center; justify-content:center;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12), inset 0 4px 0 rgba(255,255,255,.25); align-self:center; }
+.gIco span { font-size:clamp(46px, 6.5vh, 60px); line-height:1; filter:drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
+.gIco i { position:absolute; right:-8px; bottom:-8px; font-style:normal; font-size:26px; line-height:1; background:#fff; border-radius:50%; width:42px; height:42px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 rgba(42,35,80,.18); }
+.gInfo { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.gGrp { align-self:flex-start; font-size:12px; font-weight:800; padding:2px 10px; border-radius:999px; }
+.gGrp.hall { background:#fff3df; color:#b26a00; }
+.gGrp.online { background:#e9efff; color:#3756c9; }
+.gName { font-size:clamp(20px, 2.8vh, 25px); line-height:1.15; color:var(--ink); }
+.gDesc { margin:0; font-size:14px; line-height:1.35; color:#555; }
+.gMeta { margin-top:auto; padding-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:13px; font-weight:700; color:#666; }
+.gPlays:empty { display:none; }
+.gLike { margin-left:auto; padding:3px 12px; font-size:15px; border-radius:999px; background:#fff0f5; color:#c2185b; box-shadow:none; border:2px solid #ffd1e2; }
+.gLike.on { background:#ffe0ec; border-color:#ff7aa8; }
+.gLike:hover { border-color:#ff7aa8; }
+.gLike span { font-weight:800; }
+@media (max-width: 520px) { .gTile { padding:10px; gap:10px; } .gIco { width:72px; border-radius:18px; } .gIco span { font-size:40px; } .gIco i { width:34px; height:34px; font-size:20px; right:-6px; bottom:-6px; } .gDesc { font-size:13px; } }

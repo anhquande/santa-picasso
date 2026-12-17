@@ -18,6 +18,15 @@
         ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && (!newData.child('text').exists() || newData.child('text').isString() && newData.child('text').val().length <= 1500) && (!newData.child('stars').exists() || newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5)"
       }
     },
+    "stats": {
+      ".read": true,
+      "$game": {
+        ".validate": "$game.matches(/^(hall|online|chain|activity)$/)",
+        "likes": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000" },
+        "plays": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000" },
+        "$other": { ".validate": false }
+      }
+    },
     "pics": {
       "$lib": {
         ".read": true,
