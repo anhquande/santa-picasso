@@ -134,7 +134,7 @@ button:disabled { opacity:.5; cursor:default; }
   .cards { flex-direction:column; align-items:center; }
   #board { top:0; transform:translateX(-50%); }
 }
-@media (max-height: 700px) { .card p { display:none; } }
+@media (max-height: 700px) { .card p:not(.err) { display:none; } }
 
 /* Vào lại phòng */
 .stRow { display:flex; gap:8px; align-items:center; width:100%; }
@@ -834,6 +834,7 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 /* trang vào phòng: nhập tên */
 .chNameRow { display:flex; flex-direction:column; gap:4px; font-weight:700; }
 .chNameRow input { font-size:22px; padding:8px 14px; }
+.chNameRow input.bad { border-color:#e53935; box-shadow:0 0 0 3px rgba(229,57,53,.25); }
 .chNote { font-size:14px; opacity:.8; margin:0; }
 /* album */
 .albStLog { max-height:none; overflow:visible; background:#fff; }
