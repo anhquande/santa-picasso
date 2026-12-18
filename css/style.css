@@ -880,6 +880,7 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .actCard { display: flex; flex-direction: column; gap: 10px; width: min(460px, 80vw); margin: 0 auto; }
 .actPick { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: #fff; color: #333; font: inherit; font-size: 24px; border: 3px solid #ffd34d; cursor: pointer; text-align: left; }
 .actPick b { font-weight: 800; }
+.actPick b small { display: block; font-size: 15px; font-weight: 600; color: #777; }
 .actPick span { font-size: 18px; white-space: nowrap; }
 .actPick:disabled { opacity: .5; }
 .actCardH { margin-top: 12px; opacity: .9; font-size: 18px; }
