@@ -261,7 +261,7 @@
     function renderChainLobby() {
       const L = plist(), on = L.filter(p => p.online), MIN = isAct(game) ? ACT_MIN : CH_MIN;
       $('chainN').textContent = on.length;
-      const html = L.length ? L.map((p, k) => `<span class="chP${p.online ? ' on' : ''}${p.id === DEVICE_ID && !watch ? ' me' : ''}" style="--c:${CH_COLORS[k % CH_COLORS.length]}"><i></i>${p.av ? `<span class="chPAv">${esc(p.av)}</span>` : ''}${esc(p.name)}${!p.online && !watch ? `<button class="chRm" data-id="${esc(p.id)}" title="${esc(t_('chRemove'))}">✖</button>` : ''}</span>`).join('')
+      const html = L.length ? L.map((p, k) => `<span class="chP${p.online ? ' on' : ''}${p.id === DEVICE_ID && !watch ? ' me' : ''}" style="--c:${CH_COLORS[k % CH_COLORS.length]}"><i></i>${p.av ? `<span class="chPAv">${esc(p.av)}</span>` : ''}${esc(p.name)}${p.host ? hostTagH({ host: p.id }, p.id) : ''}${!p.online && !watch ? `<button class="chRm" data-id="${esc(p.id)}" title="${esc(t_('chRemove'))}">✖</button>` : ''}</span>`).join('')
         : `<div class="chEmpty">${esc(t_('chNoPlayers'))}</div>`;
       if ($('chainPlayers').dataset.h !== html) { $('chainPlayers').dataset.h = html; $('chainPlayers').innerHTML = html; }
       $('chainNeed').textContent = on.length >= MIN ? t_('chReady', { n: on.length }) : t_('chNeed', { n: on.length, min: MIN });
@@ -338,7 +338,7 @@
       const names = Object.fromEntries(ring.map(id => [id, String(players[id].name).slice(0, 20)]));
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
-      const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
+      const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), host: ring.includes(DEVICE_ID) ? DEVICE_ID : null, pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
         tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, ...(game.wl && deckOk() ? { wl: game.wl } : {}), lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
@@ -492,23 +492,29 @@
       if (want && !hpStop) { hpBusy = true;
         try {
           if (!hpStarted) await uniqueTabId();
-          let me = players[DEVICE_ID];
-          if (!me || !me.name) { const pr = loadProfile() || {};
+          let me = players[DEVICE_ID], ask = false;
+          if (!me || !me.name) { const pr = loadProfile() || {}; ask = !pr.name;
             let nm = String(pr.name || t_('actHostName')).slice(0, 20);
             if (nameTaken(players, nm, DEVICE_ID)) { const base = nm.slice(0, 17); let k = 2; while (nameTaken(players, `${base} ${k}`, DEVICE_ID)) k++; nm = `${base} ${k}`; }
             const free = AVATARS.filter(a => !avTaken(players, a, DEVICE_ID)), av = pr.av && free.includes(pr.av) ? pr.av : free[Math.floor(Math.random() * free.length)] || null;
-            me = { name: nm, at: net.now(), av }; await net.update(room, `players/${DEVICE_ID}`, me); }
+            me = { name: nm, at: net.now(), av, host: true }; await net.update(room, `players/${DEVICE_ID}`, me); }
+          else if (!me.host) await net.update(room, `players/${DEVICE_ID}`, { host: true });
+          // Chưa từng lưu tên trên máy này: hỏi tên + avatar ngay (Quan), không thì chủ phòng chỉ là "Chủ phòng"
+          if (ask && game.phase === 'lobby') setTimeout(editMe, 300);
           hpStop = net.presence(room, `players/${DEVICE_ID}/online`);
           if (!hpStarted) { hpStarted = true; startAct(room, me.name, me.av, { back: () => { show('hostAct'); renderAct(); } }).catch(e => console.warn('host player', e)); }
         } finally { hpBusy = false; } }
       else if (!want && hpStop && game.phase === 'lobby') { hpStop(); hpStop = null; await net.set(room, `players/${DEVICE_ID}`, null).catch(() => {}); }
     }
     // "Bạn chơi với tên 🐧 Minh · ✏️ Đổi": đổi tên / avatar của chủ phòng ngay ở phòng chờ
-    $('actMe').onclick = e => { if (!e.target.closest('button') || watch) return;
+    function editMe() { if (watch || !players[DEVICE_ID]) return;
       const me = players[DEVICE_ID] || {}, m = $('profileModal'), close = () => { m.classList.add('hidden'); $('profileBody').innerHTML = ''; };
-      profileUI($('profileBody'), { head: t_('profTitle'), btn: t_('save'), name: me.name, av: me.av, players: () => players, known: me.name, cancel: close,
+      const def = nameKey(me.name || '').startsWith(nameKey(t_('actHostName'))) && !(loadProfile() || {}).name; // tên tạm "Chủ phòng": để trống cho dễ gõ
+      profileUI($('profileBody'), { head: t_('hostProfHead'), btn: t_('save'), name: def ? '' : me.name, av: me.av, players: () => players, known: me.name, cancel: close,
+        note: `<p class="pfHostNote">${esc(t_('hostProfNote', { tag: t_('hostTag') }))}</p>`,
         submit: (v, a) => { saveProfile(v, a); net.update(room, `players/${DEVICE_ID}`, { name: v, av: a }); close(); paintMe(); } });
-      m.classList.remove('hidden'); };
+      m.classList.remove('hidden'); }
+    $('actMe').onclick = e => { if (!e.target.closest('button')) return; editMe(); };
     $('actHostPlay').onchange = () => { if (watch || game.phase !== 'lobby') return renderTeams(); save({ hostPlay: $('actHostPlay').checked ? null : false }); };
     // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
     // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
@@ -595,7 +601,7 @@
       $('actHostPlay').checked = game.hostPlay !== false; $('actHostPlay').disabled = !!watch || game.phase !== 'lobby';
       if (isAct(game)) renderDeck();
       const hp = players[DEVICE_ID], meHtml = !watch && isAct(game) && game.hostPlay !== false && hp && hp.name
-        ? `<span>${esc(t_('actMeAs', { who: (hp.av ? hp.av + ' ' : '') + hp.name }))}</span> <button type="button" class="linkBtn">${esc(t_('meEdit'))}</button>` : '';
+        ? `<span>${esc(t_('actMeAs', { who: (hp.av ? hp.av + ' ' : '') + hp.name }))}${hostTagH({ host: DEVICE_ID }, DEVICE_ID)}</span> <button type="button" class="linkBtn">${esc(t_('hostEdit'))}</button>` : '';
       if ($('actMe').dataset.h !== meHtml) { $('actMe').dataset.h = meHtml; $('actMe').innerHTML = meHtml; }
       document.querySelectorAll('#teamCount [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
       $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
@@ -1516,7 +1522,10 @@
   // Avatar người chơi (Tam sao thất bản / Activity, Quan): chọn lúc vào phòng; ván cũ không có avatar thì dùng chữ cái đầu của tên
   const AVATARS = ['🎅', '🤶', '🧝', '⛄', '🦌', '🐧', '🐻', '🐼', '🐨', '🐱', '🐶', '🦊', '🐰', '🐯', '🦁', '🐸', '🐵', '🦄', '🐲', '🦉', '🐙', '🦖', '🐝', '👻'];
   const chAv = (g, pid) => (g && g.avs && g.avs[pid]) || [...chName(g, pid)][0] || '?';
-  const chAvName = (g, pid) => (g && g.avs && g.avs[pid] ? g.avs[pid] + ' ' : '') + chName(g, pid);
+  // Chủ phòng cũng chơi (Activity): sau tên có "(chủ phòng)" để mọi người biết (Quan). Chỉ để hiển thị, tên file vẫn dùng chName.
+  const hostTagT = (g, pid) => g && g.host && g.host === pid ? ` (${t_('hostTag')})` : '';
+  const hostTagH = (g, pid) => g && g.host && g.host === pid ? ` <small class="hostTag">(${esc(t_('hostTag'))})</small>` : '';
+  const chAvName = (g, pid) => (g && g.avs && g.avs[pid] ? g.avs[pid] + ' ' : '') + chName(g, pid) + hostTagT(g, pid);
   const avTaken = (players, av, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && p.name && p.av === av);
   const avsOf = (ring, players) => Object.fromEntries(ring.filter(id => players[id] && AVATARS.includes(players[id].av)).map(id => [id, players[id].av]));
   // Tên người chơi không được trùng (Quan): so sánh không phân biệt hoa/thường và khoảng trắng thừa, giữ dấu (Lan ≠ Lân)
@@ -2014,7 +2023,7 @@
     function guessView(t) {
       if (t.state !== 'draw') return boardView();
       show('guide'); setDraw(false);
-      const dn = chName(game, t.drawer);
+      const dn = chName(game, t.drawer) + hostTagT(game, t.drawer);
       setI18n($('gModelLbl'), 'actDrawing', { name: dn });
       const img = $('gModel').dataset.img, fresh = actFresh(t);
       const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
@@ -2609,16 +2618,16 @@
       A3.at[id] = { cell, x, y };
       el.classList.toggle('walk', (pos[id] || 0) < (real[id] || 0) || actHopIds.has(id));
       el.classList.toggle('lead', best > 0 && (pos[id] || 0) === best);
-      el.title = chName(g, id);
+      el.title = chName(g, id) + hostTagT(g, id);
     });
-    const lg = ring.map((id, k) => `<span class="${(pos[id] || 0) < (real[id] || 0) || actHopIds.has(id) ? 'on' : ''}"><i style="background:${chColor(g, id)}">${esc(chAv(g, id))}</i>${esc(chName(g, id))} <em>${(pos[id] || 0) >= goal ? '🏆' : (pos[id] || 0) + '/' + goal}</em></span>`).join('');
+    const lg = ring.map((id, k) => `<span class="${(pos[id] || 0) < (real[id] || 0) || actHopIds.has(id) ? 'on' : ''}"><i style="background:${chColor(g, id)}">${esc(chAv(g, id))}</i>${esc(chName(g, id))}${hostTagH(g, id)} <em>${(pos[id] || 0) >= goal ? '🏆' : (pos[id] || 0) + '/' + goal}</em></span>`).join('');
     if ($('actLegend').dataset.h !== lg) { $('actLegend').dataset.h = lg; $('actLegend').innerHTML = lg; A3.box = ''; }
     a3Fit();
   }
     let vArgs = [];
     function render(g, guesses, stream, o = {}) {
       vg = g; vArgs = [guesses, stream, o];
-      const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer);
+      const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer) + hostTagT(g, t.drawer);
       actBoard3d(g);
       $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(g, t.drawer)}">${esc(chAv(g, t.drawer))}</span> ${esc(t_('actDrawing', { name: dn }))}`;
       $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
@@ -2627,7 +2636,7 @@
       if ($('actHint').dataset.h !== hh) { $('actHint').dataset.h = hh; $('actHint').innerHTML = hh; $('actHint').classList.toggle('hidden', !hh); }
       const img = final ? null : t.state === 'done' ? null : stream && stream.n === t.n ? stream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
-      const win = t.winner ? chName(g, t.winner) : '', fresh = !final && actFresh(t);
+      const win = t.winner ? chName(g, t.winner) + hostTagT(g, t.winner) : '', fresh = !final && actFresh(t);
       const msg = final ? actFinalHtml(g)
         : t.state === 'card' ? cardScene('wait', t, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
         : fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
@@ -2673,7 +2682,7 @@
     await new Promise(r => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
     const act = (await net.get(room, 'act')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now();
     const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null };
-    await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, avs: game.avs || null, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, ended: game.ended || null, turns });
+    await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, avs: game.avs || null, host: game.host || null, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, ended: game.ended || null, turns });
     await net.set(room, `historyIdx/${id}`, { at, play: 'activity', players: chainN(game), rounds: Object.keys(turns).length });
     await pruneHist(room);
     return id;
