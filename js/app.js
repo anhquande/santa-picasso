@@ -183,7 +183,7 @@
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
       const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
+      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}), ...(hostPlayOff() ? { hostPlay: false } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
@@ -273,7 +273,7 @@
     // Chọn số đội (2–4) ở phòng chờ
     // Chọn trò chơi: dropdown gọn + nút ℹ️ mở hộp giới thiệu / cách chơi
     $('playSel').onchange = () => { const p = $('playSel').value; if (watch || game.phase !== 'lobby') { renderTeams(); return; }
-      save({ play: ['online', 'chain', 'activity'].includes(p) ? p : null }); };
+      save({ play: ['online', 'chain', 'activity'].includes(p) ? p : null, ...(p === 'activity' ? { hostPlay: hostPlayOff() ? false : null } : {}) }); };
     $('btnGameInfo').onclick = () => openGameInfo($('playSel').value, watch ? 'watch' : 'host');
     $('teamCount').onclick = e => { const b = e.target.closest('[data-n]'); if (!b || watch || game.phase !== 'lobby') return;
       const n = +b.dataset.n; save({ teamCount: n, scores: zeroScores(n) }); };
@@ -572,7 +572,7 @@
         submit: (v, a) => { saveProfile(v, a); net.update(room, `players/${DEVICE_ID}`, { name: v, av: a }); close(); paintMe(); } });
       m.classList.remove('hidden'); }
     $('actMe').onclick = e => { if (!e.target.closest('button')) return; editMe(); };
-    $('actHostPlay').onchange = () => { if (watch || game.phase !== 'lobby') return renderTeams(); save({ hostPlay: $('actHostPlay').checked ? null : false }); };
+    $('actHostPlay').onchange = () => { if (watch || game.phase !== 'lobby') return renderTeams(); const on = $('actHostPlay').checked; try { localStorage.setItem('santa-host-play', on ? '1' : '0'); } catch (e) {} save({ hostPlay: on ? null : false }); };
     // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
     // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
     var deck = null, wlOpen = false, wlMsg = '', wlPending = ''; // var: renderTeams() có thể chạy trước dòng này
@@ -2283,6 +2283,8 @@
   }
 
   /* ---- Hồ sơ người chơi (Quan): tên + avatar, lưu trên máy này để lần sau vào phòng không phải hỏi lại ---- */
+  // Lựa chọn "Chủ phòng cũng chơi" lần trước của máy này (Quan): '0' = không chơi, dùng cho phòng mới.
+  const hostPlayOff = () => { try { return localStorage.getItem('santa-host-play') === '0'; } catch (e) { return false; } };
   const loadProfile = () => { try { const name = (localStorage.getItem('santa-name') || '').trim(), av = localStorage.getItem('santa-av');
     return name ? { name, av: AVATARS.includes(av) ? av : null } : null; } catch (e) { return null; } };
   const saveProfile = (name, av) => { try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {} };
