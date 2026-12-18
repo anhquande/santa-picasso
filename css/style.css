@@ -1648,3 +1648,6 @@ body.actHost #gBack { display:none; }
 .avLive span { font-size:40px; animation:avMic .6s ease-in-out infinite alternate; }
 #gModel.avRecOn .avLive { display:flex; }
 #gModel.avRecOn .avWordW { animation:pulse 1s infinite; }
+/* Báo ăn gian (Activity, chủ phòng là trọng tài) */
+.hostBtns .actCheat{color:#c62828;border-color:#e57373}
+.hostBtns .actCheat:hover{background:#ffebee}
