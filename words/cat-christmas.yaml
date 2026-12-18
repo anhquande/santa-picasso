@@ -143,7 +143,7 @@ words:
   Christmas tree:
     level: 1
     en:
-      word: "Christmas tree | tree"
+      word: Christmas tree
       desc: "Green and pointy, decorated with lights and balls"
       topic: Decoration
     de:
@@ -447,7 +447,7 @@ words:
   Christmas dinner:
     level: 3
     en:
-      word: "Christmas dinner | dinner"
+      word: Christmas dinner
       desc: The whole family eats a big meal on the holiday
       topic: Christmas party
     de:
