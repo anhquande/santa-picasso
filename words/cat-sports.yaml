@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Sports & games.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: "Sports & games · Thể thao & trò chơi"
+
+words:
+  football:
+    level: 1
+    en:
+      word: "football | soccer"
+      desc: Kick the ball into the goal
+      topic: Ball game
+    de:
+      word: Fußball
+      desc: Den Ball ins Tor schießen
+      topic: Ballspiel
+    fr:
+      word: "football | foot"
+      desc: Taper le ballon dans le but
+      topic: Jeu de ballon
+    vi:
+      word: "bóng đá | đá bóng"
+      desc: Sút quả bóng vào khung thành
+      topic: Chơi bóng
+
+  swimming:
+    level: 1
+    en:
+      word: "swimming | swim"
+      desc: Moving your arms and legs in the pool
+      topic: In the water
+    de:
+      word: Schwimmen
+      desc: Arme und Beine im Becken bewegen
+      topic: Im Wasser
+    fr:
+      word: "natation | nager"
+      desc: Bouger les bras et les jambes dans la piscine
+      topic: "Dans l'eau"
+    vi:
+      word: "bơi | bơi lội"
+      desc: Quạt tay đạp chân trong hồ
+      topic: Dưới nước
+
+  running:
+    level: 1
+    en:
+      word: "running | run"
+      desc: Moving very fast on your feet
+      topic: Moving
+    de:
+      word: "Laufen | Rennen"
+      desc: Ganz schnell auf den Füßen vorwärts
+      topic: Bewegung
+    fr:
+      word: "course | courir"
+      desc: Avancer très vite sur ses pieds
+      topic: Mouvement
+    vi:
+      word: "chạy | chạy bộ"
+      desc: Di chuyển thật nhanh bằng đôi chân
+      topic: Vận động
+
+  swing:
+    level: 1
+    en:
+      word: swing
+      desc: You sit on it and fly back and forth
+      topic: Playground
+    de:
+      word: "Schaukel | schaukeln"
+      desc: Man sitzt darauf und fliegt vor und zurück
+      topic: Spielplatz
+    fr:
+      word: balançoire
+      desc: "On s'assoit dessus et on va d'avant en arrière"
+      topic: Aire de jeux
+    vi:
+      word: xích đu
+      desc: Ngồi lên và đung đưa tới lui
+      topic: Sân chơi
+
+  slide:
+    level: 1
+    en:
+      word: slide
+      desc: You climb the ladder and whoosh down
+      topic: Playground
+    de:
+      word: "Rutsche | rutschen"
+      desc: Man klettert die Leiter hoch und saust hinunter
+      topic: Spielplatz
+    fr:
+      word: toboggan
+      desc: "On monte l'échelle et on glisse vers le bas"
+      topic: Aire de jeux
+    vi:
+      word: cầu trượt
+      desc: Leo lên thang rồi trượt vèo xuống
+      topic: Sân chơi
+
+  cycling:
+    level: 1
+    en:
+      word: "cycling | bike"
+      desc: Pedalling on two wheels
+      topic: Moving
+    de:
+      word: "Radfahren | Fahrrad"
+      desc: Auf zwei Rädern in die Pedale treten
+      topic: Bewegung
+    fr:
+      word: "vélo | cyclisme"
+      desc: Pédaler sur deux roues
+      topic: Mouvement
+    vi:
+      word: "đạp xe | xe đạp"
+      desc: Đạp bàn đạp trên hai bánh
+      topic: Vận động
+
+  basketball:
+    level: 1
+    en:
+      word: basketball
+      desc: Throw the ball into a high basket
+      topic: Ball game
+    de:
+      word: Basketball
+      desc: Den Ball in einen hohen Korb werfen
+      topic: Ballspiel
+    fr:
+      word: "basket | basketball"
+      desc: Lancer le ballon dans un panier en hauteur
+      topic: Jeu de ballon
+    vi:
+      word: bóng rổ
+      desc: Ném quả bóng vào cái rổ trên cao
+      topic: Chơi bóng
+
+  kite:
+    level: 1
+    en:
+      word: kite
+      desc: It flies high in the wind on a long string
+      topic: Playground
+    de:
+      word: Drachen
+      desc: Er fliegt im Wind hoch an einer langen Schnur
+      topic: Spielplatz
+    fr:
+      word: cerf-volant
+      desc: "Il vole haut dans le vent au bout d'une longue ficelle"
+      topic: Aire de jeux
+    vi:
+      word: "diều | con diều | thả diều"
+      desc: Bay cao trong gió nhờ sợi dây dài
+      topic: Sân chơi
+
+  jump rope:
+    level: 1
+    en:
+      word: "jump rope | skipping"
+      desc: Jumping again and again over a rope
+      topic: Moving
+    de:
+      word: "Seilspringen | Springseil"
+      desc: Immer wieder über ein Seil springen
+      topic: Bewegung
+    fr:
+      word: corde à sauter
+      desc: Sauter encore et encore par-dessus une corde
+      topic: Mouvement
+    vi:
+      word: nhảy dây
+      desc: Nhảy qua sợi dây hết lần này tới lần khác
+      topic: Vận động
+
+  tennis:
+    level: 2
+    en:
+      word: tennis
+      desc: Hit a small yellow ball over a net with a racket
+      topic: Ball game
+    de:
+      word: Tennis
+      desc: Einen kleinen gelben Ball mit dem Schläger übers Netz schlagen
+      topic: Ballspiel
+    fr:
+      word: tennis
+      desc: Frapper une petite balle jaune par-dessus le filet avec une raquette
+      topic: Jeu de ballon
+    vi:
+      word: "quần vợt | tennis"
+      desc: Đánh quả bóng nhỏ màu vàng qua lưới bằng vợt
+      topic: Chơi bóng
+
+  skiing:
+    level: 2
+    en:
+      word: "skiing | ski"
+      desc: Sliding down a snowy mountain on two long boards
+      topic: "On snow & ice"
+    de:
+      word: "Skifahren | Ski"
+      desc: Auf zwei langen Brettern einen verschneiten Berg hinunter
+      topic: "Auf Schnee & Eis"
+    fr:
+      word: ski
+      desc: Glisser sur une montagne enneigée avec deux longues planches
+      topic: "Sur neige & glace"
+    vi:
+      word: trượt tuyết
+      desc: Lướt xuống núi tuyết trên hai tấm ván dài
+      topic: "Trên tuyết & băng"
+
+  surfing:
+    level: 2
+    en:
+      word: "surfing | surf"
+      desc: Standing on a board on a big wave
+      topic: In the water
+    de:
+      word: Surfen
+      desc: Auf einem Brett auf einer großen Welle stehen
+      topic: Im Wasser
+    fr:
+      word: surf
+      desc: Debout sur une planche sur une grosse vague
+      topic: "Dans l'eau"
+    vi:
+      word: lướt sóng
+      desc: Đứng trên tấm ván cưỡi con sóng lớn
+      topic: Dưới nước
+
+  boxing:
+    level: 2
+    en:
+      word: boxing
+      desc: Two people punch with big gloves in a ring
+      topic: Moving
+    de:
+      word: Boxen
+      desc: Zwei Leute schlagen mit großen Handschuhen im Ring
+      topic: Bewegung
+    fr:
+      word: boxe
+      desc: Deux personnes frappent avec de gros gants sur un ring
+      topic: Mouvement
+    vi:
+      word: "đấm bốc | quyền anh | boxing"
+      desc: Hai người đấm nhau bằng găng to trên võ đài
+      topic: Vận động
+
+  golf:
+    level: 2
+    en:
+      word: golf
+      desc: Hit a tiny ball into a hole with a club
+      topic: Ball game
+    de:
+      word: Golf
+      desc: Einen winzigen Ball mit einem Schläger ins Loch schlagen
+      topic: Ballspiel
+    fr:
+      word: golf
+      desc: Envoyer une toute petite balle dans un trou avec un club
+      topic: Jeu de ballon
+    vi:
+      word: "đánh gôn | golf"
+      desc: Đánh quả bóng nhỏ xíu vào lỗ bằng gậy
+      topic: Chơi bóng
+
+  skateboard:
+    level: 2
+    en:
+      word: skateboard
+      desc: A board with four wheels you ride
+      topic: Moving
+    de:
+      word: Skateboard
+      desc: Ein Brett mit vier Rollen zum Fahren
+      topic: Bewegung
+    fr:
+      word: "skateboard | planche à roulettes"
+      desc: Une planche à quatre roues sur laquelle on roule
+      topic: Mouvement
+    vi:
+      word: "ván trượt | trượt ván"
+      desc: Tấm ván có bốn bánh xe để đứng lướt
+      topic: Vận động
+
+  karate:
+    level: 2
+    en:
+      word: karate
+      desc: Kicks and chops in a white suit with a belt
+      topic: Moving
+    de:
+      word: Karate
+      desc: Tritte und Schläge im weißen Anzug mit Gürtel
+      topic: Bewegung
+    fr:
+      word: karaté
+      desc: Coups de pied et de main en kimono blanc avec une ceinture
+      topic: Mouvement
+    vi:
+      word: "karate | võ karate"
+      desc: Đá và chặt tay trong bộ đồ trắng có thắt đai
+      topic: Vận động
+
+  volleyball:
+    level: 2
+    en:
+      word: volleyball
+      desc: Hit the ball over a high net with your hands
+      topic: Ball game
+    de:
+      word: Volleyball
+      desc: Den Ball mit den Händen über ein hohes Netz schlagen
+      topic: Ballspiel
+    fr:
+      word: "volley | volleyball"
+      desc: Frapper le ballon par-dessus un grand filet avec les mains
+      topic: Jeu de ballon
+    vi:
+      word: bóng chuyền
+      desc: Đánh bóng qua lưới cao bằng tay
+      topic: Chơi bóng
+
+  hide and seek:
+    level: 2
+    en:
+      word: hide and seek
+      desc: "One counts, the others hide"
+      topic: Playground
+    de:
+      word: Verstecken
+      desc: "Einer zählt, die anderen suchen sich ein gutes Versteck"
+      topic: Spielplatz
+    fr:
+      word: cache-cache
+      desc: "Un compte, les autres se cachent"
+      topic: Aire de jeux
+    vi:
+      word: trốn tìm
+      desc: "Một người đếm, những người khác đi trốn"
+      topic: Sân chơi
+
+  seesaw:
+    level: 2
+    en:
+      word: seesaw
+      desc: Two children go up and down on a plank
+      topic: Playground
+    de:
+      word: Wippe
+      desc: Zwei Kinder gehen auf einem Brett auf und ab
+      topic: Spielplatz
+    fr:
+      word: "bascule | tape-cul"
+      desc: Deux enfants montent et descendent sur une planche
+      topic: Aire de jeux
+    vi:
+      word: bập bênh
+      desc: Hai bạn nhỏ lên xuống trên tấm ván
+      topic: Sân chơi
+
+  diving:
+    level: 3
+    en:
+      word: diving
+      desc: Jumping head first into the pool from a high board
+      topic: In the water
+    de:
+      word: "Turmspringen | Kopfsprung"
+      desc: Vom hohen Brett kopfüber ins Becken springen
+      topic: Im Wasser
+    fr:
+      word: plongeon
+      desc: Sauter la tête la première dans la piscine depuis un plongeoir
+      topic: "Dans l'eau"
+    vi:
+      word: nhảy cầu
+      desc: Lao đầu xuống hồ bơi từ tấm ván cao
+      topic: Dưới nước
+
+  snowboarding:
+    level: 3
+    en:
+      word: "snowboarding | snowboard"
+      desc: Sliding down the snow on one wide board
+      topic: "On snow & ice"
+    de:
+      word: "Snowboarden | Snowboard"
+      desc: Auf einem breiten Brett den Schnee hinunter
+      topic: "Auf Schnee & Eis"
+    fr:
+      word: snowboard
+      desc: Glisser sur la neige sur une seule planche large
+      topic: "Sur neige & glace"
+    vi:
+      word: trượt ván tuyết
+      desc: Lướt xuống tuyết trên một tấm ván rộng
+      topic: "Trên tuyết & băng"
+
+  weightlifting:
+    level: 3
+    en:
+      word: weightlifting
+      desc: Lifting a heavy bar above your head
+      topic: Moving
+    de:
+      word: Gewichtheben
+      desc: Eine schwere Stange über den Kopf heben
+      topic: Bewegung
+    fr:
+      word: haltérophilie
+      desc: Soulever une lourde barre au-dessus de la tête
+      topic: Mouvement
+    vi:
+      word: cử tạ
+      desc: Nâng thanh nặng lên quá đầu
+      topic: Vận động
+
+  gymnastics:
+    level: 3
+    en:
+      word: gymnastics
+      desc: "Flips, balance beam and rings"
+      topic: Moving
+    de:
+      word: "Turnen | Gymnastik"
+      desc: "Saltos, Schwebebalken und Ringe"
+      topic: Bewegung
+    fr:
+      word: gymnastique
+      desc: "Saltos, poutre et anneaux"
+      topic: Mouvement
+    vi:
+      word: thể dục dụng cụ
+      desc: "Nhào lộn, cầu thăng bằng và vòng treo"
+      topic: Vận động
+
+  archery:
+    level: 3
+    en:
+      word: archery
+      desc: Shooting arrows at a round target
+      topic: Moving
+    de:
+      word: Bogenschießen
+      desc: Pfeile auf eine runde Zielscheibe schießen
+      topic: Bewegung
+    fr:
+      word: "tir à l'arc"
+      desc: Tirer des flèches sur une cible ronde
+      topic: Mouvement
+    vi:
+      word: bắn cung
+      desc: Bắn mũi tên vào tấm bia tròn
+      topic: Vận động
+
+  rowing:
+    level: 3
+    en:
+      word: rowing
+      desc: Pulling two long paddles to move a boat
+      topic: In the water
+    de:
+      word: Rudern
+      desc: Mit zwei langen Stangen ein Boot vorwärts ziehen
+      topic: Im Wasser
+    fr:
+      word: aviron
+      desc: Tirer sur deux longues rames pour avancer en bateau
+      topic: "Dans l'eau"
+    vi:
+      word: chèo thuyền
+      desc: Kéo hai mái chèo dài để thuyền đi
+      topic: Dưới nước

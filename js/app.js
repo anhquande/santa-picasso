@@ -538,11 +538,36 @@
     // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
     // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
     var deck = null, wlOpen = false, wlMsg = '', wlPending = ''; // var: renderTeams() có thể chạy trước dòng này
-    // Bộ từ có sẵn theo độ tuổi (Quan): file trong words/ của chính trang, nên chạy cả online lẫn offline
-    const WL_PRESETS = { 'kids-3-5': 'wlPk35', 'kids-6-8': 'wlPk68', 'kids-9-12': 'wlPk912', silly: 'wlPsilly' };
+    // Bộ từ có sẵn theo độ tuổi và theo chủ đề (Quan): file trong words/ của chính trang, nên chạy cả online lẫn offline
+    const WL_PRESETS = { 'kids-3-5': 'wlPk35', 'kids-6-8': 'wlPk68', 'kids-9-12': 'wlPk912', silly: 'wlPsilly',
+      'cat-animals': 'wlPcAnimals', 'cat-food': 'wlPcFood', 'cat-christmas': 'wlPcXmas', 'cat-jobs': 'wlPcJobs',
+      'cat-sports': 'wlPcSports', 'cat-home': 'wlPcHome', 'cat-vehicles': 'wlPcVehicles', 'cat-nature': 'wlPcNature' };
+    // Trộn nhiều bộ (Quan): game.wl.mix = ['builtin', 'cat-food', …]; deck = các bộ gộp lại, bỏ từ trùng (theo từ tiếng Anh), xáo ngẫu nhiên
+    const WL_MIX = ['builtin', ...Object.keys(WL_PRESETS)];
+    const wlLabel = id => t_(id === 'builtin' ? 'wlBuiltinS' : WL_PRESETS[id]);
+    var wlMixOpen = false, wlMixSel = null, wlMixK = 0;
+    function wlMixSaved() { try { const a = JSON.parse(localStorage.getItem('santa-wl-mix') || '[]'); return Array.isArray(a) ? a.filter(id => WL_MIX.includes(id)) : []; } catch (e) { return []; } }
+    // kho có sẵn (js/words.js) đổi sang dạng bộ từ: các ngôn ngữ xếp cùng thứ tự, gợi ý từ ACT_HINTS (chủ đề = khoá actCats)
+    function builtinDeck() {
+      const W = window.ACT_WORDS || {}, H = window.ACT_HINTS || {}, words = [];
+      for (const p of [1, 2, 3]) ((W.en || {})[p] || []).forEach((_, i) => {
+        const w = {}, d = {};
+        for (const l of WordList.LANGS) { const x = ((W[l] || {})[p] || [])[i], h = ((H[l] || {})[p] || [])[i]; if (x) w[l] = x; if (h) d[l] = h; }
+        const cat = H.cat && H.cat[p] && H.cat[p][i];
+        words.push({ p, w, ...(Object.keys(d).length ? { d } : {}), ...(cat ? { cat } : {}) });
+      });
+      return { name: t_('wlBuiltinS'), words };
+    }
+    async function wlMixDeck(ids) {
+      const ds = await Promise.all(ids.map(id => id === 'builtin' ? builtinDeck() : WordList.load('words/' + id + '.yaml')));
+      const seen = new Set(), words = [];
+      for (const d of ds) for (const e of d.words) { const k = actKey(e.w.en || Object.values(e.w)[0]); if (!seen.has(k)) { seen.add(k); words.push(e); } }
+      for (let i = words.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [words[i], words[j]] = [words[j], words[i]]; }
+      return { name: ids.map(wlLabel).join(' + '), mix: ids, words };
+    }
     const wlPreset = u => { const m = /^words\/([\w-]+)\.yaml$/.exec(u || ''); return m && WL_PRESETS[m[1]] ? m[1] : null; };
     function deckOk() { return !!(deck && Array.isArray(deck.words) && deck.words.length); }
-    function wlSum(d) { return { name: d.name || '', n: d.words.length, ...(d.url ? { url: d.url } : {}) }; }
+    function wlSum(d) { return { name: d.name || '', n: d.words.length, ...(d.url ? { url: d.url } : {}), ...(d.mix ? { mix: d.mix } : {}) }; }
     function wlLevels(d) { return [1, 2, 3].map(p => d.words.filter(e => e.p === p).length).join(' / '); }
     net.on(room, 'deck', v => { deck = v || null; renderTeams(); });
     async function wlUse(get) {
@@ -554,6 +579,7 @@
         await save({ wl: wlSum(d) }); wlPending = '';
       } catch (e) {
         wlPending = '';
+        if (e.code === 'stale') return; // đã có lựa chọn trộn mới hơn
         wlMsg = '❌ ' + (e.code === 'net' ? t_('wlErrNet') : e.code === 'http' ? t_('wlErrHttp', { e: e.message }) : t_('wlErrRead', { e: e.message }));
       }
       renderTeams();
@@ -561,15 +587,29 @@
     $('wlSel').onchange = () => {
       if (watch || game.phase !== 'lobby') return renderTeams();
       const v = $('wlSel').value;
-      wlOpen = v === 'url'; wlMsg = ''; wlPending = '';
+      wlOpen = v === 'url'; wlMixOpen = v === 'mix'; wlMsg = ''; wlPending = ''; wlMixK++;
       if (v.startsWith('p:')) { wlPending = v; const u = 'words/' + v.slice(2) + '.yaml'; wlUse(() => WordList.load(u)); }
+      else if (wlMixOpen) { if (!(game.wl && game.wl.mix)) wlMix(wlMixSaved()); }
       else if (!wlOpen) save({ wl: null });
       else {
         if (!$('wlUrl').value) try { $('wlUrl').value = localStorage.getItem('santa-wl-url') || ''; } catch (e) {}
-        if (deckOk() && !wlPreset(deck.url)) save({ wl: wlSum(deck) });
+        if (deckOk() && !wlPreset(deck.url) && !deck.mix) save({ wl: wlSum(deck) });
         else { if (game.wl) save({ wl: null }); if ($('wlUrl').value) $('wlLoad').onclick(); }
       }
       renderTeams();
+    };
+    // trộn các bộ đang chọn; lựa chọn cũ nhất bị bỏ nếu người dùng bấm nhanh nhiều ô (wlMixK)
+    function wlMix(ids) {
+      wlMixSel = ids; try { localStorage.setItem('santa-wl-mix', JSON.stringify(ids)); } catch (e) {}
+      const k = ++wlMixK;
+      if (!ids.length) { wlMsg = ''; save({ wl: null }); return renderTeams(); }
+      wlPending = 'mix';
+      wlUse(async () => { const d = await wlMixDeck(ids); if (k !== wlMixK) throw Object.assign(new Error('stale'), { code: 'stale' }); return d; })
+        .then(() => { if (k === wlMixK && game.wl && game.wl.mix) { wlMixSel = null; renderTeams(); } });
+    }
+    $('wlMixChips').onchange = () => {
+      if (watch || game.phase !== 'lobby') return renderTeams();
+      wlMix(WL_MIX.filter(id => { const c = $('wlMixChips').querySelector(`input[value="${id}"]`); return c && c.checked; }));
     };
     $('wlLoad').onclick = () => { const u = $('wlUrl').value.trim(); if (!u) return $('wlUrl').focus();
       try { localStorage.setItem('santa-wl-url', u); } catch (e) {}
@@ -580,15 +620,19 @@
       wlUse(async () => WordList.fromText(await f.text(), f.name.replace(/\.(ya?ml|json|txt)$/i, ''))); };
     function renderDeck() {
       const on = !!game.wl, lobby = game.phase === 'lobby' && !watch;
-      const pre = on && wlPreset(game.wl.url);
-      $('wlSel').value = wlPending || (pre ? 'p:' + pre : on || wlOpen ? 'url' : ''); $('wlSel').disabled = !lobby;
+      const pre = on && wlPreset(game.wl.url), mix = on && Array.isArray(game.wl.mix) ? game.wl.mix : null;
+      $('wlSel').value = wlPending || (mix ? 'mix' : pre ? 'p:' + pre : wlMixOpen ? 'mix' : on || wlOpen ? 'url' : ''); $('wlSel').disabled = !lobby;
       const sv = $('wlSel').value; // bộ có sẵn: chỉ hiện dòng trạng thái, không cần ô địa chỉ / chọn file
       $('wlBox').classList.toggle('hidden', !sv);
       $('wlBox').querySelectorAll('.wlRow, .wlActs').forEach(el => el.classList.toggle('hidden', sv !== 'url'));
       ['wlUrl', 'wlLoad', 'wlFile'].forEach(id => { $(id).disabled = !lobby; });
+      // trộn nhiều bộ: một ô chọn cho mỗi bộ (kho có sẵn + bộ theo tuổi + bộ theo chủ đề)
+      $('wlMix').classList.toggle('hidden', sv !== 'mix');
+      const pick = wlMixSel || mix || [], chips = WL_MIX.map(id => `<label class="wlChip${pick.includes(id) ? ' on' : ''}"><input type="checkbox" value="${id}"${pick.includes(id) ? ' checked' : ''}${lobby ? '' : ' disabled'}><span>${esc(wlLabel(id))}</span></label>`).join('');
+      if ($('wlMixChips').dataset.h !== chips) { $('wlMixChips').dataset.h = chips; $('wlMixChips').innerHTML = chips; }
       if (on && !pre && !$('wlUrl').value && game.wl.url) $('wlUrl').value = game.wl.url;
-      const ok = on && deckOk() ? '✅ ' + t_('wlOk', { name: pre ? t_(WL_PRESETS[pre]) : game.wl.name || t_('wlCustom'), n: game.wl.n, lv: wlLevels(deck) }) : '';
-      const html = esc(wlMsg || ok || (on ? '⚠️ ' + t_('wlMissing') : ''));
+      const ok = on && deckOk() ? (mix ? '✅ ' + t_('wlMixOk', { k: mix.length, n: game.wl.n, lv: wlLevels(deck) }) : '✅ ' + t_('wlOk', { name: pre ? t_(WL_PRESETS[pre]) : game.wl.name || t_('wlCustom'), n: game.wl.n, lv: wlLevels(deck) })) : '';
+      const html = esc(wlMsg || ok || (on ? '⚠️ ' + t_('wlMissing') : sv === 'mix' ? t_('wlMixNone') : ''));
       if ($('wlStatus').dataset.h !== html) { $('wlStatus').dataset.h = html; $('wlStatus').innerHTML = html; }
       $('wlStatus').classList.toggle('bad', /^❌|^⚠️/.test(wlMsg || (ok ? '' : html)));
     }

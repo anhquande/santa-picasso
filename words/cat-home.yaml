@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: At home.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: At home · Đồ vật trong nhà
+
+words:
+  chair:
+    level: 1
+    en:
+      word: chair
+      desc: "You sit on it, it has four legs"
+      topic: Living room
+    de:
+      word: Stuhl
+      desc: "Man sitzt darauf, er hat vier Beine"
+      topic: Wohnzimmer
+    fr:
+      word: chaise
+      desc: "On s'assoit dessus, elle a quatre pieds"
+      topic: Salon
+    vi:
+      word: "cái ghế | ghế"
+      desc: "Để ngồi, có bốn chân"
+      topic: Phòng khách
+
+  bed:
+    level: 1
+    en:
+      word: bed
+      desc: You sleep in it with a pillow
+      topic: Bedroom
+    de:
+      word: Bett
+      desc: Man schläft darin mit einem Kissen
+      topic: Schlafzimmer
+    fr:
+      word: lit
+      desc: On dort dedans avec un oreiller
+      topic: Chambre
+    vi:
+      word: "cái giường | giường"
+      desc: Nằm ngủ trên đó với cái gối
+      topic: Phòng ngủ
+
+  cup:
+    level: 1
+    en:
+      word: "cup | mug"
+      desc: "You drink tea from it, it has a handle"
+      topic: Kitchen
+    de:
+      word: "Tasse | Becher"
+      desc: "Man trinkt Tee daraus, sie hat einen Henkel"
+      topic: Küche
+    fr:
+      word: tasse
+      desc: "On y boit du thé, elle a une anse"
+      topic: Cuisine
+    vi:
+      word: "cái cốc | cốc | cái ly | ly"
+      desc: "Để uống trà, có quai cầm"
+      topic: Nhà bếp
+
+  lamp:
+    level: 1
+    en:
+      word: lamp
+      desc: Gives light when you switch it on
+      topic: Living room
+    de:
+      word: Lampe
+      desc: "Gibt Licht, wenn man sie einschaltet"
+      topic: Wohnzimmer
+    fr:
+      word: lampe
+      desc: "Elle donne de la lumière quand on l'allume"
+      topic: Salon
+    vi:
+      word: "đèn | cái đèn"
+      desc: Bật lên thì sáng
+      topic: Phòng khách
+
+  door:
+    level: 1
+    en:
+      word: door
+      desc: You open it to go into a room
+      topic: Living room
+    de:
+      word: Tür
+      desc: "Man öffnet sie, um in ein Zimmer zu gehen"
+      topic: Wohnzimmer
+    fr:
+      word: porte
+      desc: "On l'ouvre pour entrer dans une pièce"
+      topic: Salon
+    vi:
+      word: "cửa | cánh cửa"
+      desc: Mở ra để vào phòng
+      topic: Phòng khách
+
+  toothbrush:
+    level: 1
+    en:
+      word: toothbrush
+      desc: You use it with paste every morning and evening
+      topic: Bathroom
+    de:
+      word: Zahnbürste
+      desc: Man benutzt sie mit Pasta jeden Morgen und Abend
+      topic: Badezimmer
+    fr:
+      word: brosse à dents
+      desc: "On l'utilise avec du dentifrice matin et soir"
+      topic: Salle de bain
+    vi:
+      word: "bàn chải đánh răng | bàn chải"
+      desc: Dùng với kem mỗi sáng và tối
+      topic: Phòng tắm
+
+  clock:
+    level: 1
+    en:
+      word: clock
+      desc: It has hands and tells the time
+      topic: Living room
+    de:
+      word: Uhr
+      desc: Sie hat Zeiger und zeigt die Zeit
+      topic: Wohnzimmer
+    fr:
+      word: "horloge | pendule"
+      desc: "Elle a des aiguilles et donne l'heure"
+      topic: Salon
+    vi:
+      word: "đồng hồ | cái đồng hồ"
+      desc: Có kim và chỉ giờ
+      topic: Phòng khách
+
+  spoon:
+    level: 1
+    en:
+      word: spoon
+      desc: You eat soup with it
+      topic: Kitchen
+    de:
+      word: Löffel
+      desc: Man isst Suppe damit
+      topic: Küche
+    fr:
+      word: cuillère
+      desc: On mange la soupe avec
+      topic: Cuisine
+    vi:
+      word: "cái thìa | thìa | muỗng"
+      desc: Dùng để ăn súp
+      topic: Nhà bếp
+
+  window:
+    level: 1
+    en:
+      word: window
+      desc: Glass in the wall to look outside
+      topic: Living room
+    de:
+      word: Fenster
+      desc: "Glas in der Wand, um hinauszuschauen"
+      topic: Wohnzimmer
+    fr:
+      word: fenêtre
+      desc: Une vitre dans le mur pour regarder dehors
+      topic: Salon
+    vi:
+      word: cửa sổ
+      desc: Ô kính trên tường để nhìn ra ngoài
+      topic: Phòng khách
+
+  television:
+    level: 2
+    en:
+      word: "television | TV"
+      desc: A screen where you watch cartoons
+      topic: Living room
+    de:
+      word: Fernseher
+      desc: "Ein Bildschirm, auf dem man Zeichentrick schaut"
+      topic: Wohnzimmer
+    fr:
+      word: "télévision | télé"
+      desc: "Un écran où l'on regarde des dessins animés"
+      topic: Salon
+    vi:
+      word: "tivi | ti vi | TV"
+      desc: Màn hình để xem phim hoạt hình
+      topic: Phòng khách
+
+  bathtub:
+    level: 2
+    en:
+      word: bathtub
+      desc: You fill it with water and sit in it
+      topic: Bathroom
+    de:
+      word: Badewanne
+      desc: Man füllt sie mit Wasser und setzt sich hinein
+      topic: Badezimmer
+    fr:
+      word: baignoire
+      desc: "On la remplit d'eau et on s'assoit dedans"
+      topic: Salle de bain
+    vi:
+      word: bồn tắm
+      desc: Đổ đầy nước rồi ngồi vào
+      topic: Phòng tắm
+
+  fridge:
+    level: 2
+    en:
+      word: "fridge | refrigerator"
+      desc: A cold box that keeps food fresh
+      topic: Kitchen
+    de:
+      word: Kühlschrank
+      desc: "Ein kalter Kasten, der Essen frisch hält"
+      topic: Küche
+    fr:
+      word: "frigo | réfrigérateur"
+      desc: Une boîte froide qui garde les aliments frais
+      topic: Cuisine
+    vi:
+      word: tủ lạnh
+      desc: Cái tủ giữ đồ ăn luôn mát và tươi
+      topic: Nhà bếp
+
+  sofa:
+    level: 2
+    en:
+      word: "sofa | couch"
+      desc: A soft long seat for the whole family
+      topic: Living room
+    de:
+      word: "Sofa | Couch"
+      desc: Ein weicher langer Sitz für die ganze Familie
+      topic: Wohnzimmer
+    fr:
+      word: canapé
+      desc: Un long siège moelleux pour toute la famille
+      topic: Salon
+    vi:
+      word: "ghế sofa | sofa | ghế dài"
+      desc: Chỗ ngồi dài và êm cho cả nhà
+      topic: Phòng khách
+
+  mirror:
+    level: 2
+    en:
+      word: mirror
+      desc: You see yourself in it
+      topic: Bathroom
+    de:
+      word: Spiegel
+      desc: Man sieht sich selbst darin
+      topic: Badezimmer
+    fr:
+      word: miroir
+      desc: "On s'y voit"
+      topic: Salle de bain
+    vi:
+      word: "gương | cái gương"
+      desc: Nhìn vào thì thấy chính mình
+      topic: Phòng tắm
+
+  teapot:
+    level: 2
+    en:
+      word: "teapot | kettle"
+      desc: You pour hot tea from its spout
+      topic: Kitchen
+    de:
+      word: "Teekanne | Wasserkocher"
+      desc: Man gießt heißen Tee aus ihrer Tülle
+      topic: Küche
+    fr:
+      word: "théière | bouilloire"
+      desc: On verse le thé chaud par son bec
+      topic: Cuisine
+    vi:
+      word: "ấm trà | ấm nước | cái ấm"
+      desc: Rót trà nóng từ cái vòi
+      topic: Nhà bếp
+
+  pillow:
+    level: 2
+    en:
+      word: pillow
+      desc: "Soft, you put your head on it at night"
+      topic: Bedroom
+    de:
+      word: Kissen
+      desc: "Weich, man legt nachts den Kopf darauf"
+      topic: Schlafzimmer
+    fr:
+      word: oreiller
+      desc: "Doux, on y pose la tête la nuit"
+      topic: Chambre
+    vi:
+      word: "cái gối | gối"
+      desc: "Êm mềm, kê dưới đầu khi ngủ"
+      topic: Phòng ngủ
+
+  frying pan:
+    level: 2
+    en:
+      word: "frying pan | pan"
+      desc: "Flat with a long handle, for frying eggs"
+      topic: Kitchen
+    de:
+      word: "Pfanne | Bratpfanne"
+      desc: "Flach mit langem Stiel, zum Eierbraten"
+      topic: Küche
+    fr:
+      word: poêle
+      desc: "Plate avec un long manche, pour cuire les œufs"
+      topic: Cuisine
+    vi:
+      word: "chảo | cái chảo"
+      desc: "Phẳng, cán dài, để chiên trứng"
+      topic: Nhà bếp
+
+  alarm clock:
+    level: 2
+    en:
+      word: alarm clock
+      desc: It rings loudly to wake you up
+      topic: Bedroom
+    de:
+      word: Wecker
+      desc: "Er klingelt laut, um dich zu wecken"
+      topic: Schlafzimmer
+    fr:
+      word: réveil
+      desc: Il sonne fort pour te réveiller
+      topic: Chambre
+    vi:
+      word: đồng hồ báo thức
+      desc: Reo thật to để đánh thức bạn
+      topic: Phòng ngủ
+
+  stairs:
+    level: 2
+    en:
+      word: stairs
+      desc: Steps that go up to the next floor
+      topic: Living room
+    de:
+      word: Treppe
+      desc: "Stufen, die nach oben in den nächsten Stock führen"
+      topic: Wohnzimmer
+    fr:
+      word: escalier
+      desc: "Des marches pour monter à l'étage"
+      topic: Salon
+    vi:
+      word: cầu thang
+      desc: Các bậc để đi lên tầng trên
+      topic: Phòng khách
+
+  shower:
+    level: 3
+    en:
+      word: shower
+      desc: Water rains down on you from above
+      topic: Bathroom
+    de:
+      word: Dusche
+      desc: Wasser regnet von oben auf dich
+      topic: Badezimmer
+    fr:
+      word: douche
+      desc: "L'eau tombe sur toi d'en haut"
+      topic: Salle de bain
+    vi:
+      word: "vòi sen | tắm vòi sen"
+      desc: Nước xối từ trên xuống người
+      topic: Phòng tắm
+
+  toaster:
+    level: 3
+    en:
+      word: toaster
+      desc: Bread goes in and jumps out brown
+      topic: Kitchen
+    de:
+      word: Toaster
+      desc: Brot geht hinein und springt braun heraus
+      topic: Küche
+    fr:
+      word: grille-pain
+      desc: "Le pain entre et ressort doré d'un bond"
+      topic: Cuisine
+    vi:
+      word: máy nướng bánh mì
+      desc: "Cho bánh mì vào, bánh bật lên vàng giòn"
+      topic: Nhà bếp
+
+  vacuum cleaner:
+    level: 3
+    en:
+      word: vacuum cleaner
+      desc: It sucks up dust from the floor and is loud
+      topic: Living room
+    de:
+      word: Staubsauger
+      desc: Er saugt Staub vom Boden und ist laut
+      topic: Wohnzimmer
+    fr:
+      word: aspirateur
+      desc: Il aspire la poussière par terre et fait du bruit
+      topic: Salon
+    vi:
+      word: máy hút bụi
+      desc: "Hút bụi trên sàn, kêu rất to"
+      topic: Phòng khách
+
+  washing machine:
+    level: 3
+    en:
+      word: washing machine
+      desc: Clothes spin round and round inside with water
+      topic: Bathroom
+    de:
+      word: Waschmaschine
+      desc: Kleidung dreht sich darin im Wasser rund und rund
+      topic: Badezimmer
+    fr:
+      word: "machine à laver | lave-linge"
+      desc: "Les vêtements tournent dedans avec de l'eau"
+      topic: Salle de bain
+    vi:
+      word: máy giặt
+      desc: Quần áo quay vòng vòng bên trong với nước
+      topic: Phòng tắm
+
+  wardrobe:
+    level: 3
+    en:
+      word: "wardrobe | closet"
+      desc: A tall cupboard where clothes hang
+      topic: Bedroom
+    de:
+      word: "Kleiderschrank | Schrank"
+      desc: "Ein hohes Möbelstück, in dem Kleider hängen"
+      topic: Schlafzimmer
+    fr:
+      word: "armoire | penderie"
+      desc: "Un grand meuble où l'on suspend les vêtements"
+      topic: Chambre
+    vi:
+      word: "tủ quần áo | tủ áo"
+      desc: Cái tủ cao để treo quần áo
+      topic: Phòng ngủ
+
+  oven:
+    level: 3
+    en:
+      word: oven
+      desc: "You bake cakes inside it, it gets very hot"
+      topic: Kitchen
+    de:
+      word: "Backofen | Ofen"
+      desc: "Darin bäckt man Kuchen, er wird sehr heiß"
+      topic: Küche
+    fr:
+      word: four
+      desc: "On y fait cuire les gâteaux, il devient très chaud"
+      topic: Cuisine
+    vi:
+      word: lò nướng
+      desc: "Nướng bánh bên trong, rất nóng"
+      topic: Nhà bếp

@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Christmas & winter.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: "Christmas & winter · Giáng sinh & mùa đông"
+
+words:
+  star:
+    level: 1
+    en:
+      word: star
+      desc: It shines at the very top of the tree
+      topic: Decoration
+    de:
+      word: Stern
+      desc: Er leuchtet ganz oben auf dem Baum
+      topic: Dekoration
+    fr:
+      word: étoile
+      desc: Elle brille tout en haut du sapin
+      topic: Décoration
+    vi:
+      word: "ngôi sao | sao"
+      desc: Lấp lánh trên đỉnh cây thông
+      topic: Đồ trang trí
+
+  snowman:
+    level: 1
+    en:
+      word: snowman
+      desc: Three snowballs and a carrot nose
+      topic: Winter
+    de:
+      word: Schneemann
+      desc: Drei Schneekugeln und eine Karottennase
+      topic: Winter
+    fr:
+      word: bonhomme de neige
+      desc: Trois boules de neige et un nez en carotte
+      topic: Hiver
+    vi:
+      word: người tuyết
+      desc: Ba quả cầu tuyết và cái mũi cà rốt
+      topic: Mùa đông
+
+  present:
+    level: 1
+    en:
+      word: present
+      desc: A box with paper and a bow
+      topic: Christmas party
+    de:
+      word: Geschenk
+      desc: Eine Schachtel mit Papier und Schleife
+      topic: Weihnachtsfeier
+    fr:
+      word: cadeau
+      desc: Une boîte avec du papier et un nœud
+      topic: Fête de Noël
+    vi:
+      word: "quà | hộp quà | món quà"
+      desc: Cái hộp bọc giấy và thắt nơ
+      topic: Tiệc Giáng sinh
+
+  bell:
+    level: 1
+    en:
+      word: bell
+      desc: "It rings: jingle, jingle"
+      topic: Decoration
+    de:
+      word: Glocke
+      desc: "Sie läutet: bim bam"
+      topic: Dekoration
+    fr:
+      word: cloche
+      desc: "Elle sonne: ding dong"
+      topic: Décoration
+    vi:
+      word: "chuông | cái chuông"
+      desc: Kêu leng keng leng keng
+      topic: Đồ trang trí
+
+  candle:
+    level: 1
+    en:
+      word: candle
+      desc: It has a small flame and melts
+      topic: Decoration
+    de:
+      word: Kerze
+      desc: Sie hat eine kleine Flamme und schmilzt
+      topic: Dekoration
+    fr:
+      word: bougie
+      desc: Elle a une petite flamme et elle fond
+      topic: Décoration
+    vi:
+      word: "nến | cây nến"
+      desc: Có ngọn lửa nhỏ và chảy dần
+      topic: Đồ trang trí
+
+  snowflake:
+    level: 1
+    en:
+      word: snowflake
+      desc: Tiny ice star falling from the sky
+      topic: Winter
+    de:
+      word: Schneeflocke
+      desc: "Ein winziger Eisstern, der vom Himmel fällt"
+      topic: Winter
+    fr:
+      word: "flocon de neige | flocon"
+      desc: Une minuscule étoile de glace qui tombe du ciel
+      topic: Hiver
+    vi:
+      word: bông tuyết
+      desc: Ngôi sao băng tí hon rơi từ trên trời
+      topic: Mùa đông
+
+  reindeer:
+    level: 1
+    en:
+      word: reindeer
+      desc: It has antlers and pulls the sleigh
+      topic: Christmas character
+    de:
+      word: Rentier
+      desc: Es hat ein Geweih und zieht den Schlitten
+      topic: Weihnachtsfigur
+    fr:
+      word: renne
+      desc: Il a des bois et tire le traîneau
+      topic: Personnage de Noël
+    vi:
+      word: "tuần lộc | con tuần lộc"
+      desc: Có gạc và kéo xe trượt tuyết
+      topic: Nhân vật Giáng sinh
+
+  Christmas tree:
+    level: 1
+    en:
+      word: "Christmas tree | tree"
+      desc: "Green and pointy, decorated with lights and balls"
+      topic: Decoration
+    de:
+      word: "Weihnachtsbaum | Tannenbaum"
+      desc: Ein grüner Baum mit Lichtern und Kugeln
+      topic: Dekoration
+    fr:
+      word: "sapin de Noël | sapin"
+      desc: Un arbre vert avec des lumières et des boules
+      topic: Décoration
+    vi:
+      word: "cây thông Noel | cây thông"
+      desc: Cây xanh treo đèn và quả châu
+      topic: Đồ trang trí
+
+  stocking:
+    level: 1
+    en:
+      word: "stocking | sock"
+      desc: Hangs by the fireplace and gets filled with gifts
+      topic: Decoration
+    de:
+      word: "Strumpf | Nikolausstiefel"
+      desc: Hängt am Kamin und wird mit Geschenken gefüllt
+      topic: Dekoration
+    fr:
+      word: chaussette
+      desc: "Accrochée à la cheminée, on la remplit de cadeaux"
+      topic: Décoration
+    vi:
+      word: "chiếc tất | tất | vớ"
+      desc: Treo cạnh lò sưởi để nhận quà
+      topic: Đồ trang trí
+
+  Santa Claus:
+    level: 2
+    en:
+      word: "Santa Claus | Santa"
+      desc: "Red suit, white beard, ho ho ho"
+      topic: Christmas character
+    de:
+      word: "Weihnachtsmann | Nikolaus"
+      desc: "Roter Anzug, weißer Bart, ho ho ho"
+      topic: Weihnachtsfigur
+    fr:
+      word: Père Noël
+      desc: "Costume rouge, barbe blanche, ho ho ho"
+      topic: Personnage de Noël
+    vi:
+      word: ông già Noel
+      desc: "Áo đỏ, râu trắng, ho ho ho"
+      topic: Nhân vật Giáng sinh
+
+  elf:
+    level: 2
+    en:
+      word: elf
+      desc: "Santa's little helper with pointy ears"
+      topic: Christmas character
+    de:
+      word: "Elf | Wichtel"
+      desc: Kleiner Helfer mit spitzen Ohren
+      topic: Weihnachtsfigur
+    fr:
+      word: lutin
+      desc: Le petit assistant aux oreilles pointues
+      topic: Personnage de Noël
+    vi:
+      word: "chú lùn | yêu tinh"
+      desc: "Người giúp việc nhỏ, tai nhọn"
+      topic: Nhân vật Giáng sinh
+
+  sleigh:
+    level: 2
+    en:
+      word: sleigh
+      desc: "It slides on the snow, pulled by animals"
+      topic: Winter
+    de:
+      word: Schlitten
+      desc: "Er gleitet über den Schnee, von Tieren gezogen"
+      topic: Winter
+    fr:
+      word: traîneau
+      desc: "Il glisse sur la neige, tiré par des animaux"
+      topic: Hiver
+    vi:
+      word: xe trượt tuyết
+      desc: "Trượt trên tuyết, có con vật kéo"
+      topic: Mùa đông
+
+  candy cane:
+    level: 2
+    en:
+      word: candy cane
+      desc: Red and white striped sweet shaped like a hook
+      topic: Decoration
+    de:
+      word: Zuckerstange
+      desc: Rot-weiß gestreifte Süßigkeit wie ein Haken
+      topic: Dekoration
+    fr:
+      word: "sucre d'orge | canne en sucre"
+      desc: Une sucrerie rayée rouge et blanc en forme de crochet
+      topic: Décoration
+    vi:
+      word: kẹo gậy
+      desc: Kẹo sọc đỏ trắng hình cây gậy
+      topic: Đồ trang trí
+
+  gingerbread man:
+    level: 2
+    en:
+      word: gingerbread man
+      desc: A cookie shaped like a little person
+      topic: Christmas party
+    de:
+      word: Lebkuchenmann
+      desc: Ein Keks in Form eines kleinen Menschen
+      topic: Weihnachtsfeier
+    fr:
+      word: "bonhomme en pain d'épices"
+      desc: Un biscuit en forme de petit bonhomme
+      topic: Fête de Noël
+    vi:
+      word: bánh gừng hình người
+      desc: Bánh quy hình một người nhỏ
+      topic: Tiệc Giáng sinh
+
+  wreath:
+    level: 2
+    en:
+      word: wreath
+      desc: A green ring hanging on the door
+      topic: Decoration
+    de:
+      word: "Adventskranz | Kranz"
+      desc: Ein grüner Ring an der Tür
+      topic: Dekoration
+    fr:
+      word: "couronne de Noël | couronne"
+      desc: Un anneau vert accroché à la porte
+      topic: Décoration
+    vi:
+      word: "vòng hoa Giáng sinh | vòng hoa"
+      desc: Vòng lá xanh treo trên cửa
+      topic: Đồ trang trí
+
+  mittens:
+    level: 2
+    en:
+      word: mittens
+      desc: "They keep your hands warm, the thumb has its own place"
+      topic: Winter
+    de:
+      word: "Fäustlinge | Handschuhe"
+      desc: "Sie halten die Hände warm, der Daumen hat einen eigenen Platz"
+      topic: Winter
+    fr:
+      word: "moufles | gants"
+      desc: "Elles gardent les mains au chaud, le pouce a sa propre place"
+      topic: Hiver
+    vi:
+      word: găng tay
+      desc: "Giữ ấm tay, ngón cái có chỗ riêng"
+      topic: Mùa đông
+
+  scarf:
+    level: 2
+    en:
+      word: scarf
+      desc: You wrap it around your neck in winter
+      topic: Winter
+    de:
+      word: Schal
+      desc: Man wickelt ihn im Winter um den Hals
+      topic: Winter
+    fr:
+      word: écharpe
+      desc: "On l'enroule autour du cou en hiver"
+      topic: Hiver
+    vi:
+      word: "khăn quàng cổ | khăn len"
+      desc: Quấn quanh cổ vào mùa đông
+      topic: Mùa đông
+
+  igloo:
+    level: 2
+    en:
+      word: igloo
+      desc: A round house made of ice blocks
+      topic: Winter
+    de:
+      word: Iglu
+      desc: Ein rundes Haus aus Eisblöcken
+      topic: Winter
+    fr:
+      word: igloo
+      desc: Une maison ronde en blocs de glace
+      topic: Hiver
+    vi:
+      word: "nhà tuyết | lều tuyết | igloo"
+      desc: Ngôi nhà tròn làm bằng khối băng
+      topic: Mùa đông
+
+  angel:
+    level: 2
+    en:
+      word: angel
+      desc: "Has wings and a halo, sits on top of the tree"
+      topic: Decoration
+    de:
+      word: Engel
+      desc: "Hat Flügel und einen Heiligenschein, sitzt oben auf dem Baum"
+      topic: Dekoration
+    fr:
+      word: ange
+      desc: "Il a des ailes et une auréole, il se met en haut du sapin"
+      topic: Décoration
+    vi:
+      word: thiên thần
+      desc: Có cánh và vòng sáng trên đầu
+      topic: Đồ trang trí
+
+  fireplace:
+    level: 3
+    en:
+      word: fireplace
+      desc: "Santa comes down through it, a fire burns inside"
+      topic: Decoration
+    de:
+      word: Kamin
+      desc: "Der Weihnachtsmann kommt dort herunter, drinnen brennt ein Feuer"
+      topic: Dekoration
+    fr:
+      word: cheminée
+      desc: "Le père Noël descend par là, un feu brûle dedans"
+      topic: Décoration
+    vi:
+      word: lò sưởi
+      desc: "Ông già Noel chui xuống từ đây, bên trong có lửa cháy"
+      topic: Đồ trang trí
+
+  ice skating:
+    level: 3
+    en:
+      word: ice skating
+      desc: Gliding on ice with blades under your shoes
+      topic: Winter
+    de:
+      word: "Schlittschuhlaufen | Eislaufen"
+      desc: Mit Kufen unter den Schuhen übers Eis gleiten
+      topic: Winter
+    fr:
+      word: "patinage | patin à glace"
+      desc: Glisser sur la glace avec des lames sous les chaussures
+      topic: Hiver
+    vi:
+      word: trượt băng
+      desc: Lướt trên băng với lưỡi dao dưới giày
+      topic: Mùa đông
+
+  mistletoe:
+    level: 3
+    en:
+      word: mistletoe
+      desc: "A green twig with white berries, people kiss under it"
+      topic: Christmas party
+    de:
+      word: "Mistelzweig | Mistel"
+      desc: "Ein grüner Zweig mit weißen Beeren, darunter küsst man sich"
+      topic: Weihnachtsfeier
+    fr:
+      word: gui
+      desc: "Une branche verte aux baies blanches, on s'embrasse dessous"
+      topic: Fête de Noël
+    vi:
+      word: "cây tầm gửi | tầm gửi"
+      desc: "Cành lá xanh có quả trắng, mọi người hôn nhau dưới nó"
+      topic: Tiệc Giáng sinh
+
+  snowball fight:
+    level: 3
+    en:
+      word: snowball fight
+      desc: Throwing balls of snow at each other
+      topic: Winter
+    de:
+      word: Schneeballschlacht
+      desc: Sich gegenseitig mit Schneekugeln bewerfen
+      topic: Winter
+    fr:
+      word: bataille de boules de neige
+      desc: Se lancer des boules de neige
+      topic: Hiver
+    vi:
+      word: "ném tuyết | đánh nhau bằng tuyết"
+      desc: Ném những nắm tuyết vào nhau
+      topic: Mùa đông
+
+  Christmas dinner:
+    level: 3
+    en:
+      word: "Christmas dinner | dinner"
+      desc: The whole family eats a big meal on the holiday
+      topic: Christmas party
+    de:
+      word: Weihnachtsessen
+      desc: Die ganze Familie isst ein großes Festmahl
+      topic: Weihnachtsfeier
+    fr:
+      word: "repas de Noël | réveillon"
+      desc: Toute la famille mange un grand repas de fête
+      topic: Fête de Noël
+    vi:
+      word: "bữa tối Giáng sinh | tiệc Giáng sinh"
+      desc: Cả nhà quây quần ăn một bữa thật lớn ngày lễ
+      topic: Tiệc Giáng sinh
+
+  carol singing:
+    level: 3
+    en:
+      word: "carol singing | carols"
+      desc: Singing songs together at the door in winter
+      topic: Christmas party
+    de:
+      word: "Weihnachtslieder singen | Sternsinger"
+      desc: Gemeinsam an der Tür Lieder singen im Winter
+      topic: Weihnachtsfeier
+    fr:
+      word: "chants de Noël | chanter des chants de Noël"
+      desc: Chanter ensemble devant les portes en hiver
+      topic: Fête de Noël
+    vi:
+      word: "hát mừng Giáng sinh | hát thánh ca"
+      desc: Cùng nhau hát trước cửa nhà vào mùa đông
+      topic: Tiệc Giáng sinh

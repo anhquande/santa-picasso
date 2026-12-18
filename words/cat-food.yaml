@@ -1,0 +1,502 @@
+# Santa Picasso: Activity word list by topic: Food & drinks.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 26 words (level 1 / 2 / 3: 9 / 11 / 6).
+
+name: "Food & drinks · Đồ ăn & thức uống"
+
+words:
+  banana:
+    level: 1
+    en:
+      word: banana
+      desc: "Long, yellow and curved, monkeys love it"
+      topic: Fruit
+    de:
+      word: Banane
+      desc: "Lang, gelb und krumm, Affen lieben sie"
+      topic: Obst
+    fr:
+      word: banane
+      desc: "Longue, jaune et courbée, les singes l'adorent"
+      topic: Fruit
+    vi:
+      word: "chuối | quả chuối"
+      desc: "Dài, vàng, cong cong, khỉ rất thích"
+      topic: Trái cây
+
+  apple:
+    level: 1
+    en:
+      word: apple
+      desc: "Red or green, keeps the doctor away"
+      topic: Fruit
+    de:
+      word: Apfel
+      desc: "Rot oder grün, hält den Arzt fern"
+      topic: Obst
+    fr:
+      word: pomme
+      desc: "Rouge ou verte, éloigne le docteur"
+      topic: Fruit
+    vi:
+      word: "táo | quả táo"
+      desc: "Màu đỏ hoặc xanh, giòn và ngọt"
+      topic: Trái cây
+
+  carrot:
+    level: 1
+    en:
+      word: carrot
+      desc: "Orange and long, rabbits love it"
+      topic: Vegetable
+    de:
+      word: "Karotte | Möhre"
+      desc: "Orange und lang, Hasen lieben sie"
+      topic: Gemüse
+    fr:
+      word: carotte
+      desc: "Orange et longue, les lapins l'adorent"
+      topic: Légume
+    vi:
+      word: "cà rốt | củ cà rốt"
+      desc: "Màu cam, dài, thỏ rất thích"
+      topic: Rau củ
+
+  ice cream:
+    level: 1
+    en:
+      word: ice cream
+      desc: Cold and sweet on a cone
+      topic: Sweet
+    de:
+      word: "Eis | Eiscreme"
+      desc: Kalt und süß in der Waffel
+      topic: Süßigkeit
+    fr:
+      word: glace
+      desc: Froide et sucrée dans un cornet
+      topic: Sucrerie
+    vi:
+      word: "kem | cây kem"
+      desc: "Lạnh và ngọt, ăn trong ốc quế"
+      topic: Đồ ngọt
+
+  egg:
+    level: 1
+    en:
+      word: egg
+      desc: "A hen lays it, fried or boiled"
+      topic: Dish
+    de:
+      word: Ei
+      desc: "Ein Huhn legt es, gebraten oder gekocht"
+      topic: Gericht
+    fr:
+      word: œuf
+      desc: "La poule le pond, au plat ou dur"
+      topic: Plat
+    vi:
+      word: "trứng | quả trứng"
+      desc: "Gà đẻ ra, có thể chiên hoặc luộc"
+      topic: Món ăn
+
+  watermelon:
+    level: 1
+    en:
+      word: watermelon
+      desc: "Green outside, red inside with black seeds"
+      topic: Fruit
+    de:
+      word: Wassermelone
+      desc: "Außen grün, innen rot mit schwarzen Kernen"
+      topic: Obst
+    fr:
+      word: pastèque
+      desc: "Verte dehors, rouge dedans avec des pépins noirs"
+      topic: Fruit
+    vi:
+      word: "dưa hấu | quả dưa hấu"
+      desc: "Vỏ xanh, ruột đỏ, có hạt đen"
+      topic: Trái cây
+
+  lollipop:
+    level: 1
+    en:
+      word: lollipop
+      desc: A candy on a stick
+      topic: Sweet
+    de:
+      word: Lutscher
+      desc: Ein Bonbon am Stiel
+      topic: Süßigkeit
+    fr:
+      word: sucette
+      desc: Un bonbon sur un bâton
+      topic: Sucrerie
+    vi:
+      word: kẹo mút
+      desc: Viên kẹo gắn trên que
+      topic: Đồ ngọt
+
+  milk:
+    level: 1
+    en:
+      word: milk
+      desc: White drink from a cow
+      topic: Drink
+    de:
+      word: Milch
+      desc: Weißes Getränk von der Kuh
+      topic: Getränk
+    fr:
+      word: lait
+      desc: Boisson blanche qui vient de la vache
+      topic: Boisson
+    vi:
+      word: "sữa | ly sữa"
+      desc: Thức uống màu trắng từ con bò
+      topic: Thức uống
+
+  cherry:
+    level: 1
+    en:
+      word: cherry
+      desc: Two small red fruits on one stem
+      topic: Fruit
+    de:
+      word: Kirsche
+      desc: Zwei kleine rote Früchte an einem Stiel
+      topic: Obst
+    fr:
+      word: cerise
+      desc: Deux petits fruits rouges sur une tige
+      topic: Fruit
+    vi:
+      word: "anh đào | quả anh đào | cherry"
+      desc: Hai quả nhỏ màu đỏ chung một cuống
+      topic: Trái cây
+
+  hamburger:
+    level: 2
+    en:
+      word: hamburger
+      desc: "A bun with meat, cheese and salad inside"
+      topic: Dish
+    de:
+      word: "Hamburger | Burger"
+      desc: "Ein Brötchen mit Fleisch, Käse und Salat"
+      topic: Gericht
+    fr:
+      word: "hamburger | burger"
+      desc: "Un petit pain avec viande, fromage et salade"
+      topic: Plat
+    vi:
+      word: "bánh hamburger | hamburger"
+      desc: "Bánh mì tròn kẹp thịt, phô mai và rau"
+      topic: Món ăn
+
+  spaghetti:
+    level: 2
+    en:
+      word: spaghetti
+      desc: Long noodles with red sauce
+      topic: Dish
+    de:
+      word: "Spaghetti | Nudeln"
+      desc: Lange dünne Pasta mit roter Soße
+      topic: Gericht
+    fr:
+      word: "spaghetti | spaghettis"
+      desc: Des pâtes longues avec une sauce rouge
+      topic: Plat
+    vi:
+      word: "mì Ý | mì spaghetti"
+      desc: Sợi mì dài với nước sốt đỏ
+      topic: Món ăn
+
+  mushroom:
+    level: 2
+    en:
+      word: mushroom
+      desc: "Grows in the forest, has a cap and a stem"
+      topic: Vegetable
+    de:
+      word: Pilz
+      desc: "Wächst im Wald, hat einen Hut und einen Stiel"
+      topic: Gemüse
+    fr:
+      word: champignon
+      desc: "Il pousse en forêt, il a un chapeau et un pied"
+      topic: Légume
+    vi:
+      word: "nấm | cây nấm"
+      desc: "Mọc trong rừng, có mũ và thân"
+      topic: Rau củ
+
+  pineapple:
+    level: 2
+    en:
+      word: pineapple
+      desc: Spiky fruit with a green crown
+      topic: Fruit
+    de:
+      word: Ananas
+      desc: Stachelige Frucht mit grüner Krone
+      topic: Obst
+    fr:
+      word: ananas
+      desc: Un fruit piquant avec une couronne verte
+      topic: Fruit
+    vi:
+      word: "dứa | quả dứa | thơm | khóm"
+      desc: "Quả có gai, trên đầu có chùm lá xanh"
+      topic: Trái cây
+
+  sandwich:
+    level: 2
+    en:
+      word: sandwich
+      desc: Two slices of bread with something in between
+      topic: Dish
+    de:
+      word: "Sandwich | Butterbrot"
+      desc: Zwei Brotscheiben mit etwas dazwischen
+      topic: Gericht
+    fr:
+      word: sandwich
+      desc: Deux tranches de pain avec quelque chose au milieu
+      topic: Plat
+    vi:
+      word: "bánh mì kẹp | sandwich"
+      desc: "Hai lát bánh có thịt, rau ở giữa"
+      topic: Món ăn
+
+  donut:
+    level: 2
+    en:
+      word: donut
+      desc: A sweet ring with a hole in the middle
+      topic: Sweet
+    de:
+      word: "Donut | Krapfen"
+      desc: Ein süßer Ring mit Loch in der Mitte
+      topic: Süßigkeit
+    fr:
+      word: "beignet | donut"
+      desc: Un anneau sucré avec un trou au milieu
+      topic: Sucrerie
+    vi:
+      word: "bánh vòng | bánh donut | donut"
+      desc: "Bánh ngọt hình vòng, có lỗ ở giữa"
+      topic: Đồ ngọt
+
+  corn:
+    level: 2
+    en:
+      word: corn
+      desc: Yellow kernels on a cob
+      topic: Vegetable
+    de:
+      word: Mais
+      desc: Gelbe Körner an einem Kolben
+      topic: Gemüse
+    fr:
+      word: maïs
+      desc: Des grains jaunes sur un épi
+      topic: Légume
+    vi:
+      word: "bắp | ngô | bắp ngô"
+      desc: Hạt vàng xếp quanh một cái lõi
+      topic: Rau củ
+
+  soup:
+    level: 2
+    en:
+      word: soup
+      desc: Hot food you eat with a spoon from a bowl
+      topic: Dish
+    de:
+      word: Suppe
+      desc: "Heißes Essen, das man mit dem Löffel aus der Schüssel isst"
+      topic: Gericht
+    fr:
+      word: soupe
+      desc: "Un plat chaud qu'on mange à la cuillère dans un bol"
+      topic: Plat
+    vi:
+      word: "súp | canh | bát canh"
+      desc: Món nóng ăn bằng thìa trong bát
+      topic: Món ăn
+
+  juice:
+    level: 2
+    en:
+      word: juice
+      desc: Drink pressed from fruit
+      topic: Drink
+    de:
+      word: Saft
+      desc: Getränk aus gepresstem Obst
+      topic: Getränk
+    fr:
+      word: jus
+      desc: Boisson pressée à partir de fruits
+      topic: Boisson
+    vi:
+      word: "nước ép | nước trái cây"
+      desc: Thức uống vắt từ hoa quả
+      topic: Thức uống
+
+  chocolate:
+    level: 2
+    en:
+      word: chocolate
+      desc: "Brown and sweet, melts in your mouth"
+      topic: Sweet
+    de:
+      word: Schokolade
+      desc: "Braun und süß, schmilzt im Mund"
+      topic: Süßigkeit
+    fr:
+      word: chocolat
+      desc: "Marron et sucré, il fond dans la bouche"
+      topic: Sucrerie
+    vi:
+      word: "sô cô la | socola | chocolate"
+      desc: "Màu nâu, ngọt, tan trong miệng"
+      topic: Đồ ngọt
+
+  grapes:
+    level: 2
+    en:
+      word: grapes
+      desc: Small round fruits in a bunch
+      topic: Fruit
+    de:
+      word: "Weintrauben | Trauben"
+      desc: Kleine runde Früchte an einer Rispe
+      topic: Obst
+    fr:
+      word: "raisin | raisins"
+      desc: Des petits fruits ronds en grappe
+      topic: Fruit
+    vi:
+      word: "nho | chùm nho"
+      desc: Những quả tròn bé xíu mọc chi chít trên một cành
+      topic: Trái cây
+
+  sushi:
+    level: 3
+    en:
+      word: sushi
+      desc: Rice rolled with fish and seaweed
+      topic: Dish
+    de:
+      word: Sushi
+      desc: Reis mit Fisch in Algen gerollt
+      topic: Gericht
+    fr:
+      word: sushi
+      desc: Du riz roulé avec du poisson et des algues
+      topic: Plat
+    vi:
+      word: sushi
+      desc: Cơm cuộn với cá và rong biển
+      topic: Món ăn
+
+  popcorn:
+    level: 3
+    en:
+      word: popcorn
+      desc: "Corn that pops in the pot, eaten at the cinema"
+      topic: Dish
+    de:
+      word: Popcorn
+      desc: "Mais, der im Topf aufplatzt, isst man im Kino"
+      topic: Gericht
+    fr:
+      word: pop-corn
+      desc: "Du maïs qui éclate dans la casserole, on le mange au cinéma"
+      topic: Plat
+    vi:
+      word: "bỏng ngô | bắp rang | bắp rang bơ"
+      desc: "Hạt nổ lốp bốp trong nồi, hay ăn ở rạp phim"
+      topic: Món ăn
+
+  pancake:
+    level: 3
+    en:
+      word: pancake
+      desc: "Flat and round, stacked with syrup on top"
+      topic: Dish
+    de:
+      word: Pfannkuchen
+      desc: "Flach und rund, gestapelt mit Sirup oben drauf"
+      topic: Gericht
+    fr:
+      word: "crêpe | pancake"
+      desc: "Plat et rond, empilé avec du sirop dessus"
+      topic: Plat
+    vi:
+      word: "bánh kếp | pancake"
+      desc: "Bánh tròn dẹt xếp chồng, rưới siro lên trên"
+      topic: Món ăn
+
+  broccoli:
+    level: 3
+    en:
+      word: broccoli
+      desc: Looks like a little green tree
+      topic: Vegetable
+    de:
+      word: Brokkoli
+      desc: Sieht aus wie ein kleiner grüner Baum
+      topic: Gemüse
+    fr:
+      word: brocoli
+      desc: Ressemble à un petit arbre vert
+      topic: Légume
+    vi:
+      word: "bông cải xanh | súp lơ xanh"
+      desc: Trông giống cái cây nhỏ màu xanh
+      topic: Rau củ
+
+  hot chocolate:
+    level: 3
+    en:
+      word: hot chocolate
+      desc: Warm brown drink with whipped cream in a mug
+      topic: Drink
+    de:
+      word: "heiße Schokolade | Kakao"
+      desc: Warmes braunes Getränk mit Sahne in der Tasse
+      topic: Getränk
+    fr:
+      word: chocolat chaud
+      desc: Boisson chaude et marron avec de la crème dans une tasse
+      topic: Boisson
+    vi:
+      word: "ca cao nóng | sô cô la nóng"
+      desc: "Thức uống nâu ấm, có kem tươi bên trên"
+      topic: Thức uống
+
+  cupcake:
+    level: 3
+    en:
+      word: cupcake
+      desc: A little cake in a paper cup with icing
+      topic: Sweet
+    de:
+      word: "Cupcake | Muffin"
+      desc: Ein kleiner Kuchen in einer Papierform mit Zuckerguss
+      topic: Süßigkeit
+    fr:
+      word: "cupcake | muffin"
+      desc: Un petit gâteau dans un moule en papier avec du glaçage
+      topic: Sucrerie
+    vi:
+      word: "bánh cupcake | cupcake"
+      desc: "Bánh nhỏ trong cốc giấy, phủ kem lên trên"
+      topic: Đồ ngọt

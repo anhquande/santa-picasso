@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Animals.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: Animals · Con vật
+
+words:
+  cow:
+    level: 1
+    en:
+      word: cow
+      desc: It says moo and gives us milk
+      topic: Farm animal
+    de:
+      word: Kuh
+      desc: Sie macht Muh und gibt uns Milch
+      topic: Bauernhoftier
+    fr:
+      word: vache
+      desc: Elle fait meuh et nous donne du lait
+      topic: Animal de la ferme
+    vi:
+      word: "con bò | bò"
+      desc: Kêu ò ò và cho chúng ta sữa
+      topic: Con vật ở trang trại
+
+  pig:
+    level: 1
+    en:
+      word: pig
+      desc: "Pink, round nose, loves mud"
+      topic: Farm animal
+    de:
+      word: Schwein
+      desc: "Rosa, runde Nase, liebt Schlamm"
+      topic: Bauernhoftier
+    fr:
+      word: cochon
+      desc: "Rose, nez rond, adore la boue"
+      topic: Animal de la ferme
+    vi:
+      word: "con heo | con lợn | heo | lợn"
+      desc: "Màu hồng, mũi tròn, thích lăn bùn"
+      topic: Con vật ở trang trại
+
+  horse:
+    level: 1
+    en:
+      word: horse
+      desc: "You can ride it, it has a long mane"
+      topic: Farm animal
+    de:
+      word: Pferd
+      desc: "Man kann darauf reiten, es hat eine lange Mähne"
+      topic: Bauernhoftier
+    fr:
+      word: cheval
+      desc: "On peut monter dessus, il a une longue crinière"
+      topic: Animal de la ferme
+    vi:
+      word: "con ngựa | ngựa"
+      desc: "Có thể cưỡi, có bờm dài"
+      topic: Con vật ở trang trại
+
+  fish:
+    level: 1
+    en:
+      word: fish
+      desc: It swims with fins and breathes in water
+      topic: Sea animal
+    de:
+      word: Fisch
+      desc: Er schwimmt mit Flossen und atmet im Wasser
+      topic: Meerestier
+    fr:
+      word: poisson
+      desc: "Il nage avec des nageoires et respire dans l'eau"
+      topic: Animal marin
+    vi:
+      word: "con cá | cá"
+      desc: Bơi bằng vây và thở dưới nước
+      topic: Con vật dưới biển
+
+  duck:
+    level: 1
+    en:
+      word: duck
+      desc: It swims on a pond and says quack
+      topic: Bird
+    de:
+      word: Ente
+      desc: Sie schwimmt auf dem Teich und macht Quak
+      topic: Vogel
+    fr:
+      word: canard
+      desc: Il nage sur la mare et fait coin-coin
+      topic: Oiseau
+    vi:
+      word: "con vịt | vịt"
+      desc: Bơi trên ao và kêu cạp cạp
+      topic: Loài chim
+
+  snail:
+    level: 1
+    en:
+      word: snail
+      desc: "Slow, carries its house on its back"
+      topic: Small creature
+    de:
+      word: Schnecke
+      desc: "Langsam, trägt ihr Haus auf dem Rücken"
+      topic: Kleines Tier
+    fr:
+      word: escargot
+      desc: "Lent, il porte sa maison sur le dos"
+      topic: Petite bête
+    vi:
+      word: "con ốc sên | ốc sên"
+      desc: "Bò rất chậm, cõng nhà trên lưng"
+      topic: Con vật nhỏ
+
+  lion:
+    level: 1
+    en:
+      word: lion
+      desc: King of the animals with a big mane
+      topic: Wild animal
+    de:
+      word: Löwe
+      desc: König der Tiere mit großer Mähne
+      topic: Wildtier
+    fr:
+      word: lion
+      desc: Roi des animaux avec une grande crinière
+      topic: Animal sauvage
+    vi:
+      word: "sư tử | con sư tử"
+      desc: "Chúa sơn lâm, có bờm to"
+      topic: Thú hoang dã
+
+  butterfly:
+    level: 1
+    en:
+      word: butterfly
+      desc: "Colourful wings, it was a caterpillar before"
+      topic: Small creature
+    de:
+      word: Schmetterling
+      desc: "Bunte Flügel, vorher war er eine Raupe"
+      topic: Kleines Tier
+    fr:
+      word: papillon
+      desc: "Des ailes colorées, avant c'était une chenille"
+      topic: Petite bête
+    vi:
+      word: "con bướm | bướm"
+      desc: "Cánh nhiều màu, trước đây là con sâu"
+      topic: Con vật nhỏ
+
+  sheep:
+    level: 1
+    en:
+      word: sheep
+      desc: "Woolly and white, says baa"
+      topic: Farm animal
+    de:
+      word: Schaf
+      desc: "Wollig und weiß, macht Mäh"
+      topic: Bauernhoftier
+    fr:
+      word: mouton
+      desc: "Laineux et blanc, fait bêê"
+      topic: Animal de la ferme
+    vi:
+      word: "con cừu | cừu"
+      desc: "Lông xoăn trắng, kêu be be"
+      topic: Con vật ở trang trại
+
+  giraffe:
+    level: 2
+    en:
+      word: giraffe
+      desc: The animal with the longest neck
+      topic: Wild animal
+    de:
+      word: Giraffe
+      desc: Das Tier mit dem längsten Hals
+      topic: Wildtier
+    fr:
+      word: girafe
+      desc: "L'animal au plus long cou"
+      topic: Animal sauvage
+    vi:
+      word: hươu cao cổ
+      desc: Con vật có cổ dài nhất
+      topic: Thú hoang dã
+
+  monkey:
+    level: 2
+    en:
+      word: monkey
+      desc: Climbs trees and loves bananas
+      topic: Wild animal
+    de:
+      word: Affe
+      desc: Klettert auf Bäume und liebt Bananen
+      topic: Wildtier
+    fr:
+      word: singe
+      desc: Il grimpe aux arbres et adore les bananes
+      topic: Animal sauvage
+    vi:
+      word: "con khỉ | khỉ"
+      desc: Leo cây và thích ăn chuối
+      topic: Thú hoang dã
+
+  octopus:
+    level: 2
+    en:
+      word: octopus
+      desc: Eight arms and squirts ink
+      topic: Sea animal
+    de:
+      word: "Krake | Oktopus"
+      desc: Acht Arme und spritzt Tinte
+      topic: Meerestier
+    fr:
+      word: "pieuvre | poulpe"
+      desc: "Huit bras et crache de l'encre"
+      topic: Animal marin
+    vi:
+      word: "bạch tuộc | con bạch tuộc"
+      desc: Có tám xúc tu và phun mực
+      topic: Con vật dưới biển
+
+  crab:
+    level: 2
+    en:
+      word: crab
+      desc: Walks sideways with two big claws
+      topic: Sea animal
+    de:
+      word: Krabbe
+      desc: Läuft seitwärts mit zwei großen Scheren
+      topic: Meerestier
+    fr:
+      word: crabe
+      desc: Marche de côté avec deux grosses pinces
+      topic: Animal marin
+    vi:
+      word: "con cua | cua"
+      desc: "Bò ngang, có hai càng to"
+      topic: Con vật dưới biển
+
+  zebra:
+    level: 2
+    en:
+      word: zebra
+      desc: A horse with black and white stripes
+      topic: Wild animal
+    de:
+      word: Zebra
+      desc: Ein Pferd mit schwarz-weißen Streifen
+      topic: Wildtier
+    fr:
+      word: zèbre
+      desc: Un cheval à rayures noires et blanches
+      topic: Animal sauvage
+    vi:
+      word: ngựa vằn
+      desc: Giống ngựa nhưng có sọc đen trắng
+      topic: Thú hoang dã
+
+  owl:
+    level: 2
+    en:
+      word: owl
+      desc: "Big round eyes, awake at night"
+      topic: Bird
+    de:
+      word: Eule
+      desc: "Große runde Augen, nachts wach"
+      topic: Vogel
+    fr:
+      word: "hibou | chouette"
+      desc: "Grands yeux ronds, éveillé la nuit"
+      topic: Oiseau
+    vi:
+      word: "cú mèo | con cú | cú"
+      desc: "Mắt to tròn, thức vào ban đêm"
+      topic: Loài chim
+
+  kangaroo:
+    level: 2
+    en:
+      word: kangaroo
+      desc: Jumps far and carries its baby in a pouch
+      topic: Wild animal
+    de:
+      word: Känguru
+      desc: Springt weit und trägt sein Baby im Beutel
+      topic: Wildtier
+    fr:
+      word: kangourou
+      desc: Saute loin et porte son petit dans une poche
+      topic: Animal sauvage
+    vi:
+      word: "chuột túi | kangaroo"
+      desc: "Nhảy rất xa, có túi để mang con"
+      topic: Thú hoang dã
+
+  spider:
+    level: 2
+    en:
+      word: spider
+      desc: Eight legs and spins a web
+      topic: Small creature
+    de:
+      word: Spinne
+      desc: Acht Beine und spinnt ein Netz
+      topic: Kleines Tier
+    fr:
+      word: araignée
+      desc: Huit pattes et tisse une toile
+      topic: Petite bête
+    vi:
+      word: "con nhện | nhện"
+      desc: Có tám chân và giăng tơ
+      topic: Con vật nhỏ
+
+  turtle:
+    level: 2
+    en:
+      word: turtle
+      desc: Hides in its hard shell
+      topic: Wild animal
+    de:
+      word: Schildkröte
+      desc: Versteckt sich in ihrem harten Panzer
+      topic: Wildtier
+    fr:
+      word: tortue
+      desc: Elle se cache dans sa carapace dure
+      topic: Animal sauvage
+    vi:
+      word: "con rùa | rùa"
+      desc: Rụt đầu vào cái mai cứng
+      topic: Thú hoang dã
+
+  penguin:
+    level: 2
+    en:
+      word: penguin
+      desc: A black and white bird that cannot fly and lives on ice
+      topic: Bird
+    de:
+      word: Pinguin
+      desc: "Ein schwarz-weißer Vogel, der nicht fliegen kann und auf dem Eis lebt"
+      topic: Vogel
+    fr:
+      word: "pingouin | manchot"
+      desc: Un oiseau noir et blanc qui ne vole pas et vit sur la glace
+      topic: Oiseau
+    vi:
+      word: chim cánh cụt
+      desc: "Loài chim đen trắng, không bay được, sống trên băng"
+      topic: Loài chim
+
+  jellyfish:
+    level: 3
+    en:
+      word: jellyfish
+      desc: "See-through, floats in the sea and can sting"
+      topic: Sea animal
+    de:
+      word: Qualle
+      desc: "Durchsichtig, schwebt im Meer und kann brennen"
+      topic: Meerestier
+    fr:
+      word: méduse
+      desc: "Transparente, flotte dans la mer et peut piquer"
+      topic: Animal marin
+    vi:
+      word: "sứa | con sứa"
+      desc: "Trong suốt, trôi trong biển và có thể chích"
+      topic: Con vật dưới biển
+
+  chameleon:
+    level: 3
+    en:
+      word: chameleon
+      desc: A lizard that changes its colour
+      topic: Wild animal
+    de:
+      word: Chamäleon
+      desc: "Eine Echse, die ihre Farbe wechselt"
+      topic: Wildtier
+    fr:
+      word: caméléon
+      desc: Un lézard qui change de couleur
+      topic: Animal sauvage
+    vi:
+      word: "tắc kè hoa | kỳ nhông"
+      desc: Loài bò sát biết đổi màu da
+      topic: Thú hoang dã
+
+  peacock:
+    level: 3
+    en:
+      word: peacock
+      desc: A bird that opens a huge tail full of eyes
+      topic: Bird
+    de:
+      word: Pfau
+      desc: "Ein Vogel, der einen riesigen Schwanz voller Augen aufschlägt"
+      topic: Vogel
+    fr:
+      word: paon
+      desc: "Un oiseau qui ouvre une immense queue pleine d'yeux"
+      topic: Oiseau
+    vi:
+      word: "con công | chim công | công"
+      desc: Loài chim xòe đuôi thật to có nhiều hình con mắt
+      topic: Loài chim
+
+  seahorse:
+    level: 3
+    en:
+      word: seahorse
+      desc: A tiny fish that looks like a chess knight
+      topic: Sea animal
+    de:
+      word: Seepferdchen
+      desc: "Ein kleiner Fisch, der wie ein Springer im Schach aussieht"
+      topic: Meerestier
+    fr:
+      word: hippocampe
+      desc: Un petit poisson qui ressemble au cavalier des échecs
+      topic: Animal marin
+    vi:
+      word: cá ngựa
+      desc: Con cá nhỏ trông giống quân mã trong cờ vua
+      topic: Con vật dưới biển
+
+  bat:
+    level: 3
+    en:
+      word: bat
+      desc: Sleeps upside down and flies at night
+      topic: Wild animal
+    de:
+      word: Fledermaus
+      desc: Schläft kopfüber und fliegt nachts
+      topic: Wildtier
+    fr:
+      word: chauve-souris
+      desc: Elle dort la tête en bas et vole la nuit
+      topic: Animal sauvage
+    vi:
+      word: "con dơi | dơi"
+      desc: Ngủ treo ngược và bay vào ban đêm
+      topic: Thú hoang dã
+
+  bee:
+    level: 3
+    en:
+      word: bee
+      desc: Makes honey and buzzes
+      topic: Small creature
+    de:
+      word: Biene
+      desc: Macht Honig und summt
+      topic: Kleines Tier
+    fr:
+      word: abeille
+      desc: Elle fait du miel et bourdonne
+      topic: Petite bête
+    vi:
+      word: "con ong | ong"
+      desc: Làm ra mật và kêu vo ve
+      topic: Con vật nhỏ

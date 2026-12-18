@@ -157,6 +157,12 @@ Mục **📚 Bộ từ** ở phòng chờ Activity có sẵn 4 bộ, mỗi bộ 
 - 🚀 **9–12 tuổi**: [`words/kids-9-12.yaml`](words/kids-9-12.yaml), địa danh, khoa học, ý tưởng cần vẽ khéo.
 - 🤪 **Nhí nhố**: [`words/silly.yaml`](words/silly.yaml), hắt hơi, đánh rắm, ngoáy mũi, gãi mông… cho trẻ con cười.
 
+### 🗂️ Bộ từ theo chủ đề và 🎲 trộn nhiều bộ
+Thêm 8 bộ theo chủ đề, mỗi bộ khoảng 25 từ, đủ 4 ngôn ngữ, có chủ đề nhỏ và lời gợi ý:
+🐾 Con vật (`words/cat-animals.yaml`), 🍕 Đồ ăn & thức uống (`cat-food`), 🎄 Giáng sinh & mùa đông (`cat-christmas`), 👩‍🚒 Nghề nghiệp (`cat-jobs`), ⚽ Thể thao & trò chơi (`cat-sports`), 🏠 Đồ vật trong nhà (`cat-home`), 🚗 Phương tiện (`cat-vehicles`), 🌳 Thiên nhiên & thời tiết (`cat-nature`).
+
+Chọn **🎲 Trộn nhiều bộ** trong mục 📚 Bộ từ rồi chạm vào các bộ muốn trộn (kho có sẵn, các bộ theo tuổi, các bộ theo chủ đề). Các bộ được gộp lại, từ trùng chỉ giữ một lần, rồi xáo ngẫu nhiên; mỗi thẻ vẫn được rút ngẫu nhiên từ phần còn lại. Lựa chọn được nhớ cho lần sau trên máy C.
+
 Các file nằm ngay trong trang web nên chạy được cả online lẫn offline. Muốn sửa thì sửa file YAML trong thư mục `words/`.
 
 ### 📚 Bộ từ riêng (file YAML)

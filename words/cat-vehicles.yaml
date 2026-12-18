@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Vehicles.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: Vehicles · Phương tiện
+
+words:
+  car:
+    level: 1
+    en:
+      word: car
+      desc: "Four wheels, a steering wheel and seat belts"
+      topic: On the road
+    de:
+      word: Auto
+      desc: "Vier Räder, ein Lenkrad und Gurte"
+      topic: Auf der Straße
+    fr:
+      word: "voiture | auto"
+      desc: "Quatre roues, un volant et des ceintures"
+      topic: Sur la route
+    vi:
+      word: "ô tô | xe hơi | xe ô tô"
+      desc: "Bốn bánh, có vô lăng và dây an toàn"
+      topic: Trên đường
+
+  bus:
+    level: 1
+    en:
+      word: bus
+      desc: A long vehicle that takes many people to school or work
+      topic: On the road
+    de:
+      word: Bus
+      desc: "Ein langes Fahrzeug, das viele Leute zur Schule oder Arbeit bringt"
+      topic: Auf der Straße
+    fr:
+      word: "bus | autobus"
+      desc: "Un long véhicule qui emmène beaucoup de gens à l'école"
+      topic: Sur la route
+    vi:
+      word: "xe buýt | xe bus"
+      desc: "Xe dài chở nhiều người đi học, đi làm"
+      topic: Trên đường
+
+  airplane:
+    level: 1
+    en:
+      word: "airplane | plane"
+      desc: "Big wings, flies high above the clouds"
+      topic: In the air
+    de:
+      word: Flugzeug
+      desc: "Große Flügel, fliegt hoch über den Wolken"
+      topic: In der Luft
+    fr:
+      word: avion
+      desc: "De grandes ailes, il vole au-dessus des nuages"
+      topic: Dans les airs
+    vi:
+      word: máy bay
+      desc: "Có cánh to, bay trên mây"
+      topic: Trên trời
+
+  boat:
+    level: 1
+    en:
+      word: boat
+      desc: It floats on the water
+      topic: On the water
+    de:
+      word: Boot
+      desc: Es schwimmt auf dem Wasser
+      topic: Auf dem Wasser
+    fr:
+      word: bateau
+      desc: "Il flotte sur l'eau"
+      topic: "Sur l'eau"
+    vi:
+      word: "thuyền | con thuyền"
+      desc: Nổi trên mặt nước
+      topic: Trên mặt nước
+
+  train:
+    level: 1
+    en:
+      word: train
+      desc: "Wagons running on rails, choo choo"
+      topic: On the road
+    de:
+      word: Zug
+      desc: "Wagen, die auf Schienen fahren, tschu tschu"
+      topic: Auf der Straße
+    fr:
+      word: train
+      desc: "Des wagons qui roulent sur des rails, tchou tchou"
+      topic: Sur la route
+    vi:
+      word: "tàu hỏa | xe lửa | tàu"
+      desc: "Nhiều toa chạy trên đường ray, xình xịch"
+      topic: Trên đường
+
+  bicycle:
+    level: 1
+    en:
+      word: "bicycle | bike"
+      desc: Two wheels and pedals
+      topic: On the road
+    de:
+      word: Fahrrad
+      desc: Zwei Räder und Pedale
+      topic: Auf der Straße
+    fr:
+      word: "vélo | bicyclette"
+      desc: Deux roues et des pédales
+      topic: Sur la route
+    vi:
+      word: xe đạp
+      desc: Hai bánh và bàn đạp
+      topic: Trên đường
+
+  tractor:
+    level: 1
+    en:
+      word: tractor
+      desc: "Big back wheels, works on the farm"
+      topic: Work vehicle
+    de:
+      word: "Traktor | Trecker"
+      desc: "Große Hinterräder, arbeitet auf dem Bauernhof"
+      topic: Arbeitsfahrzeug
+    fr:
+      word: tracteur
+      desc: "De grandes roues arrière, il travaille à la ferme"
+      topic: Véhicule de travail
+    vi:
+      word: máy cày
+      desc: "Bánh sau to, làm việc ngoài đồng"
+      topic: Xe làm việc
+
+  rocket:
+    level: 1
+    en:
+      word: rocket
+      desc: It flies to the moon with fire at the bottom
+      topic: In the air
+    de:
+      word: Rakete
+      desc: Sie fliegt zum Mond mit Feuer unten
+      topic: In der Luft
+    fr:
+      word: fusée
+      desc: Elle vole vers la lune avec du feu en bas
+      topic: Dans les airs
+    vi:
+      word: "tên lửa | hỏa tiễn"
+      desc: "Bay lên mặt trăng, đuôi phun lửa"
+      topic: Trên trời
+
+  scooter:
+    level: 1
+    en:
+      word: scooter
+      desc: Stand on it and push with one foot
+      topic: On the road
+    de:
+      word: "Roller | Tretroller"
+      desc: Man steht darauf und stößt sich mit einem Fuß ab
+      topic: Auf der Straße
+    fr:
+      word: trottinette
+      desc: On se tient dessus et on pousse avec un pied
+      topic: Sur la route
+    vi:
+      word: "xe trượt | xe scooter"
+      desc: Đứng lên và đẩy bằng một chân
+      topic: Trên đường
+
+  fire truck:
+    level: 2
+    en:
+      word: "fire truck | fire engine"
+      desc: "Red, with a ladder and a siren"
+      topic: Work vehicle
+    de:
+      word: Feuerwehrauto
+      desc: "Rot, mit einer Leiter und Sirene"
+      topic: Arbeitsfahrzeug
+    fr:
+      word: camion de pompiers
+      desc: "Rouge, avec une échelle et une sirène"
+      topic: Véhicule de travail
+    vi:
+      word: xe cứu hỏa
+      desc: "Màu đỏ, có thang và còi hú"
+      topic: Xe làm việc
+
+  helicopter:
+    level: 2
+    en:
+      word: helicopter
+      desc: It has a big propeller on top
+      topic: In the air
+    de:
+      word: "Hubschrauber | Helikopter"
+      desc: Er hat einen großen Rotor oben
+      topic: In der Luft
+    fr:
+      word: hélicoptère
+      desc: Il a une grande hélice sur le dessus
+      topic: Dans les airs
+    vi:
+      word: "trực thăng | máy bay trực thăng"
+      desc: Có cánh quạt to ở trên nóc
+      topic: Trên trời
+
+  motorbike:
+    level: 2
+    en:
+      word: "motorbike | motorcycle"
+      desc: Two wheels and a loud engine
+      topic: On the road
+    de:
+      word: Motorrad
+      desc: Zwei Räder und ein lauter Motor
+      topic: Auf der Straße
+    fr:
+      word: moto
+      desc: Deux roues et un moteur bruyant
+      topic: Sur la route
+    vi:
+      word: "xe máy | xe mô tô"
+      desc: Hai bánh và động cơ kêu to
+      topic: Trên đường
+
+  ambulance:
+    level: 2
+    en:
+      word: ambulance
+      desc: Takes sick people to hospital with a siren
+      topic: Work vehicle
+    de:
+      word: Krankenwagen
+      desc: Bringt kranke Menschen mit Sirene ins Krankenhaus
+      topic: Arbeitsfahrzeug
+    fr:
+      word: ambulance
+      desc: "Emmène les malades à l'hôpital avec une sirène"
+      topic: Véhicule de travail
+    vi:
+      word: xe cứu thương
+      desc: "Chở người bệnh tới bệnh viện, hú còi"
+      topic: Xe làm việc
+
+  sailboat:
+    level: 2
+    en:
+      word: sailboat
+      desc: The wind pushes its big cloth
+      topic: On the water
+    de:
+      word: Segelboot
+      desc: Der Wind drückt gegen sein großes Tuch
+      topic: Auf dem Wasser
+    fr:
+      word: voilier
+      desc: Le vent pousse sa grande toile
+      topic: "Sur l'eau"
+    vi:
+      word: thuyền buồm
+      desc: Gió thổi vào tấm vải to để đi
+      topic: Trên mặt nước
+
+  hot air balloon:
+    level: 2
+    en:
+      word: hot air balloon
+      desc: A big colourful ball with a basket under it
+      topic: In the air
+    de:
+      word: Heißluftballon
+      desc: Ein großer bunter Ball mit einem Korb darunter
+      topic: In der Luft
+    fr:
+      word: montgolfière
+      desc: Une grande boule colorée avec un panier en dessous
+      topic: Dans les airs
+    vi:
+      word: khinh khí cầu
+      desc: Quả cầu to sặc sỡ có cái giỏ bên dưới
+      topic: Trên trời
+
+  digger:
+    level: 2
+    en:
+      word: "digger | excavator"
+      desc: A yellow machine with a big shovel arm
+      topic: Work vehicle
+    de:
+      word: Bagger
+      desc: Eine gelbe Maschine mit einem großen Schaufelarm
+      topic: Arbeitsfahrzeug
+    fr:
+      word: pelleteuse
+      desc: Une machine jaune avec un grand bras qui creuse
+      topic: Véhicule de travail
+    vi:
+      word: máy xúc
+      desc: Cỗ máy vàng có cánh tay xúc đất to
+      topic: Xe làm việc
+
+  taxi:
+    level: 2
+    en:
+      word: taxi
+      desc: A yellow car you pay to ride in
+      topic: On the road
+    de:
+      word: Taxi
+      desc: "Ein gelbes Auto, für das man bei der Fahrt bezahlt"
+      topic: Auf der Straße
+    fr:
+      word: taxi
+      desc: "Une voiture jaune qu'on paie pour se déplacer"
+      topic: Sur la route
+    vi:
+      word: "taxi | xe taxi"
+      desc: "Xe màu vàng, trả tiền để đi"
+      topic: Trên đường
+
+  truck:
+    level: 2
+    en:
+      word: "truck | lorry"
+      desc: A big vehicle that carries heavy things
+      topic: On the road
+    de:
+      word: "Lastwagen | Lkw"
+      desc: "Ein großes Fahrzeug, das schwere Sachen transportiert"
+      topic: Auf der Straße
+    fr:
+      word: camion
+      desc: Un gros véhicule qui transporte des choses lourdes
+      topic: Sur la route
+    vi:
+      word: xe tải
+      desc: Xe to chở hàng nặng
+      topic: Trên đường
+
+  submarine:
+    level: 3
+    en:
+      word: submarine
+      desc: A ship that dives under the sea
+      topic: On the water
+    de:
+      word: U-Boot
+      desc: "Ein Schiff, das unter das Meer taucht"
+      topic: Auf dem Wasser
+    fr:
+      word: sous-marin
+      desc: Un bateau qui plonge sous la mer
+      topic: "Sur l'eau"
+    vi:
+      word: tàu ngầm
+      desc: Con tàu lặn xuống dưới biển
+      topic: Trên mặt nước
+
+  parachute:
+    level: 3
+    en:
+      word: parachute
+      desc: You jump from a plane and it opens above you
+      topic: In the air
+    de:
+      word: Fallschirm
+      desc: Man springt aus dem Flugzeug und er öffnet sich über einem
+      topic: In der Luft
+    fr:
+      word: parachute
+      desc: "On saute d'un avion et il s'ouvre au-dessus de toi"
+      topic: Dans les airs
+    vi:
+      word: "dù | nhảy dù"
+      desc: Nhảy ra khỏi máy bay thì nó bung ra trên đầu
+      topic: Trên trời
+
+  cable car:
+    level: 3
+    en:
+      word: cable car
+      desc: A cabin hanging on a wire going up the mountain
+      topic: On the road
+    de:
+      word: "Seilbahn | Gondel"
+      desc: "Eine Kabine an einem Seil, die auf den Berg fährt"
+      topic: Auf der Straße
+    fr:
+      word: téléphérique
+      desc: Une cabine suspendue à un câble qui monte la montagne
+      topic: Sur la route
+    vi:
+      word: cáp treo
+      desc: Cabin treo trên dây cáp đi lên núi
+      topic: Trên đường
+
+  garbage truck:
+    level: 3
+    en:
+      word: garbage truck
+      desc: Picks up the bins every week
+      topic: Work vehicle
+    de:
+      word: "Müllauto | Müllwagen"
+      desc: Holt jede Woche die Mülltonnen ab
+      topic: Arbeitsfahrzeug
+    fr:
+      word: "camion poubelle | benne à ordures"
+      desc: Ramasse les poubelles chaque semaine
+      topic: Véhicule de travail
+    vi:
+      word: "xe rác | xe chở rác"
+      desc: Đến gom thùng rác mỗi tuần
+      topic: Xe làm việc
+
+  canoe:
+    level: 3
+    en:
+      word: "canoe | kayak"
+      desc: A narrow boat you move with a paddle
+      topic: On the water
+    de:
+      word: "Kanu | Kajak"
+      desc: "Ein schmales Boot, das man mit einem Paddel bewegt"
+      topic: Auf dem Wasser
+    fr:
+      word: "canoë | kayak"
+      desc: "Un bateau étroit qu'on fait avancer avec une pagaie"
+      topic: "Sur l'eau"
+    vi:
+      word: "ca nô | thuyền kayak | kayak"
+      desc: "Thuyền hẹp, chèo bằng mái chèo"
+      topic: Trên mặt nước
+
+  police car:
+    level: 2
+    en:
+      word: police car
+      desc: A car with a siren and blue lights
+      topic: On the road
+    de:
+      word: Polizeiauto
+      desc: Ein Auto mit Sirene und Blaulicht
+      topic: Auf der Straße
+    fr:
+      word: voiture de police
+      desc: Une voiture avec une sirène et un gyrophare
+      topic: Sur la route
+    vi:
+      word: xe cảnh sát
+      desc: Xe có còi hú và đèn nháy xanh đỏ
+      topic: Trên đường
+
+  tank:
+    level: 3
+    en:
+      word: tank
+      desc: A heavy army vehicle with a long cannon
+      topic: On the road
+    de:
+      word: Panzer
+      desc: Ein schweres Armeefahrzeug mit langer Kanone
+      topic: Auf der Straße
+    fr:
+      word: "char | char d'assaut"
+      desc: "Un lourd véhicule de l'armée avec un long canon"
+      topic: Sur la route
+    vi:
+      word: xe tăng
+      desc: Xe quân sự nặng có nòng pháo dài
+      topic: Trên đường
