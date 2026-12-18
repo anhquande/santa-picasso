@@ -339,7 +339,7 @@
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
-        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, ...(game.wl && deckOk() ? { wl: game.wl } : {}), lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
     // Thẻ: 3 từ (1, 2, 3 điểm). Từ đã được chọn để vẽ (game.played, giữ qua "Chơi lại" cùng ngôn ngữ) không bao giờ ra lại (Quan);
@@ -354,6 +354,13 @@
       });
     }
     function actNewCard() {
+      // Bộ từ riêng (game.wl, từ file YAML): mỗi mục có từ + lời giải thích ở từng ngôn ngữ; h = chủ đề + lời giải thích cho gợi ý dần
+      if (game.wl && deckOk()) {
+        const L = game.lang, bank = { 1: [], 2: [], 3: [] }, by = new Map();
+        for (const e of deck.words) { const w = e.w[L] || e.w.en || Object.values(e.w)[0]; if (w && !by.has(w)) { by.set(w, e); (bank[e.p] || bank[2]).push(w); } }
+        return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(c => {
+          const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null } }; });
+      }
       const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en;
       // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
       return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(e => {
@@ -417,9 +424,12 @@
     let actHintAt = '';
     function actGiveHint(st) {
       const t = game.turn || {}, cur = actCur(), key = t.n + ':' + st; if (watch || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
-      const h = actHintOf(game.lang, cur.w, cur.p); if (!h) return;
+      const h = actHintOf(game.lang, cur); if (!h) return;
+      // bộ từ riêng có thể thiếu chủ đề / lời giải thích: bỏ bậc đó, không trừ điểm
+      const tip = st >= 2 ? h.tip : null, given = (h.cat ? 1 : 0) + (tip ? 1 : 0);
+      if (!given || (st >= 2 && !tip && t.hint)) return;
       beep(660, 0.12);
-      save({ turn: { ...t, hint: st, cat: h.cat, tip: st >= 2 ? h.tip : null, pts: actHintPts(cur.p, st) } });
+      save({ turn: { ...t, hint: st, cat: h.cat || null, tip, pts: actHintPts(cur.p, given) } });
     }
     function actFinish(winner, skip) {
       const t = game.turn || {}; if (watch || game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
@@ -456,7 +466,7 @@
     $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw') return;
       save({ turn: t.paused ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) } : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) } }); };
     $('actMark').onclick = e => { const b = e.target.closest('[data-id]'); if (b) actFinish(b.dataset.id); };
-    $('actAgain').onclick = async () => { await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {}))); await net.set(room, 'game', { phase: 'lobby', play: 'activity', ...(game.played ? { played: game.played, lang: game.lang } : {}), ...(game.hostPlay === false ? { hostPlay: false } : {}) }); };
+    $('actAgain').onclick = async () => { await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {}))); await net.set(room, 'game', { phase: 'lobby', play: 'activity', ...(game.played ? { played: game.played, lang: game.lang } : {}), ...(game.hostPlay === false ? { hostPlay: false } : {}), ...(game.wl ? { wl: game.wl } : {}) }); };
     $('actAlbum').onclick = () => $('btnAlbum').onclick();
     setInterval(() => {
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
@@ -500,6 +510,53 @@
         submit: (v, a) => { saveProfile(v, a); net.update(room, `players/${DEVICE_ID}`, { name: v, av: a }); close(); paintMe(); } });
       m.classList.remove('hidden'); };
     $('actHostPlay').onchange = () => { if (watch || game.phase !== 'lobby') return renderTeams(); save({ hostPlay: $('actHostPlay').checked ? null : false }); };
+    // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
+    // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
+    var deck = null, wlOpen = false, wlMsg = ''; // var: renderTeams() có thể chạy trước dòng này
+    function deckOk() { return !!(deck && Array.isArray(deck.words) && deck.words.length); }
+    function wlSum(d) { return { name: d.name || '', n: d.words.length, ...(d.url ? { url: d.url } : {}) }; }
+    function wlLevels(d) { return [1, 2, 3].map(p => d.words.filter(e => e.p === p).length).join(' / '); }
+    net.on(room, 'deck', v => { deck = v || null; renderTeams(); });
+    async function wlUse(get) {
+      if (watch || game.phase !== 'lobby') return;
+      wlMsg = '⏳ ' + t_('wlLoading'); renderTeams();
+      try {
+        const d = await get();
+        await net.set(room, 'deck', d); deck = d; wlMsg = '';
+        await save({ wl: wlSum(d) });
+      } catch (e) {
+        wlMsg = '❌ ' + (e.code === 'net' ? t_('wlErrNet') : e.code === 'http' ? t_('wlErrHttp', { e: e.message }) : t_('wlErrRead', { e: e.message }));
+      }
+      renderTeams();
+    }
+    $('wlSel').onchange = () => {
+      if (watch || game.phase !== 'lobby') return renderTeams();
+      wlOpen = $('wlSel').value === 'url'; wlMsg = '';
+      if (!wlOpen) save({ wl: null });
+      else {
+        if (!$('wlUrl').value) try { $('wlUrl').value = localStorage.getItem('santa-wl-url') || ''; } catch (e) {}
+        if (deckOk()) save({ wl: wlSum(deck) }); else if ($('wlUrl').value) $('wlLoad').onclick();
+      }
+      renderTeams();
+    };
+    $('wlLoad').onclick = () => { const u = $('wlUrl').value.trim(); if (!u) return $('wlUrl').focus();
+      try { localStorage.setItem('santa-wl-url', u); } catch (e) {}
+      wlUse(() => WordList.load(u)); };
+    $('wlUrl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('wlLoad').onclick(); } };
+    $('wlFile').onclick = () => { if (!watch && game.phase === 'lobby') $('wlFileIn').click(); };
+    $('wlFileIn').onchange = () => { const f = $('wlFileIn').files[0]; $('wlFileIn').value = ''; if (!f) return;
+      wlUse(async () => WordList.fromText(await f.text(), f.name.replace(/\.(ya?ml|json|txt)$/i, ''))); };
+    function renderDeck() {
+      const on = !!game.wl, lobby = game.phase === 'lobby' && !watch;
+      $('wlSel').value = on || wlOpen ? 'url' : ''; $('wlSel').disabled = !lobby;
+      $('wlBox').classList.toggle('hidden', !(on || wlOpen));
+      ['wlUrl', 'wlLoad', 'wlFile'].forEach(id => { $(id).disabled = !lobby; });
+      if (on && !$('wlUrl').value && game.wl.url) $('wlUrl').value = game.wl.url;
+      const ok = on && deckOk() ? '✅ ' + t_('wlOk', { name: game.wl.name || t_('wlCustom'), n: game.wl.n, lv: wlLevels(deck) }) : '';
+      const html = esc(wlMsg || ok || (on ? '⚠️ ' + t_('wlMissing') : ''));
+      if ($('wlStatus').dataset.h !== html) { $('wlStatus').dataset.h = html; $('wlStatus').innerHTML = html; }
+      $('wlStatus').classList.toggle('bad', /^❌|^⚠️/.test(wlMsg || (ok ? '' : html)));
+    }
 
     function renderAct() {
       actSync();
@@ -536,6 +593,7 @@
       $('hostLobby').classList.toggle('chain', isChain(game)); $('hostLobby').classList.toggle('act', isAct(game)); $('hostLobby').classList.toggle('solo', isSolo(game));
       if (isSolo(game)) renderChainLobby();
       $('actHostPlay').checked = game.hostPlay !== false; $('actHostPlay').disabled = !!watch || game.phase !== 'lobby';
+      if (isAct(game)) renderDeck();
       const hp = players[DEVICE_ID], meHtml = !watch && isAct(game) && game.hostPlay !== false && hp && hp.name
         ? `<span>${esc(t_('actMeAs', { who: (hp.av ? hp.av + ' ' : '') + hp.name }))}</span> <button type="button" class="linkBtn">${esc(t_('meEdit'))}</button>` : '';
       if ($('actMe').dataset.h !== meHtml) { $('actMe').dataset.h = meHtml; $('actMe').innerHTML = meHtml; }
@@ -1728,8 +1786,12 @@
   const actLocal = e => { const t = e && e.x && e.x[I18N.lang], d = t && t.split('|')[0]; return d && actNorm(d) !== actNorm(e.w.split('|')[0]) ? d : ''; };
   // Gợi ý dần (Quan): bậc 0 = chưa có, 1 = chủ đề (sau 1/3 thời gian), 2 = thêm câu gợi ý (sau 2/3). Mỗi bậc bớt 1 điểm, ít nhất còn 1.
   // ACT_HINTS cùng thứ tự với ACT_WORDS, câu gợi ý theo ngôn ngữ của ván (game.lang), chủ đề dịch theo ngôn ngữ từng máy.
-  function actHintOf(lang, w, p) {
-    const H = window.ACT_HINTS, bank = ((window.ACT_WORDS || {})[lang] || window.ACT_WORDS.en)[p] || [], i = bank.indexOf(w);
+  function actHintOf(lang, cur) {
+    if (cur.h) { // bộ từ riêng: lời giải thích bằng ngôn ngữ của ván, đáp án trong đó được che đi
+      const d = cur.h.tip || {}, tip = d[lang] || d.en || Object.values(d)[0] || null;
+      return { cat: cur.h.cat || null, tip: tip && actMask(tip, actForms(cur)) };
+    }
+    const w = cur.w, p = cur.p, H = window.ACT_HINTS, bank = ((window.ACT_WORDS || {})[lang] || window.ACT_WORDS.en)[p] || [], i = bank.indexOf(w);
     return H && i >= 0 && H.cat[p] ? { cat: H.cat[p][i], tip: ((H[lang] || H.en)[p] || [])[i] || null } : null;
   }
   const actHintPts = (p, st) => Math.max(1, (p || 1) - (st || 0));
@@ -1746,8 +1808,15 @@
     const tot = (g.tDraw || 90) * 1000, el = tot - (t.paused ? (t.remain || 0) : t.endsAt - now);
     return el >= tot * 2 / 3 ? 2 : el >= tot / 3 ? 1 : 0;
   }
-  const actCatName = c => ((t_('actCats') || {})[c]) || c || '?';
-  const actHintHtml = t => !t.hint ? '' : `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` + (t.hint >= 2 && t.tip ? `<span class="actTip"> · ${esc(t_('actTipL'))}: <b>${esc(t.tip)}</b></span>` : '');
+  // chủ đề: khoá actCats (kho có sẵn), chữ tự do hoặc {en, vi, ...} theo ngôn ngữ từng máy (bộ từ riêng)
+  const actCatName = c => c && typeof c === 'object' ? c[I18N.lang] || c.en || Object.values(c)[0] || '?' : ((t_('actCats') || {})[c]) || c || '?';
+  // che đáp án (mọi cách viết, mọi ngôn ngữ) trong lời giải thích của bộ từ riêng
+  function actMask(tip, forms) {
+    const fs = [...new Set(String(forms).split('|').map(f => f.trim()).filter(f => f.length >= 2))].sort((a, b) => b.length - a.length);
+    let out = tip; for (const f of fs) out = out.replace(new RegExp('(?<![\\p{L}\\p{N}])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'giu'), '…');
+    return out;
+  }
+  const actHintHtml = t => !t.hint ? '' : [t.cat ? `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` : '', t.hint >= 2 && t.tip ? `<span class="actTip">${t.cat ? ' · ' : '💡 '}${esc(t_('actTipL'))}: <b>${esc(t.tip)}</b></span>` : ''].join('');
   // Đoán đúng (Quan): người thắng đã gõ chữ gì, và chữ đó khớp với đáp án ở ngôn ngữ nào (đáp án đa ngôn ngữ).
   // got = {text, lang, form} — lang/form = null khi người vẽ tự chấm đúng mà không lượt đoán nào khớp (hand: true).
   function actGot(guesses, by, cur, lang0) {
@@ -1900,7 +1969,7 @@
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
-        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]}${actLocal(w) ? ` (${actLocal(w)})` : ''} · ${'⭐'.repeat(t.pts || w.p)}${t.hint ? ' · 💡 ' + actCatName(t.cat) : ''}` : '';
+        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]}${actLocal(w) ? ` (${actLocal(w)})` : ''} · ${'⭐'.repeat(t.pts || w.p)}${t.hint && t.cat ? ' · 💡 ' + actCatName(t.cat) : ''}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
         if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
         overlay(ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }

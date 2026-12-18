@@ -1338,5 +1338,17 @@ body:not([data-screen="player"]) .drawActs { display:none; }
 .actGot b { overflow-wrap: anywhere; }
 .actGotQ b { font-size: 1.25em; color: var(--purple); }
 .actGotM { color: #1f7a35; font-weight: 700; }
+/* Activity: bộ từ riêng (YAML từ URL / file) */
+.settings > label:not(.chk) #wlSel { flex:0 1 auto; min-width:0; max-width:58%; font-size:15px; padding:4px 8px; border-radius:12px; border:0; font-family:inherit; }
+.wlBox { display:flex; flex-direction:column; gap:4px; margin-top:-2px; }
+.wlRow { display:flex; gap:6px; }
+.wlRow input { flex:1 1 auto; min-width:0; font-size:14px; padding:5px 10px; border-radius:12px; }
+.wlRow button { flex:none; font-size:14px; padding:5px 10px; border-radius:12px; margin:0; }
+.wlActs { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+.wlActs .linkBtn { font-size:14px; padding:0; margin:0; color:#fff; align-self:auto; }
+.wlActs a { color:#fff; font-weight:600; }
+.wlStatus { font-size:13px; line-height:1.3; overflow-wrap:anywhere; }
+.wlStatus:empty { display:none; }
+.wlStatus.bad { color:#ffe0a3; }
 /* Activity: điểm của người vẽ dưới kết quả lượt (Quan) */
 .actBonus { margin-top: 4px; font-weight: 700; font-size: .9em; opacity: .85; }
