@@ -156,16 +156,22 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 ```yaml
 name: Từ Giáng sinh          # tên bộ từ (tuỳ chọn)
 words:
-  snowman:                   # mỗi nút là một từ tiếng Anh
+  snowman:                   # tên nút = mã của từ (thường là từ tiếng Anh)
     level: 1                 # 1 = dễ (1 điểm), 2 = vừa (mặc định), 3 = khó
-    topic: { en: Winter, vi: Mùa đông }   # tuỳ chọn, gợi ý đầu tiên
-    en: A figure made of snow with a carrot nose   # lời giải thích tiếng Anh
-    fr: { word: bonhomme de neige, desc: "Un personnage fait de neige" }
+    en:                      # mỗi ngôn ngữ (en / de / fr / vi) một nút, cùng các trường:
+      word: snowman          #   từ cần đoán; "a | b": cách viết nào cũng tính là đúng
+      desc: A figure made of snow with a carrot nose   # lời giải thích (gợi ý thứ hai)
+      topic: Winter          #   chủ đề (tuỳ chọn, gợi ý đầu tiên)
+    de:
+      word: Schneemann
+      desc: Eine Figur aus Schnee mit einer Karottennase
+      topic: Winter
     vi:
-      word: người tuyết | ông già tuyết   # "a | b": cách viết nào cũng tính là đúng
+      word: người tuyết | ông già tuyết
       desc: Đắp bằng tuyết, mũi là củ cà rốt
-    de: { word: Schneemann, desc: "Eine Figur aus Schnee" }
+      topic: Mùa đông
 ```
+Ngôn ngữ nào, trường nào cũng có thể bỏ trống. File theo định dạng cũ (`topic` chung ở ngoài, `en:` là một câu giải thích) vẫn đọc được.
 Thẻ hiện từ theo ngôn ngữ của ván (thiếu thì dùng tiếng Anh); người chơi đoán bằng ngôn ngữ nào có trong file cũng được. Khi bật 💡 Gợi ý dần, lời giải thích (đã che đáp án) là gợi ý thứ hai.
 
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
