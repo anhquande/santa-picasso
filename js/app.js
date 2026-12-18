@@ -1846,10 +1846,17 @@
       (got.lang ? `<span class="actGotM">✅ ${esc(t_('actMatches'))} ${LANG_FLAG[got.lang] || '🌍'} ${esc(ln)}: <b>${esc(got.form || '')}</b></span>`
         : `<span class="actGotM">✋ ${esc(t_('actByHand'))}</span>`) + '</div>';
   }
+  // Chấm đáp án (Quan): câu gõ chứa trọn đáp án là đúng ("giày trượt băng", "đôi giày trượt băng" đều đúng với "trượt băng").
+  // So sau actNorm (không hoa/thường, không dấu, bỏ mạo từ), bỏ hết khoảng trắng. Đáp án ngắn (< ACT_SUB chữ) phải là cả một từ
+  // trong câu gõ, để "cá" / "mắt" không khớp nhầm với "cái ca" / "mặt trời".
+  const ACT_SUB = 4;
   function actMatch(guess, word) {
-    const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
-    const gs = g.replace(/ /g, '');
-    return String(word).split('|').some(w => { const a = actNorm(w); return a && (g.trim() === a || (a.length >= 3 && g.includes(' ' + a + ' ')) || (a.includes(' ') && gs === a.replace(/ /g, ''))); });
+    const n = actNorm(guess); if (n.length < 2) return false;
+    const g = ' ' + n + ' ', gs = n.replace(/ /g, '');
+    return String(word).split('|').some(w => {
+      const a = actNorm(w), as = a.replace(/ /g, ''); if (!as) return false;
+      return as.length >= ACT_SUB ? gs.includes(as) : (n === a || g.includes(' ' + a + ' '));
+    });
   }
 
   /* ---- Activity: hoạt ảnh rút thẻ (Quan): hai chồng bài, một bàn tay rút một thẻ, thẻ bay ra giữa rồi lật lên.
