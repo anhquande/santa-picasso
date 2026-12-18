@@ -4,7 +4,8 @@
 # Every entry has the same shape. The entry name is just an id (usually the English word).
 #   level: 1 (easy, 1 point) | 2 (medium, default) | 3 (hard, 3 points)
 #   en / de / fr / vi: one block per language, all with the same fields:
-#     word:  the word to guess. "a | b" means both spellings count as right
+#     word:  the accepted answers. "Christmas tree | Noel tree" (or a list [Christmas tree, Noel tree])
+#            means typing either one counts as right. Only a whole answer counts: "tree" alone does not.
 #     desc:  the explanation, shown as the clue hint (the answer is hidden in it)
 #     topic: optional, shown as the first hint
 # Every language and every field is optional. Guesses count in any language that has a word.
@@ -29,6 +30,25 @@ words:
     vi:
       word: người tuyết
       desc: Đắp bằng những quả cầu tuyết, mũi là củ cà rốt
+      topic: Giáng sinh & mùa đông
+
+  christmas tree:
+    level: 1
+    en:
+      word: Christmas tree | Noel tree
+      desc: A green fir tree with lights and a star on top
+      topic: Christmas & winter
+    de:
+      word: Weihnachtsbaum | Tannenbaum | Christbaum
+      desc: Ein grüner Nadelbaum mit Lichtern und einem Stern oben
+      topic: Weihnachten & Winter
+    fr:
+      word: sapin de Noël | arbre de Noël
+      desc: Un arbre vert décoré de lumières, avec une étoile en haut
+      topic: Noël et hiver
+    vi:
+      word: cây thông Noel | cây thông | cây Noel
+      desc: Cây xanh lá kim, treo đèn và có ngôi sao trên đỉnh
       topic: Giáng sinh & mùa đông
 
   candle:
