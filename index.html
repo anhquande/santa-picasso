@@ -197,9 +197,10 @@
 <!-- ===== Hồ sơ người chơi: tên + avatar, lưu trên máy này (đổi từ trang chủ) ===== -->
 <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox profileBox"><div id="profileBody"></div></div></div>
 
-<!-- ===== Phòng chờ: hộp giới thiệu + hướng dẫn trò chơi đang chọn (nút ℹ️) ===== -->
+<!-- ===== Hướng dẫn trò chơi đang chơi: nút ℹ️ ở phòng chờ, nút ❓ trên mọi màn hình trong phòng (kèm "Phần của bạn" theo vai trò) ===== -->
 <div id="gameInfoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="giTitle"><div class="modalBox gameInfoBox">
   <h2 id="giTitle"></h2><p id="giWho" class="giWho"></p><p id="giDesc" class="giDesc"></p>
+  <div id="giYouBox" class="giYou hidden"><h3 data-i18n="howToYou"></h3><ul id="giYou"></ul></div>
   <h3 data-i18n="howToPlay"></h3><ol id="giSteps" class="giSteps"></ol>
   <button id="giClose" class="big green">OK 👍</button>
 </div></div>
@@ -351,7 +352,7 @@
 
 <!-- ===== Chơi online: máy gợi ý (thấy hình mẫu + bản vẽ trực tiếp, gửi chữ / giọng nói) ===== -->
 <section id="guide" class="screen hidden">
-  <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span id="gRole" class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><div id="gTimer" class="pTimer"></div></div>
+  <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span id="gRole" class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><div id="gTimer" class="pTimer"></div><button id="gHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
   <div class="gBody">
     <div class="gLeft">
       <div class="gMain">
