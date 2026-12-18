@@ -1581,3 +1581,7 @@ body.actHost .roomChip { display:none !important; }
 /* Trọng tài (Quan: máy host chỉ để tạo phòng): máy người chơi đang làm trọng tài khi máy C tắt thấy nút Chơi lại */
 body.refLead #hostStory #stAgain:not(.hidden), body.refLead #hostAct #actAgain:not(.hidden) { display:inline-block !important; }
 #wStart { margin:4px auto 0; }
+
+/* Báo ăn gian (Activity, chủ phòng là trọng tài) */
+.hostBtns .actCheat{color:#c62828;border-color:#e57373}
+.hostBtns .actCheat:hover{background:#ffebee}
