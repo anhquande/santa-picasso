@@ -332,6 +332,7 @@
     // ===== Activity trên máy C: chọn thẻ, chấm đáp án, đi trên bàn cờ =====
     let actTurn = null, actFinishing = null, actOffs = [], actWord = null, actGuesses = [], actStream = null, actAuto = null, actPickTm = null, actAll = null, actAllOff = null;
     net.on(room, 'stream/act', v => { actStream = v; if (isAct(game) && game.phase === 'act') renderAct(); });
+    watchPile(net, room, () => game);
     async function startActGame() {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < ACT_MIN) return;
       countPlay('activity');
@@ -353,25 +354,40 @@
         const w = rnd(tiers.find(l => l.length)); card.add(actKey(w)); return { w, p };
       });
     }
-    function actNewCard() {
-      // Bộ từ riêng (game.wl, từ file YAML): mỗi mục có từ + lời giải thích ở từng ngôn ngữ; h = chủ đề + lời giải thích cho gợi ý dần
+    // kho từ đang dùng: bank[1|2|3] = các từ hiển thị; by = từ -> mục của bộ từ riêng (game.wl)
+    function actBank() {
       if (game.wl && deckOk()) {
         const L = game.lang, bank = { 1: [], 2: [], 3: [] }, by = new Map();
         for (const e of deck.words) { const w = e.w[L] || e.w.en || Object.values(e.w)[0]; if (w && !by.has(w)) { by.set(w, e); (bank[e.p] || bank[2]).push(w); } }
+        return { bank, by };
+      }
+      return { bank: (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en };
+    }
+    function actNewCard() {
+      // Bộ từ riêng (game.wl, từ file YAML): mỗi mục có từ + lời giải thích ở từng ngôn ngữ; h = chủ đề + lời giải thích cho gợi ý dần
+      const { bank, by } = actBank();
+      if (by) {
         return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(c => {
           const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null } }; });
       }
-      const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en;
       // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
       return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(e => {
         const q = [1, 2, 3].find(l => (bank[l] || []).includes(e.w)); return q ? { ...e, x: actTrans(q, bank[q].indexOf(e.w)) } : e; });
     }
+    // chồng "Thẻ mới" (Quan): còn bao nhiêu thẻ chưa lộ mặt = số từ chưa ra ở cấp ít từ nhất (mỗi thẻ có 1 từ mỗi cấp)
+    function actLeft(used) {
+      const { bank } = actBank(), off = new Set([...(game.played || []), ...used].map(actKey));
+      return Math.min(...[1, 2, 3].map(p => new Set((bank[p] || []).map(actKey).filter(k => !off.has(k))).size));
+    }
+    // chồng "Đã dùng" (Quan): act/pile/<key> = {n, k, by, st: 'skip' (đổi thẻ) | 'play' (đã vẽ, pick = từ đã chọn), c: [{w, p}], at}
+    const actPileC = c => c.map(x => ({ w: x.w, p: x.p }));
+    const actToPile = (n, k, st, c, more) => net.set(room, `act/pile/t${n}k${k}`, { n, k, st, c: actPileC(c), at: net.now(), ...more }).catch(() => {});
     const actUsed = c => [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200);
     async function actStartTurn(n, drawer) {
-      const c = actNewCard();
-      await net.set(room, `act/t${n}/w`, { c });
+      const c = actNewCard(), used = actUsed(c), left = actLeft(used);
+      await net.set(room, `act/t${n}/w`, { c, left });
       await net.set(room, 'stream/act', null).catch(() => {});
-      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: actUsed(c) });
+      await save({ turn: { n, drawer, state: 'card', at: net.now(), left }, used });
     }
     // Rút thẻ khác (Quan): người vẽ chạm vào chồng bài -> act/t<n>/more = {k, side}; máy C chia thẻ mới (k = số lần rút lại),
     // từ của thẻ cũ đã vào game.used nên thẻ mới tránh chúng. Đồng hồ tự chọn 30 giây tính lại từ đầu.
@@ -379,10 +395,12 @@
     async function actRedraw(n, v) {
       const t = game.turn || {}, k = +v.k || 0;
       if (game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || k <= (actWord.k || 0) || k <= actMoreK) return;
-      actMoreK = k; const side = v.side === 'R' ? 'R' : 'L', c = actNewCard();
-      await net.set(room, `act/t${n}/w`, { c, k, side });
+      // thẻ mới luôn rút từ chồng "Thẻ mới" (trái); thẻ cũ trượt sang chồng "Đã dùng" (phải), prev = thẻ cũ cho hoạt ảnh trên máy người vẽ
+      actMoreK = k; const side = 'L', old = actWord.c, c = actNewCard(), used = actUsed(c), left = actLeft(used);
+      await net.set(room, `act/t${n}/w`, { c, k, side, left, prev: actPileC(old) });
+      actToPile(n, actWord.k || 0, 'skip', old, { by: t.drawer });
       const u = game.turn || {}; if (u.n !== n || u.state !== 'card') return;
-      await save({ turn: { ...u, redraw: k, side }, used: actUsed(c) });
+      await save({ turn: { ...u, redraw: k, side, left }, used });
       actPickTimer(n);
     }
     function actPickTimer(n) {
@@ -442,6 +460,7 @@
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
       const got = winner ? actGot(actGuesses, winner, cur, game.lang) : null;
+      if (actWord) actToPile(t.n, actWord.k || 0, 'play', actWord.c, { by: t.drawer, pick: t.pick, ...(winner ? {} : { miss: true }) });
       net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, card, dp: dp || null, got }).catch(() => {});
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', got, moved, doneAt: net.now() } });
     }
@@ -1861,18 +1880,57 @@
 
   /* ---- Activity: hoạt ảnh rút thẻ (Quan): hai chồng bài, một bàn tay rút một thẻ, thẻ bay ra giữa rồi lật lên.
      mode 'deal' = người vẽ (thẻ lật ra 3 từ), 'wait' = máy C / người đoán (thẻ úp, chờ chọn), 'reveal' = vừa chọn xong (thẻ lật ra số điểm, rồi mờ dần).
-     Lượt chẵn rút chồng trái, lượt lẻ chồng phải, để mọi máy thấy giống nhau. */
-  // t = lượt (turn): rút lại thẻ (t.redraw) thì thẻ mới bay ra từ chồng bài người vẽ đã chạm (t.side)
+     Hai chồng (Quan): trái "Thẻ mới" (úp, số thẻ còn lại t.left), luôn rút từ đây; phải "Đã dùng" (ngửa, mờ hơn, xếp lệch) = thẻ đã đổi / đã vẽ,
+     chỉ để xem: chạm vào thì mở danh sách (#pileModal). Đổi thẻ (t.redraw): thẻ cũ trượt sang chồng phải (prev = mặt thẻ cũ, chỉ máy người vẽ có), rồi rút thẻ mới. */
   let cardLogo = '';
-  function cardScene(mode, t, front, cls = '') {
-    const r = (t && t.redraw) || 0, right = r ? t.side === 'R' : (t && t.n) % 2;
-    // mặt sau thẻ = logo ông già Noel của trò chơi (Quan), cả thẻ đang rút lẫn thẻ trên cùng của hai chồng bài
+  function cardScene(mode, t, front, cls = '', prev = '') {
+    const r = (t && t.redraw) || 0, left = t && t.left != null ? t.left : null;
+    // mặt sau thẻ = logo ông già Noel của trò chơi (Quan), cả thẻ đang rút lẫn thẻ trên cùng của chồng "Thẻ mới"
     const logo = cardLogo || (cardLogo = Santa.logo());
-    const deck = s => `<div class="cdDeck" data-side="${s}"${mode === 'deal' ? ` role="button" title="${esc(t_('actRedrawTip'))}"` : ''}><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"><b class="cdLogo">${logo}</b></i></div>`;
-    return `<div class="cd cd-${mode} ${right ? 'fromR' : 'fromL'} ${cls}" data-r="${r}"><div class="cdDecks">${deck('L')}${deck('R')}</div>` +
+    const lbl = (k, n) => `<span class="cdLbl">${esc(t_(k))}${n != null ? ` <b>${n}</b>` : ''}</span>`;
+    const deck = `<div class="cdDeck" data-side="L"${mode === 'deal' ? ` role="button" title="${esc(t_('actRedrawTip'))}"` : ''}><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"><b class="cdLogo">${logo}</b></i>${lbl('pileNew', left)}</div>`;
+    // chồng "Đã dùng": nội dung do paintPiles() vẽ (đổi theo act/pile mà không dựng lại cảnh, để hoạt ảnh không chạy lại)
+    const used = `<div class="cdUsed" role="button" title="${esc(t_('pileTip'))}"><div class="cdUsedIn"></div>${lbl('pileUsed', '')}</div>`;
+    const out = r ? `<div class="cdOut${prev ? ' big' : ''}">${prev || pileFace({}, 0)}</div>` : '';
+    return `<div class="cd cd-${mode} fromL ${r ? 'redo' : ''} ${cls}" data-r="${r}"><div class="cdDecks">${deck}${used}</div>${out}` +
       `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span class="cdLogo">${logo}</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
       `<div class="cdHand" aria-hidden="true">🤚</div></div></div>`;
   }
+  // mặt thẻ của người vẽ: 3 từ (cấp 1–3), kèm từ đó ở các ngôn ngữ khác; btn = chọn được (thẻ đang rút), không thì chỉ để xem (thẻ cũ trượt đi)
+  function actCardFront(c, lang, btn) {
+    const tag = btn ? 'button' : 'div';
+    return `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${c.map((x, i) => {
+      const o = Object.entries(x.x || {}).filter(([l, w]) => l !== lang && w).map(([l, w]) => `<i>${esc(l.toUpperCase())}</i> ${esc(w.split('|')[0])}`).join(' · ');
+      return `<${tag} class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}</em><b>${esc(String(x.w).split('|')[0])}</b>${o ? `<small>${o}</small>` : ''}<span>+${x.p}</span></${tag}>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`;
+  }
+  // chồng "Đã dùng" của phòng đang xem (act/pile), cũ trước; getGame = ván đang hiện (tên người chơi trong danh sách)
+  let actPile = [], actPileRoom = null, actPileOff = null, actPileG = {}, actPileGet = () => ({});
+  function watchPile(net, room, getGame) {
+    if (getGame) actPileGet = getGame; if (actPileRoom === room) return;
+    if (actPileOff) actPileOff(); actPileRoom = room;
+    actPileOff = net.on(room, 'act/pile', v => { actPile = Object.values(v || {}).filter(e => e && Array.isArray(e.c)).sort((a, b) => (a.at || 0) - (b.at || 0)); paintPiles(); if (!$('pileModal').classList.contains('hidden')) renderPile(); });
+  }
+  // mặt ngửa nhỏ của một thẻ đã dùng: 3 vạch màu theo cấp (chữ quá nhỏ để đọc; xem chi tiết trong danh sách)
+  const pileFace = (e, i) => `<i class="cdPf${e.st === 'play' ? ' play' : ''}" style="--i:${i}"><em>🎄</em>${[1, 2, 3].map(p => `<u class="lv${p}${e.c && e.pick != null && e.c[e.pick] && e.c[e.pick].p === p ? ' on' : ''}"></u>`).join('')}</i>`;
+  const pileFaces = () => { const l = actPile.slice(-3); return l.length ? l.map((e, i) => pileFace(e, i - l.length + 3)).join('') : '<i class="cdPf none"></i>'; };
+  // vẽ chồng "Đã dùng" vào mọi cảnh rút thẻ đang hiện; gọi sau khi chèn cảnh và khi act/pile đổi
+  function paintPiles() {
+    const sig = actPile.length + ':' + actPile.slice(-3).map(e => e.n + '.' + e.k + e.st).join(',');
+    document.querySelectorAll('.cdUsed').forEach(u => { if (u.dataset.sig === sig) return; u.dataset.sig = sig;
+      u.querySelector('.cdUsedIn').innerHTML = pileFaces(); u.querySelector('.cdLbl b').textContent = actPile.length; u.classList.toggle('empty', !actPile.length); });
+  }
+  // danh sách thẻ đã dùng: mới nhất trước; từ đã vẽ được tô đậm (lượt đang vẽ chưa có trong chồng nên không lộ đáp án)
+  function renderPile() {
+    const g = actPileG, l = actPile.slice().reverse();
+    $('pileList').innerHTML = l.length ? l.map(e => `<div class="pileRow ${e.st}"><div class="pileH"><b>${esc(t_('pileTurn', { n: e.n }))}</b>${e.by && g.names ? ` · ${esc(chAvName(g, e.by))}` : ''}<span>${esc(t_(e.st === 'play' ? (e.miss ? 'pileMiss' : 'pilePlay') : 'pileSkip'))}</span></div>` +
+      `<div class="pileW">${e.c.map((x, i) => `<span class="lv${x.p}${e.st === 'play' && i === e.pick ? ' on' : ''}"><em>${'⭐'.repeat(x.p)}</em>${esc(String(x.w).split('|')[0])}</span>`).join('')}</div></div>`).join('')
+      : `<p class="pileEmpty">${esc(t_('pileEmpty'))}</p>`;
+  }
+  function openPile(g) { actPileG = g || {}; renderPile(); $('pileModal').classList.remove('hidden'); $('pileList').scrollTop = 0; }
+  document.addEventListener('click', e => { if (e.target.closest('.cdUsed')) { e.stopPropagation(); openPile(actPileGet()); } }, true);
+  $('pileClose').onclick = () => $('pileModal').classList.add('hidden');
+  $('pileModal').onclick = e => { if (e.target === $('pileModal')) $('pileModal').classList.add('hidden'); };
+  window.addEventListener('langchange', () => { if (!$('pileModal').classList.contains('hidden')) renderPile(); });
   // vừa chọn thẻ (3 giây đầu của lượt vẽ): hiện thẻ lật ra số điểm
   const actFresh = t => t.state === 'draw' && !!t.pickAt && net.now() - t.pickAt < 3000;
   // thu nhỏ cảnh rút thẻ cho vừa khung (điện thoại, màn hình thấp); h, w = chỗ còn trống
@@ -1988,6 +2046,7 @@
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { streamV = v; $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
     net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
+    if (!embed) watchPile(net, room, () => game);
     net.on(room, 'players', v => { players = v || {}; const pm = players[me]; if (pm && pm.name) { name = pm.name; av = pm.av || null; } if (game.phase !== 'act') render(); });
     // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
     let okSent = null;
@@ -2034,10 +2093,10 @@
       const key = game.gameId + ':' + t.n;
       if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
       if (t.state === 'card') { setDraw(false);
-        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', { n: t.n, redraw: card.k, side: card.side }, `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${card.c.map((x, i) => {
-          const o = Object.entries(x.x || {}).filter(([l, w]) => l !== game.lang && w).map(([l, w]) => `<i>${esc(l.toUpperCase())}</i> ${esc(w.split('|')[0])}`).join(' · ');
-          return `<button class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}</em><b>${esc(x.w.split('|')[0])}</b>${o ? `<small>${o}</small>` : ''}<span>+${x.p}</span></button>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`) +
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', { n: t.n, redraw: card.k, side: card.side, left: card.left != null ? card.left : t.left },
+          actCardFront(card.c, game.lang, true), '', card.k && card.prev ? actCardFront(card.prev, game.lang, false) : '') +
           `<div class="actCardH"><b>${esc(t_('actRedrawHint'))}</b><br>${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
+        paintPiles();
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
@@ -2070,8 +2129,8 @@
       net.set(room, `act/t${t.n}/more`, { k: (card.k || 0) + 1, side: d.dataset.side, at: net.now() }).catch(() => {});
       // máy C không trả lời (mất mạng): cho chạm lại sau 6 giây
       setTimeout(() => { if (cd.isConnected) { cd.classList.remove('more'); d.classList.remove('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = false; }); } }, 6000); });
-    $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
-      document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
+    $('pMsg').addEventListener('click', e => { const b = e.target.closest('button.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
+      document.querySelectorAll('button.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
       b.closest('.cd').classList.add('chosen');
       setTimeout(() => net.set(room, `act/t${t.n}/pick`, +b.dataset.i), 700); });
     board.onchange = () => { streamDirty = true; };
@@ -2091,7 +2150,7 @@
       const img = $('gModel').dataset.img, fresh = actFresh(t);
       const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
-      if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300);
+      if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); }
       const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
@@ -2707,7 +2766,7 @@
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
       // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không chạy lại; thẻ vừa chọn: vẽ lại sau 3,3 s (hết hoạt ảnh)
-      if ($('actMsg').dataset.h !== mh) { const m = $('actMsg'), cv = m.parentNode; m.dataset.h = mh; m.innerHTML = mh; if (fresh) setTimeout(() => render(vg, vArgs[0], vArgs[1], vArgs[2]), 3300);
+      if ($('actMsg').dataset.h !== mh) { const m = $('actMsg'), cv = m.parentNode; m.dataset.h = mh; m.innerHTML = mh; if (fresh) setTimeout(() => render(vg, vArgs[0], vArgs[1], vArgs[2]), 3300); paintPiles();
         const cap = m.querySelector('.cdCap'); cdFit(m, cv.clientHeight - 40 - (cap ? cap.offsetHeight : 0), cv.clientWidth - 24); }
       $('actMsg').classList.toggle('over', t.state === 'done' || final); $('actMsg').classList.toggle('fx', !!fresh);
       // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
