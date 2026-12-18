@@ -430,7 +430,7 @@
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { if (v != null && !watch) actPicked(n, +v); }));
       actMoreK = 0; actOffs.push(net.on(room, `act/t${n}/more`, v => { if (v && !watch) actRedraw(n, v); }));
-      // người vẽ tự bấm "Đoán đúng" (chọn người) hoặc "Bỏ qua" trên máy của mình
+      // người vẽ tự bấm "Vẽ xong" (chọn người) hoặc "Bỏ qua" trên máy của mình
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { const t = game.turn || {}; if (!v || watch || t.n !== n || t.state !== 'draw') return;
         if (v.k === 'skip') actFinish(null, true); else if (v.k === 'ok' && v.by !== t.drawer && (game.ring || []).includes(v.by)) actFinish(v.by); }));
       actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); renderAct(); }));
@@ -2181,7 +2181,7 @@
       // xong lượt: gửi bức vẽ cuối cùng, rồi xem quân đi trên bàn cờ
       sendFinal(t); boardView();
     }
-    // Người vẽ tự chấm: "✔ Đoán đúng" -> chọn người đoán đúng; "⏭️ Bỏ qua" -> hỏi lại rồi lộ đáp án, không ai được điểm
+    // Người vẽ tự chấm: "✔ Vẽ xong" -> chọn người đoán đúng; "⏭️ Bỏ qua" -> hỏi lại rồi lộ đáp án, không ai được điểm
     function askHtml(t) {
       if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
       // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
