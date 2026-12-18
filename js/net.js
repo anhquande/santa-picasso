@@ -85,6 +85,11 @@
     // Thống kê chung của từng trò (trang chọn trò): stats/<trò> = {likes, plays}
     onStats(cb) { const r = this.db.ref('stats'), h = s => cb(s.val() || {}); r.on('value', h, () => cb({})); return () => r.off('value', h); }
     bumpStat(game, field, d) { return this.db.ref(`stats/${game}/${field}`).transaction(v => Math.max(0, (typeof v === 'number' ? v : 0) + d)); }
+    // Giữ một "quyền" (vd. trọng tài): lấy được khi trống, đang là của mình, quá hạn staleMs, hoặc máy C lấy lại từ người chơi.
+    // Trả về true nếu sau giao dịch quyền thuộc về máy này.
+    async claim(room, path, me, staleMs) { const now = this.now();
+      const res = await this.ref(room, path).transaction(v => (!v || v.id === me.id || now - (v.at || 0) > staleMs || (me.host && !v.host)) ? { id: me.id, host: !!me.host, at: now } : undefined, null, false);
+      const v = res.snapshot && res.snapshot.val(); return !!(res.committed && v && v.id === me.id); }
     onConnection(cb) { this.db.ref('.info/connected').on('value', s => cb(!!s.val())); }
     // Trả về hàm dừng: huỷ onDisconnect và không tự bật lại (dùng khi máy khác thay chỗ máy này)
     presence(room, path) { const r = this.ref(room, path), c = this.db.ref('.info/connected');
@@ -123,6 +128,11 @@
     addFeedback(v) { const all = this._fb(); all[Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = v; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
     async listFeedback() { return Object.entries(this._fb()).map(([k, x]) => ({ k, ...x })); }
     removeFeedback(k) { const all = this._fb(); delete all[k]; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
+    async claim(room, path, me, staleMs) { let ok = false; const parts = splitPath(path);
+      await this._mutate(room, t => { const v = this._at(t, parts), now = Date.now();
+        ok = !v || v.id === me.id || now - (v.at || 0) > staleMs || (me.host && !v.host);
+        return ok ? this._put(t, parts, { id: me.id, host: !!me.host, at: now }) : t; });
+      return ok; }
     onConnection(cb) { const f = () => cb(navigator.onLine !== false); window.addEventListener('online', f); window.addEventListener('offline', f); f(); }
     _stats() { try { return JSON.parse(localStorage.getItem('santastats')) || {}; } catch (e) { return {}; } }
     onStats(cb) { const f = () => cb(this._stats()), g = e => { if (e.key === 'santastats') f(); };
