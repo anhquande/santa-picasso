@@ -150,6 +150,24 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 - Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
 - Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
 
+### 📚 Bộ từ riêng (file YAML)
+Ở phòng chờ Activity, mục **📚 Bộ từ → Bộ từ riêng (YAML)**: dán URL của file rồi bấm **⬇️ Tải** (hoặc **📂 Chọn file** trên máy, dùng được cả khi không có internet). File có thể để trên GitHub (link `github.com/.../blob/...` được tự đổi sang link raw), Gist hoặc GitHub Pages; máy chủ khác phải cho phép CORS. Xem file mẫu [`words/sample.yaml`](words/sample.yaml):
+
+```yaml
+name: Từ Giáng sinh          # tên bộ từ (tuỳ chọn)
+words:
+  snowman:                   # mỗi nút là một từ tiếng Anh
+    level: 1                 # 1 = dễ (1 điểm), 2 = vừa (mặc định), 3 = khó
+    topic: { en: Winter, vi: Mùa đông }   # tuỳ chọn, gợi ý đầu tiên
+    en: A figure made of snow with a carrot nose   # lời giải thích tiếng Anh
+    fr: { word: bonhomme de neige, desc: "Un personnage fait de neige" }
+    vi:
+      word: người tuyết | ông già tuyết   # "a | b": cách viết nào cũng tính là đúng
+      desc: Đắp bằng tuyết, mũi là củ cà rốt
+    de: { word: Schneemann, desc: "Eine Figur aus Schnee" }
+```
+Thẻ hiện từ theo ngôn ngữ của ván (thiếu thì dùng tiếng Anh); người chơi đoán bằng ngôn ngữ nào có trong file cũng được. Khi bật 💡 Gợi ý dần, lời giải thích (đã che đáp án) là gợi ý thứ hai.
+
 ## Kinh nghiệm tổ chức (tiệc Giáng sinh thực tế)
 Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - **Micro gần khán giả**: máy C đặt trên sân khấu thì ở xa, nghe tiếng vỗ tay kém. Tốt nhất tạo phòng trên một điện thoại (ví dụ iPhone) đặt gần khán giả, còn laptop mở **👀 Khán giả** để chiếu lên máy chiếu. Cách này cần chế độ online, vì điện thoại chỉ được dùng micro trên trang HTTPS.
@@ -164,6 +182,7 @@ Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
 - `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
 - `js/words.js`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
+- `js/wordlist.js`: đọc bộ từ riêng (YAML/JSON) từ URL hoặc file; `words/sample.yaml`: file mẫu
 - `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
 - `js/applause.js`: đo âm lượng bằng Web Audio
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)

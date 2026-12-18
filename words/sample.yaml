@@ -1,0 +1,69 @@
+# Santa Picasso: sample word list for Activity.
+# Host it anywhere (GitHub, GitHub Pages, a Gist...) and paste its URL in the Activity lobby.
+#
+# Each entry is an English word. Inside it:
+#   level: 1 (easy, 1 point) | 2 (medium, default) | 3 (hard, 3 points)
+#   topic: optional, shown as the first hint. A plain text, or one per language {en: ..., vi: ...}
+#   en: the English explanation (the word itself is the entry name)
+#   fr / vi / de: the word and its explanation in that language
+#       word: "a | b" means both spellings count as right
+#       desc: the explanation, shown as the clue hint (the answer is hidden in it)
+# Every language is optional. Guesses count in any language that has a word.
+
+name: Christmas sample
+
+words:
+  snowman:
+    level: 1
+    topic: { en: Christmas & winter, fr: Noël et hiver, vi: Giáng sinh & mùa đông, de: Weihnachten & Winter" }
+    en: A figure made of snow balls, with a carrot nose
+    fr:
+      word: bonhomme de neige
+      desc: Un personnage en boules de neige, avec un nez en carotte
+    vi:
+      word: người tuyết
+      desc: Đắp bằng những quả cầu tuyết, mũi là củ cà rốt
+    de:
+      word: Schneemann
+      desc: Eine Figur aus Schneekugeln mit einer Karottennase
+
+  candle:
+    level: 1
+    topic: { en: Object, fr: Objet, vi: Đồ vật, de: Gegenstand" }
+    en: Wax stick with a little flame on top
+    fr: { word: bougie, desc: "Un bâton de cire avec une petite flamme" }
+    vi: { word: nến | cây nến | đèn cầy, desc: "Que sáp có ngọn lửa nhỏ ở trên" }
+    de: { word: Kerze, desc: "Ein Wachsstab mit einer kleinen Flamme oben" }
+
+  gingerbread man:
+    level: 2
+    topic: { en: Food, fr: Nourriture, vi: Đồ ăn, de: Essen }
+    en: A spicy brown cookie shaped like a little person
+    fr: { word: bonhomme en pain d'épices | pain d'épices, desc: "Un biscuit brun et épicé en forme de petit personnage" }
+    vi: { word: bánh gừng hình người | bánh gừng, desc: "Bánh quy nâu thơm mùi gừng, hình một người nhỏ" }
+    de: { word: Lebkuchenmann | Lebkuchen, desc: "Ein würziger brauner Keks in Form eines Männchens" }
+
+  mistletoe:
+    level: 3
+    topic: { en: Nature, fr: Nature, vi: Thiên nhiên, de: Natur }
+    en: >
+      A green plant with white berries.
+      People who meet under it at Christmas may kiss.
+    fr: { word: gui, desc: "Une plante verte aux baies blanches, on s'embrasse dessous à Noël" }
+    vi: { word: tầm gửi | cây tầm gửi, desc: "Cây xanh quả trắng, gặp nhau dưới nó vào Noel thì được hôn" }
+    de: { word: Mistelzweig | Mistel, desc: "Grüne Pflanze mit weißen Beeren, darunter küsst man sich" }
+
+  ice skating:
+    level: 2
+    topic: { en: Sport, fr: Sport, vi: Thể thao, de: Sport }
+    en: Gliding on frozen water with blades on your shoes
+    fr: { word: patinage | patiner, desc: "Glisser sur l'eau gelée avec des lames sous les chaussures" }
+    vi: { word: trượt băng, desc: "Lướt trên mặt nước đóng băng bằng giày có lưỡi dao" }
+    de: { word: Schlittschuhlaufen | Eislaufen, desc: "Mit Kufen an den Schuhen über gefrorenes Wasser gleiten" }
+
+  wrapping paper:
+    level: 3
+    en: Colourful paper you put around a present
+    fr: { word: papier cadeau, desc: "Du papier coloré pour emballer un cadeau" }
+    vi: { word: giấy gói quà, desc: "Giấy nhiều màu để bọc món quà" }
+    de: { word: Geschenkpapier, desc: "Buntes Papier, in das man ein Geschenk einpackt" }
