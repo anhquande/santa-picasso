@@ -1361,6 +1361,130 @@ body:not([data-screen="player"]) .drawActs { display:none; }
 .actMe .linkBtn { font-weight:800; }
 .pfHostNote { margin:4px 0 0; font-size:.9em; color:#7a5a00; }
 
+/* ===== Màn chờ trước khi bắt đầu (Activity / Tam sao): vui cho trẻ con (Quan) ===== */
+#wait { position:relative; overflow:hidden; display:flex; flex-direction:column; flex:1; min-height:0; border-radius:20px; margin:6px 10px 10px;
+  background:linear-gradient(180deg, #1d2b6b 0%, #3b4bb0 55%, #7d8ef0 100%); color:#fff; }
+#wait.hidden { display:none; }
+body[data-screen="wait"] #appSide { display:none; }
+.wSnow { position:absolute; inset:0; pointer-events:none; z-index:0; }
+.wSnow i { position:absolute; top:-30px; color:#fff; opacity:.85; font-style:normal; animation:wFall linear infinite, wSway ease-in-out infinite alternate; }
+@keyframes wFall { to { top:105%; } }
+@keyframes wSway { from { margin-left:-14px; } to { margin-left:14px; } }
+.wTop { position:relative; z-index:3; display:flex; align-items:center; gap:8px; padding:8px 10px; }
+.wTop .pBack { flex:none; }
+.wRoom { font-size:18px; font-weight:700; background:rgba(255,255,255,.18); padding:4px 14px; border-radius:999px; }
+.wRoom b { letter-spacing:2px; color:#ffe27a; }
+.wTop .gHelpBtn { margin-left:6px; }
+.wTop #langSwitch { position:static; margin-left:auto; display:flex; gap:4px; }
+.wTop #langSwitch ~ .gHelpBtn { margin-left:0; }
+.wTop #langSwitch button { font-size:13px; padding:2px 8px; min-width:36px; }
+.wMain { position:relative; z-index:2; flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 12px 14px; text-align:center; }
+.wHi { font-size:clamp(20px, 3.4vw, 34px); font-weight:800; text-shadow:0 3px 0 rgba(0,0,0,.25); animation:wHiIn .8s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes wHiIn { from { transform:scale(.3) rotate(-8deg); opacity:0; } }
+/* sân khấu: ông già Noel ở giữa, đạo cụ cho từng trò hề */
+.wStage { position:relative; width:min(560px, 94vw); height:clamp(170px, 32vh, 260px); flex:none; }
+.wGround { position:absolute; left:4%; right:4%; bottom:0; height:26px; border-radius:50%; background:#f4f8ff; box-shadow:0 -4px 0 #d8e4ff inset; }
+.wSanta { position:absolute; left:50%; bottom:10px; width:clamp(120px, 22vh, 180px); height:clamp(120px, 22vh, 180px); margin-left:calc(clamp(120px, 22vh, 180px) / -2); padding:0; background:none; border:none; box-shadow:none; cursor:pointer;
+  transform-origin:50% 100%; animation:wBob 1.1s ease-in-out infinite; z-index:2; }
+.wSanta svg { width:100%; height:100%; display:block; filter:drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
+@keyframes wBob { 0%,100% { transform:translateY(0) scale(1,1); } 50% { transform:translateY(-8px) scale(.97,1.03); } }
+.wSanta.boing { animation:wBoing .8s cubic-bezier(.3,1.5,.5,1); }
+@keyframes wBoing { 0% { transform:scale(1,1); } 20% { transform:scale(1.25,.7); } 45% { transform:translateY(-60px) scale(.85,1.2) rotate(-12deg); } 70% { transform:translateY(0) scale(1.15,.85); } 100% { transform:none; } }
+.wSay { position:absolute; left:50%; top:-4px; transform:translateX(-50%); z-index:4; max-width:94%; width:max-content; background:#fff; color:#2a2350; font-weight:800; font-size:clamp(14px, 2.2vw, 19px);
+  padding:8px 16px; border-radius:18px; box-shadow:0 4px 0 rgba(0,0,0,.18); opacity:0; }
+.wSay:empty { display:none; }
+.wSay::after { content:''; position:absolute; left:50%; bottom:-10px; margin-left:-8px; border:8px solid transparent; border-top-color:#fff; border-bottom:0; }
+.wSay.pop { animation:wSayIn 2.5s ease both; }
+@keyframes wSayIn { 0% { opacity:0; transform:translateX(-50%) scale(.4); } 10% { opacity:1; transform:translateX(-50%) scale(1.08); } 16%,85% { opacity:1; transform:translateX(-50%) scale(1); } 100% { opacity:0; transform:translateX(-50%) scale(.95); } }
+.wProp { position:absolute; opacity:0; pointer-events:none; font-size:clamp(46px, 9vh, 70px); line-height:1; z-index:3; }
+.wProp i { position:absolute; font-style:normal; font-size:.5em; opacity:0; }
+/* lắc mông */
+.wStage.g-dance .wSanta { animation:wDance 2.4s ease-in-out; }
+@keyframes wDance { 0%,100% { transform:none; } 10%,30%,50%,70% { transform:rotate(-14deg) translateX(-12px) scale(1.05,.95); } 20%,40%,60%,80% { transform:rotate(14deg) translateX(12px) scale(.95,1.05); } 90% { transform:translateY(-30px) rotate(360deg); } }
+.wNotes { left:62%; bottom:55%; font-size:28px; }
+.wNotes b { display:inline-block; margin:0 4px; }
+.wStage.g-dance .wNotes { animation:wNotes 2.4s ease-out; }
+.wStage.g-dance .wNotes b:nth-child(2) { animation:wNoteUp 1.2s .2s ease-out 2; }
+.wStage.g-dance .wNotes b { animation:wNoteUp 1.2s ease-out 2; }
+@keyframes wNotes { 0%,90% { opacity:1; } 100% { opacity:0; } }
+@keyframes wNoteUp { from { transform:translateY(20px) rotate(-20deg); } to { transform:translateY(-30px) rotate(20deg); } }
+/* tuần lộc chạy vào, trượt, ngã lăn quay */
+.wDeer { left:-20%; bottom:8px; }
+.wDeer span { display:inline-block; transform:scaleX(-1); }
+.wDeer i { left:10%; top:-30%; }
+.wStage.g-slip .wDeer { animation:wDeerRun 2.6s ease-in forwards; }
+.wStage.g-slip .wDeer span { animation:wDeerFall 2.6s ease forwards; }
+.wStage.g-slip .wDeer i { animation:wStars 2.6s linear forwards; }
+.wStage.g-slip .wSanta { animation:wLook 2.6s ease; }
+@keyframes wDeerRun { 0% { opacity:1; left:-20%; } 45% { left:20%; } 60% { left:28%; } 100% { opacity:1; left:30%; } }
+@keyframes wDeerFall { 0%,40% { transform:scaleX(-1) rotate(0); } 55% { transform:scaleX(-1) rotate(-25deg) translateY(-14px); } 70%,92% { transform:scaleX(-1) rotate(-100deg) translateX(-14px); } 100% { transform:scaleX(-1) rotate(-100deg); } }
+@keyframes wStars { 0%,65% { opacity:0; } 70%,95% { opacity:1; transform:rotate(0); } 100% { opacity:0; transform:rotate(360deg); } }
+@keyframes wLook { 0%,55% { transform:none; } 65%,90% { transform:rotate(-10deg) scale(1.08,.95); } }
+/* người tuyết tan chảy rồi tự lắp lại */
+.wMan { right:10%; bottom:10px; }
+.wMan span { display:inline-block; transform-origin:50% 100%; }
+.wMan i { left:20%; bottom:-6px; font-size:.7em; }
+.wStage.g-melt .wMan { animation:wShow 2.6s linear; }
+.wStage.g-melt .wMan span { animation:wMelt 2.6s ease; }
+.wStage.g-melt .wMan i { animation:wPuddle 2.6s ease; }
+@keyframes wShow { 0%,100% { opacity:0; } 6%,94% { opacity:1; } }
+@keyframes wMelt { 0%,10% { transform:none; } 25% { transform:scale(1.1,.9) rotate(4deg); } 45%,55% { transform:scale(1.8,.12); } 75% { transform:scale(.8,1.3); } 85% { transform:scale(1.1,.9); } 100% { transform:none; } }
+@keyframes wPuddle { 0%,30% { opacity:0; } 45%,60% { opacity:1; } 70%,100% { opacity:0; } }
+/* "pủm" 💨 */
+.wPuff { left:34%; bottom:24%; font-size:44px; }
+.wStage.g-toot .wSanta { animation:wToot 2.4s ease; }
+.wStage.g-toot .wPuff { animation:wPuff 2.4s ease-out; }
+@keyframes wToot { 0%,15% { transform:none; } 25% { transform:scale(1.08,.9) rotate(4deg); } 32% { transform:translateY(-26px) scale(.92,1.1) rotate(-6deg); } 42% { transform:none; } 50%,80% { transform:rotate(-3deg); } 100% { transform:none; } }
+@keyframes wPuff { 0%,26% { opacity:0; transform:scale(.3); } 32% { opacity:1; transform:translateX(-10px) scale(1); } 80% { opacity:.9; transform:translateX(-70px) translateY(-20px) scale(2); } 100% { opacity:0; transform:translateX(-90px) translateY(-30px) scale(2.4); } }
+/* quà rơi trúng đầu */
+.wGift { left:50%; margin-left:-30px; bottom:calc(clamp(120px, 22vh, 180px) * .72); z-index:5; }
+.wGift i { left:20%; top:60%; font-size:.6em; }
+.wStage.g-gift .wGift { animation:wGiftDrop 2.4s cubic-bezier(.5,0,.6,1); }
+.wStage.g-gift .wGift i { animation:wBonk 2.4s linear; }
+.wStage.g-gift .wSanta { animation:wSquish 2.4s ease; }
+@keyframes wGiftDrop { 0% { opacity:1; transform:translateY(-320px) rotate(0); } 30% { transform:translateY(0); } 40% { transform:translateY(-50px) rotate(-30deg); } 55% { transform:translateY(0) rotate(-10deg); } 80% { opacity:1; transform:translateY(0) rotate(-10deg); } 100% { opacity:0; transform:translateY(0) rotate(-10deg); } }
+@keyframes wBonk { 0%,28% { opacity:0; } 32%,60% { opacity:1; transform:scale(1.4); } 70%,100% { opacity:0; } }
+@keyframes wSquish { 0%,27% { transform:none; } 32% { transform:scale(1.25,.7); } 45% { transform:scale(.9,1.1); } 55%,85% { transform:rotate(6deg); } 100% { transform:none; } }
+/* hắt xì: rung, bật ngửa, tuyết bay tung toé */
+.wStage.g-sneeze .wSanta { animation:wSneeze 2.4s ease; }
+@keyframes wSneeze { 0% { transform:none; } 10%,30% { transform:rotate(-8deg) scale(1,1.04); } 20%,40% { transform:rotate(-12deg) scale(1,1.08); } 48% { transform:rotate(16deg) translateX(10px) scale(1.15,.9); } 52%,56%,60% { transform:rotate(12deg) translateX(-4px); } 54%,58% { transform:rotate(18deg) translateX(4px); } 100% { transform:none; } }
+.wStage.g-sneeze { animation:wShake 2.4s; }
+@keyframes wShake { 0%,46%,62%,100% { transform:none; } 48%,52%,56%,60% { transform:translateX(-5px); } 50%,54%,58% { transform:translateX(5px); } }
+/* chữ chờ */
+.wWait { font-size:clamp(17px, 2.6vw, 24px); font-weight:800; background:rgba(0,0,0,.2); padding:6px 18px; border-radius:999px; }
+.wDots b { display:inline-block; animation:wDot 1.2s infinite; }
+.wDots b:nth-child(2) { animation-delay:.2s; } .wDots b:nth-child(3) { animation-delay:.4s; }
+@keyframes wDot { 0%,60%,100% { transform:none; } 30% { transform:translateY(-8px); } }
+.wCount { font-weight:700; font-size:16px; opacity:.95; }
+.wCount.ok { color:#b6ffbe; }
+/* người chơi: nhảy nhót, chạm vào thì làm trò */
+.wPlayers { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 10px; padding-top:30px; max-width:900px; }
+.wP { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:none; box-shadow:none; padding:0 4px; color:#fff; cursor:pointer; font-family:inherit; }
+.wPAv { display:grid; place-items:center; width:64px; height:64px; font-size:38px; border-radius:50%; background:#fff; border:4px solid var(--c); box-shadow:0 4px 0 rgba(0,0,0,.25);
+  animation:wHop 1.4s ease-in-out infinite; animation-delay:calc(var(--d) * -1); }
+.wP b { font-size:15px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--c); padding:1px 10px; border-radius:999px; }
+.wP b small { font-weight:600; opacity:.9; }
+.wTag { font-style:normal; font-size:12px; font-weight:800; color:#2a2350; background:#ffe27a; padding:0 8px; border-radius:999px; }
+.wP.me .wPAv { width:76px; height:76px; font-size:46px; border-width:5px; box-shadow:0 0 0 4px #ffe27a, 0 4px 0 rgba(0,0,0,.25); }
+@keyframes wHop { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-10px) rotate(4deg); } }
+.wP.m-spin .wPAv { animation:wSpin .9s ease; }
+.wP.m-jump .wPAv { animation:wJump .9s cubic-bezier(.3,1.4,.5,1); }
+.wP.m-squash .wPAv { animation:wSquash .9s ease; }
+.wP.m-shake .wPAv { animation:wWob .9s ease; }
+.wP.m-flip .wPAv { animation:wFlip 1s ease; }
+@keyframes wSpin { to { transform:rotate(720deg); } }
+@keyframes wJump { 0% { transform:none; } 40% { transform:translateY(-46px) scale(1.1); } 70% { transform:scale(1.25,.75); } 100% { transform:none; } }
+@keyframes wSquash { 0%,100% { transform:none; } 30% { transform:scale(1.4,.55); } 60% { transform:scale(.8,1.3); } }
+@keyframes wWob { 0%,100% { transform:none; } 15%,45%,75% { transform:rotate(-25deg); } 30%,60%,90% { transform:rotate(25deg); } }
+@keyframes wFlip { 0% { transform:none; } 50% { transform:translateY(-40px) rotateX(180deg); } 100% { transform:rotateX(360deg); } }
+.wP.new .wPAv { animation:wEnter .9s cubic-bezier(.3,1.6,.5,1); }
+@keyframes wEnter { from { transform:translateY(-200px) rotate(-180deg) scale(.3); } }
+.wPSay { position:absolute; bottom:calc(100% - 4px); left:50%; transform:translateX(-50%); white-space:nowrap; background:#fff; color:#2a2350; font-size:13px; font-weight:800; padding:3px 10px; border-radius:12px; opacity:0; pointer-events:none; z-index:2; }
+.wPSay.pop { animation:wPSay 1.8s ease both; }
+@keyframes wPSay { 0% { opacity:0; transform:translateX(-50%) scale(.3); } 12%,80% { opacity:1; transform:translateX(-50%) scale(1); } 100% { opacity:0; transform:translateX(-50%) translateY(-10px); } }
+.wTip { font-size:14px; opacity:.85; margin-top:4px; }
+@media (max-width:520px) { .wPAv { width:52px; height:52px; font-size:30px; } .wP.me .wPAv { width:62px; height:62px; font-size:36px; } .wP b { font-size:13px; max-width:92px; } .wRoom { font-size:15px; } }
+@media (prefers-reduced-motion: reduce) { .wSnow, .wPAv, .wSanta { animation:none !important; } }
 /* ===== Activity: hai chồng thẻ (Quan) — trái "Thẻ mới" (úp, số thẻ còn lại), phải "Đã dùng" (ngửa, mờ, xếp lệch; chạm để xem danh sách) ===== */
 .cdLbl { position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 800; line-height: 1;
   background: rgba(40,30,70,.6); color: #fff; text-shadow: none; border-radius: 999px; padding: 3px 8px; pointer-events: none; }
