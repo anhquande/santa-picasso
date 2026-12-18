@@ -1577,3 +1577,11 @@ body.actHost .roomChip { display:none !important; }
 .rmCode { font:inherit; font-size:32px; font-weight:800; letter-spacing:6px; text-align:center; text-transform:uppercase; width:min(70vw, 240px);
   padding:8px 12px; border:3px solid var(--purple); border-radius:16px; color:var(--ink); }
 .rmCode::placeholder { color:#cfc6ff; }
+
+/* Trọng tài (Quan: máy host chỉ để tạo phòng): máy người chơi đang làm trọng tài khi máy C tắt thấy nút Chơi lại */
+body.refLead #hostStory #stAgain:not(.hidden), body.refLead #hostAct #actAgain:not(.hidden) { display:inline-block !important; }
+#wStart { margin:4px auto 0; }
+
+/* Báo ăn gian (Activity, chủ phòng là trọng tài) */
+.hostBtns .actCheat{color:#c62828;border-color:#e57373}
+.hostBtns .actCheat:hover{background:#ffebee}
