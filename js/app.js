@@ -173,7 +173,10 @@
     const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
   }
-  async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+  // Giữ màn hình sáng; trình duyệt tự nhả khoá khi tab ẩn đi, nên xin lại khi tab hiện lại (máy C ngủ thì không chấm được lượt đoán)
+  let wakeWant = false;
+  async function wakeLock() { wakeWant = true; try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (wakeWant && document.visibilityState === 'visible') wakeLock(); });
 
   /* ================= MÁY DẪN (C) ================= */
   async function startHost(room, resume, watch, play) {
@@ -502,6 +505,24 @@
       net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', wx, pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, card, dp: dp || null, got }).catch(() => {});
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', wx, got, moved, doneAt: net.now() } });
     }
+    // Hết giờ (Quan: Lilly gõ đúng "tornado" mà không được tính). Máy C ngủ / tab chạy nền bị trình duyệt đóng băng: lúc thức dậy
+    // đồng hồ chạy trước khi lượt đoán (và lệnh "đoán đúng" của máy người vẽ) kịp về, nên lượt bị chấm "không ai đoán được".
+    // Vì vậy trước khi chấm hết giờ, đọc lại lượt đoán / lệnh từ máy chủ; ai gõ đúng trước khi hết giờ (+ACT_LATE) vẫn được tính.
+    const ACT_LATE = 2000;
+    let actUpN = null;
+    async function actTimeUp(n) {
+      if (actUpN === n || actFinishing === n) return; actUpN = n;
+      const wait = p => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), 5000))]).catch(() => undefined);
+      const [g, cmd, w] = await Promise.all([wait(net.get(room, `act/t${n}/g`)), wait(net.get(room, `act/t${n}/cmd`)), actWord ? null : wait(net.get(room, `act/t${n}/w`))]);
+      const t = game.turn || {}; if (watch || game.phase !== 'act' || t.n !== n || t.state !== 'draw' || actFinishing === n) return;
+      if (w && w.c && !actWord) actWord = w;
+      if (g) actGuesses = Object.entries(g).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const end = (t.endsAt || 0) + ACT_LATE, ok = id => id && id !== t.drawer && (game.ring || []).includes(id);
+      if (cmd && cmd.k === 'ok' && ok(cmd.by) && (cmd.at || 0) <= end) return actFinish(cmd.by);
+      if (cmd && cmd.k === 'skip' && (cmd.at || 0) <= end) return actFinish(null, true);
+      const cur = actCur(), hit = cur && actGuesses.find(m => ok(m.by) && (m.at || 0) <= end && actMatch(m.text, actForms(cur)));
+      actFinish(hit ? hit.by : null);
+    }
     function actNextTurn() {
       const t = game.turn || {}; if (watch || t.state !== 'done') return;
       if (game.champ) return save({ phase: 'final' });
@@ -530,7 +551,7 @@
       if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
       const left = t.endsAt - net.now(); $('actTimer').textContent = '⏱ ' + fmt(left); $('actTimer').classList.toggle('warn', left < 10000);
       if (!watch && game.hints && left > 0) { const st = actHintStage(game, t, net.now()); if (st > (t.hint || 0)) actGiveHint(st); }
-      if (left <= 0 && !watch) actFinish(null);
+      if (left <= 0 && !watch) actTimeUp(t.n);
     }, 250);
     // Chủ phòng cũng chơi (Quan): gõ đáp án ngay trên màn hình bàn cờ
     $('actGuess').onsubmit = e => { e.preventDefault();
