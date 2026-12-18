@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612270400">
+<link rel="stylesheet" href="css/style.css?v=202612280100">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -216,6 +216,12 @@
   <button id="giClose" class="big green">OK 👍</button>
 </div></div>
 
+<!-- ===== Activity: chồng "Đã dùng" (chạm vào chồng bài bên phải): các thẻ đã đổi / đã vẽ, chỉ để xem ===== -->
+<div id="pileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pileTitle"><div class="modalBox pileBox">
+  <h2 id="pileTitle" data-i18n="pileTitle"></h2><p class="pileNote" data-i18n="pileNote"></p><div id="pileList" class="pileList"></div>
+  <button id="pileClose" class="big green">OK 👍</button>
+</div></div>
+
 <!-- ===== Máy C: hộp thử micro (mở từ nút 🎤 trên thanh menu) ===== -->
 <!-- Góp ý (beta): sao, có chơi lại không, vài dòng nhận xét -> feedback/<key> -->
 <div id="fbModal" class="modal hidden"><div class="modalBox fbBox">
@@ -388,7 +394,7 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612270400"></script>
+<script src="js/i18n.js?v=202612280100"></script>
 <script src="js/qrcode.js?v=202612150100"></script>
 <script src="js/config.js?v=202612150100"></script>
 <script src="js/net.js?v=202612240100"></script>
@@ -399,6 +405,6 @@
 <script src="js/fireworks.js?v=202612150100"></script>
 <script src="js/words.js?v=202612240100"></script>
 <script src="js/wordlist.js?v=202612280900"></script>
-<script src="js/app.js?v=202612181010"></script>
+<script src="js/app.js?v=202612280100"></script>
 </body>
 </html>
