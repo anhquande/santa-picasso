@@ -330,7 +330,7 @@
     $('stAlbum').onclick = () => $('btnAlbum').onclick();
 
     // ===== Activity trên máy C: chọn thẻ, chấm đáp án, đi trên bàn cờ =====
-    let actTurn = null, actFinishing = null, actOffs = [], actWord = null, actGuesses = [], actStream = null, actAuto = null, actPickTm = null;
+    let actTurn = null, actFinishing = null, actOffs = [], actWord = null, actGuesses = [], actStream = null, actAuto = null, actPickTm = null, actAll = null, actAllOff = null;
     net.on(room, 'stream/act', v => { actStream = v; if (isAct(game) && game.phase === 'act') renderAct(); });
     async function startActGame() {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < ACT_MIN) return;
@@ -557,8 +557,16 @@
         : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       $('actMsg').innerHTML = msg; $('actMsg').classList.toggle('over', t.state === 'done' || final);
-      const log = actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
-      if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = $('actLog').scrollHeight; }
+      // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
+      if (final && !actAllOff) actAllOff = net.on(room, 'act', v => { actAll = v || {}; if (game.phase === 'final') renderAct(); });
+      else if (!final && actAllOff) { actAllOff(); actAllOff = null; actAll = null; }
+      const ttl = $('hostAct').querySelector('.actSide .chatTitle'), tk = final ? 'actAnswers' : 'actGuesses';
+      if (ttl.dataset.i18n !== tk) { ttl.dataset.i18n = tk; ttl.textContent = t_(tk); }
+      $('hostAct').querySelector('.actSide .chatIco').textContent = final ? '📋' : '💬';
+      $('actLog').classList.toggle('ans', final);
+      const log = final ? (actAll ? actAnsHtml(game, actAnsList(actAll), true) : '')
+        : actGuesses.length ? actGuesses.map(g => `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = final ? 0 : $('actLog').scrollHeight; }
       const mark = t.state === 'draw' && !final ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chAvName(game, id))}</button>`).join('') : '';
       if ($('actMark').dataset.h !== mark) { $('actMark').dataset.h = mark; $('actMark').innerHTML = mark; }
       $('actPause').classList.toggle('hidden', t.state !== 'draw' || final); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
@@ -1787,7 +1795,7 @@
     show('player'); wakeLock();
     const { board, finishSticker, fit } = setupBoardUI();
     const pc = pChatUI(fit);
-    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null;
+    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, ansAct = null, ansOff = null;
     leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
       return ok; };
@@ -1831,8 +1839,11 @@
       if (!isAct(game) && p) { show('player'); setDraw(false); overlay(t_('chNotChain')); return; }
       if (!p || p === 'lobby') { show('player'); setDraw(false); const n = Object.values(players).filter(x => x && x.online && x.name).length;
         overlay(t_('chWaitLobby', { name: esc(name), room: esc(room), n })); return; }
+      if (p === 'final' && !ansOff) ansOff = net.on(room, 'act', v => { ansAct = v || {}; if (game.phase === 'final') render(); });
+      else if (p !== 'final' && ansOff) { ansOff(); ansOff = null; ansAct = null; }
       if (p === 'final') { show('player'); setDraw(false); const ch = game.champ || [];
         overlay((game.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') + (ch.length ? `<div>🏆 ${esc(ch.map(id => chAvName(game, id)).join(' & '))}</div><div>${esc(t_(ch.includes(me) ? 'actYouChamp' : 'actChamp'))}</div>` : `<div>${esc(t_('actNoChamp'))}</div>`) + posLine() +
+          (ansAct ? `<div class="actAnsHead">📋 ${esc(t_('actAnswers'))}</div><div class="actAnsL">${actAnsHtml(game, actAnsList(ansAct), true, me)}</div>` : '') +
           (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '') + hostOwnLink()); return; }
       if (!inRing) { show('player'); setDraw(false); overlay(t_('chSpectate')); return; }
       if (iDraw()) return drawerView(t);
@@ -2373,6 +2384,14 @@
     return (g.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') +
       (ch.length ? `<div class="actBig">🏆 ${esc(ch.map(id => chAvName(g, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>` : `<div class="actBig">🤝</div><div>${esc(t_('actNoChamp'))}</div>`) +
       `<div class="actPosL">${rank}</div>`;
+  }
+  // Activity kết thúc: đáp án từng lượt (Quan: phải nêu đáp án ra cho thuyết phục). act = nút `act` của phòng, chỉ các lượt đã xong (có res)
+  const actAnsList = act => Object.entries(act || {}).filter(([, v]) => v && v.res).map(([k, v]) => ({ n: +k.slice(1), ...v.res, img: imgSrc(v.img) || null })).sort((a, b) => a.n - b.n);
+  function actAnsHtml(g, list, thumbs, me) {
+    if (!list.length) return `<div class="chatEmpty">${esc(t_('actNoTurns'))}</div>`;
+    return list.map(x => `<div class="actAns${x.winner ? ' win' : ''}">` + (thumbs ? (x.img ? `<img src="${x.img}" alt="">` : '<div class="actAnsNo">🖼️</div>') : '') +
+      `<div class="actAnsT"><span class="actAnsBy">${esc(t_('actDrew', { name: chAvName(g, x.drawer) }))}</span><b>${esc(x.word || '?')}</b>` +
+      `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${x.pts || 0}` : esc(x.skip ? t_('actSkipBtn') : t_('actNobody'))}</span></div></div>`).join('');
   }
   // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
   async function archiveAct(room, game) {

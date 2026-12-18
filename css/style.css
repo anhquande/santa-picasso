@@ -887,6 +887,22 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .actPosL { margin-top: 12px; font-size: 18px; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
 .actPosL .me { text-decoration: underline; font-weight: 800; }
 #guide.act .gLivePane, #guide.act .gMic, #guide.act .gQuick, #guide.act #gDone { display: none !important; }
+/* Activity kết thúc: đáp án từng lượt (cột phải máy C và màn hình người chơi) */
+.chatLog.ans > :first-child { margin-top:0; }
+.actAns { display:flex; flex-direction:column; gap:6px; background:#f6f4ff; border-radius:12px; padding:8px; border:2px solid transparent; }
+.actAns.win { border-color:#ffd34d; }
+.actAns img, .actAnsNo { width:100%; aspect-ratio:4/3; object-fit:contain; background:#fff; border-radius:8px; }
+.actAnsNo { display:flex; align-items:center; justify-content:center; font-size:28px; opacity:.4; }
+.actAnsT { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; min-width:0; }
+.actAnsT b { font-size:1.35em; font-weight:800; color:var(--purple); line-height:1.15; overflow-wrap:anywhere; }
+.actAnsBy, .actAnsR { font-size:.85em; opacity:.85; }
+.actAnsR .me { text-decoration:underline; font-weight:800; }
+.overlay > div:has(.actAnsL) { max-height:100%; overflow:auto; box-sizing:border-box; }
+.actAnsHead { margin-top:16px; font-size:20px; font-weight:800; }
+.actAnsL { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap:8px; margin:8px auto 0; width:min(820px, 100%); font-size:16px; color:var(--ink); }
+.actAnsL .actAns { flex-direction:row; flex-wrap:wrap; align-items:center; background:#fff; }
+.actAnsL .actAnsT { flex:1 1 120px; }
+.actAnsL .actAns img, .actAnsL .actAnsNo { width:84px; flex:none; }
 .actAlb .albCell figcaption, .actAlb .albMeta { color: var(--ink); text-shadow: none; }
 .actAlb .albCell.win { outline: 3px solid #ffd34d; }
 @media (max-width: 900px), (max-height: 500px) {
