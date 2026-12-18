@@ -993,6 +993,10 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .actAnsT { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; min-width:0; }
 .actAnsT b { font-size:1.35em; font-weight:800; color:var(--purple); line-height:1.15; overflow-wrap:anywhere; }
 .actAnsBy, .actAnsR { font-size:.85em; opacity:.85; }
+.actAnsO { font-size:.8em; color:#777; line-height:1.3; }
+.actAnsO i, #actMsg .actAnsO i { font-style:normal; font-weight:800; font-size:.8em; background:#eee; color:#666; border-radius:6px; padding:0 4px; vertical-align:1px; }
+b.actBig { display:block; line-height:1.1; }
+#actMsg .actAnsO { display:block; font-size:16px; margin:2px 0 8px; }
 .actAnsR .me { text-decoration:underline; font-weight:800; }
 .overlay > div:has(.actAnsL) { max-height:100%; overflow:auto; box-sizing:border-box; }
 .actAnsHead { margin-top:16px; font-size:20px; font-weight:800; }
