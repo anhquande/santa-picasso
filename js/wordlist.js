@@ -138,16 +138,20 @@
   const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return null; };
   function entry(key, v) {
     if (v == null || typeof v !== 'object' || Array.isArray(v)) v = { en: v };
-    const w = {}, d = {};
+    // Định dạng chuẩn (Quan): mỗi ngôn ngữ một nút giống hệt nhau, en / de / fr / vi: {word, desc, topic}.
+    // Vẫn đọc định dạng cũ: topic chung ở ngoài, en: chuỗi = lời giải thích, ngôn ngữ khác: chuỗi = từ.
+    const w = {}, d = {}, lc = {};
     for (const [k, val] of Object.entries(v)) {
       const l = lk(k); if (!l || val == null) continue;
       let ws = [], ds = '';
       if (typeof val === 'object' && !Array.isArray(val)) {
         ws = [...words(pick(val, ['word', 'words', 'w', 'name'])), ...words(pick(val, ['alt', 'alts', 'also', 'synonyms']) || [])];
         ds = pick(val, ['desc', 'description', 'explanation', 'explain', 'meaning', 'definition', 'hint', 'clue', 'd']);
-      } else if (l === 'en' && key != null) ds = val;   // en: chuỗi = lời giải thích (từ tiếng Anh là tên nút)
-      else ws = words(val);                            // ngôn ngữ khác: chuỗi = từ
-      if (l === 'en' && key != null) ws = [...words(key), ...ws];
+        const tp = pick(val, ['topic', 'category', 'cat', 'theme']);
+        if (tp != null && typeof tp !== 'object' && clip(tp, 40)) lc[l] = clip(tp, 40);
+      } else if (l === 'en' && key != null) ds = val;   // cũ: en: chuỗi = lời giải thích (từ tiếng Anh là tên nút)
+      else ws = words(val);                            // cũ: ngôn ngữ khác: chuỗi = từ
+      if (l === 'en' && key != null && !ws.length) ws = words(key); // en không có word: tên nút là từ tiếng Anh
       ws = [...new Set(ws)];
       if (ws.length) w[l] = ws.join('|');
       if (ds != null && clip(ds, 240)) d[l] = clip(ds, 240);
@@ -160,6 +164,7 @@
     let cat = pick(v, ['topic', 'category', 'cat', 'theme']);
     if (cat && typeof cat === 'object') { const c = {}; for (const [k, x] of Object.entries(cat)) { const l = lk(k); if (l && clip(x, 40)) c[l] = clip(x, 40); } cat = Object.keys(c).length ? c : null; }
     else cat = cat != null ? clip(cat, 40) || null : null;
+    if (Object.keys(lc).length) cat = { ...(cat && typeof cat === 'object' ? cat : cat ? { en: cat } : {}), ...lc };
     if (cat) e.cat = cat;
     return e;
   }
