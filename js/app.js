@@ -484,7 +484,7 @@
       const tip = st >= 2 ? h.tip : null, given = (h.cat ? 1 : 0) + (tip ? 1 : 0);
       if (!given || (st >= 2 && !tip && t.hint)) return;
       beep(660, 0.12);
-      save({ turn: { ...t, hint: st, cat: h.cat || null, tip, pts: actHintPts(cur.p, given) } });
+      save({ turn: { ...t, hint: st, cat: h.cat || null, tip, tips: tip ? h.tips || null : null, pts: actHintPts(cur.p, given) } });
     }
     function actFinish(winner, skip) {
       const t = game.turn || {}; if (watch || game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
@@ -1918,12 +1918,18 @@
   // ACT_HINTS cùng thứ tự với ACT_WORDS, câu gợi ý theo ngôn ngữ của ván (game.lang), chủ đề dịch theo ngôn ngữ từng máy.
   function actHintOf(lang, cur) {
     if (cur.h) { // bộ từ riêng: lời giải thích bằng ngôn ngữ của ván, đáp án trong đó được che đi
-      const d = cur.h.tip || {}, tip = d[lang] || d.en || Object.values(d)[0] || null;
-      return { cat: cur.h.cat || null, tip: tip && actMask(tip, actForms(cur)) };
+      const d = cur.h.tip || {}, tip = d[lang] || d.en || Object.values(d)[0] || null, tips = {};
+      for (const l in d) if (d[l]) tips[l] = actMask(d[l], actForms(cur));
+      return { cat: cur.h.cat || null, tip: tip && actMask(tip, actForms(cur)), tips: Object.keys(tips).length ? tips : null };
     }
     const w = cur.w, p = cur.p, H = window.ACT_HINTS, bank = ((window.ACT_WORDS || {})[lang] || window.ACT_WORDS.en)[p] || [], i = bank.indexOf(w);
-    return H && i >= 0 && H.cat[p] ? { cat: H.cat[p][i], tip: ((H[lang] || H.en)[p] || [])[i] || null } : null;
+    if (!H || i < 0 || !H.cat[p]) return null;
+    // các danh sách cùng thứ tự ở mọi ngôn ngữ: lấy câu gợi ý của mọi ngôn ngữ để mỗi máy hiện theo ngôn ngữ đang chọn
+    const tips = {}; for (const l in H) if (l !== 'cat' && H[l] && H[l][p] && H[l][p][i]) tips[l] = H[l][p][i];
+    return { cat: H.cat[p][i], tip: ((H[lang] || H.en)[p] || [])[i] || null, tips: Object.keys(tips).length ? tips : null };
   }
+  // câu gợi ý theo ngôn ngữ đang chọn của máy này (Quan); ván cũ chỉ có t.tip (ngôn ngữ của ván)
+  const actTipText = t => (t.tips && t.tips[I18N.lang]) || t.tip || '';
   const actHintPts = (p, st) => Math.max(1, (p || 1) - (st || 0));
   // Điểm người đoán (Quan): trọn điểm thẻ nếu đúng trong ACT_FULL_MS đầu, sau đó giảm dần tuyến tính tới hết giờ, ít nhất 1.
   // Gợi ý dần (game.hints) vẫn hạ trần điểm này (t.pts). Không bao giờ hơn điểm thẻ (= điểm người vẽ).
@@ -1946,7 +1952,7 @@
     let out = tip; for (const f of fs) out = out.replace(new RegExp('(?<![\\p{L}\\p{N}])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'giu'), '…');
     return out;
   }
-  const actHintHtml = t => !t.hint ? '' : [t.cat ? `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` : '', t.hint >= 2 && t.tip ? `<span class="actTip">${t.cat ? ' · ' : '💡 '}${esc(t_('actTipL'))}: <b>${esc(t.tip)}</b></span>` : ''].join('');
+  const actHintHtml = t => !t.hint ? '' : [t.cat ? `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` : '', t.hint >= 2 && actTipText(t) ? `<span class="actTip">${t.cat ? ' · ' : '💡 '}${esc(t_('actTipL'))}: <b>${esc(actTipText(t))}</b></span>` : ''].join('');
   // Đoán đúng (Quan): người thắng đã gõ chữ gì, và chữ đó khớp với đáp án ở ngôn ngữ nào (đáp án đa ngôn ngữ).
   // got = {text, lang, form} — lang/form = null khi người vẽ tự chấm đúng mà không lượt đoán nào khớp (hand: true).
   function actGot(guesses, by, cur, lang0) {
