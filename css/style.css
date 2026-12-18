@@ -965,6 +965,19 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 @keyframes cdRow { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cd *, .cd { animation-duration: .01s !important; animation-delay: 0s !important; } }
 .actCardH { margin-top: 12px; opacity: .9; font-size: 18px; }
+/* rút thẻ khác (Quan): người vẽ chạm vào một chồng bài; chồng bài nhún nhẹ sau khi thẻ đã lật để gợi ý là chạm được */
+.cd-deal .cdDecks { z-index: 2; }
+.cd-deal .cdDeck { cursor: pointer; -webkit-tap-highlight-color: transparent; animation: cdNudge 2.4s ease-in-out 2.8s infinite; }
+.cd-deal .cdDeck::after { content: '🔄'; position: absolute; right: -12px; bottom: -10px; font-size: 20px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  opacity: 0; animation: cdRow .4s ease-out 2.2s both; }
+.cd-deal .cdDeck:active { transform: scale(.92); }
+.cd-deal.chosen .cdDeck, .cd-deal.more .cdDeck { animation: none; cursor: default; }
+.cd-deal.chosen .cdDeck::after, .cd-deal.more .cdDeck::after { display: none; }
+.cd-deal .cdDeck.tapped { animation: cdTap .5s ease-in-out infinite alternate; }
+.cd-deal.more .cdFront { opacity: .45; transition: opacity .3s; }
+@keyframes cdNudge { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-4px) rotate(-3deg); } 86% { transform: translateY(-2px) rotate(3deg); } }
+@keyframes cdTap { from { transform: none; } to { transform: translateY(-6px) scale(1.08); } }
+.actCardH b { color: #ffd34d; }
 .actPosL { margin-top: 12px; font-size: 18px; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
 .actPosL .me { text-decoration: underline; font-weight: 800; }
 #guide.act .gLivePane, #guide.act .gMic, #guide.act .gQuick, #guide.act #gDone { display: none !important; }

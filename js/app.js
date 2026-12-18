@@ -353,14 +353,35 @@
         const w = rnd(tiers.find(l => l.length)); card.add(actKey(w)); return { w, p };
       });
     }
-    async function actStartTurn(n, drawer) {
+    function actNewCard() {
       const bank = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en;
       // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
-      const c = actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(e => {
+      return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(e => {
         const q = [1, 2, 3].find(l => (bank[l] || []).includes(e.w)); return q ? { ...e, x: actTrans(q, bank[q].indexOf(e.w)) } : e; });
+    }
+    const actUsed = c => [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200);
+    async function actStartTurn(n, drawer) {
+      const c = actNewCard();
       await net.set(room, `act/t${n}/w`, { c });
       await net.set(room, 'stream/act', null).catch(() => {});
-      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200) });
+      await save({ turn: { n, drawer, state: 'card', at: net.now() }, used: actUsed(c) });
+    }
+    // Rút thẻ khác (Quan): người vẽ chạm vào chồng bài -> act/t<n>/more = {k, side}; máy C chia thẻ mới (k = số lần rút lại),
+    // từ của thẻ cũ đã vào game.used nên thẻ mới tránh chúng. Đồng hồ tự chọn 30 giây tính lại từ đầu.
+    let actMoreK = 0;
+    async function actRedraw(n, v) {
+      const t = game.turn || {}, k = +v.k || 0;
+      if (game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || k <= (actWord.k || 0) || k <= actMoreK) return;
+      actMoreK = k; const side = v.side === 'R' ? 'R' : 'L', c = actNewCard();
+      await net.set(room, `act/t${n}/w`, { c, k, side });
+      const u = game.turn || {}; if (u.n !== n || u.state !== 'card') return;
+      await save({ turn: { ...u, redraw: k, side }, used: actUsed(c) });
+      actPickTimer(n);
+    }
+    function actPickTimer(n) {
+      clearTimeout(actPickTm);
+      // người vẽ không chọn thẻ sau 30 giây: tự lấy từ 2 điểm
+      if (!watch) actPickTm = setTimeout(() => { if (game.turn && game.turn.n === n && game.turn.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
     }
     // lượt mới: theo dõi thẻ đã chọn và các lượt đoán của lượt đó
     function actSync() {
@@ -370,12 +391,12 @@
       if (!n) return;
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { if (v != null && !watch) actPicked(n, +v); }));
+      actMoreK = 0; actOffs.push(net.on(room, `act/t${n}/more`, v => { if (v && !watch) actRedraw(n, v); }));
       // người vẽ tự bấm "Đoán đúng" (chọn người) hoặc "Bỏ qua" trên máy của mình
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { const t = game.turn || {}; if (!v || watch || t.n !== n || t.state !== 'draw') return;
         if (v.k === 'skip') actFinish(null, true); else if (v.k === 'ok' && v.by !== t.drawer && (game.ring || []).includes(v.by)) actFinish(v.by); }));
       actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); renderAct(); }));
-      // người vẽ không chọn thẻ sau 30 giây: tự lấy từ 2 điểm
-      if (!watch) actPickTm = setTimeout(() => { if (game.turn && game.turn.n === n && game.turn.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
+      actPickTimer(n);
     }
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
     function actPicked(n, i) {
@@ -1717,9 +1738,11 @@
   /* ---- Activity: hoạt ảnh rút thẻ (Quan): hai chồng bài, một bàn tay rút một thẻ, thẻ bay ra giữa rồi lật lên.
      mode 'deal' = người vẽ (thẻ lật ra 3 từ), 'wait' = máy C / người đoán (thẻ úp, chờ chọn), 'reveal' = vừa chọn xong (thẻ lật ra số điểm, rồi mờ dần).
      Lượt chẵn rút chồng trái, lượt lẻ chồng phải, để mọi máy thấy giống nhau. */
-  function cardScene(mode, n, front, cls = '') {
-    const deck = '<div class="cdDeck"><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"></i></div>';
-    return `<div class="cd cd-${mode} ${n % 2 ? 'fromR' : 'fromL'} ${cls}"><div class="cdDecks">${deck}${deck}</div>` +
+  // t = lượt (turn): rút lại thẻ (t.redraw) thì thẻ mới bay ra từ chồng bài người vẽ đã chạm (t.side)
+  function cardScene(mode, t, front, cls = '') {
+    const r = (t && t.redraw) || 0, right = r ? t.side === 'R' : (t && t.n) % 2;
+    const deck = s => `<div class="cdDeck" data-side="${s}"${mode === 'deal' ? ` role="button" title="${esc(t_('actRedrawTip'))}"` : ''}><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"></i></div>`;
+    return `<div class="cd cd-${mode} ${right ? 'fromR' : 'fromL'} ${cls}" data-r="${r}"><div class="cdDecks">${deck('L')}${deck('R')}</div>` +
       `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span>?</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
       `<div class="cdHand" aria-hidden="true">🤚</div></div></div>`;
   }
@@ -1828,10 +1851,10 @@
       const key = game.gameId + ':' + t.n;
       if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
       if (t.state === 'card') { setDraw(false);
-        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', t.n, `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${card.c.map((x, i) => {
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', { n: t.n, redraw: card.k, side: card.side }, `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${card.c.map((x, i) => {
           const o = Object.entries(x.x || {}).filter(([l, w]) => l !== game.lang && w).map(([l, w]) => `<i>${esc(l.toUpperCase())}</i> ${esc(w.split('|')[0])}`).join(' · ');
           return `<button class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}</em><b>${esc(x.w.split('|')[0])}</b>${o ? `<small>${o}</small>` : ''}<span>+${x.p}</span></button>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`) +
-          `<div class="actCardH">${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
+          `<div class="actCardH"><b>${esc(t_('actRedrawHint'))}</b><br>${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
@@ -1858,7 +1881,13 @@
       if (k && iDraw() && t.state === 'draw') { document.querySelectorAll('.actAsk button').forEach(x => x.disabled = true);
         net.set(room, `act/t${t.n}/cmd`, k === 'ok' ? { k, by: b.dataset.by, at: net.now() } : { k, at: net.now() }).catch(() => {}); return; }
       render(); });
-    $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || !iDraw() || t.state !== 'card') return;
+    // chạm vào chồng bài: rút thẻ khác (máy C chia thẻ mới); trong lúc chờ thẻ mới thì không chọn được từ trên thẻ cũ
+    $('pMsg').addEventListener('click', e => { const d = e.target.closest('.cd-deal:not(.chosen):not(.more) .cdDeck'); const t = T(); if (!d || !iDraw() || t.state !== 'card' || !card) return;
+      const cd = d.closest('.cd'); cd.classList.add('more'); d.classList.add('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; });
+      net.set(room, `act/t${t.n}/more`, { k: (card.k || 0) + 1, side: d.dataset.side, at: net.now() }).catch(() => {});
+      // máy C không trả lời (mất mạng): cho chạm lại sau 6 giây
+      setTimeout(() => { if (cd.isConnected) { cd.classList.remove('more'); d.classList.remove('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = false; }); } }, 6000); });
+    $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
       document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
       b.closest('.cd').classList.add('chosen');
       setTimeout(() => net.set(room, `act/t${t.n}/pick`, +b.dataset.i), 700); });
@@ -1877,7 +1906,7 @@
       const dn = chName(game, t.drawer);
       setI18n($('gModelLbl'), 'actDrawing', { name: dn });
       const img = $('gModel').dataset.img, fresh = actFresh(t);
-      const model = fresh ? cardScene('reveal', t.n, cardPtsFace(t.pts || 1))
+      const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300);
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); }
@@ -2488,8 +2517,8 @@
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
       const win = t.winner ? chName(g, t.winner) : '', fresh = !final && actFresh(t);
       const msg = final ? actFinalHtml(g)
-        : t.state === 'card' ? cardScene('wait', t.n, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
-        : fresh ? cardScene('reveal', t.n, cardPtsFace(t.pts || 1))
+        : t.state === 'card' ? cardScene('wait', t, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
+        : fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
         : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
