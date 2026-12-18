@@ -402,8 +402,9 @@
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.min(game.goal, (pos[id] || 0) + d);
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
-      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null }).catch(() => {});
-      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, word: cur ? cur.w.split('|')[0] : '?', moved, doneAt: net.now() } });
+      const got = winner ? actGot(actGuesses, winner, cur, game.lang) : null;
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, got }).catch(() => {});
+      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, word: cur ? cur.w.split('|')[0] : '?', got, moved, doneAt: net.now() } });
     }
     function actNextTurn() {
       const t = game.turn || {}; if (watch || t.state !== 'done') return;
@@ -1708,6 +1709,26 @@
   }
   const actCatName = c => ((t_('actCats') || {})[c]) || c || '?';
   const actHintHtml = t => !t.hint ? '' : `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` + (t.hint >= 2 && t.tip ? `<span class="actTip"> · ${esc(t_('actTipL'))}: <b>${esc(t.tip)}</b></span>` : '');
+  // Đoán đúng (Quan): người thắng đã gõ chữ gì, và chữ đó khớp với đáp án ở ngôn ngữ nào (đáp án đa ngôn ngữ).
+  // got = {text, lang, form} — lang/form = null khi người vẽ tự chấm đúng mà không lượt đoán nào khớp (hand: true).
+  function actGot(guesses, by, cur, lang0) {
+    const mine = (guesses || []).filter(g => g.by === by && g.text); if (!mine.length) return null;
+    const langs = cur ? [[lang0 || 'en', cur.w], ...Object.entries(cur.x || {}).filter(([l]) => l !== lang0)] : [];
+    for (let i = mine.length - 1; i >= 0; i--) {
+      const hit = langs.find(([, f]) => actMatch(mine[i].text, f));
+      if (hit) return { text: mine[i].text, lang: hit[0], form: String(hit[1]).split('|')[0] };
+    }
+    return { text: mine[mine.length - 1].text, lang: null, form: null, hand: true };
+  }
+  const LANG_FLAG = { vi: '🇻🇳', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷' };
+  // dòng "Minh gõ “cat” ✅ khớp với 🇬🇧 Tiếng Anh: cat"
+  function actGotHtml(g, who, got) {
+    if (!got || !got.text) return '';
+    const ln = (t_('langNames') || {})[got.lang] || got.lang;
+    return `<div class="actGot"><span class="actGotQ">${esc(t_('actTyped', { name: who }))} <b>“${esc(got.text)}”</b></span>` +
+      (got.lang ? `<span class="actGotM">✅ ${esc(t_('actMatches'))} ${LANG_FLAG[got.lang] || '🌍'} ${esc(ln)}: <b>${esc(got.form || '')}</b></span>`
+        : `<span class="actGotM">✋ ${esc(t_('actByHand'))}</span>`) + '</div>';
+  }
   function actMatch(guess, word) {
     const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
     const gs = g.replace(/ /g, '');
@@ -2490,7 +2511,7 @@
       const msg = final ? actFinalHtml(g)
         : t.state === 'card' ? cardScene('wait', t.n, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
         : fresh ? cardScene('reveal', t.n, cardPtsFace(t.pts || 1))
-        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>`
+        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + (win ? actGotHtml(g, win, t.got) : '')
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
       // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không chạy lại; thẻ vừa chọn: vẽ lại sau 3,3 s (hết hoạt ảnh)
@@ -2520,7 +2541,7 @@
     if (!list.length) return `<div class="chatEmpty">${esc(t_('actNoTurns'))}</div>`;
     return list.map(x => `<div class="actAns${x.winner ? ' win' : ''}">` + (thumbs ? (x.img ? `<img src="${x.img}" alt="">` : '<div class="actAnsNo">🖼️</div>') : '') +
       `<div class="actAnsT"><span class="actAnsBy">${esc(t_('actDrew', { name: chAvName(g, x.drawer) }))}</span><b>${esc(x.word || '?')}</b>` +
-      `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${x.pts || 0}` : esc(x.skip ? t_('actSkipBtn') : t_('actNobody'))}</span></div></div>`).join('');
+      `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${x.pts || 0}${x.got && x.got.text ? ` · “${esc(x.got.text)}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : ''}` : esc(x.skip ? t_('actSkipBtn') : t_('actNobody'))}</span></div></div>`).join('');
   }
   // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
   async function archiveAct(room, game) {
@@ -2667,7 +2688,7 @@
     for (const x of actTurns(h)) {
       const base = `${String(x.n).padStart(2, '0')}-${safeName(x.word)}-${safeName(chName(h, x.drawer))}`, img = imgSrc(x.img);
       if (img) { const b = dataUrlToBlob(img); files.push({ name: `${base}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); }
-      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody')}`);
+      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' (' + ((t_('langNames') || {})[x.got.lang] || x.got.lang) + ')' : ''}` : '') : '❌ ' + t_('actNobody')}`);
     }
     lines.push('', [...(h.ring || [])].map(id => `${chName(h, id)}: ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · '));
     if (h.ended) lines.push(t_('actEnded'));
@@ -2841,7 +2862,7 @@
       $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chAvName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ') + (h.ended ? ' · ' + t_('actEnded') : '');
       $('albBody').innerHTML = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button></div><div class="albGrid actAlb">` + actTurns(h).map(x =>
         `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
-          <div class="albMeta"><span>${esc(x.winner ? '✅ ' + chName(h, x.winner) : '❌ ' + t_('actNobody'))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
+          <div class="albMeta"><span>${esc(x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : '') : '❌ ' + t_('actNobody'))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
       return;
     }
     if (h.play === 'chain') { // Tam sao thất bản: mỗi câu chuyện một đoạn chat, tải từng tranh hoặc cả bộ (.zip)

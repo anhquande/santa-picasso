@@ -1303,3 +1303,9 @@ body.actHost #pBack { display:none !important; }
 #actHint { font-size: 1.15em; }
 .gStatus .actHint { font-size: .95em; max-width: 640px; }
 @keyframes actHintIn { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Activity: đoán đúng chữ gì, khớp đáp án ở ngôn ngữ nào (Quan) */
+.actGot { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff8d6; border: 2px solid #ffd34d; border-radius: 14px; padding: 8px 16px; font-size: .8em; max-width: 92%; }
+.actGot b { overflow-wrap: anywhere; }
+.actGotQ b { font-size: 1.25em; color: var(--purple); }
+.actGotM { color: #1f7a35; font-weight: 700; }
