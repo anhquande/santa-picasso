@@ -74,6 +74,19 @@
   const imgSrc = u => typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; // chỉ nhận ảnh data URL (dữ liệu do máy khác ghi)
   const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
     (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
+  // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
+  // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
+  const ACT_EMOS = ['💩', '🤡', '🙈', '🤪', '💀', '🐔', '😜', '🎉', '😤', '😱'];
+  const actGuessBub = (g, x) => x.emo
+    ? `<div class="bub in emo"><b class="gName" style="color:${chColor(g, x.by)}">✏️ ${esc(chAvName(g, x.by))}</b><span class="bEmo" title="${esc((t_('actEmos') || {})[x.emo] || '')}">${esc(x.emo)}</span></div>`
+    : `<div class="bub in"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b><span>${esc(x.text || '')}</span></div>`;
+  // emoji mới của người vẽ bay lên to trên tranh (mỗi emoji một lần, chỉ khi vừa gửi)
+  function actEmoPop(box, list) {
+    const seen = box._emoSeen || (box._emoSeen = new Set());
+    (list || []).forEach(x => { if (!x.emo || seen.has(x.k)) return; seen.add(x.k); if (Math.abs(net.now() - (x.at || 0)) > 5000) return;
+      const e = document.createElement('span'); e.className = 'emoPop'; e.textContent = x.emo;
+      e.style.left = (15 + Math.random() * 70) + '%'; box.appendChild(e); setTimeout(() => e.remove(), 2600); });
+  }
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
@@ -2109,9 +2122,18 @@
       okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
         net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
     }
-    const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on);
+    const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); $('pEmo').classList.toggle('hidden', !on);
       $('bActOk').classList.toggle('hidden', !on); $('bActSkip').classList.toggle('hidden', !on); if (!on) ask = null; board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
-    const guessBubbles = () => guesses.map(g => ({ k: g.k, text: `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at }));
+    const guessBubbles = () => guesses.map(g => ({ k: g.k, text: g.emo ? `${t_('actEmoMe')} ${g.emo}` : `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at }));
+    // Thanh emoji của người vẽ (Quan): chạm là gửi vào khung đoán, nghỉ 1 giây giữa hai lần để khỏi spam
+    $('pEmo').innerHTML = ACT_EMOS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
+    const emoTips = () => $('pEmo').querySelectorAll('button').forEach(b => { b.title = (t_('actEmos') || {})[b.dataset.e] || ''; });
+    emoTips(); $('pEmo').title = t_('actEmoHint');
+    let emoAt = 0;
+    $('pEmo').onclick = e => { const b = e.target.closest('button[data-e]'), t = T(); if (!b || !iDraw() || t.state !== 'draw') return;
+      const at = net.now(); if (at - emoAt < 1000) return; emoAt = at;
+      b.classList.remove('sent'); void b.offsetWidth; b.classList.add('sent');
+      net.set(room, `act/t${t.n}/g/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, emo: b.dataset.e, at }).catch(() => {}); };
     // Bàn cờ (giống màn hình máy C, không có nút điều khiển): lúc chờ chọn thẻ, xong lượt, kết thúc, và cho người vào sau khi đã bắt đầu
     function boardView() {
       setDraw(false); overlay(null); show('hostAct');
@@ -2204,9 +2226,10 @@
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); }
-      const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('')
+      const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : actGuessBub(game, g)).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
+      actEmoPop($('gModel').parentNode, guesses);
       const st = (t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
       if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
       const can = !t.paused;
@@ -2222,7 +2245,7 @@
     net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
     if (!embed) watchPile(net, room, () => game);
     net.on(room, 'players', v => { players = v || {}; const pm = players[me]; if (pm && pm.name) { name = pm.name; av = pm.av || null; } if (game.phase !== 'act') render(); });
-    window.addEventListener('langchange', () => { listSig = ''; $('gModel').dataset.h = ''; $('gLog').dataset.h = ''; render(); });
+    window.addEventListener('langchange', () => { listSig = ''; $('gModel').dataset.h = ''; $('gLog').dataset.h = ''; emoTips(); $('pEmo').title = t_('actEmoHint'); render(); });
   }
 
   /* ---- Hồ sơ người chơi (Quan): tên + avatar, lưu trên máy này để lần sau vào phòng không phải hỏi lại ---- */
@@ -2831,7 +2854,8 @@
       if (ttl.dataset.i18n !== tk) { ttl.dataset.i18n = tk; ttl.textContent = t_(tk); }
       $('hostAct').querySelector('.actSide .chatIco').textContent = final ? '📋' : '💬';
       $('actLog').classList.toggle('ans', final);
-      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : guesses.length ? guesses.map(x => `<div class="bub in"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b><span>${esc(x.text || '')}</span></div>`).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : guesses.length ? guesses.map(x => actGuessBub(g, x)).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      if (!final && t.state === 'draw') actEmoPop($('hostAct').querySelector('.actCanvas'), guesses);
       if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = final ? 0 : $('actLog').scrollHeight; }
     }
     return (actViewOne = { render });
