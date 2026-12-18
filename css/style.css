@@ -1284,7 +1284,8 @@ body[data-screen=player] .fbNavBtn, body[data-screen=guide] .fbNavBtn { display:
 .giYou { background:#fff6d8; border:2px solid #ffd76a; border-radius:14px; padding:6px 14px 8px; }
 .giYou h3 { margin:2px 0 0; font-size:19px; }
 .giYou ul { margin:6px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
-body[data-screen^="host"] #btnHelp, body[data-screen="player"] #btnHelp { display:inline-block; }
+body[data-screen^="host"] #btnHelp { display:inline-block; }
+body[data-screen="player"] #btnHelp { display:none; } /* bảng vẽ: ❓ nằm ở góc trên bên phải (#pHelp), không chung với công cụ vẽ (Quan) */
 
 /* ===== Activity: chủ phòng cũng chơi + bàn cờ trên máy người chơi (Quan) ===== */
 .actGuess { display:flex; gap:6px; padding:8px; border-top:1px solid #eee; }
@@ -1303,3 +1304,15 @@ body.actHost #pBack { display:none !important; }
 #actHint { font-size: 1.15em; }
 .gStatus .actHint { font-size: .95em; max-width: 640px; }
 @keyframes actHintIn { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ===== Bảng vẽ: Hoàn tác / Xoá hết ở đầu cột công cụ vẽ bên trái; ❓ ở góc trên bên phải (Quan) ===== */
+body:not([data-screen="player"]) .drawActs { display:none; }
+.drawActs { display:flex; flex-wrap:wrap; gap:6px; width:min(118px, 13vh); margin-bottom:max(6px, 1.2vh); }
+.drawAct { flex:1 1 40px; min-width:40px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px 4px; border-radius:14px;
+  background:#fff; color:var(--ink); font-size:11px; font-weight:800; line-height:1.05; text-shadow:none; box-shadow:0 3px 0 rgba(42,35,80,.2); }
+.drawAct .daIc { font-size:min(24px, 3.4vh); line-height:1; }
+.drawAct .daLb { white-space:nowrap; }
+.drawAct.arm { background:var(--red); color:#fff; }
+.drawAct:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(42,35,80,.2); }
+@media (max-height:520px) { .drawActs { gap:3px; margin-bottom:4px; } .drawAct .daLb { display:none; } .drawAct { flex-basis:20px; min-width:20px; padding:3px 0; border-radius:10px; } .drawAct .daIc { font-size:16px; } }
+.pTop .pHelpBtn { margin-left:2px; }

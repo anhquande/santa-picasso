@@ -1012,8 +1012,10 @@
       if (stk && stkOrig) { const { idx, ...o } = stkOrig; Object.assign(stk, o); if (stk.rot == null) delete stk.rot;
         const i = board.strokes.indexOf(stk); board.strokes.splice(i, 1); board.strokes.splice(idx, 0, stk); board.redraw(); finishSticker(); return; } // chọn lại hình cũ: trả về như trước
       if (stk) { board.removeSticker(stk); stk = null; sel.classList.add('hidden'); return; } board.undo(); };
-    $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }
-      else { $('bClear').dataset.arm = 1; $('bClear').textContent = t_('clearConfirm'); setTimeout(() => { delete $('bClear').dataset.arm; $('bClear').textContent = t_('clear'); }, 2500); } };
+    // Xoá hết: bấm 2 lần (lần đầu nút đỏ hỏi "Chắc chưa?")
+    const clearLb = () => $('bClear').querySelector('.daLb'), clearOff = () => { delete $('bClear').dataset.arm; $('bClear').classList.remove('arm'); clearLb().textContent = t_('clearS'); };
+    $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); clearOff(); }
+      else { $('bClear').dataset.arm = 1; $('bClear').classList.add('arm'); clearLb().textContent = t_('clearSure'); setTimeout(clearOff, 2500); } };
     $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
     $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
     return { board, finishSticker, fit };
@@ -2114,7 +2116,7 @@
   }
   const helpGo = d => { helpI = Math.max(0, Math.min(HELP_IMG.length - 1, helpI + d)); renderHelp(); };
   $('btnHelp').onclick = () => { if (roomHelp()) return; if (!['home', 'settings'].includes(document.body.dataset.screen || 'home')) return; helpI = 0; renderHelp(); navPush('help'); show('help'); };
-  $('gHelp').onclick = roomHelp;
+  $('gHelp').onclick = roomHelp; $('pHelp').onclick = roomHelp; // bảng vẽ: ❓ ở góc trên bên phải (Quan)
   $('helpBack').onclick = navBack; // mở từ Cài đặt thì quay lại Cài đặt
   $('helpPrev').onclick = () => helpGo(-1); $('helpNext').onclick = () => helpGo(1);
   $('helpDots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { helpI = +b.dataset.i; renderHelp(); } };
