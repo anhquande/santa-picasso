@@ -1581,3 +1581,70 @@ body.actHost .roomChip { display:none !important; }
 /* Trọng tài (Quan: máy host chỉ để tạo phòng): máy người chơi đang làm trọng tài khi máy C tắt thấy nút Chơi lại */
 body.refLead #hostStory #stAgain:not(.hidden), body.refLead #hostAct #actAgain:not(.hidden) { display:inline-block !important; }
 #wStart { margin:4px auto 0; }
+
+/* ===== Activity: tả bằng lời thay vì vẽ (Quan) ===== */
+/* chọn ✏️ Vẽ / 🎤 Tả bằng lời trên thẻ */
+.actModes { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:2px 0 6px; }
+.actModes span { font-weight:700; }
+.actModes button { font:inherit; font-size:20px; font-weight:800; padding:8px 18px; border-radius:999px; border:3px solid rgba(255,255,255,.7); background:rgba(255,255,255,.18); color:#fff; box-shadow:none; cursor:pointer; }
+.actModes button.on { background:#ffd34d; border-color:#ffd34d; color:#4a2a00; box-shadow:0 3px 0 #c99a00; transform:translateY(-1px); }
+.actModes button:disabled { opacity:.45; cursor:not-allowed; }
+.actModeNo { font-size:13px; opacity:.8; margin-bottom:4px; }
+/* người tả: từ trên thẻ + nút ✔ / ⏭️ */
+.avWord { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; height:100%; padding:12px; box-sizing:border-box; text-align:center; }
+.avWordW { --c:#3dbb6a; font-size:clamp(34px, 9vh, 80px); font-weight:900; color:var(--c); line-height:1.1; padding:10px 22px; border:4px solid var(--c); border-radius:20px; background:#fff; box-shadow:0 6px 0 rgba(0,0,0,.08); }
+.avWordW.lv2 { --c:#ff9f1c; } .avWordW.lv3 { --c:#e84a8a; }
+.avWordS { font-size:18px; font-weight:700; color:#555; }
+.avTip { font-size:17px; color:#555; max-width:520px; line-height:1.4; }
+.avBtns { flex-direction:row; flex-wrap:wrap; justify-content:center; width:auto; }
+.avBtns button { font-size:18px; border:none; font-weight:800; }
+.avOk { background:#22c55e; color:#fff; box-shadow:0 4px 0 #15803d; }
+.avSkip { background:#f59e0b; color:#fff; box-shadow:0 4px 0 #b45309; }
+.avAskBox { width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; overflow:auto; padding:14px; box-sizing:border-box; background:#3b2a7a; color:#fff; border-radius:inherit; text-align:center; }
+#guide.actDesc .gSend input, #guide.actDesc #gSendBtn { display:none; }
+#guide.act.actDesc .gSend:not(.recording) .gMic { display:flex !important; flex:1; width:auto; border-radius:999px; gap:8px; align-items:center; justify-content:center; font-size:22px; font-weight:800; background:#e53935; color:#fff; height:56px; }
+.gMicL { display:none; font-size:18px; }
+#guide.actDesc .gMicL { display:inline; }
+body.actHost #gBack { display:none; }
+/* người đoán / máy C: người tả nhấp nháy khi đang nói, các đoạn tả bên dưới */
+.avStage { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; height:100%; padding:16px; box-sizing:border-box; text-align:center; }
+.avSpk { position:relative; width:120px; height:120px; display:flex; align-items:center; justify-content:center; }
+.avSpk span { position:relative; width:96px; height:96px; border-radius:50%; background:var(--c, #8b5cf6); display:flex; align-items:center; justify-content:center; font-size:52px; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+.avSpk i { position:absolute; inset:12px; border-radius:50%; border:4px solid var(--c, #8b5cf6); opacity:0; }
+.avStage.rec .avSpk i { animation:avRing 1.4s ease-out infinite; }
+.avStage.rec .avSpk i + i { animation-delay:.7s; }
+.avStage.rec .avSpk span { animation:avTalk .35s ease-in-out infinite alternate; }
+@keyframes avRing { from { transform:scale(.9); opacity:.8; } to { transform:scale(1.6); opacity:0; } }
+@keyframes avTalk { from { transform:scale(1); } to { transform:scale(1.07) rotate(-3deg); } }
+.avCap { font-size:clamp(18px, 3vh, 26px); font-weight:800; color:#333; }
+.avClips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:100%; }
+.avClip { font:inherit; font-size:17px; font-weight:800; padding:8px 16px; border-radius:999px; border:none; background:#8b5cf6; color:#fff; box-shadow:0 3px 0 #5b21b6; cursor:pointer; }
+.avClip .avPl { display:inline-block; width:1em; font-style:normal; }
+.avClip.on { background:#ffd34d; color:#4a2a00; box-shadow:0 3px 0 #c99a00; animation:pulse 1s infinite; }
+.bub.out .avClip { background:#fff; color:#5b21b6; box-shadow:none; }
+.avClips.sm { justify-content:flex-start; margin:2px 0; }
+.avClips.sm .avClip { font-size:13px; padding:4px 10px; }
+.actMsg.voice { position:absolute; inset:0; padding:0; }
+.albVoice { flex-direction:column; gap:10px; opacity:1; font-size:40px; }
+.albVoice .avClips { font-size:16px; }
+/* được / không được khi tả bằng lời */
+.avRules { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:min(640px, 100%); text-align:left; font-size:15px; line-height:1.35; }
+.avRules > div { border-radius:14px; padding:8px 12px; }
+.avRules b { font-size:16px; }
+.avRules ul { margin:4px 0 0; padding-left:18px; }
+.avDo { background:#e8f8ee; color:#14532d; border:2px solid #86efac; }
+.avDont { background:#fdecec; color:#7f1d1d; border:2px solid #fca5a5; }
+@media (max-width:600px), (max-height:560px) { .avRules { grid-template-columns:1fr; font-size:13px; } .avTip { font-size:14px; } }
+/* micro khi đang nói: thanh âm lượng nhảy, micro lắc lư */
+.avEq { display:flex; align-items:flex-end; gap:4px; height:28px; visibility:hidden; }
+.avEq u { width:6px; height:30%; border-radius:3px; background:#e53935; animation:avEq .5s ease-in-out infinite alternate; }
+.avEq u:nth-child(2n) { animation-duration:.37s; } .avEq u:nth-child(3n) { animation-duration:.62s; } .avEq u:nth-child(4n) { animation-delay:.15s; }
+@keyframes avEq { from { height:20%; } to { height:100%; } }
+.avStage.rec .avEq, #gModel.avRecOn .avEq { visibility:visible; }
+.avMic { position:absolute; right:-6px; bottom:-4px; font-size:34px; opacity:0; transform:scale(.4); transition:.25s; }
+.avStage.rec .avMic { opacity:1; transform:none; animation:avMic .6s ease-in-out infinite alternate; }
+@keyframes avMic { from { transform:rotate(-12deg); } to { transform:rotate(12deg) scale(1.1); } }
+.avLive { display:none; align-items:center; gap:10px; font-weight:800; }
+.avLive span { font-size:40px; animation:avMic .6s ease-in-out infinite alternate; }
+#gModel.avRecOn .avLive { display:flex; }
+#gModel.avRecOn .avWordW { animation:pulse 1s infinite; }
