@@ -187,11 +187,11 @@
     const beep = (...a) => { if (fx.beep) fx.beep(...a); };
     let game = {}, players = {}, deck = null, judge = null, okAt = 0, wasLead = false, archiving = false, stopped = false;
     let chSig = '', chOffs = [], chDone = [], chAdv = '';
-    let actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null;
+    let actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
     const subs = [], save = patch => net.update(room, 'game', patch);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
     const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
-    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat,
+    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge,
       hostAway: () => !isHost && lead() }; // người chơi đang làm trọng tài = máy C không có mặt
     async function beat() {
       if (stopped) return;
@@ -338,18 +338,20 @@
     const onMore = () => actRedraw(actTurn, moreV);
     // người vẽ tự bấm "Vẽ xong" (chọn người) hoặc "Bỏ qua" trên máy của mình
     function onCmd() { const t = game.turn || {}, v = cmdV; if (!v || !lead() || t.n !== actTurn || t.state !== 'draw') return;
+      if (v.k === 'bzOk' || v.k === 'bzNo') return actBuzzJudge(v.k === 'bzOk');
       if (v.k === 'skip') actFinish(null, true); else if (v.k === 'ok' && v.by !== t.drawer && (game.ring || []).includes(v.by)) actFinish(v.by); }
     // lượt mới: theo dõi thẻ đã chọn và các lượt đoán của lượt đó (mọi máy, để máy nào nhận làm trọng tài cũng có sẵn)
     function actSync() {
       const n = isAct(game) && game.phase === 'act' && game.turn ? game.turn.n : null;
       if (n === actTurn) { if (n && (game.turn || {}).state === 'card' && !actPickTm) actPickTimer(); return; }
-      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = null; actMoreK = 0;
+      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = bzV = null; actMoreK = 0;
       clearTimeout(actPickTm); actPickTm = null; clearTimeout(actAutoTm); actAutoTm = null;
       if (!n) return;
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { pickV = v; if (v != null) onPick(); }));
       actOffs.push(net.on(room, `act/t${n}/more`, v => { moreV = v; if (v) onMore(); }));
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { cmdV = v; onCmd(); }));
+      actOffs.push(net.on(room, `act/t${n}/bz`, v => { bzV = v; actBuzzCheck(); }));
       actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); if (o.onGuesses) o.onGuesses(); }));
       actPickTimer();
     }
@@ -359,15 +361,34 @@
       clearTimeout(actPickTm);
       beep(880, 0.15); save({ played: [...(game.played || []), actKey(actWord.c[i].w)].slice(-500), turn: { ...t, state: 'draw', pick: i, pickAt: net.now(), pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
+    // 🙋 Giành quyền trả lời bằng giọng nói (Quan, cho bé chưa biết gõ): người đoán bấm 🙋 -> act/t<n>/bz/<k> = {by, at}.
+    // Trọng tài lấy lượt bấm sớm nhất hợp lệ (sau lần chấm trước, không bị cấm), dừng đồng hồ: turn.buzz = {by, at}, paused.
+    // Bé nói to đáp án; chủ phòng (R.buzz) hoặc người vẽ (cmd bzOk / bzNo) chấm. Sai: chạy tiếp, bé đó chờ ACT_BZ_BAN mới bấm lại.
+    function actBuzzCheck() {
+      const t = game.turn || {}; if (!lead() || game.phase !== 'act' || t.state !== 'draw' || t.paused || t.buzz || actFinishing === t.n) return;
+      const since = t.bzLast || t.pickAt || 0, ban = t.bzBan || {}, now = net.now();
+      const b = Object.values(bzV || {}).filter(x => x && x.at > since && x.by !== t.drawer && (game.ring || []).includes(x.by) && !((ban[x.by] || 0) > x.at))
+        .sort((a, c) => a.at - c.at)[0];
+      if (!b) return;
+      beep(990, 0.25);
+      save({ turn: { ...t, buzz: { by: b.by, at: b.at }, paused: true, remain: Math.max(0, t.endsAt - now) } });
+    }
+    function actBuzzJudge(ok) {
+      const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'draw' || !t.buzz) return;
+      if (ok) return actFinish(t.buzz.by);
+      const now = net.now(); beep(330, 0.4);
+      save({ turn: { ...t, buzz: null, paused: null, remain: null, endsAt: now + (t.remain || 0), bzLast: now, bzBan: { ...(t.bzBan || {}), [t.buzz.by]: now + ACT_BZ_BAN } } });
+    }
     // lúc người thắng gõ đáp án đúng (lượt đoán khớp gần nhất); không có thì là bây giờ (người vẽ chấm tay)
     function actWinAt(id) {
+      const bz = (game.turn || {}).buzz; if (bz && bz.by === id) return bz.at;
       const cur = actCur(), m = cur && actGuesses.filter(g => g.by === id && actMatch(g.text, actForms(cur))).pop();
       return m && m.at ? m.at : net.now();
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (!lead() || t.state !== 'draw' || !cur) return;
       const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(cur)));
-      if (hit) actFinish(hit.by);
+      if (hit && !t.buzz) actFinish(hit.by);
     }
     // Gợi ý dần (Quan, tuỳ chọn game.hints): trọng tài ghi chủ đề / câu gợi ý vào turn khi tới 1/3 và 2/3 thời gian, điểm của lượt bớt theo
     function actGiveHint(st) {
@@ -391,11 +412,11 @@
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.max(0, Math.min(game.goal, (pos[id] || 0) + d));
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); if (fx.cheer) fx.cheer(); } else beep(cheat ? 300 : 440, 0.6);
-      const got = winner ? actGot(actGuesses, winner, cur, game.lang) : null;
+      const got = winner ? (t.buzz && t.buzz.by === winner ? { voice: true } : actGot(actGuesses, winner, cur, game.lang)) : null;
       if (actWord) actToPile(t.n, actWord.k || 0, 'play', actWord.c, { by: t.drawer, pick: t.pick, ...(winner ? {} : { miss: true }) });
       const wx = cur ? actWx(cur, game.lang) : null;
       net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', wx, pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, cheat: cheat ? true : null, card, dp: dp || null, got }).catch(() => {});
-      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, cheat: cheat ? true : null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', wx, got, moved, from, doneAt: net.now() } });
+      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, cheat: cheat ? true : null, buzz: null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', wx, got, moved, from, doneAt: net.now() } });
     }
     // Báo ăn gian (Quan): chủ phòng là trọng tài, thấy người vẽ viết chữ lên tranh (hay gian lận kiểu khác) thì huỷ lượt.
     // Đang vẽ: kết thúc lượt, không ai được điểm. Đã có người đoán đúng: lấy lại điểm của người vẽ và người đoán, quân lùi về chỗ cũ.
@@ -446,7 +467,7 @@
     }, 250);
     subs.push(net.on(room, 'judge', v => { judge = v; changed(); }));
     subs.push(net.on(room, 'players', v => { players = v || {}; chainCheck(); }));
-    subs.push(net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') deck = null; actSync(); chSync(); actAuto(); chainCheck(); archive(); }));
+    subs.push(net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') deck = null; actSync(); chSync(); actAuto(); chainCheck(); archive(); actBuzzCheck(); }));
     const beatTm = o.watch ? null : setInterval(beat, JUDGE_BEAT); if (!o.watch) beat(); // khán giả: chỉ xem, không nhận làm trọng tài
     return R;
   }
@@ -636,7 +657,8 @@
     // Chủ phòng kết thúc sớm: lượt đang dở không tính, ai dẫn đầu bàn cờ lúc này thì thắng (hòa thì cùng thắng)
     $('actEnd').onclick = () => { if (watch || !isAct(game) || game.phase !== 'act' || !confirm(t_('actEndQ'))) return; R.end(); };
     $('actSkip').onclick = () => { const t = game.turn || {}; if (t.state === 'draw') R.finish(null); else if (t.state === 'card') net.set(room, `act/t${t.n}/pick`, 1); };
-    $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw') return;
+    $('actBuzz').onclick = e => { const b = e.target.closest('[data-bz]'); if (b && !watch) R.buzz(b.dataset.bz === 'ok'); };
+    $('actPause').onclick = () => { const t = game.turn || {}; if (t.state !== 'draw' || t.buzz) return;
       save({ turn: t.paused ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) } : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) } }); };
     $('actMark').onclick = e => { const b = e.target.closest('[data-id]'); if (b) R.finish(b.dataset.id); };
     $('actCheat').onclick = () => { const t = game.turn || {}; if (watch || !isAct(game) || game.phase !== 'act' || t.cheat || !confirm(t_('actCheatQ', { name: chName(game, t.drawer) }))) return; R.cheat(); };
@@ -800,7 +822,7 @@
       // chấm tay: không có người vẽ và không có chính máy C (khi chủ phòng cũng chơi)
       const mark = t.state === 'draw' && !final ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer && id !== DEVICE_ID).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chAvName(game, id))}</button>`).join('') : '';
       if ($('actMark').dataset.h !== mark) { $('actMark').dataset.h = mark; $('actMark').innerHTML = mark; }
-      $('actPause').classList.toggle('hidden', t.state !== 'draw' || final); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
+      $('actPause').classList.toggle('hidden', t.state !== 'draw' || final || !!t.buzz); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
       $('actSkip').classList.toggle('hidden', !(t.state === 'draw' || t.state === 'card') || final);
       $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
       $('actEnd').classList.toggle('hidden', final);
@@ -2083,6 +2105,7 @@
   const LANG_FLAG = { vi: '🇻🇳', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷' };
   // dòng "Minh gõ “cat” ✅ khớp với 🇬🇧 Tiếng Anh: cat"
   function actGotHtml(g, who, got) {
+    if (got && got.voice) return `<div class="actGot"><span class="actGotM">🙋🗣️ ${esc(t_('bzGot', { name: who }))}</span></div>`;
     if (!got || !got.text) return '';
     const ln = (t_('langNames') || {})[got.lang] || got.lang;
     return `<div class="actGot"><span class="actGotQ">${esc(t_('actTyped', { name: who }))} <b>“${esc(got.text)}”</b></span>` +
@@ -2093,6 +2116,7 @@
   // So sau actNorm (không hoa/thường, không dấu, bỏ mạo từ), bỏ hết khoảng trắng. Đáp án ngắn (< ACT_SUB chữ) phải là cả một từ
   // trong câu gõ, để "cá" / "mắt" không khớp nhầm với "cái ca" / "mặt trời".
   const ACT_SUB = 4;
+  const ACT_BZ_BAN = 10000; // 🙋 trả lời sai: chờ 10 giây mới được bấm lại
   function actMatch(guess, word) {
     const n = actNorm(guess); if (n.length < 2) return false;
     const g = ' ' + n + ' ', gs = n.replace(/ /g, '');
@@ -2339,7 +2363,7 @@
         setDraw(true); $('actWordBar').textContent = w ? `🃏 ${actLocal(w) ? `${actLocal(w)} (${w.w.split('|')[0]})` : w.w.split('|')[0]} · ${'⭐'.repeat(t.pts || w.p)}${t.hint && t.cat ? ' · 💡 ' + actCatName(t.cat) : ''}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
         if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
-        overlay(ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }
+        overlay(t.buzz ? bzAskHtml(t) : ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }
       // xong lượt: gửi bức vẽ cuối cùng, rồi xem quân đi trên bàn cờ
       sendFinal(t); boardView();
     }
@@ -2351,6 +2375,12 @@
       const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
       return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
     }
+    // 🙋 có bé giành quyền trả lời: người vẽ nghe bé nói rồi chấm (chủ phòng cũng chấm được trên máy C)
+    const bzAskHtml = t => `<div class="actAskT">🙋 ${esc(t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</div><div class="bzQ">${esc(t_('bzJudgeQ'))}</div>`
+      + `<div class="actAsk bzBtns"><button class="big green" data-bzk="bzOk">${esc(t_('bzOk'))}</button><button class="big bzNo" data-bzk="bzNo">${esc(t_('bzNo'))}</button></div>`;
+    $('pMsg').addEventListener('click', e => { const b = e.target.closest('[data-bzk]'), t = T(); if (!b || !iDraw() || t.state !== 'draw' || !t.buzz) return;
+      document.querySelectorAll('[data-bzk]').forEach(x => { x.disabled = true; });
+      net.set(room, `act/t${t.n}/cmd`, { k: b.dataset.bzk, at: net.now() }).catch(() => {}); });
     const openAsk = k => { const t = T(); if (!iDraw() || t.state !== 'draw') return; finishSticker(); ask = k; render(); };
     $('bActOk').onclick = () => openAsk('ok');
     $('bActSkip').onclick = () => openAsk('skip');
@@ -2392,12 +2422,30 @@
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
       actEmoPop($('gModel').parentNode, guesses);
-      const st = (t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
+      const bzMe = t.buzz && t.buzz.by === me;
+      const st = (t.buzz ? `<b class="bzSt${bzMe ? ' me' : ''}">🙋 ${esc(bzMe ? t_('bzYou') : t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</b>`
+        : t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
       if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
       const can = !t.paused;
       $('gChat').classList.toggle('off', !can);
+      bzPaint();
       document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = !can; });
     }
+    // 🙋 nút giành quyền nói đáp án (Quan: bé chưa biết gõ). Bấm sai bị cấm ACT_BZ_BAN; đang có người trả lời / tạm dừng thì không bấm được
+    let bzSent = 0;
+    function bzPaint() {
+      const t = T(), b = $('gBuzz'), on = game.phase === 'act' && t.state === 'draw' && !iDraw() && (game.ring || []).includes(me);
+      b.classList.toggle('hidden', !on); if (!on) return;
+      const wait = Math.max(((t.bzBan || {})[me] || 0) - net.now(), 0), pend = !t.buzz && bzSent > (t.bzLast || t.pickAt || 0) && net.now() - bzSent < 4000;
+      const txt = wait > 0 ? '⏳ ' + t_('bzWait', { n: Math.ceil(wait / 1000) }) : t_('bzBtn');
+      if (b.textContent !== txt) b.textContent = txt;
+      b.disabled = !!t.paused || wait > 0 || pend;
+    }
+    $('gBuzz').onclick = () => { const t = T(); if ($('gBuzz').disabled || iDraw() || t.state !== 'draw' || t.paused) return;
+      const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
+      net.set(room, `act/t${t.n}/bz/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, at }).catch(() => {});
+      setTimeout(bzPaint, 4000); }; // trọng tài không trả lời: cho bấm lại
+    setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
     const send = m => { const t = T(); if (!m.text || iDraw() || t.state !== 'draw' || t.paused) return Promise.resolve(false);
       const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
@@ -3003,6 +3051,10 @@
       if (t.state !== 'draw' || final) $('actTimer').textContent = '';
       const hh = !final && t.state === 'draw' ? actHintHtml(t) : '';
       if ($('actHint').dataset.h !== hh) { $('actHint').dataset.h = hh; $('actHint').innerHTML = hh; $('actHint').classList.toggle('hidden', !hh); }
+      // 🙋 có người giành quyền trả lời: tên to ở giữa, chủ phòng chấm ✅ / ❌ (người chơi, khán giả chỉ xem)
+      const bz = !final && t.state === 'draw' && t.buzz ? `<div class="bzWho"><span class="stAv" style="background:${chColor(g, t.buzz.by)}">${esc(chAv(g, t.buzz.by))}</span> ${esc(t_('bzAnswering', { name: chName(g, t.buzz.by) + hostTagT(g, t.buzz.by) }))}</div>`
+        + `<div class="bzBtns hostOnly"><button type="button" class="big green" data-bz="ok">${esc(t_('bzOk'))}</button><button type="button" class="big bzNo" data-bz="no">${esc(t_('bzNo'))}</button></div>` : '';
+      if ($('actBuzz').dataset.h !== bz) { $('actBuzz').dataset.h = bz; $('actBuzz').innerHTML = bz; $('actBuzz').classList.toggle('hidden', !bz); }
       const img = final ? null : t.state === 'done' ? null : stream && stream.n === t.n ? stream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
       const win = t.winner ? chName(g, t.winner) + hostTagT(g, t.winner) : '', fresh = !final && actFresh(t);
