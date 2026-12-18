@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Nature & weather.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: "Nature & weather · Thiên nhiên & thời tiết"
+
+words:
+  sun:
+    level: 1
+    en:
+      word: sun
+      desc: "Bright and hot, it shines in the day"
+      topic: Sky
+    de:
+      word: Sonne
+      desc: "Hell und heiß, sie scheint am Tag"
+      topic: Himmel
+    fr:
+      word: soleil
+      desc: "Brillant et chaud, il brille le jour"
+      topic: Ciel
+    vi:
+      word: "mặt trời | ông mặt trời"
+      desc: "Sáng và nóng, chiếu vào ban ngày"
+      topic: Bầu trời
+
+  moon:
+    level: 1
+    en:
+      word: moon
+      desc: "You see it at night, sometimes round, sometimes a banana"
+      topic: Sky
+    de:
+      word: Mond
+      desc: "Man sieht ihn nachts, mal rund, mal wie eine Banane"
+      topic: Himmel
+    fr:
+      word: lune
+      desc: "On la voit la nuit, parfois ronde, parfois comme une banane"
+      topic: Ciel
+    vi:
+      word: "mặt trăng | trăng"
+      desc: "Thấy vào ban đêm, lúc tròn lúc khuyết"
+      topic: Bầu trời
+
+  rain:
+    level: 1
+    en:
+      word: rain
+      desc: Drops of water falling from clouds
+      topic: Weather
+    de:
+      word: Regen
+      desc: "Wassertropfen, die aus Wolken fallen"
+      topic: Wetter
+    fr:
+      word: pluie
+      desc: "Des gouttes d'eau qui tombent des nuages"
+      topic: Météo
+    vi:
+      word: "mưa | cơn mưa"
+      desc: Giọt nước rơi từ đám mây
+      topic: Thời tiết
+
+  cloud:
+    level: 1
+    en:
+      word: cloud
+      desc: White and fluffy in the sky
+      topic: Sky
+    de:
+      word: Wolke
+      desc: Weiß und flauschig am Himmel
+      topic: Himmel
+    fr:
+      word: nuage
+      desc: Blanc et cotonneux dans le ciel
+      topic: Ciel
+    vi:
+      word: "mây | đám mây"
+      desc: Trắng và bông xốp trên trời
+      topic: Bầu trời
+
+  flower:
+    level: 1
+    en:
+      word: flower
+      desc: It has petals and smells nice
+      topic: Plant
+    de:
+      word: Blume
+      desc: Sie hat Blütenblätter und riecht gut
+      topic: Pflanze
+    fr:
+      word: fleur
+      desc: Elle a des pétales et sent bon
+      topic: Plante
+    vi:
+      word: "bông hoa | hoa"
+      desc: Có cánh và thơm
+      topic: Cây cối
+
+  tree:
+    level: 1
+    en:
+      word: tree
+      desc: "Tall with a trunk, branches and leaves"
+      topic: Plant
+    de:
+      word: Baum
+      desc: "Hoch, mit Stamm, Ästen und Blättern"
+      topic: Pflanze
+    fr:
+      word: arbre
+      desc: "Grand avec un tronc, des branches et des feuilles"
+      topic: Plante
+    vi:
+      word: "cái cây | cây"
+      desc: "Cao, có thân, cành và lá"
+      topic: Cây cối
+
+  mountain:
+    level: 1
+    en:
+      word: mountain
+      desc: Very high land with snow on top
+      topic: Landscape
+    de:
+      word: Berg
+      desc: Sehr hohes Land mit Schnee oben
+      topic: Landschaft
+    fr:
+      word: montagne
+      desc: Une terre très haute avec de la neige au sommet
+      topic: Paysage
+    vi:
+      word: "núi | ngọn núi"
+      desc: "Đất cao chót vót, đỉnh có tuyết"
+      topic: Phong cảnh
+
+  leaf:
+    level: 1
+    en:
+      word: leaf
+      desc: "Green, falls from trees in autumn"
+      topic: Plant
+    de:
+      word: Blatt
+      desc: "Grün, fällt im Herbst von den Bäumen"
+      topic: Pflanze
+    fr:
+      word: feuille
+      desc: "Verte, elle tombe des arbres en automne"
+      topic: Plante
+    vi:
+      word: "chiếc lá | lá"
+      desc: "Màu xanh, rụng từ cây vào mùa thu"
+      topic: Cây cối
+
+  rainbow:
+    level: 1
+    en:
+      word: rainbow
+      desc: Seven colours in the sky after rain
+      topic: Weather
+    de:
+      word: Regenbogen
+      desc: Sieben Farben am Himmel nach dem Regen
+      topic: Wetter
+    fr:
+      word: arc-en-ciel
+      desc: Sept couleurs dans le ciel après la pluie
+      topic: Météo
+    vi:
+      word: cầu vồng
+      desc: Bảy màu trên trời sau cơn mưa
+      topic: Thời tiết
+
+  lightning:
+    level: 2
+    en:
+      word: "lightning | thunderstorm"
+      desc: A bright zigzag in the sky during a storm
+      topic: Weather
+    de:
+      word: "Blitz | Gewitter"
+      desc: Ein heller Zickzack am Himmel bei Sturm
+      topic: Wetter
+    fr:
+      word: "éclair | orage"
+      desc: Un zigzag lumineux dans le ciel pendant la tempête
+      topic: Météo
+    vi:
+      word: "tia chớp | sấm sét | chớp"
+      desc: Đường ngoằn ngoèo sáng trên trời lúc giông bão
+      topic: Thời tiết
+
+  island:
+    level: 2
+    en:
+      word: island
+      desc: Land with water all around it
+      topic: Landscape
+    de:
+      word: Insel
+      desc: Land mit Wasser rundherum
+      topic: Landschaft
+    fr:
+      word: île
+      desc: "Une terre avec de l'eau tout autour"
+      topic: Paysage
+    vi:
+      word: "hòn đảo | đảo"
+      desc: Vùng đất có nước bao quanh
+      topic: Phong cảnh
+
+  volcano:
+    level: 2
+    en:
+      word: volcano
+      desc: A mountain that spits fire and lava
+      topic: Landscape
+    de:
+      word: Vulkan
+      desc: "Ein Berg, der Feuer und Lava spuckt"
+      topic: Landschaft
+    fr:
+      word: volcan
+      desc: Une montagne qui crache du feu et de la lave
+      topic: Paysage
+    vi:
+      word: núi lửa
+      desc: Ngọn núi phun lửa và dung nham
+      topic: Phong cảnh
+
+  cactus:
+    level: 2
+    en:
+      word: cactus
+      desc: A spiky green plant in the desert
+      topic: Plant
+    de:
+      word: Kaktus
+      desc: Eine stachelige grüne Pflanze in der Wüste
+      topic: Pflanze
+    fr:
+      word: cactus
+      desc: Une plante verte piquante dans le désert
+      topic: Plante
+    vi:
+      word: "xương rồng | cây xương rồng"
+      desc: Cây xanh có gai mọc ở sa mạc
+      topic: Cây cối
+
+  waterfall:
+    level: 2
+    en:
+      word: waterfall
+      desc: Water falling down from a cliff
+      topic: Landscape
+    de:
+      word: Wasserfall
+      desc: "Wasser, das von einer Klippe herunterfällt"
+      topic: Landschaft
+    fr:
+      word: "cascade | chute d'eau"
+      desc: "De l'eau qui tombe d'une falaise"
+      topic: Paysage
+    vi:
+      word: "thác nước | thác"
+      desc: Nước đổ xuống từ vách đá
+      topic: Phong cảnh
+
+  wind:
+    level: 2
+    en:
+      word: wind
+      desc: "You cannot see it, but it moves the trees"
+      topic: Weather
+    de:
+      word: Wind
+      desc: "Man sieht ihn nicht, aber er bewegt die Bäume"
+      topic: Wetter
+    fr:
+      word: vent
+      desc: "On ne le voit pas, mais il fait bouger les arbres"
+      topic: Météo
+    vi:
+      word: "gió | cơn gió"
+      desc: Không nhìn thấy nhưng làm cây lay động
+      topic: Thời tiết
+
+  shooting star:
+    level: 2
+    en:
+      word: shooting star
+      desc: "A light that zooms across the night sky, make a wish"
+      topic: Sky
+    de:
+      word: Sternschnuppe
+      desc: "Ein Licht, das über den Nachthimmel saust, wünsch dir was"
+      topic: Himmel
+    fr:
+      word: étoile filante
+      desc: "Une lumière qui file dans le ciel la nuit, fais un vœu"
+      topic: Ciel
+    vi:
+      word: sao băng
+      desc: "Vệt sáng vụt qua bầu trời đêm, hãy ước đi"
+      topic: Bầu trời
+
+  sunflower:
+    level: 2
+    en:
+      word: sunflower
+      desc: A tall yellow flower that turns to the light
+      topic: Plant
+    de:
+      word: Sonnenblume
+      desc: "Eine große gelbe Blume, die sich zum Licht dreht"
+      topic: Pflanze
+    fr:
+      word: tournesol
+      desc: Une grande fleur jaune qui se tourne vers la lumière
+      topic: Plante
+    vi:
+      word: hoa hướng dương
+      desc: Bông hoa vàng to luôn quay về phía ánh sáng
+      topic: Cây cối
+
+  beach:
+    level: 2
+    en:
+      word: beach
+      desc: "Sand, waves and seashells"
+      topic: Landscape
+    de:
+      word: Strand
+      desc: "Sand, Wellen und Muscheln"
+      topic: Landschaft
+    fr:
+      word: plage
+      desc: "Du sable, des vagues et des coquillages"
+      topic: Paysage
+    vi:
+      word: bãi biển
+      desc: "Cát, sóng và vỏ sò"
+      topic: Phong cảnh
+
+  cave:
+    level: 2
+    en:
+      word: cave
+      desc: A dark hole in a mountain where bats live
+      topic: Landscape
+    de:
+      word: Höhle
+      desc: "Ein dunkles Loch im Berg, in dem Fledermäuse wohnen"
+      topic: Landschaft
+    fr:
+      word: "grotte | caverne"
+      desc: Un trou sombre dans la montagne où vivent les chauves-souris
+      topic: Paysage
+    vi:
+      word: "hang động | hang"
+      desc: "Lỗ tối trong núi, nơi dơi sống"
+      topic: Phong cảnh
+
+  desert:
+    level: 3
+    en:
+      word: desert
+      desc: Hot sand everywhere and almost no water
+      topic: Landscape
+    de:
+      word: Wüste
+      desc: Überall heißer Sand und fast kein Wasser
+      topic: Landschaft
+    fr:
+      word: désert
+      desc: "Du sable chaud partout et presque pas d'eau"
+      topic: Paysage
+    vi:
+      word: sa mạc
+      desc: Cát nóng khắp nơi và gần như không có nước
+      topic: Phong cảnh
+
+  tornado:
+    level: 3
+    en:
+      word: tornado
+      desc: A spinning wind shaped like a funnel
+      topic: Weather
+    de:
+      word: "Tornado | Wirbelsturm"
+      desc: Ein Wirbelwind in Form eines Trichters
+      topic: Wetter
+    fr:
+      word: tornade
+      desc: "Un vent qui tourne en forme d'entonnoir"
+      topic: Météo
+    vi:
+      word: "lốc xoáy | vòi rồng"
+      desc: Cơn gió xoáy hình cái phễu
+      topic: Thời tiết
+
+  planet:
+    level: 3
+    en:
+      word: "planet | Saturn"
+      desc: A big round world with a ring around it
+      topic: Sky
+    de:
+      word: "Planet | Saturn"
+      desc: Eine große runde Welt mit einem Ring drumherum
+      topic: Himmel
+    fr:
+      word: "planète | Saturne"
+      desc: Un grand monde rond avec un anneau autour
+      topic: Ciel
+    vi:
+      word: "hành tinh | sao Thổ"
+      desc: Thế giới tròn to có vành đai bao quanh
+      topic: Bầu trời
+
+  river:
+    level: 3
+    en:
+      word: river
+      desc: Water that flows from the mountains to the sea
+      topic: Landscape
+    de:
+      word: Fluss
+      desc: "Wasser, das von den Bergen ins Meer fließt"
+      topic: Landschaft
+    fr:
+      word: "rivière | fleuve"
+      desc: "De l'eau qui coule des montagnes jusqu'à la mer"
+      topic: Paysage
+    vi:
+      word: "dòng sông | sông"
+      desc: Nước chảy từ núi ra biển
+      topic: Phong cảnh
+
+  eclipse:
+    level: 3
+    en:
+      word: eclipse
+      desc: The moon hides the sun in the middle of the day
+      topic: Sky
+    de:
+      word: "Sonnenfinsternis | Finsternis"
+      desc: Der Mond verdeckt mitten am Tag die Sonne
+      topic: Himmel
+    fr:
+      word: éclipse
+      desc: La lune cache le soleil en plein jour
+      topic: Ciel
+    vi:
+      word: nhật thực
+      desc: Mặt trăng che mặt trời giữa ban ngày
+      topic: Bầu trời
+
+  palm tree:
+    level: 3
+    en:
+      word: palm tree
+      desc: A tall tree on the beach with big leaves and coconuts
+      topic: Plant
+    de:
+      word: Palme
+      desc: Ein hoher Baum am Strand mit großen Blättern und Kokosnüssen
+      topic: Pflanze
+    fr:
+      word: palmier
+      desc: Un grand arbre sur la plage avec de grandes feuilles et des noix de coco
+      topic: Plante
+    vi:
+      word: "cây dừa | cây cọ"
+      desc: "Cây cao ở bãi biển, lá to, có trái để uống nước"
+      topic: Cây cối

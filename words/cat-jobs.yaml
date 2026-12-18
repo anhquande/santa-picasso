@@ -1,0 +1,483 @@
+# Santa Picasso: Activity word list by topic: Jobs.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
+# 25 words (level 1 / 2 / 3: 9 / 10 / 6).
+
+name: Jobs · Nghề nghiệp
+
+words:
+  doctor:
+    level: 1
+    en:
+      word: doctor
+      desc: Listens to your heart and helps when you are sick
+      topic: Helps people
+    de:
+      word: "Arzt | Ärztin"
+      desc: "Hört dein Herz ab und hilft, wenn du krank bist"
+      topic: Hilft Menschen
+    fr:
+      word: "médecin | docteur"
+      desc: "Écoute ton cœur et t'aide quand tu es malade"
+      topic: Aide les gens
+    vi:
+      word: bác sĩ
+      desc: Nghe tim và chữa khi bạn bị ốm
+      topic: Giúp đỡ mọi người
+
+  teacher:
+    level: 1
+    en:
+      word: teacher
+      desc: Writes on the board and helps children learn
+      topic: Helps people
+    de:
+      word: "Lehrer | Lehrerin"
+      desc: Schreibt an die Tafel und hilft Kindern beim Lernen
+      topic: Hilft Menschen
+    fr:
+      word: "professeur | maîtresse | maître"
+      desc: Écrit au tableau et aide les enfants à apprendre
+      topic: Aide les gens
+    vi:
+      word: "giáo viên | cô giáo | thầy giáo"
+      desc: Viết lên bảng và dạy trẻ em học
+      topic: Giúp đỡ mọi người
+
+  cook:
+    level: 1
+    en:
+      word: "cook | chef"
+      desc: Wears a tall white hat in the kitchen
+      topic: Makes things
+    de:
+      word: "Koch | Köchin"
+      desc: Trägt eine hohe weiße Mütze in der Küche
+      topic: Stellt etwas her
+    fr:
+      word: "cuisinier | chef"
+      desc: Porte une grande toque blanche dans la cuisine
+      topic: Fabrique des choses
+    vi:
+      word: đầu bếp
+      desc: Đội mũ trắng cao trong nhà bếp
+      topic: Làm ra đồ vật
+
+  farmer:
+    level: 1
+    en:
+      word: farmer
+      desc: Grows food and takes care of cows and hens
+      topic: Works outside
+    de:
+      word: "Bauer | Bäuerin"
+      desc: Baut Essen an und kümmert sich um Kühe und Hühner
+      topic: Arbeitet draußen
+    fr:
+      word: "fermier | agriculteur"
+      desc: Fait pousser la nourriture et soigne les vaches et les poules
+      topic: Travaille dehors
+    vi:
+      word: "nông dân | bác nông dân"
+      desc: "Trồng trọt và chăm bò, gà"
+      topic: Làm việc ngoài trời
+
+  police officer:
+    level: 1
+    en:
+      word: "police officer | policeman"
+      desc: Wears a uniform and a cap and stops thieves
+      topic: Helps people
+    de:
+      word: "Polizist | Polizistin"
+      desc: Trägt Uniform und Mütze und fängt Diebe
+      topic: Hilft Menschen
+    fr:
+      word: "policier | policière"
+      desc: "Porte un uniforme et une casquette, attrape les voleurs"
+      topic: Aide les gens
+    vi:
+      word: "cảnh sát | chú công an | công an"
+      desc: "Mặc đồng phục, đội mũ, bắt kẻ trộm"
+      topic: Giúp đỡ mọi người
+
+  firefighter:
+    level: 1
+    en:
+      word: "firefighter | fireman"
+      desc: Puts out fires with a big hose
+      topic: Helps people
+    de:
+      word: "Feuerwehrmann | Feuerwehrfrau"
+      desc: Löscht Feuer mit einem großen Schlauch
+      topic: Hilft Menschen
+    fr:
+      word: pompier
+      desc: Éteint les incendies avec un grand tuyau
+      topic: Aide les gens
+    vi:
+      word: "lính cứu hỏa | cứu hỏa"
+      desc: Dập lửa bằng vòi nước to
+      topic: Giúp đỡ mọi người
+
+  singer:
+    level: 1
+    en:
+      word: singer
+      desc: Holds a microphone and sings on stage
+      topic: "Art & show"
+    de:
+      word: "Sänger | Sängerin"
+      desc: Hält ein Mikrofon und singt auf der Bühne
+      topic: "Kunst & Bühne"
+    fr:
+      word: "chanteur | chanteuse"
+      desc: Tient un micro et chante sur scène
+      topic: "Art & spectacle"
+    vi:
+      word: ca sĩ
+      desc: Cầm micro và hát trên sân khấu
+      topic: "Nghệ thuật & biểu diễn"
+
+  clown:
+    level: 1
+    en:
+      word: clown
+      desc: "Red nose, big shoes, makes everyone laugh"
+      topic: "Art & show"
+    de:
+      word: Clown
+      desc: "Rote Nase, große Schuhe, bringt alle zum Lachen"
+      topic: "Kunst & Bühne"
+    fr:
+      word: clown
+      desc: "Nez rouge, grandes chaussures, fait rire tout le monde"
+      topic: "Art & spectacle"
+    vi:
+      word: "chú hề | hề"
+      desc: "Mũi đỏ, giày to, làm mọi người cười"
+      topic: "Nghệ thuật & biểu diễn"
+
+  fisherman:
+    level: 1
+    en:
+      word: fisherman
+      desc: Sits in a boat with a rod and waits
+      topic: Works outside
+    de:
+      word: "Fischer | Angler"
+      desc: Sitzt mit einer Rute im Boot und wartet
+      topic: Arbeitet draußen
+    fr:
+      word: pêcheur
+      desc: "Assis dans un bateau avec une canne, il attend"
+      topic: Travaille dehors
+    vi:
+      word: "ngư dân | người câu cá"
+      desc: Ngồi trên thuyền cầm cần và chờ đợi
+      topic: Làm việc ngoài trời
+
+  painter:
+    level: 2
+    en:
+      word: "painter | artist"
+      desc: Holds a brush and a palette of colours
+      topic: "Art & show"
+    de:
+      word: "Maler | Malerin | Künstler"
+      desc: Hält einen Pinsel und eine Farbpalette
+      topic: "Kunst & Bühne"
+    fr:
+      word: "peintre | artiste"
+      desc: Tient un pinceau et une palette de couleurs
+      topic: "Art & spectacle"
+    vi:
+      word: họa sĩ
+      desc: Cầm cọ và bảng màu
+      topic: "Nghệ thuật & biểu diễn"
+
+  builder:
+    level: 2
+    en:
+      word: builder
+      desc: Wears a hard hat and builds houses with bricks
+      topic: Makes things
+    de:
+      word: Bauarbeiter
+      desc: Trägt einen Helm und baut Häuser aus Ziegeln
+      topic: Stellt etwas her
+    fr:
+      word: "maçon | ouvrier"
+      desc: Porte un casque et construit des maisons en briques
+      topic: Fabrique des choses
+    vi:
+      word: thợ xây
+      desc: "Đội mũ bảo hộ, xây nhà bằng gạch"
+      topic: Làm ra đồ vật
+
+  dentist:
+    level: 2
+    en:
+      word: dentist
+      desc: Looks at your teeth with a little mirror
+      topic: Helps people
+    de:
+      word: "Zahnarzt | Zahnärztin"
+      desc: Schaut sich deine Zähne mit einem kleinen Spiegel an
+      topic: Hilft Menschen
+    fr:
+      word: dentiste
+      desc: Regarde tes dents avec un petit miroir
+      topic: Aide les gens
+    vi:
+      word: nha sĩ
+      desc: Soi răng của bạn bằng cái gương nhỏ
+      topic: Giúp đỡ mọi người
+
+  pilot:
+    level: 2
+    en:
+      word: pilot
+      desc: Flies a plane and talks to passengers
+      topic: Works outside
+    de:
+      word: "Pilot | Pilotin"
+      desc: Fliegt ein Flugzeug und spricht mit den Passagieren
+      topic: Arbeitet draußen
+    fr:
+      word: pilote
+      desc: Conduit un avion et parle aux passagers
+      topic: Travaille dehors
+    vi:
+      word: phi công
+      desc: Lái máy bay và nói chuyện với hành khách
+      topic: Làm việc ngoài trời
+
+  mail carrier:
+    level: 2
+    en:
+      word: "mail carrier | postman"
+      desc: Brings letters and parcels to your door
+      topic: Works outside
+    de:
+      word: "Briefträger | Postbote"
+      desc: Bringt Briefe und Pakete an deine Tür
+      topic: Arbeitet draußen
+    fr:
+      word: "facteur | factrice"
+      desc: Apporte les lettres et les colis à ta porte
+      topic: Travaille dehors
+    vi:
+      word: "người đưa thư | bưu tá"
+      desc: Mang thư và bưu kiện đến tận cửa
+      topic: Làm việc ngoài trời
+
+  baker:
+    level: 2
+    en:
+      word: baker
+      desc: Gets up early to make bread
+      topic: Makes things
+    de:
+      word: "Bäcker | Bäckerin"
+      desc: Steht früh auf und backt Brot
+      topic: Stellt etwas her
+    fr:
+      word: "boulanger | boulangère"
+      desc: Se lève tôt pour faire le pain
+      topic: Fabrique des choses
+    vi:
+      word: "thợ làm bánh | thợ bánh mì"
+      desc: Dậy thật sớm để nướng bánh mì
+      topic: Làm ra đồ vật
+
+  nurse:
+    level: 2
+    en:
+      word: nurse
+      desc: Helps the doctor and gives injections
+      topic: Helps people
+    de:
+      word: "Krankenpfleger | Krankenschwester"
+      desc: Hilft dem Arzt und gibt Spritzen
+      topic: Hilft Menschen
+    fr:
+      word: "infirmier | infirmière"
+      desc: Aide le médecin et fait les piqûres
+      topic: Aide les gens
+    vi:
+      word: y tá
+      desc: Giúp bác sĩ và tiêm thuốc
+      topic: Giúp đỡ mọi người
+
+  magician:
+    level: 2
+    en:
+      word: magician
+      desc: Pulls a rabbit out of a hat
+      topic: "Art & show"
+    de:
+      word: "Zauberer | Zauberin"
+      desc: Zieht ein Kaninchen aus dem Hut
+      topic: "Kunst & Bühne"
+    fr:
+      word: "magicien | magicienne"
+      desc: "Sort un lapin d'un chapeau"
+      topic: "Art & spectacle"
+    vi:
+      word: "ảo thuật gia | nhà ảo thuật"
+      desc: Lôi con thỏ ra từ cái mũ
+      topic: "Nghệ thuật & biểu diễn"
+
+  gardener:
+    level: 2
+    en:
+      word: gardener
+      desc: Waters flowers and cuts the grass
+      topic: Works outside
+    de:
+      word: "Gärtner | Gärtnerin"
+      desc: Gießt Blumen und mäht den Rasen
+      topic: Arbeitet draußen
+    fr:
+      word: "jardinier | jardinière"
+      desc: Arrose les fleurs et tond la pelouse
+      topic: Travaille dehors
+    vi:
+      word: người làm vườn
+      desc: Tưới hoa và cắt cỏ
+      topic: Làm việc ngoài trời
+
+  photographer:
+    level: 2
+    en:
+      word: photographer
+      desc: Takes pictures with a camera
+      topic: "Art & show"
+    de:
+      word: "Fotograf | Fotografin"
+      desc: Macht Bilder mit einer Kamera
+      topic: "Kunst & Bühne"
+    fr:
+      word: photographe
+      desc: Prend des photos avec un appareil
+      topic: "Art & spectacle"
+    vi:
+      word: "nhiếp ảnh gia | thợ chụp ảnh"
+      desc: Chụp hình bằng máy ảnh
+      topic: "Nghệ thuật & biểu diễn"
+
+  astronaut:
+    level: 3
+    en:
+      word: astronaut
+      desc: Wears a big helmet and floats in space
+      topic: Works outside
+    de:
+      word: "Astronaut | Astronautin"
+      desc: Trägt einen großen Helm und schwebt im Weltall
+      topic: Arbeitet draußen
+    fr:
+      word: "astronaute | cosmonaute"
+      desc: "Porte un gros casque et flotte dans l'espace"
+      topic: Travaille dehors
+    vi:
+      word: phi hành gia
+      desc: Đội mũ to và lơ lửng trong vũ trụ
+      topic: Làm việc ngoài trời
+
+  scientist:
+    level: 3
+    en:
+      word: scientist
+      desc: Mixes liquids in tubes in a lab
+      topic: Makes things
+    de:
+      word: "Wissenschaftler | Forscher"
+      desc: Mischt Flüssigkeiten in Röhrchen im Labor
+      topic: Stellt etwas her
+    fr:
+      word: "scientifique | chercheur"
+      desc: Mélange des liquides dans des tubes au labo
+      topic: Fabrique des choses
+    vi:
+      word: nhà khoa học
+      desc: Pha trộn chất lỏng trong ống nghiệm ở phòng thí nghiệm
+      topic: Làm ra đồ vật
+
+  vet:
+    level: 3
+    en:
+      word: "vet | veterinarian"
+      desc: A doctor for animals
+      topic: Helps people
+    de:
+      word: "Tierarzt | Tierärztin"
+      desc: Ein Arzt für Tiere
+      topic: Hilft Menschen
+    fr:
+      word: vétérinaire
+      desc: Un médecin pour les animaux
+      topic: Aide les gens
+    vi:
+      word: bác sĩ thú y
+      desc: Bác sĩ chữa bệnh cho con vật
+      topic: Giúp đỡ mọi người
+
+  hairdresser:
+    level: 3
+    en:
+      word: hairdresser
+      desc: Cuts and washes your hair
+      topic: Makes things
+    de:
+      word: "Friseur | Friseurin"
+      desc: Schneidet und wäscht deine Haare
+      topic: Stellt etwas her
+    fr:
+      word: "coiffeur | coiffeuse"
+      desc: Coupe et lave tes cheveux
+      topic: Fabrique des choses
+    vi:
+      word: "thợ cắt tóc | thợ làm tóc"
+      desc: Cắt và gội đầu cho bạn
+      topic: Làm ra đồ vật
+
+  conductor:
+    level: 3
+    en:
+      word: conductor
+      desc: Waves a little stick in front of an orchestra
+      topic: "Art & show"
+    de:
+      word: "Dirigent | Dirigentin"
+      desc: Schwingt einen kleinen Stab vor dem Orchester
+      topic: "Kunst & Bühne"
+    fr:
+      word: "chef d'orchestre"
+      desc: "Agite une petite baguette devant l'orchestre"
+      topic: "Art & spectacle"
+    vi:
+      word: nhạc trưởng
+      desc: Vẫy chiếc đũa nhỏ trước dàn nhạc
+      topic: "Nghệ thuật & biểu diễn"
+
+  mechanic:
+    level: 3
+    en:
+      word: mechanic
+      desc: Repairs cars with a wrench
+      topic: Makes things
+    de:
+      word: "Mechaniker | Mechanikerin"
+      desc: Repariert Autos mit einem Schraubenschlüssel
+      topic: Stellt etwas her
+    fr:
+      word: "mécanicien | garagiste"
+      desc: Répare les voitures avec une clé
+      topic: Fabrique des choses
+    vi:
+      word: "thợ sửa xe | thợ máy"
+      desc: Sửa ô tô bằng cờ lê
+      topic: Làm ra đồ vật
