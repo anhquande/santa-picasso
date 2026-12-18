@@ -339,7 +339,7 @@
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
-        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
     // Thẻ: 3 từ (1, 2, 3 điểm). Từ đã được chọn để vẽ (game.played, giữ qua "Chơi lại" cùng ngôn ngữ) không bao giờ ra lại (Quan);
@@ -387,14 +387,22 @@
       const hit = actGuesses.find(g => g.by !== t.drawer && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(cur)));
       if (hit) actFinish(hit.by);
     }
+    // Gợi ý dần (Quan, tuỳ chọn game.hints): máy C ghi chủ đề / câu gợi ý vào turn khi tới 1/3 và 2/3 thời gian, điểm của lượt bớt theo
+    let actHintAt = '';
+    function actGiveHint(st) {
+      const t = game.turn || {}, cur = actCur(), key = t.n + ':' + st; if (watch || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
+      const h = actHintOf(game.lang, cur.w, cur.p); if (!h) return;
+      beep(660, 0.12);
+      save({ turn: { ...t, hint: st, cat: h.cat, tip: st >= 2 ? h.tip : null, pts: actHintPts(cur.p, st) } });
+    }
     function actFinish(winner, skip) {
       const t = game.turn || {}; if (watch || game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
-      const cur = actCur(), pts = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
+      const cur = actCur(), pts = t.pts || (cur && cur.p) || 0, pos = { ...(game.pos || {}) }, moved = {};
       if (winner) { moved[winner] = pts; if (game.both !== false) moved[t.drawer] = (moved[t.drawer] || 0) + pts; }
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.min(game.goal, (pos[id] || 0) + d);
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
-      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, winner: winner || null, skip: skip ? true : null }).catch(() => {});
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null }).catch(() => {});
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, word: cur ? cur.w.split('|')[0] : '?', moved, doneAt: net.now() } });
     }
     function actNextTurn() {
@@ -424,6 +432,7 @@
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
       if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
       const left = t.endsAt - net.now(); $('actTimer').textContent = '⏱ ' + fmt(left); $('actTimer').classList.toggle('warn', left < 10000);
+      if (!watch && game.hints && left > 0) { const st = actHintStage(game, t, net.now()); if (st > (t.hint || 0)) actGiveHint(st); }
       if (left <= 0 && !watch) actFinish(null);
     }, 250);
     // Chủ phòng cũng chơi (Quan): gõ đáp án ngay trên màn hình bàn cờ
@@ -1685,6 +1694,20 @@
   const actForms = e => [e.w, ...Object.values(e.x || {})].join('|');
   // từ trên thẻ bằng ngôn ngữ của máy này, nếu khác từ trên thẻ (để người vẽ hiểu từ khi phòng chơi bằng ngôn ngữ khác)
   const actLocal = e => { const t = e && e.x && e.x[I18N.lang], d = t && t.split('|')[0]; return d && actNorm(d) !== actNorm(e.w.split('|')[0]) ? d : ''; };
+  // Gợi ý dần (Quan): bậc 0 = chưa có, 1 = chủ đề (sau 1/3 thời gian), 2 = thêm câu gợi ý (sau 2/3). Mỗi bậc bớt 1 điểm, ít nhất còn 1.
+  // ACT_HINTS cùng thứ tự với ACT_WORDS, câu gợi ý theo ngôn ngữ của ván (game.lang), chủ đề dịch theo ngôn ngữ từng máy.
+  function actHintOf(lang, w, p) {
+    const H = window.ACT_HINTS, bank = ((window.ACT_WORDS || {})[lang] || window.ACT_WORDS.en)[p] || [], i = bank.indexOf(w);
+    return H && i >= 0 && H.cat[p] ? { cat: H.cat[p][i], tip: ((H[lang] || H.en)[p] || [])[i] || null } : null;
+  }
+  const actHintPts = (p, st) => Math.max(1, (p || 1) - (st || 0));
+  function actHintStage(g, t, now) {
+    if (!g.hints || t.state !== 'draw') return 0;
+    const tot = (g.tDraw || 90) * 1000, el = tot - (t.paused ? (t.remain || 0) : t.endsAt - now);
+    return el >= tot * 2 / 3 ? 2 : el >= tot / 3 ? 1 : 0;
+  }
+  const actCatName = c => ((t_('actCats') || {})[c]) || c || '?';
+  const actHintHtml = t => !t.hint ? '' : `💡 ${esc(t_('actCatL'))}: <b>${esc(actCatName(t.cat))}</b>` + (t.hint >= 2 && t.tip ? `<span class="actTip"> · ${esc(t_('actTipL'))}: <b>${esc(t.tip)}</b></span>` : '');
   function actMatch(guess, word) {
     const g = ' ' + actNorm(guess) + ' '; if (g.trim().length < 2) return false;
     const gs = g.replace(/ /g, '');
@@ -1812,7 +1835,7 @@
         return; }
       const w = card && t.pick != null && card.c[t.pick];
       if (t.state === 'draw') {
-        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]}${actLocal(w) ? ` (${actLocal(w)})` : ''} · ${'⭐'.repeat(w.p)}` : '';
+        setDraw(true); $('actWordBar').textContent = w ? `🃏 ${w.w.split('|')[0]}${actLocal(w) ? ` (${actLocal(w)})` : ''} · ${'⭐'.repeat(t.pts || w.p)}${t.hint ? ' · 💡 ' + actCatName(t.cat) : ''}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
         if (sig !== listSig) { listSig = sig; pc.set(list.length ? list : [{ k: 'none', text: t_('actNoGuess') }], list.length ? 1 : 0); }
         overlay(ask ? askHtml(t) : t.paused ? t_('pausedP') : null); return; }
@@ -1861,7 +1884,7 @@
       const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : `<div class="bub in"><b class="gName" style="color:${chColor(game, g.by)}">${esc(chAvName(game, g.by))}</b><span>${esc(g.text || '')}</span></div>`).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
-      const st = t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 });
+      const st = (t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
       if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
       const can = !t.paused;
       $('gChat').classList.toggle('off', !can);
@@ -2459,6 +2482,8 @@
       $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(g, t.drawer)}">${esc(chAv(g, t.drawer))}</span> ${esc(t_('actDrawing', { name: dn }))}`;
       $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
       if (t.state !== 'draw' || final) $('actTimer').textContent = '';
+      const hh = !final && t.state === 'draw' ? actHintHtml(t) : '';
+      if ($('actHint').dataset.h !== hh) { $('actHint').dataset.h = hh; $('actHint').innerHTML = hh; $('actHint').classList.toggle('hidden', !hh); }
       const img = final ? null : t.state === 'done' ? null : stream && stream.n === t.n ? stream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
       const win = t.winner ? chName(g, t.winner) : '', fresh = !final && actFresh(t);
