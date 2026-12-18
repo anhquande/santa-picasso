@@ -1204,3 +1204,14 @@ body[data-screen=player] .fbNavBtn, body[data-screen=guide] .fbNavBtn { display:
 .giYou h3 { margin:2px 0 0; font-size:19px; }
 .giYou ul { margin:6px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
 body[data-screen^="host"] #btnHelp, body[data-screen="player"] #btnHelp { display:inline-block; }
+
+/* ===== Activity: chủ phòng cũng chơi + bàn cờ trên máy người chơi (Quan) ===== */
+.actGuess { display:flex; gap:6px; padding:8px; border-top:1px solid #eee; }
+.actGuess input { flex:1; min-width:0; font:inherit; font-size:1em; padding:8px 10px; border-radius:12px; border:2px solid #ddd; }
+.actGuess input:focus { outline:none; border-color:var(--green); }
+.actGuess button { padding:6px 14px; font-size:1.1em; }
+.actMe { font-size:.9em; opacity:.95; }
+.actMe:empty { display:none; }
+.chP.me { outline:3px solid #ffd34d; }
+body.actP #hostAct .hostOnly, body.actP #hostAct .actGuess { display:none !important; }
+body.actHost #pBack { display:none !important; }

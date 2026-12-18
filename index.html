@@ -89,6 +89,8 @@
         <label class="actOnly"><span data-i18n="actDrawT"></span> <input id="actDrawT" type="number" min="15" max="600" step="5" value="90"></label>
         <label class="actOnly"><span data-i18n="actGoalL"></span> <input id="actGoal" type="number" min="5" max="40" value="15"></label>
         <label class="chk actOnly"><input id="actBoth" type="checkbox" checked> <span data-i18n="actBothL"></span></label>
+        <label class="chk actOnly"><input id="actHostPlay" type="checkbox" checked> <span data-i18n="actHostPlay"></span></label>
+        <div id="actMe" class="actMe actOnly"></div>
       </div>
       <div class="lobbyBtns"><button id="btnInvite" class="big secondary hostOnly" data-i18n="inviteBtn"></button>
       <button id="btnStart" class="big" data-i18n="start"></button></div>
@@ -142,7 +144,7 @@
       <div class="actCanvas"><img id="actImg" class="hidden" alt=""><div id="actMsg" class="actMsg"></div></div>
       <div class="hostBtns"><button id="actPause" class="big hostOnly"></button><button id="actSkip" class="ghost hostOnly" data-i18n="actSkip"></button><button id="actNext" class="big green hostOnly hidden"></button><button id="actEnd" class="ghost hostOnly" data-i18n="actEnd"></button><button id="actAgain" class="big hostOnly hidden" data-i18n="playAgain"></button><button id="actAlbum" class="big secondary hidden" data-i18n="albumBtn"></button></div>
     </div>
-    <aside class="chatSide actSide"><div class="chatHead"><span class="chatIco">💬</span><span class="chatTitle" data-i18n="actGuesses"></span></div><div id="actLog" class="chatLog"></div><div id="actMark" class="actMark hostOnly"></div></aside>
+    <aside class="chatSide actSide"><div class="chatHead"><span class="chatIco">💬</span><span class="chatTitle" data-i18n="actGuesses"></span></div><div id="actLog" class="chatLog"></div><form id="actGuess" class="actGuess hidden" autocomplete="off"><input id="actGuessIn" maxlength="60" data-i18n-ph="actGuessPh"><button id="actGuessGo" class="green" type="submit">➤</button></form><div id="actMark" class="actMark hostOnly"></div></aside>
   </div>
 </section>
 
