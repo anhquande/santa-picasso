@@ -897,8 +897,11 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .cdIn { position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
 .cdFace { -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 20px; }
 .cdBack { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; border-width: 6px; }
-.cdBack span { width: calc(var(--cw) * .42); height: calc(var(--cw) * .42); border-radius: 50%; background: #ffd34d; color: #c62828; font-weight: 900; font-size: calc(var(--cw) * .26);
-  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #fff, 0 3px 8px rgba(0,0,0,.3); }
+.cdBack span { width: calc(var(--cw) * .72); height: calc(var(--cw) * .72); border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fffaf0 0 55%, #ffe9a8 100%);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px #ffd34d, 0 0 0 8px #fff, 0 3px 10px rgba(0,0,0,.35); }
+.cdLogo svg { width: 82%; height: 82%; display: block; }
+.cdDeck i b.cdLogo { position: absolute; left: 50%; top: 50%; width: calc(var(--dw) * .78); height: calc(var(--dw) * .78); margin: calc(var(--dw) * -.39) 0 0 calc(var(--dw) * -.39);
+  border-radius: 50%; background: #fffaf0; box-shadow: 0 0 0 2px #ffd34d; display: flex; align-items: center; justify-content: center; }
 .cdHand { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; font-size: 50px; line-height: 60px; text-align: center;
   pointer-events: none; opacity: 0; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
 

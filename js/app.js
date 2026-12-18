@@ -1741,11 +1741,14 @@
      mode 'deal' = người vẽ (thẻ lật ra 3 từ), 'wait' = máy C / người đoán (thẻ úp, chờ chọn), 'reveal' = vừa chọn xong (thẻ lật ra số điểm, rồi mờ dần).
      Lượt chẵn rút chồng trái, lượt lẻ chồng phải, để mọi máy thấy giống nhau. */
   // t = lượt (turn): rút lại thẻ (t.redraw) thì thẻ mới bay ra từ chồng bài người vẽ đã chạm (t.side)
+  let cardLogo = '';
   function cardScene(mode, t, front, cls = '') {
     const r = (t && t.redraw) || 0, right = r ? t.side === 'R' : (t && t.n) % 2;
-    const deck = s => `<div class="cdDeck" data-side="${s}"${mode === 'deal' ? ` role="button" title="${esc(t_('actRedrawTip'))}"` : ''}><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"></i></div>`;
+    // mặt sau thẻ = logo ông già Noel của trò chơi (Quan), cả thẻ đang rút lẫn thẻ trên cùng của hai chồng bài
+    const logo = cardLogo || (cardLogo = Santa.logo());
+    const deck = s => `<div class="cdDeck" data-side="${s}"${mode === 'deal' ? ` role="button" title="${esc(t_('actRedrawTip'))}"` : ''}><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"><b class="cdLogo">${logo}</b></i></div>`;
     return `<div class="cd cd-${mode} ${right ? 'fromR' : 'fromL'} ${cls}" data-r="${r}"><div class="cdDecks">${deck('L')}${deck('R')}</div>` +
-      `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span>?</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
+      `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span class="cdLogo">${logo}</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
       `<div class="cdHand" aria-hidden="true">🤚</div></div></div>`;
   }
   // vừa chọn thẻ (3 giây đầu của lượt vẽ): hiện thẻ lật ra số điểm
