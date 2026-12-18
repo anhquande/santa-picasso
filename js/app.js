@@ -339,7 +339,7 @@
       wakeLock(); beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), pos: Object.fromEntries(ring.map(id => [id, 0])), goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)),
-        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, speed: $('actSpeed').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+        tDraw: chSecs($('actDrawT').value, 90), both: $('actBoth').checked, hints: $('actHints').checked, lang: I18N.lang, used: [], played: game.lang === I18N.lang ? (game.played || []) : [], gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
     // Thẻ: 3 từ (1, 2, 3 điểm). Từ đã được chọn để vẽ (game.played, giữ qua "Chơi lại" cùng ngôn ngữ) không bao giờ ra lại (Quan);
@@ -423,18 +423,17 @@
     }
     function actFinish(winner, skip) {
       const t = game.turn || {}; if (watch || game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
-      const cur = actCur(), pts = t.pts || (cur && cur.p) || 0, pos = { ...(game.pos || {}) }, moved = {};
-      // Đoán nhanh / bỏ qua (Quan, game.speed): người đoán đúng trong 1/3 thời gian đầu được thêm ACT_FAST ô (người vẽ thì không),
-      // người vẽ tự bấm Bỏ qua thì lùi ACT_PEN ô. Nhờ vậy 2 người chơi không còn luôn bằng điểm.
-      const bonus = winner && game.speed ? actFastBonus(game, t, actWinAt(winner)) : 0, pen = !winner && skip && game.speed ? ACT_PEN : 0;
-      if (winner) { moved[winner] = pts + bonus; if (game.both !== false) moved[t.drawer] = (moved[t.drawer] || 0) + pts; }
-      if (pen) moved[t.drawer] = -pen;
+      const cur = actCur(), card = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
+      // Tính điểm (Quan, để 2 người chơi không luôn bằng điểm): người vẽ luôn được trọn điểm của thẻ; người đoán được trọn điểm
+      // nếu đúng trong ACT_FULL_MS đầu, sau đó ít dần theo thời gian (không quá người vẽ, ít nhất 1). Hết giờ / bỏ qua: không ai được, không trừ.
+      const pts = winner ? actGuessPts(game, t, actWinAt(winner), card) : card, dp = winner && game.both !== false ? card : 0;
+      if (winner) { moved[winner] = pts; if (dp) moved[t.drawer] = (moved[t.drawer] || 0) + dp; }
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.max(0, Math.min(game.goal, (pos[id] || 0) + d));
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60); } else beep(440, 0.6);
       const got = winner ? actGot(actGuesses, winner, cur, game.lang) : null;
-      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, bonus: bonus || null, pen: pen || null, got }).catch(() => {});
-      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, bonus: bonus || null, pen: pen || null, word: cur ? cur.w.split('|')[0] : '?', got, moved, doneAt: net.now() } });
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, card, dp: dp || null, got }).catch(() => {});
+      save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', got, moved, doneAt: net.now() } });
     }
     function actNextTurn() {
       const t = game.turn || {}; if (watch || t.state !== 'done') return;
@@ -1734,11 +1733,13 @@
     return H && i >= 0 && H.cat[p] ? { cat: H.cat[p][i], tip: ((H[lang] || H.en)[p] || [])[i] || null } : null;
   }
   const actHintPts = (p, st) => Math.max(1, (p || 1) - (st || 0));
-  // Đoán nhanh (Quan): đúng trong 1/3 thời gian vẽ đầu tiên (trước gợi ý đầu) -> người đoán +ACT_FAST ô. Bỏ qua: người vẽ -ACT_PEN ô.
-  const ACT_FAST = 1, ACT_PEN = 1;
-  function actFastBonus(g, t, at) {
-    const total = (g.tDraw || 90) * 1000, left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at;
-    return total - left <= total / 3 ? ACT_FAST : 0;
+  // Điểm người đoán (Quan): trọn điểm thẻ nếu đúng trong ACT_FULL_MS đầu, sau đó giảm dần tuyến tính tới hết giờ, ít nhất 1.
+  // Gợi ý dần (game.hints) vẫn hạ trần điểm này (t.pts). Không bao giờ hơn điểm thẻ (= điểm người vẽ).
+  const ACT_FULL_MS = 15000;
+  function actGuessPts(g, t, at, card) {
+    const total = (g.tDraw || 90) * 1000, left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at, el = total - left;
+    const byTime = el <= ACT_FULL_MS ? card : Math.ceil(card * Math.max(0, left) / Math.max(1, total - ACT_FULL_MS));
+    return Math.max(1, Math.min(card, byTime, t.pts || card));
   }
   function actHintStage(g, t, now) {
     if (!g.hints || t.state !== 'draw') return 0;
@@ -1908,7 +1909,7 @@
     }
     // Người vẽ tự chấm: "✔ Đoán đúng" -> chọn người đoán đúng; "⏭️ Bỏ qua" -> hỏi lại rồi lộ đáp án, không ai được điểm
     function askHtml(t) {
-      if (ask === 'skip') return `<div class="actAskT">${esc(t_(game.speed ? 'actSkipQPen' : 'actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
+      if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
       // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
       const last = {}; guesses.forEach(g => { last[g.by] = g; });
       const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
@@ -2561,7 +2562,7 @@
       const msg = final ? actFinalHtml(g)
         : t.state === 'card' ? cardScene('wait', t, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
         : fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
-        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: (t.pts || 0) + (t.bonus || 0) }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + actBonusHtml(t, dn) + (win ? actGotHtml(g, win, t.got) : '')
+        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div><div class="actBig">${esc(t.word || '?')}</div><div>${esc(win ? t_('actWon', { name: win, n: t.gpts || t.pts || 0 }) : t_(t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + actBonusHtml(t, dn) + (win ? actGotHtml(g, win, t.got) : '')
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
       // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không chạy lại; thẻ vừa chọn: vẽ lại sau 3,3 s (hết hoạt ảnh)
@@ -2580,11 +2581,9 @@
   }
   // ⚡ đoán nhanh / ⏭️ bỏ qua bị lùi: một dòng nhỏ dưới kết quả lượt (x = turn hoặc res)
   function actBonusHtml(x, dn) {
-    if (x.bonus) return `<div class="actBonus fast">${esc(t_('actFastL', { n: x.bonus }))}</div>`;
-    if (x.pen) return `<div class="actBonus pen">${esc(t_('actPenL', { name: dn, n: x.pen }))}</div>`;
-    return '';
+    return x.winner && x.dp ? `<div class="actBonus">${esc(t_('actDrawerPts', { name: dn, n: x.dp }))}</div>` : '';
   }
-  const actBonusTag = x => x.bonus ? ` ⚡+${x.bonus}` : x.pen ? ` −${x.pen}` : '';
+  const actBonusTag = x => x.winner && x.dp ? ` · ✏️ +${x.dp}` : '';
   function actFinalHtml(g) {
     const ch = g.champ || [], pos = g.pos || {};
     const rank = [...(g.ring || [])].sort((a, b) => (pos[b] || 0) - (pos[a] || 0)).map(id => `<span>${ch.includes(id) ? '🏆 ' : ''}${esc(chAvName(g, id))}: ${pos[id] || 0}/${g.goal}</span>`).join(' · ');
@@ -2598,7 +2597,7 @@
     if (!list.length) return `<div class="chatEmpty">${esc(t_('actNoTurns'))}</div>`;
     return list.map(x => `<div class="actAns${x.winner ? ' win' : ''}">` + (thumbs ? (x.img ? `<img src="${x.img}" alt="">` : '<div class="actAnsNo">🖼️</div>') : '') +
       `<div class="actAnsT"><span class="actAnsBy">${esc(t_('actDrew', { name: chAvName(g, x.drawer) }))}</span><b>${esc(x.word || '?')}</b>` +
-      `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${(x.pts || 0) + (x.bonus || 0)}${x.bonus ? ' ⚡' : ''}${x.got && x.got.text ? ` · “${esc(x.got.text)}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : ''}` : esc((x.skip ? t_('actSkipBtn') : t_('actNobody')) + (x.pen ? ` · ${chName(g, x.drawer)} −${x.pen}` : ''))}</span></div></div>`).join('');
+      `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${x.pts || 0}${x.got && x.got.text ? ` · “${esc(x.got.text)}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : ''}${esc(actBonusTag(x))}` : esc(x.skip ? t_('actSkipBtn') : t_('actNobody'))}</span></div></div>`).join('');
   }
   // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
   async function archiveAct(room, game) {
@@ -2745,7 +2744,7 @@
     for (const x of actTurns(h)) {
       const base = `${String(x.n).padStart(2, '0')}-${safeName(x.word)}-${safeName(chName(h, x.drawer))}`, img = imgSrc(x.img);
       if (img) { const b = dataUrlToBlob(img); files.push({ name: `${base}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); }
-      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' (' + ((t_('langNames') || {})[x.got.lang] || x.got.lang) + ')' : ''}` : '') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody')}${actBonusTag(x)}`);
+      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' (' + ((t_('langNames') || {})[x.got.lang] || x.got.lang) + ')' : ''}` : '') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody')}${actBonusTag(x)}`);
     }
     lines.push('', [...(h.ring || [])].map(id => `${chName(h, id)}: ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · '));
     if (h.ended) lines.push(t_('actEnded'));
@@ -2918,7 +2917,7 @@
       const R = [...(h.ring || [])].sort((a, b) => ((h.pos || {})[b] || 0) - ((h.pos || {})[a] || 0));
       $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chAvName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ') + (h.ended ? ' · ' + t_('actEnded') : '');
       $('albBody').innerHTML = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button></div><div class="albGrid actAlb">` + actTurns(h).map(x =>
-        `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
+        `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
           <div class="albMeta"><span>${esc((x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : '') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody')) + actBonusTag(x))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
       return;
     }
