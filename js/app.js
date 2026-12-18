@@ -1763,8 +1763,6 @@
       if (want === storyI) return; storyI = want; story = undefined; if (storyOff) { storyOff(); storyOff = null; }
       if (want != null) storyOff = net.on(room, `chain/s${want}`, v => { story = v || null; render(); });
     }
-    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'solo'); if (game.phase === 'lobby') purgeSaved(); sync(); render(); });
-    net.on(room, 'players', v => { players = v || {}; if (!game.phase || game.phase === 'lobby') render(); });
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('bDone').classList.toggle('hidden', !on); board.enabled = !!on && !game.paused; if (!on) finishSticker(); fit(); };
     function render() {
       const p = game.phase, P = pos();
@@ -1849,6 +1847,9 @@
     $('stTabs').onclick = e => { const b = e.target.closest('.stTab'); if (b && !b.disabled) sp.go(+b.dataset.i); };
     $('stLog').onclick = e => { const b = e.target.closest('.stV'); if (b) stVoice(b, () => story); };
     $('stAlbum').onclick = () => window.open(albumUrl(room, game.archive), '_blank');
+    // Lắng nghe sau cùng (như startAct): Firebase có thể gọi callback ngay, khi đó setDraw... phải được khai báo rồi
+    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'solo'); if (game.phase === 'lobby') purgeSaved(); sync(); render(); });
+    net.on(room, 'players', v => { players = v || {}; if (!game.phase || game.phase === 'lobby') render(); });
     window.addEventListener('langchange', () => { modelSig = listSig = ''; $('stLog').dataset.h = ''; render(); });
   }
 
@@ -2099,9 +2100,6 @@
       if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { streamV = v; $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
-    net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
-    if (!embed) watchPile(net, room, () => game);
-    net.on(room, 'players', v => { players = v || {}; const pm = players[me]; if (pm && pm.name) { name = pm.name; av = pm.av || null; } if (game.phase !== 'act') render(); });
     // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
     let okSent = null;
     function autoOk() {
@@ -2219,6 +2217,11 @@
       const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
     if (!embed) voiceComposer(send, () => render());
+    // Lắng nghe sau cùng: Firebase có thể gọi callback ngay lập tức (dữ liệu đã có trong bộ nhớ đệm từ net.get ở trên),
+    // khi đó render() dùng setDraw / okSent... phải được khai báo rồi, nếu không sẽ lỗi và màn chờ không hiện (Quan)
+    net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
+    if (!embed) watchPile(net, room, () => game);
+    net.on(room, 'players', v => { players = v || {}; const pm = players[me]; if (pm && pm.name) { name = pm.name; av = pm.av || null; } if (game.phase !== 'act') render(); });
     window.addEventListener('langchange', () => { listSig = ''; $('gModel').dataset.h = ''; $('gLog').dataset.h = ''; render(); });
   }
 
