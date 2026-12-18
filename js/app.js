@@ -518,7 +518,10 @@
     $('actHostPlay').onchange = () => { if (watch || game.phase !== 'lobby') return renderTeams(); save({ hostPlay: $('actHostPlay').checked ? null : false }); };
     // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
     // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
-    var deck = null, wlOpen = false, wlMsg = ''; // var: renderTeams() có thể chạy trước dòng này
+    var deck = null, wlOpen = false, wlMsg = '', wlPending = ''; // var: renderTeams() có thể chạy trước dòng này
+    // Bộ từ có sẵn theo độ tuổi (Quan): file trong words/ của chính trang, nên chạy cả online lẫn offline
+    const WL_PRESETS = { 'kids-3-5': 'wlPk35', 'kids-6-8': 'wlPk68', 'kids-9-12': 'wlPk912', silly: 'wlPsilly' };
+    const wlPreset = u => { const m = /^words\/([\w-]+)\.yaml$/.exec(u || ''); return m && WL_PRESETS[m[1]] ? m[1] : null; };
     function deckOk() { return !!(deck && Array.isArray(deck.words) && deck.words.length); }
     function wlSum(d) { return { name: d.name || '', n: d.words.length, ...(d.url ? { url: d.url } : {}) }; }
     function wlLevels(d) { return [1, 2, 3].map(p => d.words.filter(e => e.p === p).length).join(' / '); }
@@ -529,19 +532,23 @@
       try {
         const d = await get();
         await net.set(room, 'deck', d); deck = d; wlMsg = '';
-        await save({ wl: wlSum(d) });
+        await save({ wl: wlSum(d) }); wlPending = '';
       } catch (e) {
+        wlPending = '';
         wlMsg = '❌ ' + (e.code === 'net' ? t_('wlErrNet') : e.code === 'http' ? t_('wlErrHttp', { e: e.message }) : t_('wlErrRead', { e: e.message }));
       }
       renderTeams();
     }
     $('wlSel').onchange = () => {
       if (watch || game.phase !== 'lobby') return renderTeams();
-      wlOpen = $('wlSel').value === 'url'; wlMsg = '';
-      if (!wlOpen) save({ wl: null });
+      const v = $('wlSel').value;
+      wlOpen = v === 'url'; wlMsg = ''; wlPending = '';
+      if (v.startsWith('p:')) { wlPending = v; const u = 'words/' + v.slice(2) + '.yaml'; wlUse(() => WordList.load(u)); }
+      else if (!wlOpen) save({ wl: null });
       else {
         if (!$('wlUrl').value) try { $('wlUrl').value = localStorage.getItem('santa-wl-url') || ''; } catch (e) {}
-        if (deckOk()) save({ wl: wlSum(deck) }); else if ($('wlUrl').value) $('wlLoad').onclick();
+        if (deckOk() && !wlPreset(deck.url)) save({ wl: wlSum(deck) });
+        else { if (game.wl) save({ wl: null }); if ($('wlUrl').value) $('wlLoad').onclick(); }
       }
       renderTeams();
     };
@@ -554,11 +561,14 @@
       wlUse(async () => WordList.fromText(await f.text(), f.name.replace(/\.(ya?ml|json|txt)$/i, ''))); };
     function renderDeck() {
       const on = !!game.wl, lobby = game.phase === 'lobby' && !watch;
-      $('wlSel').value = on || wlOpen ? 'url' : ''; $('wlSel').disabled = !lobby;
-      $('wlBox').classList.toggle('hidden', !(on || wlOpen));
+      const pre = on && wlPreset(game.wl.url);
+      $('wlSel').value = wlPending || (pre ? 'p:' + pre : on || wlOpen ? 'url' : ''); $('wlSel').disabled = !lobby;
+      const sv = $('wlSel').value; // bộ có sẵn: chỉ hiện dòng trạng thái, không cần ô địa chỉ / chọn file
+      $('wlBox').classList.toggle('hidden', !sv);
+      $('wlBox').querySelectorAll('.wlRow, .wlActs').forEach(el => el.classList.toggle('hidden', sv !== 'url'));
       ['wlUrl', 'wlLoad', 'wlFile'].forEach(id => { $(id).disabled = !lobby; });
-      if (on && !$('wlUrl').value && game.wl.url) $('wlUrl').value = game.wl.url;
-      const ok = on && deckOk() ? '✅ ' + t_('wlOk', { name: game.wl.name || t_('wlCustom'), n: game.wl.n, lv: wlLevels(deck) }) : '';
+      if (on && !pre && !$('wlUrl').value && game.wl.url) $('wlUrl').value = game.wl.url;
+      const ok = on && deckOk() ? '✅ ' + t_('wlOk', { name: pre ? t_(WL_PRESETS[pre]) : game.wl.name || t_('wlCustom'), n: game.wl.n, lv: wlLevels(deck) }) : '';
       const html = esc(wlMsg || ok || (on ? '⚠️ ' + t_('wlMissing') : ''));
       if ($('wlStatus').dataset.h !== html) { $('wlStatus').dataset.h = html; $('wlStatus').innerHTML = html; }
       $('wlStatus').classList.toggle('bad', /^❌|^⚠️/.test(wlMsg || (ok ? '' : html)));
