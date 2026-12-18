@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612310310">
+<link rel="stylesheet" href="css/style.css?v=202612310410">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -334,6 +334,14 @@
   <div class="hostBtns"><button id="pwOk" class="big" data-i18n="adminEnter"></button><button id="pwCancel" class="big secondary" data-i18n="cancel"></button></div>
 </div></div>
 
+<!-- ===== Đổi phòng (Quan): bấm mã phòng trên bảng vẽ / máy gợi ý / màn chờ, nhập mã phòng khác ===== -->
+<div id="roomModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rmTitle"><div class="modalBox roomSwBox">
+  <h2 id="rmTitle" data-i18n="roomSwHead"></h2><p id="rmNow" class="rmNow"></p>
+  <input id="rmCode" class="rmCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KQ7M" inputmode="text">
+  <p id="rmErr" class="err"></p>
+  <div class="hostBtns"><button id="rmGo" class="big" data-i18n="roomSwGo"></button><button id="rmNo" class="big secondary" data-i18n="cancel"></button></div>
+</div></div>
+
 <div id="confirmModal" class="modal hidden"><div class="modalBox">
   <h2 id="cfTitle"></h2><p id="cfText"></p>
   <div class="hostBtns"><button id="cfYes" class="big danger" data-i18n="delete"></button><button id="cfNo" class="big secondary" data-i18n="cancel"></button></div>
@@ -343,7 +351,7 @@
 <!-- Màn chờ (Activity / Tam sao): người chơi đã vào phòng, chủ phòng chưa bấm Bắt đầu (Quan: vui, buồn cười cho trẻ con) -->
 <section id="wait" class="screen hidden">
   <div class="wSnow" aria-hidden="true"></div>
-  <div class="wTop"><button id="wBack" class="pBack" aria-label="Back">⬅</button><div id="wRoom" class="wRoom"></div><button id="wHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
+  <div class="wTop"><button id="wBack" class="pBack" aria-label="Back">⬅</button><button type="button" id="wRoom" class="wRoom roomChip" data-i18n-title="roomSwTip"></button><button id="wHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
   <div class="wMain">
     <div id="wHi" class="wHi"></div>
     <div id="wStage" class="wStage">
@@ -364,7 +372,7 @@
 </section>
 <section id="player" class="screen hidden">
   <div class="pTop">
-    <span class="pBackWrap"><button id="pBack" class="pBack" data-i18n-title="holdBack" aria-label="Back">⬅</button><span id="pBackHint" class="pBackHint hidden" data-i18n="holdBack"></span></span><div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span>
+    <span class="pBackWrap"><button id="pBack" class="pBack" data-i18n-title="holdBack" aria-label="Back">⬅</button><span id="pBackHint" class="pBackHint hidden" data-i18n="holdBack"></span></span><div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span><button type="button" class="roomChip" data-i18n-title="roomSwTip"></button>
     <div id="pTimer" class="pTimer"></div><div id="actWordBar" class="actWordBar hidden"></div>
     <div class="tools">
       
@@ -394,7 +402,7 @@
 
 <!-- ===== Chơi online: máy gợi ý (thấy hình mẫu + bản vẽ trực tiếp, gửi chữ / giọng nói) ===== -->
 <section id="guide" class="screen hidden">
-  <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span id="gRole" class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><div id="gTimer" class="pTimer"></div><button id="gHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
+  <div class="pTop gTop"><button id="gBack" class="pBack" data-i18n-title="back" aria-label="Back">⬅</button><div id="gTeam" class="pTeam"></div><span id="gRole" class="gRole" data-i18n="guideLbl"></span><span class="modeIcon hidden"></span><button type="button" class="roomChip" data-i18n-title="roomSwTip"></button><div id="gTimer" class="pTimer"></div><button id="gHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
   <div class="gBody">
     <div class="gLeft">
       <div class="gMain">
@@ -418,17 +426,17 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612310310"></script>
-<script src="js/qrcode.js?v=202612310310"></script>
-<script src="js/config.js?v=202612310310"></script>
-<script src="js/net.js?v=202612310310"></script>
-<script src="js/santa.js?v=202612310310"></script>
-<script src="js/custom.js?v=202612310310"></script>
-<script src="js/board.js?v=202612310310"></script>
-<script src="js/applause.js?v=202612310310"></script>
-<script src="js/fireworks.js?v=202612310310"></script>
-<script src="js/words.js?v=202612310310"></script>
-<script src="js/wordlist.js?v=202612310310"></script>
-<script src="js/app.js?v=202612310310"></script>
+<script src="js/i18n.js?v=202612310410"></script>
+<script src="js/qrcode.js?v=202612310410"></script>
+<script src="js/config.js?v=202612310410"></script>
+<script src="js/net.js?v=202612310410"></script>
+<script src="js/santa.js?v=202612310410"></script>
+<script src="js/custom.js?v=202612310410"></script>
+<script src="js/board.js?v=202612310410"></script>
+<script src="js/applause.js?v=202612310410"></script>
+<script src="js/fireworks.js?v=202612310410"></script>
+<script src="js/words.js?v=202612310410"></script>
+<script src="js/wordlist.js?v=202612310410"></script>
+<script src="js/app.js?v=202612310410"></script>
 </body>
 </html>

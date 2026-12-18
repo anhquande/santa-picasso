@@ -97,6 +97,30 @@
   const navDepth = () => (history.state && history.state.d) || 0;
   const navPush = (scr, url) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
   const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
+  /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
+  let curRoom = '';
+  function setRoomChip(room) { curRoom = room;
+    document.querySelectorAll('.roomChip').forEach(b => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
+  function openRoomSw() { if (!curRoom) return;
+    $('rmNow').innerHTML = t_('roomSwNow', { room: esc(curRoom) }); $('rmErr').textContent = ''; $('rmCode').value = '';
+    $('roomModal').classList.remove('hidden'); setTimeout(() => $('rmCode').focus(), 60); }
+  async function roomSwGo() {
+    const code = String($('rmCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), err = $('rmErr'); err.textContent = '';
+    if (!/^[A-Z0-9]{4,6}$/.test(code)) { err.textContent = t_(code ? 'codeBad' : 'enterRoom'); $('rmCode').focus(); return; }
+    if (code === curRoom) { err.textContent = t_('roomSwSame'); return; }
+    $('rmGo').disabled = true; let g = null;
+    try { g = await net.get(code, 'game'); } catch (e) {}
+    $('rmGo').disabled = false;
+    if (!g) { err.textContent = t_('roomNotFound', { room: code }); $('rmCode').select(); return; }
+    $('roomModal').classList.add('hidden');
+    if (leaveGuard && !leaveGuard()) return; // đang chơi: hỏi trước như nút ⬅
+    leaveGuard = null; try { sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    location.assign(location.pathname + '?join=' + code); // tải lại trang cho sạch listener của phòng cũ
+  }
+  $('rmGo').onclick = roomSwGo; $('rmNo').onclick = () => $('roomModal').classList.add('hidden');
+  $('roomModal').onclick = e => { if (e.target === $('roomModal')) $('roomModal').classList.add('hidden'); };
+  $('rmCode').oninput = () => { const el = $('rmCode'), v = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (el.value !== v) el.value = v; $('rmErr').textContent = ''; };
+  $('rmCode').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) roomSwGo(); else if (e.key === 'Escape') $('roomModal').classList.add('hidden'); };
   let leaveGuard = null, navLeaving = false, navUndo = false; // leaveGuard(): máy C / bảng vẽ hỏi trước khi rời ván đang chơi
   // Trang chủ có 3 khung: main (Tạo phòng / nhập mã), games (chọn trò chơi), join (vào phòng: tên, đội)
   let closeChooser = () => {}; // dừng màn hình "vào phòng" đang mở (gán trong openChooser)
@@ -1321,7 +1345,7 @@
     (history.state && history.state.scr === 'player' ? navSet : navPush)('player', `?room=${room}&team=${team}`);
     if (name) await net.set(room, `teams/${team}/name`, name);
     let stopPresence = net.presence(room, `teams/${team}/online`), kicked = false;
-    show('player'); wakeLock();
+    show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
     // ⬅ trên bảng vẽ: về trang vào phòng; đang chơi thì hỏi trước. Trang trước không tự vào lại phòng (santa-noauto)
@@ -1511,7 +1535,7 @@
     (history.state && history.state.scr === 'guide' ? navSet : navPush)('guide', `?room=${room}&team=${team}&role=guide`);
     net.presence(room, `teams/${team}/guides/${DEVICE_ID}`);
     { const pf = loadProfile(); if (pf) net.set(room, `teams/${team}/gwho/${DEVICE_ID}`, { name: pf.name, av: pf.av || null }).catch(() => {}); }
-    show('guide'); wakeLock();
+    show('guide'); wakeLock(); setRoomChip(room);
     let game = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, comp = null;
     leaveGuard = () => { const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -1751,7 +1775,7 @@
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
     net.presence(room, `players/${me}/online`);
     document.body.classList.add('chainP'); $('guide').classList.add('chain');
-    show('player'); wakeLock();
+    show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
     const pc = pChatUI(fit);
     let game = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, played = null, modelSig = '', listSig = '';
@@ -2065,7 +2089,7 @@
     const html = list.map(([id, x], i) => `<button class="wP${id === me ? ' me' : ''}" style="--c:${CH_COLORS[i % CH_COLORS.length]};--d:${(i * 0.23 % 1.4).toFixed(2)}s"><span class="wPSay"></span><span class="wPAv">${esc(x.av || [...x.name][0] || '?')}</span><b>${esc(x.name)}</b>${x.host || id === me ? `<i class="wTag">${esc([x.host && t_('hostTag'), id === me && t_('waitMe')].filter(Boolean).join(' · '))}</i>` : ''}</button>`).join('');
     const sig = html + '|' + I18N.lang + '|' + room + name + av + n;
     if (sig === WV.sig) return; WV.sig = sig;
-    $('wRoom').innerHTML = t_('waitRoom', { room: esc(room) });
+    setRoomChip(room); $('wRoom').innerHTML = t_('waitRoom', { room: esc(room) }) + ' <i class="rcSw">🔁</i>';
     $('wHi').innerHTML = t_('waitHi', { name: `${av ? esc(av) + ' ' : ''}${esc(name)}` });
     $('wWaitT').textContent = t_('waitHost');
     $('wCount').innerHTML = t_('waitCount', { n }) + ' · ' + (n < min ? t_('waitNeed', { k: min - n }) : t_('waitEnough'));
@@ -2092,7 +2116,7 @@
       (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
       net.presence(room, `players/${DEVICE_ID}/online`);
       document.body.classList.add('chainP', 'actP'); $('roomCode').textContent = room;
-      show('player');
+      show('player'); setRoomChip(room);
     } else document.body.classList.add('actHost');
     const me = DEVICE_ID;
     $('guide').classList.add('act');
