@@ -1,0 +1,767 @@
+# Santa Picasso: Activity word list. Ages 9 to 12: harder objects, places, science, jobs and ideas that need a clever drawing.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# 40 words (level 1 / 2 / 3: 15 / 14 / 11).
+
+name: Ages 9–12 · 9–12 tuổi
+
+words:
+  camera:
+    level: 1
+    en:
+      word: camera
+      desc: You take photos with it, click!
+      topic: Object
+    de:
+      word: Kamera | Fotoapparat
+      desc: Damit macht man Fotos, klick!
+      topic: Gegenstand
+    fr:
+      word: appareil photo | caméra
+      desc: On prend des photos avec, clic !
+      topic: Objet
+    vi:
+      word: máy ảnh | máy chụp hình
+      desc: Dùng để chụp ảnh, tách!
+      topic: Đồ vật
+
+  lightning:
+    level: 1
+    en:
+      word: lightning | thunderstorm
+      desc: A bright zigzag in the sky during a storm
+      topic: Nature & sky
+    de:
+      word: Blitz | Gewitter
+      desc: Ein heller Zickzack am Himmel bei einem Unwetter
+      topic: Natur & Himmel
+    fr:
+      word: éclair | orage
+      desc: Un zigzag lumineux dans le ciel pendant la tempête
+      topic: Nature et ciel
+    vi:
+      word: tia chớp | chớp | tia sét | sét
+      desc: Đường ngoằn ngoèo sáng lóa trên trời khi có bão
+      topic: Thiên nhiên & bầu trời
+
+  pyramid:
+    level: 1
+    en:
+      word: pyramid
+      desc: A huge stone triangle in the Egyptian desert
+      topic: Place & building
+    de:
+      word: Pyramide
+      desc: Ein riesiges Steindreieck in der Wüste Ägyptens
+      topic: Ort & Bauwerk
+    fr:
+      word: pyramide
+      desc: Un énorme triangle de pierre dans le désert d'Égypte
+      topic: Lieu et bâtiment
+    vi:
+      word: kim tự tháp
+      desc: Khối đá hình tam giác khổng lồ trên sa mạc Ai Cập
+      topic: Nơi chốn & công trình
+
+  helicopter:
+    level: 1
+    en:
+      word: helicopter
+      desc: It flies with a big spinning rotor on top
+      topic: Vehicle
+    de:
+      word: Hubschrauber | Helikopter
+      desc: Er fliegt mit einem großen Rotor oben
+      topic: Fahrzeug
+    fr:
+      word: hélicoptère
+      desc: Il vole grâce à une grande hélice qui tourne au-dessus
+      topic: Véhicule
+    vi:
+      word: trực thăng | máy bay trực thăng
+      desc: Bay nhờ cánh quạt lớn quay tít trên nóc
+      topic: Phương tiện
+
+  submarine:
+    level: 1
+    en:
+      word: submarine
+      desc: A ship that travels under the sea
+      topic: Vehicle
+    de:
+      word: U-Boot
+      desc: Ein Schiff, das unter Wasser fährt
+      topic: Fahrzeug
+    fr:
+      word: sous-marin
+      desc: Un bateau qui voyage sous la mer
+      topic: Véhicule
+    vi:
+      word: tàu ngầm
+      desc: Con tàu đi dưới mặt biển
+      topic: Phương tiện
+
+  cactus:
+    level: 1
+    en:
+      word: cactus
+      desc: A prickly plant in the desert that needs little water
+      topic: Nature & sky
+    de:
+      word: Kaktus
+      desc: Eine stachelige Pflanze in der Wüste, die wenig Wasser braucht
+      topic: Natur & Himmel
+    fr:
+      word: cactus
+      desc: Une plante piquante du désert qui boit peu d'eau
+      topic: Nature et ciel
+    vi:
+      word: xương rồng | cây xương rồng
+      desc: Cây có gai sống ở sa mạc, cần rất ít nước
+      topic: Thiên nhiên & bầu trời
+
+  anchor:
+    level: 1
+    en:
+      word: anchor
+      desc: A heavy metal hook that keeps a ship in place
+      topic: Object
+    de:
+      word: Anker
+      desc: Ein schwerer Metallhaken, der ein Schiff festhält
+      topic: Gegenstand
+    fr:
+      word: ancre
+      desc: Un lourd crochet en métal qui retient le bateau
+      topic: Objet
+    vi:
+      word: mỏ neo | cái neo | neo
+      desc: Móc sắt nặng giữ cho tàu đứng yên
+      topic: Đồ vật
+
+  telescope:
+    level: 1
+    en:
+      word: telescope
+      desc: A long tube to look at stars and planets
+      topic: Science
+    de:
+      word: Teleskop | Fernrohr
+      desc: Ein langes Rohr, um Sterne und Planeten anzuschauen
+      topic: Wissenschaft
+    fr:
+      word: télescope
+      desc: Un long tube pour regarder les étoiles et les planètes
+      topic: Sciences
+    vi:
+      word: kính thiên văn
+      desc: Ống dài để ngắm sao và các hành tinh
+      topic: Khoa học
+
+  windmill:
+    level: 1
+    en:
+      word: windmill
+      desc: A building with big sails that turn in the wind
+      topic: Place & building
+    de:
+      word: Windmühle
+      desc: Ein Gebäude mit großen Flügeln, die sich im Wind drehen
+      topic: Ort & Bauwerk
+    fr:
+      word: moulin à vent | moulin
+      desc: Un bâtiment avec de grandes ailes qui tournent au vent
+      topic: Lieu et bâtiment
+    vi:
+      word: cối xay gió
+      desc: Ngôi nhà có cánh quạt lớn quay khi có gió
+      topic: Nơi chốn & công trình
+
+  parachute:
+    level: 1
+    en:
+      word: parachute
+      desc: A big cloth that lets you float down from a plane
+      topic: Object
+    de:
+      word: Fallschirm
+      desc: Ein großes Tuch, mit dem man aus dem Flugzeug langsam herunterschwebt
+      topic: Gegenstand
+    fr:
+      word: parachute
+      desc: Une grande toile pour descendre doucement d'un avion
+      topic: Objet
+    vi:
+      word: dù nhảy | nhảy dù | cái dù
+      desc: Tấm vải lớn giúp người nhảy từ máy bay rơi chậm xuống
+      topic: Đồ vật
+
+  tornado:
+    level: 1
+    en:
+      word: tornado
+      desc: A spinning funnel of wind that sucks things up
+      topic: Nature & sky
+    de:
+      word: Tornado | Wirbelsturm
+      desc: Ein drehender Windtrichter, der alles aufsaugt
+      topic: Natur & Himmel
+    fr:
+      word: tornade
+      desc: Un tourbillon de vent en entonnoir qui aspire tout
+      topic: Nature et ciel
+    vi:
+      word: lốc xoáy | vòi rồng | cơn lốc
+      desc: Cột gió xoáy tròn hút mọi thứ lên
+      topic: Thiên nhiên & bầu trời
+
+  magnet:
+    level: 1
+    en:
+      word: magnet
+      desc: A U-shaped piece of metal that pulls iron
+      topic: Science
+    de:
+      word: Magnet
+      desc: Ein Stück Metall in U-Form, das Eisen anzieht
+      topic: Wissenschaft
+    fr:
+      word: aimant
+      desc: Un morceau de métal en U qui attire le fer
+      topic: Sciences
+    vi:
+      word: nam châm | cục nam châm
+      desc: Miếng kim loại hình chữ U hút được sắt
+      topic: Khoa học
+
+  skateboard:
+    level: 1
+    en:
+      word: skateboard
+      desc: A board with four small wheels to ride and do tricks
+      topic: Sport
+    de:
+      word: Skateboard
+      desc: Ein Brett mit vier kleinen Rollen für Tricks
+      topic: Sport
+    fr:
+      word: skateboard | skate | planche à roulettes
+      desc: Une planche à quatre petites roues pour faire des figures
+      topic: Sport
+    vi:
+      word: ván trượt | skateboard
+      desc: Tấm ván có bốn bánh nhỏ để lướt và làm trò
+      topic: Thể thao
+
+  headphones:
+    level: 1
+    en:
+      word: headphones
+      desc: You wear them on your ears to listen to music alone
+      topic: Music
+    de:
+      word: Kopfhörer
+      desc: Man trägt sie auf den Ohren, um allein Musik zu hören
+      topic: Musik
+    fr:
+      word: casque audio | casque | écouteurs
+      desc: On les met sur les oreilles pour écouter de la musique tout seul
+      topic: Musique
+    vi:
+      word: tai nghe
+      desc: Đeo lên tai để nghe nhạc một mình
+      topic: Âm nhạc
+
+  backpack:
+    level: 1
+    en:
+      word: backpack | school bag | rucksack
+      desc: A bag you carry on your back with books inside
+      topic: Object
+    de:
+      word: Rucksack | Schulranzen | Schultasche
+      desc: Eine Tasche, die man auf dem Rücken trägt, mit Büchern darin
+      topic: Gegenstand
+    fr:
+      word: sac à dos | cartable
+      desc: Un sac qu'on porte sur le dos avec des livres dedans
+      topic: Objet
+    vi:
+      word: ba lô | cặp sách | cặp
+      desc: Túi đeo sau lưng, đựng sách vở
+      topic: Đồ vật
+
+  fireworks:
+    level: 2
+    en:
+      word: fireworks
+      desc: Colourful explosions in the sky on New Year's Eve
+      topic: Party & event
+    de:
+      word: Feuerwerk
+      desc: Bunte Explosionen am Himmel an Silvester
+      topic: Fest & Ereignis
+    fr:
+      word: feu d'artifice | feux d'artifice
+      desc: Des explosions colorées dans le ciel au Nouvel An
+      topic: Fête et événement
+    vi:
+      word: pháo hoa | bắn pháo hoa
+      desc: Những chùm sáng nhiều màu nổ trên trời đêm giao thừa
+      topic: Lễ hội & sự kiện
+
+  roller coaster:
+    level: 2
+    en:
+      word: roller coaster
+      desc: A fast ride with loops and drops at a theme park
+      topic: Place & building
+    de:
+      word: Achterbahn
+      desc: Eine schnelle Bahn mit Loopings im Freizeitpark
+      topic: Ort & Bauwerk
+    fr:
+      word: montagnes russes
+      desc: Une attraction rapide avec des loopings au parc
+      topic: Lieu et bâtiment
+    vi:
+      word: tàu lượn siêu tốc | tàu lượn
+      desc: Trò chơi chạy rất nhanh, lộn vòng ở công viên giải trí
+      topic: Nơi chốn & công trình
+
+  scarecrow:
+    level: 2
+    en:
+      word: scarecrow
+      desc: A straw man in a field that keeps the birds away
+      topic: Character
+    de:
+      word: Vogelscheuche
+      desc: Ein Mann aus Stroh auf dem Feld, der Vögel verjagt
+      topic: Figur
+    fr:
+      word: épouvantail
+      desc: Un bonhomme de paille dans un champ qui fait peur aux oiseaux
+      topic: Personnage
+    vi:
+      word: bù nhìn | người rơm
+      desc: Hình người bằng rơm đứng giữa ruộng để đuổi chim
+      topic: Nhân vật
+
+  vampire:
+    level: 2
+    en:
+      word: vampire
+      desc: A pale creature with fangs and a black cape who comes out at night
+      topic: Fairy tale & magic
+    de:
+      word: Vampir
+      desc: Ein blasses Wesen mit spitzen Zähnen und schwarzem Umhang, das nachts kommt
+      topic: Märchen & Magie
+    fr:
+      word: vampire
+      desc: Une créature pâle aux crocs pointus et à la cape noire, qui sort la nuit
+      topic: Conte et magie
+    vi:
+      word: ma cà rồng
+      desc: Sinh vật da trắng bệch, răng nanh nhọn, áo choàng đen, đi ra ban đêm
+      topic: Cổ tích & phép thuật
+
+  wizard:
+    level: 2
+    en:
+      word: wizard | magician
+      desc: An old man with a pointy hat, a long beard and a magic wand
+      topic: Fairy tale & magic
+    de:
+      word: Zauberer | Magier
+      desc: Ein alter Mann mit spitzem Hut, langem Bart und Zauberstab
+      topic: Märchen & Magie
+    fr:
+      word: magicien | sorcier
+      desc: Un vieil homme avec un chapeau pointu, une longue barbe et une baguette
+      topic: Conte et magie
+    vi:
+      word: phù thủy | pháp sư
+      desc: Ông già đội mũ nhọn, râu dài, cầm đũa thần
+      topic: Cổ tích & phép thuật
+
+  microscope:
+    level: 2
+    en:
+      word: microscope
+      desc: Scientists look through it to see tiny things
+      topic: Science
+    de:
+      word: Mikroskop
+      desc: Damit sehen Forscher winzig kleine Dinge
+      topic: Wissenschaft
+    fr:
+      word: microscope
+      desc: Les scientifiques regardent dedans pour voir des choses minuscules
+      topic: Sciences
+    vi:
+      word: kính hiển vi
+      desc: Nhà khoa học nhìn qua nó để thấy những thứ cực nhỏ
+      topic: Khoa học
+
+  trampoline:
+    level: 2
+    en:
+      word: trampoline
+      desc: A bouncy net where you jump very high
+      topic: Sport
+    de:
+      word: Trampolin
+      desc: Ein federndes Netz, auf dem man sehr hoch springt
+      topic: Sport
+    fr:
+      word: trampoline
+      desc: Une toile élastique pour sauter très haut
+      topic: Sport
+    vi:
+      word: bạt nhún | đệm nhún | trampoline
+      desc: Tấm bạt đàn hồi để nhảy thật cao
+      topic: Thể thao
+
+  igloo:
+    level: 2
+    en:
+      word: igloo
+      desc: A round house made of blocks of ice
+      topic: Place & building
+    de:
+      word: Iglu
+      desc: Ein rundes Haus aus Eisblöcken
+      topic: Ort & Bauwerk
+    fr:
+      word: igloo
+      desc: Une maison ronde en blocs de glace
+      topic: Lieu et bâtiment
+    vi:
+      word: lều tuyết | nhà băng | igloo
+      desc: Ngôi nhà tròn xây bằng những khối băng
+      topic: Nơi chốn & công trình
+
+  Eiffel Tower:
+    level: 2
+    en:
+      word: Eiffel Tower | Eiffel
+      desc: The famous iron tower in Paris
+      topic: Place & building
+    de:
+      word: Eiffelturm | Eiffel
+      desc: Der berühmte Eisenturm in Paris
+      topic: Ort & Bauwerk
+    fr:
+      word: tour Eiffel | Eiffel
+      desc: La célèbre tour en fer de Paris
+      topic: Lieu et bâtiment
+    vi:
+      word: tháp Eiffel | Eiffel
+      desc: Ngọn tháp sắt nổi tiếng ở Paris
+      topic: Nơi chốn & công trình
+
+  knight:
+    level: 2
+    en:
+      word: knight
+      desc: A soldier in shiny armour with a sword and a shield
+      topic: Character
+    de:
+      word: Ritter
+      desc: Ein Kämpfer in glänzender Rüstung mit Schwert und Schild
+      topic: Figur
+    fr:
+      word: chevalier
+      desc: Un soldat en armure brillante avec une épée et un bouclier
+      topic: Personnage
+    vi:
+      word: hiệp sĩ
+      desc: Chiến binh mặc áo giáp sáng bóng, cầm kiếm và khiên
+      topic: Nhân vật
+
+  hot-air balloon:
+    level: 2
+    en:
+      word: hot-air balloon | hot air balloon
+      desc: A huge colourful bag of warm air with a basket underneath
+      topic: Vehicle
+    de:
+      word: Heißluftballon
+      desc: Eine riesige bunte Hülle voll warmer Luft mit einem Korb darunter
+      topic: Fahrzeug
+    fr:
+      word: montgolfière
+      desc: Un énorme ballon coloré plein d'air chaud avec une nacelle
+      topic: Véhicule
+    vi:
+      word: khinh khí cầu
+      desc: Túi khí nóng khổng lồ nhiều màu, bên dưới treo một cái giỏ
+      topic: Phương tiện
+
+  dentist:
+    level: 2
+    en:
+      word: dentist
+      desc: The doctor who checks your teeth
+      topic: Job
+    de:
+      word: Zahnarzt | Zahnärztin
+      desc: Die Ärztin oder der Arzt für die Zähne
+      topic: Beruf
+    fr:
+      word: dentiste
+      desc: Le docteur qui soigne les dents
+      topic: Métier
+    vi:
+      word: nha sĩ | bác sĩ nha khoa
+      desc: Bác sĩ khám và chữa răng
+      topic: Nghề nghiệp
+
+  referee:
+    level: 2
+    en:
+      word: referee
+      desc: The person with a whistle and cards who runs a match
+      topic: Sport
+    de:
+      word: Schiedsrichter | Schiedsrichterin
+      desc: Die Person mit Pfeife und Karten, die das Spiel leitet
+      topic: Sport
+    fr:
+      word: arbitre
+      desc: La personne avec un sifflet et des cartons qui dirige le match
+      topic: Sport
+    vi:
+      word: trọng tài
+      desc: Người cầm còi và thẻ phạt, điều khiển trận đấu
+      topic: Thể thao
+
+  map:
+    level: 2
+    en:
+      word: map
+      desc: A drawing of a country or a city that shows the way
+      topic: Object
+    de:
+      word: Landkarte | Karte | Stadtplan
+      desc: Eine Zeichnung von einem Land oder einer Stadt, die den Weg zeigt
+      topic: Gegenstand
+    fr:
+      word: carte | plan
+      desc: Un dessin d'un pays ou d'une ville qui montre le chemin
+      topic: Objet
+    vi:
+      word: bản đồ
+      desc: Hình vẽ một đất nước hay thành phố, chỉ đường đi
+      topic: Đồ vật
+
+  eclipse:
+    level: 3
+    en:
+      word: eclipse | solar eclipse
+      desc: When the moon hides the sun and the day turns dark
+      topic: Science
+    de:
+      word: Sonnenfinsternis | Finsternis
+      desc: Wenn der Mond die Sonne verdeckt und es am Tag dunkel wird
+      topic: Wissenschaft
+    fr:
+      word: éclipse
+      desc: Quand la lune cache le soleil et que le jour devient sombre
+      topic: Sciences
+    vi:
+      word: nhật thực
+      desc: Khi mặt trăng che mặt trời, ban ngày tối sầm lại
+      topic: Khoa học
+
+  homework:
+    level: 3
+    en:
+      word: homework
+      desc: School work you do at home in the evening
+      topic: Action
+    de:
+      word: Hausaufgaben | Hausaufgabe
+      desc: Schularbeit, die man nachmittags zu Hause macht
+      topic: Tätigkeit
+    fr:
+      word: devoirs
+      desc: Le travail d'école qu'on fait à la maison le soir
+      topic: Action
+    vi:
+      word: bài tập về nhà | làm bài tập | bài tập
+      desc: Việc của trường mà học sinh làm ở nhà buổi tối
+      topic: Hành động
+
+  traffic jam:
+    level: 3
+    en:
+      word: traffic jam
+      desc: Lots of cars stuck on the road, honking
+      topic: Vehicle
+    de:
+      word: Stau
+      desc: Viele Autos stehen auf der Straße und hupen
+      topic: Fahrzeug
+    fr:
+      word: embouteillage | bouchon
+      desc: Plein de voitures bloquées sur la route qui klaxonnent
+      topic: Véhicule
+    vi:
+      word: kẹt xe | tắc đường | ùn tắc
+      desc: Rất nhiều xe đứng im trên đường, bấm còi inh ỏi
+      topic: Phương tiện
+
+  recycling:
+    level: 3
+    en:
+      word: recycling
+      desc: Sorting paper, plastic and glass so they can be used again
+      topic: Science
+    de:
+      word: Recycling | Mülltrennung
+      desc: Papier, Plastik und Glas trennen, damit man sie wieder verwenden kann
+      topic: Wissenschaft
+    fr:
+      word: recyclage | tri sélectif
+      desc: Trier le papier, le plastique et le verre pour les réutiliser
+      topic: Sciences
+    vi:
+      word: tái chế | phân loại rác
+      desc: Phân loại giấy, nhựa, thủy tinh để dùng lại
+      topic: Khoa học
+
+  fishing:
+    level: 3
+    en:
+      word: fishing
+      desc: Sitting by the lake with a rod, waiting for a bite
+      topic: Action
+    de:
+      word: Angeln
+      desc: Mit einer Rute am See sitzen und warten, bis einer anbeißt
+      topic: Tätigkeit
+    fr:
+      word: pêche | pêcher
+      desc: Assis au bord du lac avec une canne, on attend que ça morde
+      topic: Action
+    vi:
+      word: câu cá | đi câu
+      desc: Ngồi bên hồ cầm cần, chờ cá cắn mồi
+      topic: Hành động
+
+  karaoke:
+    level: 3
+    en:
+      word: karaoke
+      desc: Singing along with a microphone while the words run on a screen
+      topic: Music
+    de:
+      word: Karaoke
+      desc: Mit Mikrofon mitsingen, während der Text auf dem Bildschirm läuft
+      topic: Musik
+    fr:
+      word: karaoké | karaoke
+      desc: Chanter au micro en lisant les paroles sur un écran
+      topic: Musique
+    vi:
+      word: hát karaoke | karaoke
+      desc: Cầm micro hát theo lời bài hát chạy trên màn hình
+      topic: Âm nhạc
+
+  time travel:
+    level: 3
+    en:
+      word: time travel | time machine
+      desc: Going back to the dinosaurs or forward to the future
+      topic: Fairy tale & magic
+    de:
+      word: Zeitreise | Zeitmaschine
+      desc: Zurück zu den Dinosauriern oder vor in die Zukunft reisen
+      topic: Märchen & Magie
+    fr:
+      word: voyage dans le temps | machine à remonter le temps
+      desc: Retourner chez les dinosaures ou partir dans le futur
+      topic: Conte et magie
+    vi:
+      word: du hành thời gian | cỗ máy thời gian
+      desc: Quay về thời khủng long hoặc bay tới tương lai
+      topic: Cổ tích & phép thuật
+
+  Olympics:
+    level: 3
+    en:
+      word: Olympic Games | Olympics
+      desc: The biggest sports event, with five rings and medals
+      topic: Sport
+    de:
+      word: Olympische Spiele | Olympia
+      desc: Das größte Sportfest mit fünf Ringen und Medaillen
+      topic: Sport
+    fr:
+      word: Jeux olympiques | JO
+      desc: La plus grande fête du sport, avec cinq anneaux et des médailles
+      topic: Sport
+    vi:
+      word: Thế vận hội | Olympic
+      desc: Đại hội thể thao lớn nhất, có năm vòng tròn và huy chương
+      topic: Thể thao
+
+  hide and seek:
+    level: 3
+    en:
+      word: hide and seek | hide-and-seek
+      desc: One player counts with closed eyes, the others run off to a secret spot
+      topic: Action
+    de:
+      word: Verstecken | Versteckspiel
+      desc: Einer zählt mit geschlossenen Augen, die anderen suchen sich ein geheimes Plätzchen
+      topic: Tätigkeit
+    fr:
+      word: cache-cache
+      desc: L'un compte les yeux fermés, les autres vont se planquer
+      topic: Action
+    vi:
+      word: trốn tìm | chơi trốn tìm | ú tim
+      desc: Một người nhắm mắt đếm, những người khác đi nấp
+      topic: Hành động
+
+  sunrise:
+    level: 3
+    en:
+      word: sunrise
+      desc: In the morning the sun comes up over the hills
+      topic: Nature & sky
+    de:
+      word: Sonnenaufgang
+      desc: Am Morgen kommt die Sonne hinter den Hügeln hervor
+      topic: Natur & Himmel
+    fr:
+      word: lever du soleil | lever de soleil
+      desc: Le matin, le soleil apparaît derrière les collines
+      topic: Nature et ciel
+    vi:
+      word: bình minh | mặt trời mọc
+      desc: Buổi sáng, mặt trời ló lên sau những ngọn đồi
+      topic: Thiên nhiên & bầu trời
+
+  shadow:
+    level: 3
+    en:
+      word: shadow
+      desc: The dark shape that follows you in the sun
+      topic: Nature & sky
+    de:
+      word: Schatten
+      desc: Die dunkle Form, die dir in der Sonne folgt
+      topic: Natur & Himmel
+    fr:
+      word: ombre
+      desc: La forme noire qui te suit au soleil
+      topic: Nature et ciel
+    vi:
+      word: cái bóng | bóng
+      desc: Hình tối luôn đi theo mình dưới nắng
+      topic: Thiên nhiên & bầu trời

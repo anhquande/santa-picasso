@@ -1,0 +1,767 @@
+# Santa Picasso: Activity word list. Ages 6 to 8: animals, fairy tales, jobs, everyday objects and a few actions.
+# Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
+# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# 40 words (level 1 / 2 / 3: 15 / 15 / 10).
+
+name: Ages 6–8 · 6–8 tuổi
+
+words:
+  pizza:
+    level: 1
+    en:
+      word: pizza
+      desc: Round flat bread with tomato and cheese, cut in slices
+      topic: Food
+    de:
+      word: Pizza
+      desc: Ein rundes flaches Brot mit Tomate und Käse, in Stücke geschnitten
+      topic: Essen
+    fr:
+      word: pizza
+      desc: Une pâte ronde avec de la tomate et du fromage, coupée en parts
+      topic: Nourriture
+    vi:
+      word: bánh pizza | pizza
+      desc: Bánh tròn dẹt phủ cà chua và phô mai, cắt thành miếng
+      topic: Đồ ăn
+
+  robot:
+    level: 1
+    en:
+      word: robot
+      desc: A metal machine that moves and talks like a person
+      topic: Toy
+    de:
+      word: Roboter
+      desc: Eine Maschine aus Metall, die sich bewegt und spricht wie ein Mensch
+      topic: Spielzeug
+    fr:
+      word: robot
+      desc: Une machine en métal qui bouge et parle comme une personne
+      topic: Jouet
+    vi:
+      word: người máy | rô bốt | robot
+      desc: Cỗ máy bằng kim loại, biết đi và nói như người
+      topic: Đồ chơi
+
+  dinosaur:
+    level: 1
+    en:
+      word: dinosaur
+      desc: A giant animal that lived a very long time ago
+      topic: Animal
+    de:
+      word: Dinosaurier | Dino
+      desc: Ein riesiges Tier, das vor sehr langer Zeit lebte
+      topic: Tier
+    fr:
+      word: dinosaure
+      desc: Un animal géant qui vivait il y a très longtemps
+      topic: Animal
+    vi:
+      word: khủng long | con khủng long
+      desc: Con vật khổng lồ sống từ rất lâu rồi
+      topic: Con vật
+
+  snake:
+    level: 1
+    en:
+      word: snake
+      desc: A long animal without legs that hisses
+      topic: Animal
+    de:
+      word: Schlange
+      desc: Ein langes Tier ohne Beine, das zischt
+      topic: Tier
+    fr:
+      word: serpent
+      desc: Un long animal sans pattes qui siffle
+      topic: Animal
+    vi:
+      word: con rắn | rắn
+      desc: Con vật dài không có chân, kêu xì xì
+      topic: Con vật
+
+  ghost:
+    level: 1
+    en:
+      word: ghost
+      desc: A white sheet that floats and says boo
+      topic: Fairy tale & magic
+    de:
+      word: Gespenst | Geist
+      desc: Ein weißes Laken, das schwebt und buh ruft
+      topic: Märchen & Magie
+    fr:
+      word: fantôme
+      desc: Un drap blanc qui flotte et fait bouh
+      topic: Conte et magie
+    vi:
+      word: con ma | ma
+      desc: Tấm vải trắng bay lơ lửng, hù mọi người
+      topic: Cổ tích & phép thuật
+
+  crown:
+    level: 1
+    en:
+      word: crown
+      desc: Gold with points, a king or a queen wears it
+      topic: Object
+    de:
+      word: Krone
+      desc: Aus Gold mit Zacken, König oder Königin tragen sie
+      topic: Gegenstand
+    fr:
+      word: couronne
+      desc: En or avec des pointes, le roi ou la reine la porte
+      topic: Objet
+    vi:
+      word: vương miện
+      desc: Bằng vàng, có răng nhọn, vua hoặc hoàng hậu đội
+      topic: Đồ vật
+
+  glasses:
+    level: 1
+    en:
+      word: glasses
+      desc: Two round lenses you wear on your nose to see better
+      topic: Object
+    de:
+      word: Brille
+      desc: Zwei Gläser auf der Nase, um besser zu sehen
+      topic: Gegenstand
+    fr:
+      word: lunettes
+      desc: Deux verres sur le nez pour mieux voir
+      topic: Objet
+    vi:
+      word: kính | cái kính | kính mắt
+      desc: Đeo trên mũi, giúp nhìn rõ hơn
+      topic: Đồ vật
+
+  guitar:
+    level: 1
+    en:
+      word: guitar
+      desc: An instrument with six strings that you strum
+      topic: Music
+    de:
+      word: Gitarre
+      desc: Ein Instrument mit sechs Saiten
+      topic: Musik
+    fr:
+      word: guitare
+      desc: Un instrument à six cordes
+      topic: Musique
+    vi:
+      word: đàn ghi ta | ghi ta | guitar
+      desc: Nhạc cụ có sáu dây để gảy
+      topic: Âm nhạc
+
+  kite:
+    level: 1
+    en:
+      word: kite
+      desc: It flies in the wind on a long string
+      topic: Toy
+    de:
+      word: Drachen
+      desc: Er fliegt im Wind an einer langen Schnur
+      topic: Spielzeug
+    fr:
+      word: cerf-volant
+      desc: Il vole dans le vent au bout d'une longue ficelle
+      topic: Jouet
+    vi:
+      word: con diều | diều
+      desc: Bay trong gió, giữ bằng sợi dây dài
+      topic: Đồ chơi
+
+  clock:
+    level: 1
+    en:
+      word: clock
+      desc: It has hands and numbers and goes tick-tock
+      topic: Object
+    de:
+      word: Uhr
+      desc: Sie hat Zeiger und Zahlen und macht tick-tack
+      topic: Gegenstand
+    fr:
+      word: horloge | pendule
+      desc: Elle a des aiguilles et des chiffres et fait tic-tac
+      topic: Objet
+    vi:
+      word: đồng hồ | cái đồng hồ
+      desc: Có kim và các con số, kêu tích tắc
+      topic: Đồ vật
+
+  key:
+    level: 1
+    en:
+      word: key
+      desc: A small metal thing that opens a lock
+      topic: Object
+    de:
+      word: Schlüssel
+      desc: Ein kleines Ding aus Metall, das ein Schloss öffnet
+      topic: Gegenstand
+    fr:
+      word: clé | clef
+      desc: Un petit objet en métal qui ouvre une serrure
+      topic: Objet
+    vi:
+      word: chìa khóa | chìa khoá
+      desc: Đồ nhỏ bằng kim loại để mở ổ khóa
+      topic: Đồ vật
+
+  spider:
+    level: 1
+    en:
+      word: spider
+      desc: It has eight legs and spins a web
+      topic: Animal
+    de:
+      word: Spinne
+      desc: Sie hat acht Beine und spinnt ein Netz
+      topic: Tier
+    fr:
+      word: araignée
+      desc: Elle a huit pattes et tisse une toile
+      topic: Animal
+    vi:
+      word: con nhện | nhện
+      desc: Có tám chân, giăng tơ
+      topic: Con vật
+
+  pencil:
+    level: 1
+    en:
+      word: pencil
+      desc: You write and draw with it, and sharpen it
+      topic: Object
+    de:
+      word: Bleistift | Stift
+      desc: Damit schreibt und malt man, man spitzt ihn
+      topic: Gegenstand
+    fr:
+      word: crayon
+      desc: On écrit et dessine avec, on le taille
+      topic: Objet
+    vi:
+      word: bút chì | cây bút chì
+      desc: Dùng để viết, vẽ, phải gọt cho nhọn
+      topic: Đồ vật
+
+  bed:
+    level: 1
+    en:
+      word: bed
+      desc: You sleep in it with a pillow and a blanket
+      topic: Object
+    de:
+      word: Bett
+      desc: Darin schläft man mit Kissen und Decke
+      topic: Gegenstand
+    fr:
+      word: lit
+      desc: On dort dedans avec un oreiller et une couverture
+      topic: Objet
+    vi:
+      word: cái giường | giường
+      desc: Nằm ngủ trên đó, có gối và chăn
+      topic: Đồ vật
+
+  bus:
+    level: 1
+    en:
+      word: bus | school bus
+      desc: A big vehicle that takes many people or children to school
+      topic: Vehicle
+    de:
+      word: Bus | Schulbus
+      desc: Ein großes Fahrzeug, das viele Leute oder Kinder zur Schule fährt
+      topic: Fahrzeug
+    fr:
+      word: bus | autobus | car scolaire
+      desc: Un grand véhicule qui emmène beaucoup de gens ou les enfants à l'école
+      topic: Véhicule
+    vi:
+      word: xe buýt | xe bus
+      desc: Xe to chở nhiều người, hoặc chở học sinh đến trường
+      topic: Phương tiện
+
+  pirate:
+    level: 2
+    en:
+      word: pirate
+      desc: A sailor with an eye patch, a hook and a treasure map
+      topic: Character
+    de:
+      word: Pirat | Seeräuber
+      desc: Ein Seemann mit Augenklappe, Haken und Schatzkarte
+      topic: Figur
+    fr:
+      word: pirate
+      desc: Un marin avec un bandeau sur l'œil, un crochet et une carte au trésor
+      topic: Personnage
+    vi:
+      word: cướp biển | hải tặc
+      desc: Thủy thủ bịt một mắt, tay móc câu, có bản đồ kho báu
+      topic: Nhân vật
+
+  mermaid:
+    level: 2
+    en:
+      word: mermaid
+      desc: Half girl, half fish, she lives in the sea
+      topic: Fairy tale & magic
+    de:
+      word: Meerjungfrau | Nixe
+      desc: Halb Mädchen, halb Fisch, sie lebt im Meer
+      topic: Märchen & Magie
+    fr:
+      word: sirène
+      desc: Moitié fille, moitié poisson, elle vit dans la mer
+      topic: Conte et magie
+    vi:
+      word: nàng tiên cá | tiên cá
+      desc: Nửa người nửa cá, sống dưới biển
+      topic: Cổ tích & phép thuật
+
+  dragon:
+    level: 2
+    en:
+      word: dragon
+      desc: A big flying lizard that breathes fire
+      topic: Fairy tale & magic
+    de:
+      word: Drache
+      desc: Eine große fliegende Echse, die Feuer speit
+      topic: Märchen & Magie
+    fr:
+      word: dragon
+      desc: Un grand lézard volant qui crache du feu
+      topic: Conte et magie
+    vi:
+      word: con rồng | rồng
+      desc: Thằn lằn khổng lồ biết bay, phun lửa
+      topic: Cổ tích & phép thuật
+
+  volcano:
+    level: 2
+    en:
+      word: volcano
+      desc: A mountain that spits hot lava
+      topic: Nature & sky
+    de:
+      word: Vulkan
+      desc: Ein Berg, der heiße Lava spuckt
+      topic: Natur & Himmel
+    fr:
+      word: volcan
+      desc: Une montagne qui crache de la lave
+      topic: Nature et ciel
+    vi:
+      word: núi lửa
+      desc: Ngọn núi phun ra dung nham nóng
+      topic: Thiên nhiên & bầu trời
+
+  tent:
+    level: 2
+    en:
+      word: tent
+      desc: A small house made of cloth, for camping
+      topic: Object
+    de:
+      word: Zelt
+      desc: Ein kleines Haus aus Stoff zum Campen
+      topic: Gegenstand
+    fr:
+      word: tente
+      desc: Une petite maison en tissu pour le camping
+      topic: Objet
+    vi:
+      word: cái lều | lều | lều trại
+      desc: Nhà nhỏ bằng vải để cắm trại
+      topic: Đồ vật
+
+  scissors:
+    level: 2
+    en:
+      word: scissors
+      desc: Two blades that cut paper
+      topic: Object
+    de:
+      word: Schere
+      desc: Zwei Klingen, die Papier schneiden
+      topic: Gegenstand
+    fr:
+      word: ciseaux | paire de ciseaux
+      desc: Deux lames qui coupent le papier
+      topic: Objet
+    vi:
+      word: cái kéo | kéo
+      desc: Hai lưỡi sắc để cắt giấy
+      topic: Đồ vật
+
+  toothbrush:
+    level: 2
+    en:
+      word: toothbrush
+      desc: You use it with toothpaste every morning and evening
+      topic: Object
+    de:
+      word: Zahnbürste
+      desc: Man benutzt sie mit Zahnpasta morgens und abends
+      topic: Gegenstand
+    fr:
+      word: brosse à dents
+      desc: On l'utilise avec du dentifrice matin et soir
+      topic: Objet
+    vi:
+      word: bàn chải đánh răng | bàn chải
+      desc: Dùng với kem đánh răng mỗi sáng và tối
+      topic: Đồ vật
+
+  penguin:
+    level: 2
+    en:
+      word: penguin
+      desc: A black and white bird that cannot fly but swims in the cold
+      topic: Animal
+    de:
+      word: Pinguin
+      desc: Ein schwarz-weißer Vogel, der nicht fliegt, aber im Kalten schwimmt
+      topic: Tier
+    fr:
+      word: pingouin | manchot
+      desc: Un oiseau noir et blanc qui ne vole pas mais nage dans le froid
+      topic: Animal
+    vi:
+      word: chim cánh cụt | cánh cụt
+      desc: Chim đen trắng không bay được, bơi giỏi ở xứ lạnh
+      topic: Con vật
+
+  octopus:
+    level: 2
+    en:
+      word: octopus
+      desc: A sea animal with eight long arms
+      topic: Animal
+    de:
+      word: Krake | Oktopus | Tintenfisch
+      desc: Ein Meerestier mit acht langen Armen
+      topic: Tier
+    fr:
+      word: pieuvre | poulpe
+      desc: Un animal marin avec huit longs bras
+      topic: Animal
+    vi:
+      word: bạch tuộc | con bạch tuộc
+      desc: Con vật dưới biển có tám xúc tu dài
+      topic: Con vật
+
+  superhero:
+    level: 2
+    en:
+      word: superhero
+      desc: A hero with a cape and super powers who saves people
+      topic: Character
+    de:
+      word: Superheld | Superheldin
+      desc: Ein Held mit Umhang und Superkräften, der Menschen rettet
+      topic: Figur
+    fr:
+      word: super-héros | superhéros
+      desc: Un héros avec une cape et des super-pouvoirs qui sauve les gens
+      topic: Personnage
+    vi:
+      word: siêu nhân | siêu anh hùng
+      desc: Người có áo choàng và sức mạnh phi thường, đi cứu mọi người
+      topic: Nhân vật
+
+  treasure:
+    level: 2
+    en:
+      word: treasure | treasure chest
+      desc: A chest full of gold coins and jewels
+      topic: Object
+    de:
+      word: Schatz | Schatztruhe
+      desc: Eine Truhe voller Goldmünzen und Edelsteine
+      topic: Gegenstand
+    fr:
+      word: trésor | coffre au trésor
+      desc: Un coffre plein de pièces d'or et de bijoux
+      topic: Objet
+    vi:
+      word: kho báu | rương kho báu
+      desc: Cái rương đầy tiền vàng và đá quý
+      topic: Đồ vật
+
+  ladder:
+    level: 2
+    en:
+      word: ladder
+      desc: You climb it step by step to reach high places
+      topic: Object
+    de:
+      word: Leiter
+      desc: Man steigt Sprosse für Sprosse hinauf, um hoch zu kommen
+      topic: Gegenstand
+    fr:
+      word: échelle
+      desc: On y monte barreau par barreau pour aller en haut
+      topic: Objet
+    vi:
+      word: cái thang | thang
+      desc: Leo từng bậc để lên chỗ cao
+      topic: Đồ vật
+
+  firefighter:
+    level: 2
+    en:
+      word: firefighter | fireman
+      desc: A brave person with a helmet and a hose who puts out fires
+      topic: Job
+    de:
+      word: Feuerwehrmann | Feuerwehrfrau | Feuerwehr
+      desc: Eine mutige Person mit Helm und Schlauch, die Brände löscht
+      topic: Beruf
+    fr:
+      word: pompier
+      desc: Une personne courageuse avec un casque et un tuyau qui éteint le feu
+      topic: Métier
+    vi:
+      word: lính cứu hỏa | chú lính cứu hỏa | cứu hỏa
+      desc: Người dũng cảm đội mũ, cầm vòi nước dập đám cháy
+      topic: Nghề nghiệp
+
+  watermelon:
+    level: 2
+    en:
+      word: watermelon
+      desc: A big green fruit, red inside with black seeds
+      topic: Food
+    de:
+      word: Wassermelone
+      desc: Eine große grüne Frucht, innen rot mit schwarzen Kernen
+      topic: Essen
+    fr:
+      word: pastèque
+      desc: Un gros fruit vert, rouge dedans avec des pépins noirs
+      topic: Nourriture
+    vi:
+      word: dưa hấu | quả dưa hấu
+      desc: Quả to vỏ xanh, ruột đỏ, hạt đen
+      topic: Đồ ăn
+
+  frog:
+    level: 2
+    en:
+      word: frog
+      desc: A green animal that jumps and says ribbit
+      topic: Animal
+    de:
+      word: Frosch
+      desc: Ein grünes Tier, das hüpft und quakt
+      topic: Tier
+    fr:
+      word: grenouille
+      desc: Un animal vert qui saute et coasse
+      topic: Animal
+    vi:
+      word: con ếch | ếch
+      desc: Con vật màu xanh, nhảy giỏi, kêu ộp ộp
+      topic: Con vật
+
+  astronaut:
+    level: 3
+    en:
+      word: astronaut
+      desc: A person in a space suit who flies to the moon
+      topic: Job
+    de:
+      word: Astronaut | Astronautin
+      desc: Ein Mensch im Raumanzug, der zum Mond fliegt
+      topic: Beruf
+    fr:
+      word: astronaute
+      desc: Une personne en combinaison spatiale qui va sur la lune
+      topic: Métier
+    vi:
+      word: phi hành gia | nhà du hành vũ trụ
+      desc: Người mặc bộ đồ vũ trụ, bay lên mặt trăng
+      topic: Nghề nghiệp
+
+  skeleton:
+    level: 3
+    en:
+      word: skeleton
+      desc: All the bones of a body, popular at Halloween
+      topic: Body
+    de:
+      word: Skelett
+      desc: Alle Knochen eines Körpers, beliebt an Halloween
+      topic: Körper
+    fr:
+      word: squelette
+      desc: Tous les os d'un corps, très populaire à Halloween
+      topic: Corps
+    vi:
+      word: bộ xương | xương người
+      desc: Tất cả xương trong cơ thể, hay thấy vào Halloween
+      topic: Cơ thể
+
+  waterfall:
+    level: 3
+    en:
+      word: waterfall
+      desc: A river that falls down from a cliff
+      topic: Nature & sky
+    de:
+      word: Wasserfall
+      desc: Ein Fluss, der von einer Felswand herunterfällt
+      topic: Natur & Himmel
+    fr:
+      word: cascade | chute d'eau
+      desc: Une rivière qui tombe du haut d'une falaise
+      topic: Nature et ciel
+    vi:
+      word: thác nước | thác
+      desc: Dòng sông đổ xuống từ vách núi cao
+      topic: Thiên nhiên & bầu trời
+
+  island:
+    level: 3
+    en:
+      word: island
+      desc: Land with water all around, maybe with a palm tree
+      topic: Place & building
+    de:
+      word: Insel
+      desc: Land mit Wasser rundherum, vielleicht mit einer Palme
+      topic: Ort & Bauwerk
+    fr:
+      word: île
+      desc: Une terre entourée d'eau, parfois avec un palmier
+      topic: Lieu et bâtiment
+    vi:
+      word: hòn đảo | đảo
+      desc: Vùng đất có nước bao quanh, có thể có cây dừa
+      topic: Nơi chốn & công trình
+
+  playground:
+    level: 3
+    en:
+      word: playground
+      desc: A place with swings and slides for children
+      topic: Place & building
+    de:
+      word: Spielplatz
+      desc: Ein Ort mit Schaukeln und Rutschen für Kinder
+      topic: Ort & Bauwerk
+    fr:
+      word: aire de jeux
+      desc: Un endroit avec des balançoires et des toboggans pour les enfants
+      topic: Lieu et bâtiment
+    vi:
+      word: sân chơi | khu vui chơi
+      desc: Nơi có xích đu và cầu trượt cho trẻ em
+      topic: Nơi chốn & công trình
+
+  swimming:
+    level: 3
+    en:
+      word: swimming | swim
+      desc: Moving through water with your arms and legs
+      topic: Action
+    de:
+      word: Schwimmen
+      desc: Sich mit Armen und Beinen im Wasser bewegen
+      topic: Tätigkeit
+    fr:
+      word: nager | natation | nage
+      desc: Avancer dans l'eau avec les bras et les jambes
+      topic: Action
+    vi:
+      word: bơi | bơi lội | đi bơi
+      desc: Dùng tay chân để đi trong nước
+      topic: Hành động
+
+  sleeping:
+    level: 3
+    en:
+      word: sleeping | sleep
+      desc: What you do in bed at night with your eyes closed
+      topic: Action
+    de:
+      word: Schlafen
+      desc: Was man nachts im Bett mit geschlossenen Augen macht
+      topic: Tätigkeit
+    fr:
+      word: dormir
+      desc: Ce qu'on fait la nuit au lit, les yeux fermés
+      topic: Action
+    vi:
+      word: ngủ | đi ngủ | đang ngủ
+      desc: Việc làm trên giường ban đêm, mắt nhắm lại
+      topic: Hành động
+
+  birthday:
+    level: 3
+    en:
+      word: birthday | birthday party
+      desc: A party with cake, candles and presents, once a year
+      topic: Party & event
+    de:
+      word: Geburtstag
+      desc: Ein Fest mit Kuchen, Kerzen und Geschenken, einmal im Jahr
+      topic: Fest & Ereignis
+    fr:
+      word: anniversaire
+      desc: Une fête avec gâteau, bougies et cadeaux, une fois par an
+      topic: Fête et événement
+    vi:
+      word: sinh nhật | tiệc sinh nhật
+      desc: Bữa tiệc có bánh, nến và quà, mỗi năm một lần
+      topic: Lễ hội & sự kiện
+
+  sleigh:
+    level: 3
+    en:
+      word: sleigh | sled | sledge
+      desc: Santa rides it through the snow
+      topic: Christmas & winter
+    de:
+      word: Schlitten
+      desc: Der Weihnachtsmann fährt damit durch den Schnee
+      topic: Weihnachten & Winter
+    fr:
+      word: traîneau | luge
+      desc: Le Père Noël l'utilise pour glisser sur la neige
+      topic: Noël et hiver
+    vi:
+      word: xe trượt tuyết
+      desc: Ông già Noel ngồi trên nó lướt qua tuyết
+      topic: Giáng sinh & mùa đông
+
+  reindeer:
+    level: 3
+    en:
+      word: reindeer
+      desc: An animal with big antlers that pulls Santa through the sky
+      topic: Christmas & winter
+    de:
+      word: Rentier
+      desc: Ein Tier mit großem Geweih, das den Weihnachtsmann durch den Himmel zieht
+      topic: Weihnachten & Winter
+    fr:
+      word: renne
+      desc: Un animal aux grands bois qui tire le Père Noël dans le ciel
+      topic: Noël et hiver
+    vi:
+      word: tuần lộc | con tuần lộc
+      desc: Con vật có sừng to, kéo xe cho ông già Noel
+      topic: Giáng sinh & mùa đông

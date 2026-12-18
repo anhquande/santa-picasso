@@ -150,6 +150,15 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 - Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
 - Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
 
+### 🧸 Bộ từ theo độ tuổi (có sẵn)
+Mục **📚 Bộ từ** ở phòng chờ Activity có sẵn 4 bộ, mỗi bộ 40 từ, đủ 4 ngôn ngữ, có chủ đề và lời gợi ý:
+- 🧸 **Mẫu giáo (3–5 tuổi)**: [`words/kids-3-5.yaml`](words/kids-3-5.yaml), đồ vật, con vật quen thuộc, vẽ bằng vài hình đơn giản.
+- 🎒 **6–8 tuổi**: [`words/kids-6-8.yaml`](words/kids-6-8.yaml), con vật, cổ tích, nghề nghiệp, vài hành động.
+- 🚀 **9–12 tuổi**: [`words/kids-9-12.yaml`](words/kids-9-12.yaml), địa danh, khoa học, ý tưởng cần vẽ khéo.
+- 🤪 **Nhí nhố**: [`words/silly.yaml`](words/silly.yaml), hắt hơi, đánh rắm, ngoáy mũi, gãi mông… cho trẻ con cười.
+
+Các file nằm ngay trong trang web nên chạy được cả online lẫn offline. Muốn sửa thì sửa file YAML trong thư mục `words/`.
+
 ### 📚 Bộ từ riêng (file YAML)
 Ở phòng chờ Activity, mục **📚 Bộ từ → Bộ từ riêng (YAML)**: dán URL của file rồi bấm **⬇️ Tải** (hoặc **📂 Chọn file** trên máy, dùng được cả khi không có internet). File có thể để trên GitHub (link `github.com/.../blob/...` được tự đổi sang link raw), Gist hoặc GitHub Pages; máy chủ khác phải cho phép CORS. Xem file mẫu [`words/sample.yaml`](words/sample.yaml):
 
