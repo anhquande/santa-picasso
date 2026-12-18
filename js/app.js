@@ -1717,10 +1717,13 @@
   /* ---- Activity: hoạt ảnh rút thẻ (Quan): hai chồng bài, một bàn tay rút một thẻ, thẻ bay ra giữa rồi lật lên.
      mode 'deal' = người vẽ (thẻ lật ra 3 từ), 'wait' = máy C / người đoán (thẻ úp, chờ chọn), 'reveal' = vừa chọn xong (thẻ lật ra số điểm, rồi mờ dần).
      Lượt chẵn rút chồng trái, lượt lẻ chồng phải, để mọi máy thấy giống nhau. */
+  let cardLogo = '';
   function cardScene(mode, n, front, cls = '') {
-    const deck = '<div class="cdDeck"><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"></i></div>';
+    // mặt sau thẻ = logo ông già Noel của trò chơi (Quan), cả thẻ đang rút lẫn thẻ trên cùng của hai chồng bài
+    const logo = cardLogo || (cardLogo = Santa.logo());
+    const deck = `<div class="cdDeck"><i class="cdPat"></i><i class="cdPat"></i><i class="cdPat"><b class="cdLogo">${logo}</b></i></div>`;
     return `<div class="cd cd-${mode} ${n % 2 ? 'fromR' : 'fromL'} ${cls}"><div class="cdDecks">${deck}${deck}</div>` +
-      `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span>?</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
+      `<div class="cdMove"><div class="cdCard"><div class="cdIn"><div class="cdFace cdBack cdPat"><span class="cdLogo">${logo}</span></div><div class="cdFace cdFront">${front}</div></div></div>` +
       `<div class="cdHand" aria-hidden="true">🤚</div></div></div>`;
   }
   // vừa chọn thẻ (3 giây đầu của lượt vẽ): hiện thẻ lật ra số điểm
