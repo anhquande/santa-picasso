@@ -72,14 +72,20 @@
     return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
   // Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
   const imgSrc = u => typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; // chỉ nhận ảnh data URL (dữ liệu do máy khác ghi)
-  const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
+  const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.who ? `<b class="gName">${esc(m.who)}</b>` : '') + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
     (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
   // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
   // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
   const ACT_EMOS = ['💩', '🤡', '🙈', '🤪', '💀', '🐔', '😜', '🎉', '😤', '😱'];
   const actGuessBub = (g, x) => x.emo
     ? `<div class="bub in emo"><b class="gName" style="color:${chColor(g, x.by)}">✏️ ${esc(chAvName(g, x.by))}</b><span class="bEmo" title="${esc((t_('actEmos') || {})[x.emo] || '')}">${esc(x.emo)}</span></div>`
-    : `<div class="bub in"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b><span>${esc(x.text || '')}</span></div>`;
+    : `<div class="bub in${x.rec ? ' gRec' : ''}"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b>${actGuessBody(x)}</div>`;
+  /* 🙋 Nói đáp án (Quan): người đoán ghi âm câu trả lời rồi gửi, trò chơi không dừng. Lúc đang ghi: act/t<n>/g/r_<máy> = {by, rec: true, at}
+     (mọi máy thấy "… đang nói"), gửi xong: act/t<n>/g/<k> = {by, voice, dur, at} (không có text nên không tự chấm; người vẽ / tả hoặc chủ phòng chấm tay) */
+  const actGuessBody = x => x.rec ? `<span class="gRecL">🎙️ ${esc(t_('actGuessRec'))}<i></i><i></i><i></i></span>` : x.voice ? avGuessClip(x) : `<span>${esc(x.text || '')}</span>`;
+  const avGuessClip = x => { const k = 'g:' + x.k; AVP.src[k] = x.voice; return `<button type="button" class="avClip gAv" data-k="${esc(k)}"><i class="avPl">▶</i> 🗣️ ${Math.max(1, Math.round(x.dur || 1))}s</button>`; };
+  // bỏ dấu "đang nói" cũ (máy tắt giữa chừng)
+  const actGsLive = list => (list || []).filter(x => !x.rec || net.now() - (x.at || 0) < 75000);
   // emoji mới của người vẽ bay lên to trên tranh (mỗi emoji một lần, chỉ khi vừa gửi)
   function actEmoPop(box, list) {
     const seen = box._emoSeen || (box._emoSeen = new Set());
@@ -103,29 +109,76 @@
   const AVP = { key: '', offs: [], list: [], rec: null, seen: new Set(), since: 0, cbs: {}, autos: {}, src: {}, q: [], cur: null, audio: new Audio() };
   // iPad chỉ cho phát tiếng sau một lần chạm: lần chạm đầu phát một tiếng im lặng để "mở khoá"
   document.addEventListener('pointerdown', () => { if (!AVP.cur) { AVP.audio.src = SILENT_WAV; AVP.audio.play().catch(() => {}); } }, { capture: true, once: true });
-  const avMark = () => document.querySelectorAll('.avClip').forEach(b => b.classList.toggle('on', b.dataset.k === AVP.cur && !AVP.audio.paused));
+  // đang phát: đoạn đó hiện ⏸, nút ⏹ Dừng nghe hiện ra (Quan: nghe nửa chừng đã đoán ra thì dừng được ngay)
+  const avMark = () => { const on = !!AVP.cur && !AVP.audio.paused;
+    document.querySelectorAll('.avClip').forEach(b => { const me = on && b.dataset.k === AVP.cur; b.classList.toggle('on', me); const i = b.querySelector('.avPl'); if (i) i.textContent = me ? '⏸' : '▶'; });
+    document.querySelectorAll('.avStop').forEach(b => b.classList.toggle('hidden', !on)); };
+  function avStop() { AVP.q = []; if (AVP.cur) { AVP.audio.pause(); AVP.cur = null; } avMark(); }
   function avPlay(k) { const s = AVP.src[k]; if (!s) return; AVP.cur = k; AVP.audio.src = s; AVP.audio.play().catch(() => { AVP.cur = null; avMark(); }); avMark(); }
   function avQueue(ks) { AVP.q.push(...ks); if (!AVP.cur || AVP.audio.paused) avPlay(AVP.q.shift()); }
   AVP.audio.addEventListener('ended', () => { AVP.cur = null; const nx = AVP.q.shift(); if (nx) avPlay(nx); else avMark(); });
   ['play', 'pause'].forEach(ev => AVP.audio.addEventListener(ev, avMark));
-  document.addEventListener('click', e => { const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
+  document.addEventListener('click', e => { if (e.target.closest('.avStop')) { e.preventDefault(); return avStop(); } const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
     if (AVP.cur === b.dataset.k && !AVP.audio.paused) AVP.audio.pause(); else avPlay(b.dataset.k); });
+  /* ---- Activity: nghe trực tiếp khi người tả đang nói (Quan) ----
+     Trong lúc ghi âm, người tả gửi tiếng nói từng mẩu LIVE_MS: PCM LIVE_SR Hz nén μ-law (1 byte / mẫu), base64,
+     vào act/t<n>/sc/<sid> = {at, p<số thứ tự>: mẩu, end: số mẩu}. Người đoán và máy C phát ngay bằng Web Audio (đệm ~0,3 giây cho đều).
+     Đoạn hoàn chỉnh (MediaRecorder) vẫn gửi vào act/t<n>/v/<k> kèm sid khi ghi xong, để nghe lại / đáp án / album;
+     máy đã nghe trực tiếp đoạn đó thì không tự phát lại. Máy chưa mở khoá loa / vào giữa chừng thì phát đoạn hoàn chỉnh như trước. */
+  const LIVE_SR = 12000, LIVE_MS = 300;
+  const LIVE = { ctx: null, next: {}, heard: new Set(), t: 0, srcs: [] };
+  const liveCtx = () => { if (!LIVE.ctx) try { LIVE.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return LIVE.ctx; };
+  // iPad / Chrome chỉ cho Web Audio chạy sau một lần chạm
+  document.addEventListener('pointerdown', () => { const c = liveCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }, { capture: true });
+  const liveOn = () => !!LIVE.ctx && LIVE.ctx.state === 'running';
+  function muEnc(v) {
+    let x = Math.max(-32635, Math.min(32635, Math.round(v * 32767))); const sign = x < 0 ? 0x80 : 0; if (x < 0) x = -x; x += 0x84;
+    let e = 7; for (let m = 0x4000; !(x & m) && e > 0; m >>= 1) e--;
+    return ~(sign | (e << 4) | ((x >> (e + 3)) & 0x0F)) & 0xFF;
+  }
+  const MU_DEC = new Float32Array(256).map((_, u) => { u = ~u & 0xFF; const x = (((u & 0x0F) << 3) + 0x84) << ((u >> 4) & 7); return ((u & 0x80) ? 0x84 - x : x - 0x84) / 32768; });
+  // hạ tần số mẫu (trung bình các mẫu trong mỗi khoảng) rồi nén μ-law
+  function liveEnc(rate) {
+    const r = rate / LIVE_SR, out = []; let acc = 0, n = 0, pos = 0;
+    return { add(f) { for (let i = 0; i < f.length; i++) { acc += f[i]; n++; if (++pos >= r) { pos -= r; out.push(muEnc(acc / n)); acc = 0; n = 0; } } },
+      take() { if (!out.length) return ''; let s = ''; for (let i = 0; i < out.length; i += 4096) s += String.fromCharCode.apply(null, out.slice(i, i + 4096)); out.length = 0; return btoa(s); } };
+  }
+  function livePlay(b64) {
+    const c = LIVE.ctx, bin = atob(b64), n = bin.length; if (!c || !n) return;
+    const len = Math.max(1, Math.round(n * c.sampleRate / LIVE_SR)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0), k = (n - 1) / Math.max(1, len - 1);
+    for (let i = 0; i < len; i++) { const p = i * k, j = p | 0, a = MU_DEC[bin.charCodeAt(j)], b = MU_DEC[bin.charCodeAt(Math.min(n - 1, j + 1))]; d[i] = a + (b - a) * (p - j); }
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination);
+    if (LIVE.t < c.currentTime + 0.05) LIVE.t = c.currentTime + 0.3; // bắt đầu / bị trễ: đệm lại 0,3 giây
+    s.start(LIVE.t); LIVE.t += buf.duration; LIVE.srcs.push(s); s.onended = () => { LIVE.srcs = LIVE.srcs.filter(x => x !== s); };
+  }
+  function liveStop() { LIVE.srcs.forEach(s => { try { s.stop(); } catch (e) {} }); LIVE.srcs = []; LIVE.next = {}; LIVE.heard = new Set(); LIVE.t = 0; }
+  // act/t<n>/sc đổi: phát các mẩu mới theo thứ tự. Luồng đã bắt đầu trước khi máy này theo dõi (hoặc máy không tự phát) thì bỏ qua
+  function liveFeed(v, play) {
+    for (const [sid, s] of Object.entries(v || {})) {
+      if (!s || typeof s !== 'object') continue;
+      if (!(sid in LIVE.next)) { const ok = play && liveOn() && (s.at || 0) > AVP.since; LIVE.next[sid] = ok ? 0 : Infinity; if (ok) LIVE.heard.add(sid); }
+      while (s['p' + LIVE.next[sid]] != null) { if (play && liveOn()) livePlay(s['p' + LIVE.next[sid]]); LIVE.next[sid]++; }
+    }
+  }
   // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
   function actVoiceSync(room, g, who, auto, cb) {
     AVP.cbs[who] = cb; AVP.autos[who] = auto;
     const t = (g && g.turn) || {}, key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
+    // 🙋 có người đang nói đáp án: tắt tiếng tả để cả phòng nghe rõ
+    if (key && t.buzz && AVP.cur && AVP.cur.startsWith('v:')) avStop();
     if (key === AVP.key) return; AVP.key = key; AVP.offs.forEach(f => f()); AVP.offs = []; AVP.list = []; AVP.rec = null; AVP.q = []; AVP.seen = new Set();
-    AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; }
+    AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; } liveStop();
     bgmMute('actVoice', !!key); // lượt tả bằng lời: tắt nhạc nền trên mọi máy
     if (!key) return;
     const fire = () => Object.values(AVP.cbs).forEach(f => { try { f(); } catch (e) { console.warn('voice', e); } });
     AVP.offs.push(net.on(room, `act/t${t.n}/v`, v => {
       AVP.list = Object.entries(v || {}).filter(([, m]) => m && m.voice).map(([k, m]) => ({ k: 'v:' + k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
       const fresh = [], play = Object.values(AVP.autos).some(f => f && f());
-      AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since) fresh.push(m.k); } });
+      AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since && !(m.sid && LIVE.heard.has(m.sid))) fresh.push(m.k); } });
       if (fresh.length) avQueue(fresh);
       fire(); }));
     AVP.offs.push(net.on(room, `act/t${t.n}/rec`, v => { AVP.rec = v || null; fire(); }));
+    AVP.offs.push(net.on(room, `act/t${t.n}/sc`, v => liveFeed(v, Object.values(AVP.autos).some(f => f && f()))));
   }
   const avClipHtml = (m, i) => `<button type="button" class="avClip" data-k="${esc(m.k)}"><i class="avPl">▶</i> ${i + 1} · ${Math.max(1, Math.round(m.dur || 1))}s</button>`;
   // các đoạn tả của một lượt đã xong (đáp án, album): đăng ký vào AVP.src theo khoá pre:i
@@ -142,7 +195,7 @@
     return `<div class="avStage${rec ? ' rec' : ''}"><div class="avSpk" style="--c:${chColor(g, t.drawer)}"><i></i><i></i><span>${esc(chAv(g, t.drawer))}</span><b class="avMic">🎙️</b></div>` +
       `<div class="avEq" aria-hidden="true">${'<u></u>'.repeat(7)}</div>` +
       `<div class="avCap">${esc(t_(rec ? 'actSpeaking' : AVP.list.length ? 'actListen' : 'actWaitVoice', { name: nm }))}</div>` +
-      (clips ? `<div class="avClips">${clips}</div>` : '') + '</div>';
+      (clips ? `<div class="avClips">${clips}</div><button type="button" class="avStop hidden">${esc(t_('actStop'))}</button>` : '') + '</div>';
   }
   let net;
   $('logoSvg').innerHTML = Santa.logo();
@@ -244,11 +297,11 @@
     const beep = (...a) => { if (fx.beep) fx.beep(...a); };
     let game = {}, players = {}, deck = null, judge = null, okAt = 0, wasLead = false, archiving = false, stopped = false;
     let chSig = '', chOffs = [], chDone = [], chAdv = '';
-    let actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
+    let actV0 = null, actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
     const subs = [], save = patch => net.update(room, 'game', patch);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
     const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
-    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge,
+    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge, cur: () => actCur(),
       hostAway: () => !isHost && lead() }; // người chơi đang làm trọng tài = máy C không có mặt
     async function beat() {
       if (stopped) return;
@@ -370,6 +423,7 @@
       const c = actNewCard(), used = actUsed(c), left = actLeft(used);
       await net.set(room, `act/t${n}/w`, { c, left });
       await net.set(room, 'stream/act', null).catch(() => {});
+      if (n > 1) net.set(room, `act/t${n - 1}/sc`, null).catch(() => {}); // tiếng nói trực tiếp của lượt trước (đoạn hoàn chỉnh vẫn ở v/)
       await save({ turn: { n, drawer, state: 'card', at: net.now(), left }, used });
     }
     // Rút thẻ khác (Quan): người vẽ chạm vào chồng bài -> act/t<n>/more = {k, side}; trọng tài chia thẻ mới (k = số lần rút lại),
@@ -402,10 +456,15 @@
     function actSync() {
       const n = isAct(game) && game.phase === 'act' && game.turn ? game.turn.n : null;
       if (n === actTurn) { if (n && (game.turn || {}).state === 'card' && !actPickTm) actPickTimer(); return; }
-      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = bzV = null; actMoreK = 0;
+      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = bzV = null; actMoreK = 0; actV0 = null;
       clearTimeout(actPickTm); actPickTm = null; clearTimeout(actAutoTm); actAutoTm = null;
       if (!n) return;
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
+      // lượt tả bằng lời: lúc người tả gửi đoạn đầu tiên (đồng hồ điểm của người đoán chạy từ đây, Quan)
+      // đồng hồ điểm lượt nói: từ lúc người đoán nghe được tiếng đầu tiên = đoạn đầu tiên gửi xong, hoặc sớm hơn khi tiếng đi trực tiếp (sc)
+      let v0c = null, v0s = null; const v0 = () => { const a = [v0c, v0s].filter(Boolean); actV0 = a.length ? Math.min(...a) : null; };
+      actOffs.push(net.on(room, `act/t${n}/v`, v => { const a = Object.values(v || {}).map(m => m && m.at).filter(Boolean); v0c = a.length ? Math.min(...a) : null; v0(); }));
+      actOffs.push(net.on(room, `act/t${n}/sc`, v => { const a = Object.values(v || {}).map(m => m && m.at).filter(Boolean); v0s = a.length ? Math.min(...a) : null; v0(); }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { pickV = v; if (v != null) onPick(); }));
       actOffs.push(net.on(room, `act/t${n}/more`, v => { moreV = v; if (v) onMore(); }));
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { cmdV = v; onCmd(); }));
@@ -441,7 +500,8 @@
     function actWinAt(id) {
       const bz = (game.turn || {}).buzz; if (bz && bz.by === id) return bz.at;
       const cur = actCur(), m = cur && actGuesses.filter(g => g.by === id && actMatch(g.text, actForms(cur))).pop();
-      return m && m.at ? m.at : net.now();
+      const v = !m && actGuesses.filter(g => g.by === id && g.voice).pop(); // 🙋 trả lời bằng giọng nói: tính từ lúc gửi
+      return m && m.at ? m.at : v && v.at ? v.at : net.now();
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (!lead() || t.state !== 'draw' || !cur) return;
@@ -450,7 +510,7 @@
     }
     // Gợi ý dần (Quan, tuỳ chọn game.hints): trọng tài ghi chủ đề / câu gợi ý vào turn khi tới 1/3 và 2/3 thời gian, điểm của lượt bớt theo
     function actGiveHint(st) {
-      const t = game.turn || {}, cur = actCur(), key = t.n + ':' + st; if (!lead() || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
+      const t = game.turn || {}, cur = actCur(), key = game.gameId + ':' + t.n + ':' + st; if (!lead() || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
       const h = actHintOf(game.lang, cur); if (!h) return;
       // bộ từ riêng có thể thiếu chủ đề / lời giải thích: bỏ bậc đó, không trừ điểm
       const tip = st >= 2 ? h.tip : null, given = (h.cat ? 1 : 0) + (tip ? 1 : 0);
@@ -461,10 +521,11 @@
     // Máy C bấm tay (chấm người đoán / bỏ qua / kết thúc) cũng đi qua đây, kể cả khi lúc đó máy C chưa lấy lại quyền trọng tài
     function actFinish(winner, skip, cheat) {
       const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
+      if (t.mode === 'voice') setTimeout(() => net.set(room, `act/t${t.n}/sc`, null).catch(() => {}), 8000); // mẩu nghe trực tiếp không cần giữ
       const cur = actCur(), card = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
       // Tính điểm (Quan, để 2 người chơi không luôn bằng điểm): người vẽ luôn được trọn điểm của thẻ; người đoán được trọn điểm
       // nếu đúng trong ACT_FULL_MS đầu, sau đó ít dần theo thời gian (không quá người vẽ, ít nhất 1). Hết giờ / bỏ qua: không ai được, không trừ.
-      const pts = winner ? actGuessPts(game, t, actWinAt(winner), card) : card, dp = winner && game.both !== false ? card : 0;
+      const pts = winner ? actGuessPts(game, t, actWinAt(winner), card, t.mode === 'voice' ? actV0 || Infinity : null) : card, dp = winner && game.both !== false ? card : 0;
       if (winner) { moved[winner] = pts; if (dp) moved[t.drawer] = (moved[t.drawer] || 0) + dp; }
       const from = {}; for (const id of Object.keys(moved)) from[id] = pos[id] || 0; // để trọng tài huỷ lượt (ăn gian) trả quân về chỗ cũ
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.max(0, Math.min(game.goal, (pos[id] || 0) + d));
@@ -491,7 +552,8 @@
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, winner: null, cheat: true, cheatW: t.winner, gpts: null, dp: null, got: null, moved: {}, doneAt: net.now() } });
     }
     function actNextTurn() {
-      const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'done' || actAutoN === 'go' + t.n) return; actAutoN = 'go' + t.n;
+      // khoá theo ván + lượt: sau "Chơi lại" lượt 1 của ván mới không bị chặn vì ván cũ đã từng sang lượt từ lượt 1
+      const t = game.turn || {}, key = game.gameId + ':' + t.n; if (game.phase !== 'act' || t.state !== 'done' || actAutoN === key) return; actAutoN = key;
       if (game.champ) return save({ phase: 'final' });
       const ring = game.ring, k = ring.indexOf(t.drawer);
       let nx = ring[(k + 1) % ring.length];
@@ -579,15 +641,45 @@
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: 'Santa Picasso', text: txt }).catch(() => {});
       copied(await copyText(txt), b); });
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
-    document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
+    const rejoinTeam = t => {
       // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
-      const t = b.dataset.team, tok = Math.random().toString(36).slice(2, 10);
+      const tok = Math.random().toString(36).slice(2, 10);
       if (!watch) net.set(room, `teams/${t}/swap`, tok);
       const url = joinUrl(t) + '&auto=1&swap=' + tok;
       $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) }); $('qrModalHint').textContent = t_('rejoinHint');
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
-    });
+    };
+    document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => rejoinTeam(b.dataset.team));
+    // 📱 Mời vào lại (Quan: máy người chơi bị lỗi). Trò chia đội: QR thay máy vẽ của đội.
+    // Tam sao thất bản / Activity: QR một lần ?join=&as=<mã máy cũ>&swap=<mã> cho máy mới nhận lại chỗ của người chơi
+    // (tên, avatar, điểm, lượt); máy cũ nếu sống lại thì bị đẩy ra (players/<id>/gen)
+    const rejoinPlayer = pid => {
+      const tok = Math.random().toString(36).slice(2, 10), p = players[pid] || {};
+      if (!watch) net.update(room, `players/${pid}`, { swap: tok });
+      const url = Net.shareUrl(`join=${room}&as=${encodeURIComponent(pid)}&swap=${tok}`);
+      $('qrModalTitle').textContent = t_('rjPTitle', { name: (p.av ? p.av + ' ' : '') + (p.name || chName(game, pid)) }); $('qrModalHint').textContent = t_('rjPHint');
+      $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
+      $('qrModal').classList.remove('hidden');
+    };
+    const rjPaint = () => {
+      if ($('rjModal').classList.contains('hidden')) return;
+      let rows;
+      if (isSolo(game)) {
+        const ids = game.phase && game.phase !== 'lobby' && game.ring ? game.ring : plist().map(p => p.id);
+        rows = ids.filter(id => id !== DEVICE_ID && players[id] && !players[id].host).map(id => { const p = players[id];
+          return `<button class="rjRow${p.online ? ' on' : ''}" data-p="${esc(id)}" style="--c:${chColor(game, id)}"><i></i><span class="rjAv">${esc(p.av || chAv(game, id))}</span><b>${esc(p.name || chName(game, id))}</b><small>${esc(t_(p.online ? 'rjOn' : 'rjOff'))}</small><span class="rjGo">📱</span></button>`; });
+      } else rows = teamsOf(game).map(t => { const tm = teams[t] || {};
+        return `<button class="rjRow${tm.online ? ' on' : ''}" data-t="${t}" style="--c:var(--${t})"><i></i><b>${esc(teamName(teams, t))}</b><small>${esc(t_(tm.online ? 'rjOn' : 'rjOff'))}</small><span class="rjGo">📱</span></button>`; });
+      $('rjHint').textContent = t_(isSolo(game) ? 'rjHintSolo' : 'rjHintTeam');
+      const html = rows.length ? rows.join('') : `<p class="chEmpty">${esc(t_('rjNone'))}</p>`;
+      if ($('rjList').dataset.h !== html) { $('rjList').dataset.h = html; $('rjList').innerHTML = html; }
+    };
+    $('btnRejoin').onclick = () => { $('rjModal').classList.remove('hidden'); rjPaint(); };
+    $('rjClose').onclick = () => $('rjModal').classList.add('hidden');
+    $('rjList').onclick = e => { const b = e.target.closest('.rjRow'); if (!b || watch) return;
+      $('rjModal').classList.add('hidden'); if (b.dataset.p) rejoinPlayer(b.dataset.p); else rejoinTeam(b.dataset.t); };
+    window.addEventListener('langchange', rjPaint);
     // Link khán giả: xem giống máy C nhưng không có nút điều khiển
     document.querySelectorAll('.watchBtn').forEach(b => b.onclick = () => {
       const url = Net.shareUrl(`watch=${room}`);
@@ -643,7 +735,7 @@
       goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, lang: I18N.lang });
     ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
 
-    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
+    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); rjPaint(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
     let cfgIn = false; // tải lại trang máy C: các ô cài đặt lấy lại giá trị đã lưu
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
@@ -655,7 +747,7 @@
 
     // ===== Tam sao thất bản trên máy C: danh sách người chơi, tiến độ từng bước, trình diễn câu chuyện =====
     let players = {}, chain = {}, chAdvancing = '', chLastSec = null;
-    net.on(room, 'players', v => { players = v || {}; playersIn = true; hostPlayer(); renderTeams(); if (game.phase === 'chain') renderChain(); });
+    net.on(room, 'players', v => { players = v || {}; playersIn = true; hostPlayer(); renderTeams(); if (game.phase === 'chain') renderChain(); rjPaint(); });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') renderChain(); else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
     $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); $('chainQr').title = roomUrl;
     $('chainCopy').onclick = async () => copied(await copyText(roomUrl), $('chainCopy')); // chỉ chép link, không kèm lời mời (Quan)
@@ -722,6 +814,22 @@
     $('actCheat').onclick = () => { const t = game.turn || {}; if (watch || !isAct(game) || game.phase !== 'act' || t.cheat || !confirm(t_('actCheatQ', { name: chName(game, t.drawer) }))) return; R.cheat(); };
     $('actAgain').onclick = () => R.again();
     $('actAlbum').onclick = () => $('btnAlbum').onclick();
+    // 👁 Đáp án cho trọng tài (Quan: phải thấy đáp án mới chấm được ai đúng, ai sai, ai ăn gian). Giữ nút thì hiện từ, thả ra là ẩn,
+    // vì máy C thường chiếu lên màn hình lớn. Không có khi chủ phòng cũng đang đoán lượt này (khán giả cũng không).
+    const canPeek = () => { const t = game.turn || {}; return !watch && isAct(game) && game.phase === 'act' && t.state === 'draw' && (t.drawer === DEVICE_ID || !(game.ring || []).includes(DEVICE_ID)); };
+    function peekHtml() {
+      const cur = R.cur(); if (!cur) return `<div class="pkHead">${esc(t_('actPeekNone'))}</div>`;
+      const ws = String(cur.w).split('|').map(x => x.trim()).filter(Boolean), alts = ws.slice(1);
+      return `<div class="pkHead">${esc(t_('actPeekHead'))}</div>` + actAnsWord({ word: ws[0], wx: actWx(cur, game.lang) }, game.lang, 'actBig')
+        + (alts.length ? `<small class="pkAlt">${esc(t_('actPeekAlt'))} ${esc(alts.join(', '))}</small>` : '') + `<div class="pkPts">${'⭐'.repeat(cur.p || 1)}</div>`;
+    }
+    const peek = on => { on = on && canPeek(); const b = $('actPeekBox'); if (on) b.innerHTML = peekHtml(); b.classList.toggle('hidden', !on); $('actPeek').classList.toggle('on', on); };
+    $('actPeek').addEventListener('pointerdown', e => { e.preventDefault(); try { $('actPeek').setPointerCapture(e.pointerId); } catch (_) {} peek(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('actPeek').addEventListener(ev, () => peek(false));
+    $('actPeek').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); peek(true); } });
+    $('actPeek').addEventListener('keyup', () => peek(false));
+    $('actPeek').addEventListener('blur', () => peek(false));
+    $('actPeek').addEventListener('contextmenu', e => e.preventDefault());
     setInterval(() => {
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
       if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
@@ -886,6 +994,7 @@
       $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
       $('actEnd').classList.toggle('hidden', final);
       $('actCheat').classList.toggle('hidden', final || !!t.cheat || !(t.state === 'draw' || (t.state === 'done' && t.winner)));
+      const pk = canPeek(); $('actPeek').classList.toggle('hidden', !pk); if (!pk && !$('actPeekBox').classList.contains('hidden')) peek(false);
       // chủ phòng cũng chơi: ô đoán ngay dưới các lượt đoán (người vẽ là người khác)
       const canGuess = !watch && !final && t.state === 'draw' && t.drawer !== DEVICE_ID && game.ring.includes(DEVICE_ID);
       $('actGuess').classList.toggle('hidden', !canGuess); $('actGuessIn').disabled = $('actGuessGo').disabled = !!t.paused;
@@ -1276,7 +1385,8 @@
   let DEVICE_ID = sessionStorage.getItem('santa-device') || newId(); sessionStorage.setItem('santa-device', DEVICE_ID);
   const PAGE = newId(), tabCh = window.BroadcastChannel ? new BroadcastChannel('santa-tabs') : null;
   if (tabCh) tabCh.onmessage = e => { if (e.data && e.data.q === DEVICE_ID && e.data.from !== PAGE) tabCh.postMessage({ dup: DEVICE_ID }); };
-  const uniqueTabId = () => new Promise(ok => { if (!tabCh) return ok();
+  let slotClaimed = false; // vừa nhận lại chỗ bằng QR 📱: giữ mã máy cũ dù tab cũ (cùng trình duyệt) vẫn đang mở
+  const uniqueTabId = () => new Promise(ok => { if (!tabCh || slotClaimed) return ok();
     const ch = new BroadcastChannel('santa-tabs'), my = DEVICE_ID;
     ch.onmessage = e => { if (e.data && e.data.dup === my && DEVICE_ID === my) { DEVICE_ID = newId(); sessionStorage.setItem('santa-device', DEVICE_ID); } };
     ch.postMessage({ q: my, from: PAGE }); setTimeout(() => { ch.close(); ok(); }, 250); });
@@ -1644,7 +1754,8 @@
   const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp quá 900k ký tự (base64 ×4/3), VD iPad bỏ qua audioBitsPerSecond
   // Ô gõ chữ + ghi âm kiểu WhatsApp (máy gợi ý, và lượt "tả" của Tam sao thất bản).
   // send(m) gửi {text} hoặc {voice, dur} và trả về Promise<true nếu đã gửi>; after() chạy khi ghi âm xong / huỷ.
-  function voiceComposer(send, after, onRec) {
+  // live (tuỳ chọn, Activity tả bằng lời): {begin() -> {sid, path} | null, push(L, i, mẩu), end(L, số mẩu)} = gửi tiếng nói trực tiếp trong lúc ghi
+  function voiceComposer(send, after, onRec, live) {
     let rec = null;
     $('gSendBtn').onclick = () => { const v = $('gText').value.trim().slice(0, 200); if (!v) return; $('gText').value = ''; send({ text: v }); $('gText').focus(); };
     $('gText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click(); };
@@ -1668,6 +1779,15 @@
       let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
       catch (e) { ms.getTracks().forEach(x => x.stop()); return fail(t_('micNo', { err: e.message })); }
       const parts = []; rec = mr; let cancelled = false, recMs = 0, runFrom = Date.now(), bytes = 0;
+      // nghe trực tiếp: lấy mẫu micro (ScriptProcessor, chạy được cả trên iPad cũ), gửi mỗi LIVE_MS; lúc tạm dừng thì không gửi
+      let lv = null;
+      if (live && ac) try { const L = live.begin(); if (L) {
+        const sp = ac.createScriptProcessor(4096, 1, 1), z = ac.createGain(), enc = liveEnc(ac.sampleRate); let seq = 0; z.gain.value = 0;
+        ac.createMediaStreamSource(ms).connect(sp); sp.connect(z); z.connect(ac.destination);
+        sp.onaudioprocess = e => { if (mr.state === 'recording') enc.add(e.inputBuffer.getChannelData(0)); };
+        const flush = () => { const b = enc.take(); if (b) live.push(L, seq++, b); }, fi = setInterval(flush, LIVE_MS);
+        lv = { sid: L.sid, end() { clearInterval(fi); flush(); sp.onaudioprocess = null; try { sp.disconnect(); } catch (e) {} live.end(L, seq); } };
+      } } catch (e) { console.warn('live voice', e); lv = null; }
       const elapsed = () => (recMs + (mr.state === 'recording' ? Date.now() - runFrom : 0)) / 1000;
       // sóng âm: mỗi 100 ms thêm một vạch theo độ to của micro, vạch mới nhất ở bên phải
       let an = null, buf = null; const levels = [];
@@ -1704,7 +1824,7 @@
       $('gRecCancel').onclick = () => { cancelled = true; mr.finish(); };
       mr.onstop = async () => {
         const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
-        clearInterval(iv); clearInterval(iw); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
+        clearInterval(iv); clearInterval(iw); if (lv) lv.end(); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
         const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
         const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); bgmMute('rec', false); if (onRec) onRec(false); after(); if (msg !== undefined) micMsg(...[].concat(msg)); };
         if (cancelled) return done('');
@@ -1712,7 +1832,7 @@
         recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
         const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
         if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
-        try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
+        try { done(await send({ voice: data, dur, ...(lv ? { sid: lv.sid } : {}) }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
       mr.start(1000); recPanel(true); tick(); draw(); bgmMute('rec', true); if (onRec) onRec(true);
     };
@@ -1836,13 +1956,38 @@
   const nameKey = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
   const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey(p.name) === nameKey(name));
   const nameTakenMsg = (players, name, me) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
-    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }); };
+    const holder = Object.values(players || {}).find(p => p && nameKey(p.name) === nameKey(name));
+    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }) + (holder && !holder.online ? ' ' + t_('rjAsk') : ''); };
   // Kiểm tra lại trên dữ liệu mới nhất ngay trước khi ghi (máy đã vào với tên này rồi thì cho vào lại)
   async function checkName(room, me, name, old) {
     if (old.name && nameKey(old.name) === nameKey(name)) return;
     const players = await net.get(room, 'players');
     if (nameTaken(players, name, me)) throw new Error(nameTakenMsg(players, name, me));
   }
+  // 📱 Vào lại bằng máy khác (Quan): máy C tạo mã một lần players/<id>/swap; máy mới mở ?join=&as=<id>&swap=<mã> thì nhận mã máy cũ
+  // (DEVICE_ID) và ghi players/<id>/gen = mã. Máy nào giữ mã máy đó mà gen khác gen của tab mình thì đã bị thay: không vào, tự rời phòng.
+  const genKey = room => 'santa-gen:' + room;
+  const myGen = room => { try { return sessionStorage.getItem(genKey(room)) || ''; } catch (e) { return ''; } };
+  async function claimSlot(room, pid, tok) {
+    const p = await net.get(room, `players/${pid}`);
+    if (!p || !p.name || p.swap !== tok) return false;
+    await net.update(room, `players/${pid}`, { swap: null, gen: tok });
+    DEVICE_ID = pid; slotClaimed = true; try { sessionStorage.setItem('santa-device', pid); sessionStorage.setItem(genKey(room), tok); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    return true;
+  }
+  // Máy này đã được thay: lấy mã máy mới, quay về trang vào phòng và báo cho người dùng
+  function replacedOut(room, stop) {
+    if (stop) stop(); // bỏ onDisconnect, để máy mới không bị báo là offline
+    DEVICE_ID = newId();
+    try { sessionStorage.setItem('santa-device', DEVICE_ID); sessionStorage.removeItem(genKey(room)); sessionStorage.setItem('santa-noauto', '1'); sessionStorage.setItem('santa-replaced', room); } catch (e) {}
+    leaveGuard = null; location.replace(location.pathname + `?join=${room}` + location.search.replace(/^\?/, '&').split('&').filter(kv => /^(mode|lan)=/.test(kv)).map(kv => '&' + kv).join(''));
+  }
+  // Gọi khi vào phòng (Tam sao / Activity): đã bị thay thì không cho vào; trả về hàm theo dõi để máy cũ sống lại cũng tự rời đi
+  async function guardSlot(room, me) {
+    const g = await net.get(room, `players/${me}/gen`);
+    if (g && g !== myGen(room)) { DEVICE_ID = newId(); try { sessionStorage.setItem('santa-device', DEVICE_ID); } catch (e) {} throw new Error(t_('rjReplaced')); }
+  }
+  const watchSlot = (room, me, stop) => net.on(room, `players/${me}/gen`, g => { if (g && g !== myGen(room)) replacedOut(room, stop()); });
   const chSecs = (v, d) => Math.max(15, Math.min(600, Math.round(parseFloat(v) || d)));
   // Thời gian trình diễn tự động: gõ chữ (ms mỗi ký tự, tối đa ST_TYPE_MAX), đọc, nghe tin thoại, xem tranh
   const ST_TYPE = 40, ST_TYPE_MAX = 4500, ST_STORY_GAP = 3000;
@@ -1959,6 +2104,7 @@
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
     await uniqueTabId();
+    await guardSlot(room, DEVICE_ID);
     const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
     name = String(name || old.name || '').trim().slice(0, 20) || '?';
     await checkName(room, me, name, old);
@@ -1966,7 +2112,7 @@
     await net.update(room, `players/${me}`, { name, at: old.at || net.now(), av });
     try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-    net.presence(room, `players/${me}/online`);
+    const stopP = net.presence(room, `players/${me}/online`); watchSlot(room, me, () => stopP);
     document.body.classList.add('chainP'); $('guide').classList.add('chain');
     show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
@@ -2131,8 +2277,11 @@
   // Điểm người đoán (Quan): trọn điểm thẻ nếu đúng trong ACT_FULL_MS đầu, sau đó giảm dần tuyến tính tới hết giờ, ít nhất 1.
   // Gợi ý dần (game.hints) vẫn hạ trần điểm này (t.pts). Không bao giờ hơn điểm thẻ (= điểm người vẽ).
   const ACT_FULL_MS = 15000;
-  function actGuessPts(g, t, at, card) {
-    const total = (g.tDraw || 90) * 1000, left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at, el = total - left;
+  // Lượt tả bằng lời (Quan): đồng hồ điểm chỉ chạy từ lúc người tả gửi đoạn đầu tiên (v0; Infinity = chưa gửi gì -> trọn điểm),
+  // khoảng giảm dần là phần thời gian còn lại tính từ lúc đó.
+  function actGuessPts(g, t, at, card, v0) {
+    const left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at;
+    const el = v0 != null ? Math.max(0, at - v0) : (g.tDraw || 90) * 1000 - left, total = v0 != null ? left + el : (g.tDraw || 90) * 1000;
     const byTime = el <= ACT_FULL_MS ? card : Math.ceil(card * Math.max(0, left) / Math.max(1, total - ACT_FULL_MS));
     return Math.max(1, Math.min(card, byTime, t.pts || card));
   }
@@ -2153,13 +2302,14 @@
   // Đoán đúng (Quan): người thắng đã gõ chữ gì, và chữ đó khớp với đáp án ở ngôn ngữ nào (đáp án đa ngôn ngữ).
   // got = {text, lang, form} — lang/form = null khi người vẽ tự chấm đúng mà không lượt đoán nào khớp (hand: true).
   function actGot(guesses, by, cur, lang0) {
-    const mine = (guesses || []).filter(g => g.by === by && g.text); if (!mine.length) return null;
+    const said = (guesses || []).some(g => g.by === by && g.voice);
+    const mine = (guesses || []).filter(g => g.by === by && g.text); if (!mine.length) return said ? { voice: true } : null;
     const langs = cur ? [[lang0 || 'en', cur.w], ...Object.entries(cur.x || {}).filter(([l]) => l !== lang0)] : [];
     for (let i = mine.length - 1; i >= 0; i--) {
       const hit = langs.find(([, f]) => actMatch(mine[i].text, f));
       if (hit) return { text: mine[i].text, lang: hit[0], form: String(hit[1]).split('|')[0] };
     }
-    return { text: mine[mine.length - 1].text, lang: null, form: null, hand: true };
+    return said ? { voice: true } : { text: mine[mine.length - 1].text, lang: null, form: null, hand: true };
   }
   const LANG_FLAG = { vi: '🇻🇳', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷' };
   // dòng "Minh gõ “cat” ✅ khớp với 🇬🇧 Tiếng Anh: cat"
@@ -2317,6 +2467,7 @@
       const game0 = await net.get(room, 'game');
       if (!game0) throw new Error(t_('roomNotFound', { room }));
       await uniqueTabId();
+      await guardSlot(room, DEVICE_ID);
       const old = (await net.get(room, `players/${DEVICE_ID}`)) || {};
       name = String(name || old.name || '').trim().slice(0, 20) || '?';
       await checkName(room, DEVICE_ID, name, old);
@@ -2324,7 +2475,7 @@
       await net.update(room, `players/${DEVICE_ID}`, { name, at: old.at || net.now(), av });
       try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
       (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-      net.presence(room, `players/${DEVICE_ID}/online`);
+      const stopP = net.presence(room, `players/${DEVICE_ID}/online`); watchSlot(room, DEVICE_ID, () => stopP);
       document.body.classList.add('chainP', 'actP'); $('roomCode').textContent = room;
       show('player'); setRoomChip(room);
     } else document.body.classList.add('actHost');
@@ -2353,22 +2504,31 @@
       const n = game.phase === 'act' && T().n ? T().n : null;
       if (n === turnN) return; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = ''; streamV = null; $('gModel').dataset.img = '';
       if (!n) return;
-      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); autoOk(); render(); }));
+      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = actGsLive(Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0))); autoOk(); render(); avHear(); }));
       if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { streamV = v; $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
     // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
     let okSent = null;
     function autoOk() {
-      const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === t.n) return;
+      const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === game.gameId + ':' + t.n) return;
       const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(w))); if (!hit) return;
       // máy C thường đã chấm xong trước; chỉ gửi nếu sau 1,5 giây vòng vẫn chưa kết thúc
-      okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
+      okSent = game.gameId + ':' + t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
         net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
     }
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); $('pEmo').classList.toggle('hidden', !on);
       $('bActOk').classList.toggle('hidden', !on); $('bActSkip').classList.toggle('hidden', !on); if (!on) ask = null; board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
-    const guessBubbles = () => guesses.map(g => ({ k: g.k, text: g.emo ? `${t_('actEmoMe')} ${g.emo}` : `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at }));
+    const guessBubbles = () => guesses.map(g => g.voice ? { k: g.k, voice: g.voice, dur: g.dur, who: chAvName(game, g.by), at: g.at }
+      : { k: g.k, text: g.emo ? `${t_('actEmoMe')} ${g.emo}` : g.rec ? `${chAvName(game, g.by)}: 🎙️ ${t_('actGuessRec')}` : `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at });
+    // câu trả lời bằng giọng nói mới tới: chỉ máy người vẽ / người tả (người chấm) tự phát, các máy khác chạm để nghe
+    const heard = new Set(); let heardN = null;
+    function avHear() {
+      const t = T(); if (heardN !== t.n) { heardN = t.n; heard.clear(); guesses.forEach(g => { if (g.voice && net.now() - (g.at || 0) > 8000) heard.add(g.k); }); }
+      const fresh = guesses.filter(g => g.voice && !heard.has(g.k)); fresh.forEach(g => heard.add(g.k));
+      if (!fresh.length || !iDraw() || t.state !== 'draw') return;
+      if (t.mode === 'voice') { if (!(comp && comp.rec)) avQueue(fresh.map(g => 'g:' + g.k)); } else pc.play(guessBubbles().find(m => m.k === fresh[fresh.length - 1].k));
+    }
     // Thanh emoji của người vẽ (Quan): chạm là gửi vào khung đoán, nghỉ 1 giây giữa hai lần để khỏi spam
     $('pEmo').innerHTML = ACT_EMOS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
     const emoTips = () => $('pEmo').querySelectorAll('button').forEach(b => { b.title = (t_('actEmos') || {})[b.dataset.e] || ''; });
@@ -2391,7 +2551,8 @@
     function render() {
       const p = game.phase, t = T(), inRing = (game.ring || []).includes(me);
       const desc = iDraw() && t.mode === 'voice' && t.state === 'draw';
-      $('guide').classList.toggle('actDesc', desc); if (!desc && comp && comp.rec) comp.stop();
+      const gRec = p === 'act' && !iDraw() && t.state === 'draw' && inRing; // người đoán đang ghi câu trả lời
+      $('guide').classList.toggle('actDesc', desc); if (!desc && !gRec && comp && comp.rec) comp.stop();
       $('pTeam').textContent = $('gTeam').textContent = (av ? av + ' ' : '') + name;
       $('pTeam').style.color = $('gTeam').style.color = inRing ? chColor(game, me) : '';
       if (embed) { // máy C: chỉ lo lượt vẽ của chủ phòng
@@ -2437,9 +2598,9 @@
     function askHtml(t) {
       if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
       // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
-      const last = {}; guesses.forEach(g => { last[g.by] = g; });
+      const last = {}; guesses.forEach(g => { if (!g.rec && !g.emo) last[g.by] = g; });
       const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
-      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
+      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>${last[id].voice ? '🗣️ ' + esc(t_('actSaidIt')) : `“${esc(last[id].text || '')}”`}</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
     }
     // 🙋 có bé giành quyền trả lời: người vẽ nghe bé nói rồi chấm (chủ phòng cũng chấm được trên máy C)
     const bzAskHtml = t => `<div class="actAskT">🙋 ${esc(t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</div><div class="bzQ">${esc(t_('bzJudgeQ'))}</div>`
@@ -2488,7 +2649,7 @@
       show('guide'); board.enabled = false;
       setI18n($('gRole'), 'actRoleDesc'); setI18n($('gModelLbl'), 'actYourWord');
       const word = w ? (actLocal(w) ? `${actLocal(w)} (${w.w.split('|')[0]})` : w.w.split('|')[0]) : '…';
-      const model = ask ? `<div class="avAskBox">${askHtml(t)}</div>` : t.paused ? `<div class="chPrompt">${esc(t_('pausedP'))}</div>`
+      const model = ask ? `<div class="avAskBox">${askHtml(t)}</div>` : t.paused ? `<div class="chPrompt">${t_('pausedP')}</div>`
         : `<div class="avWord"><div class="avLive" aria-hidden="true"><span>🎙️</span><div class="avEq">${'<u></u>'.repeat(7)}</div></div><div class="avWordW lv${w ? w.p : 2}">${esc(word)}</div><div class="avWordS">${'⭐'.repeat(t.pts || (w && w.p) || 1)}${t.hint && t.cat ? ' · 💡 ' + esc(actCatName(t.cat)) : ''}</div>` +
           `<div class="avTip">${esc(t_('actDescTip'))}</div>${actDoDont()}<div class="actAsk avBtns"><button type="button" class="avOk">${esc(t_('actOkV'))}</button><button type="button" class="avSkip">${esc(t_('actSkipBtn'))}</button></div></div>`;
       if ($('gModel').dataset.h !== model) { $('gModel').dataset.h = model; $('gModel').innerHTML = model; }
@@ -2513,7 +2674,8 @@
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); avMark(); }
-      const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : actGuessBub(game, g)).join('')
+      const mine = guesses.filter(g => !(g.by === me && g.rec)); // đang ghi của chính mình: panel ghi âm đã hiện
+      const log = mine.length ? mine.map(g => g.by === me ? (g.voice ? `<div class="bub out">${avGuessClip(g)}</div>` : chatBubble(g, 'out')) : actGuessBub(game, g)).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
       actEmoPop($('gModel').parentNode, guesses);
@@ -2524,6 +2686,7 @@
       const can = !t.paused;
       $('gChat').classList.toggle('off', !can);
       bzPaint();
+      $('gTypeGo').classList.toggle('hidden', !voice); $('gTypeGo').disabled = !can || !!t.buzz;
       document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = !can; });
     }
     // 🙋 nút giành quyền nói đáp án (Quan: bé chưa biết gõ). Bấm sai bị cấm ACT_BZ_BAN; đang có người trả lời / tạm dừng thì không bấm được
@@ -2532,26 +2695,46 @@
       const t = T(), b = $('gBuzz'), on = game.phase === 'act' && t.state === 'draw' && !iDraw() && (game.ring || []).includes(me);
       b.classList.toggle('hidden', !on); if (!on) return;
       const wait = Math.max(((t.bzBan || {})[me] || 0) - net.now(), 0), pend = !t.buzz && bzSent > (t.bzLast || t.pickAt || 0) && net.now() - bzSent < 4000;
-      const txt = wait > 0 ? '⏳ ' + t_('bzWait', { n: Math.ceil(wait / 1000) }) : t_('bzBtn');
+      const recOn = !!(comp && comp.rec);
+      const txt = recOn ? t_('bzRecOn') : wait > 0 ? '⏳ ' + t_('bzWait', { n: Math.ceil(wait / 1000) }) : t_('bzBtn');
       if (b.textContent !== txt) b.textContent = txt;
-      b.disabled = !!t.paused || wait > 0 || pend;
+      b.classList.toggle('recOn', recOn);
+      b.disabled = !!t.paused || wait > 0 || pend || recOn;
     }
+    // lượt tả bằng lời: người đoán chọn ⌨️ gõ đáp án hoặc 🙋 nói đáp án (Quan); ⌨️ đưa con trỏ vào ô gõ
+    $('gTypeGo').onclick = () => { const i = $('gText'); if (i.disabled) return; i.scrollIntoView({ block: 'nearest' }); i.focus(); };
     $('gBuzz').onclick = () => { const t = T(); if ($('gBuzz').disabled || iDraw() || t.state !== 'draw' || t.paused) return;
+      avStop();
+      // có micro (Quan): mở panel ghi âm ngay, nói đáp án rồi bấm gửi; trò chơi chạy tiếp, máy khác chỉ thấy "… đang nói"
+      if (micOk()) { if (!(comp && comp.rec)) { $('gMic').click(); setTimeout(() => { $('gRecPanel').scrollIntoView({ block: 'nearest' }); bzPaint(); }, 400); } return; }
+      // không ghi âm được (LAN http…): như cũ, dừng lượt và nói to cho cả phòng nghe
       const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
       net.set(room, `act/t${t.n}/bz/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, at }).catch(() => {});
       setTimeout(bzPaint, 4000); }; // trọng tài không trả lời: cho bấm lại
     setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
     const send = m => { const t = T(), at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       // người tả: chỉ gửi giọng nói (gõ chữ thì lộ đáp án)
-      if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at }).then(() => true) : Promise.resolve(false);
-      if (!m.text || t.state !== 'draw' || t.paused) return Promise.resolve(false);
+      if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at, sid: m.sid || null }).then(() => true) : Promise.resolve(false);
+      if (t.state !== 'draw' || t.paused) return Promise.resolve(false);
+      if (m.voice) return net.set(room, `act/t${t.n}/g/${k}`, { by: me, voice: m.voice, dur: m.dur || null, at }).then(() => true);
+      if (!m.text) return Promise.resolve(false);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
     // máy C chạy kèm cũng cần nút 🎤 khi chủ phòng tả bằng lời; act/t<n>/rec báo cho mọi người "đang nói…"
-    let recN = null;
+    let recN = null, gRecN = null;
     comp = voiceComposer(send, () => render(), on => { const t = T();
       $('gModel').classList.toggle('avRecOn', !!on);
       if (on && iDraw() && t.mode === 'voice' && t.n) { recN = t.n; net.set(room, `act/t${t.n}/rec`, { at: net.now() }).catch(() => {}); }
-      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; } });
+      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; }
+      // người đoán đang ghi câu trả lời: mọi máy thấy "🎙️ … đang nói" trong khung đoán
+      if (on && !iDraw() && t.state === 'draw' && t.n) { gRecN = t.n; net.set(room, `act/t${t.n}/g/r_${me}`, { by: me, rec: true, at: net.now() }).catch(() => {}); }
+      else if (!on && gRecN) { net.set(room, `act/t${gRecN}/g/r_${me}`, null).catch(() => {}); gRecN = null; }
+      bzPaint(); }, {
+      // tiếng nói đi thẳng tới người đoán trong lúc ghi (Quan): act/t<n>/sc/<sid>
+      begin() { const t = T(); if (!iDraw() || t.mode !== 'voice' || t.state !== 'draw' || !t.n) return null;
+        const sid = net.now().toString(36) + Math.random().toString(36).slice(2, 6), path = `act/t${t.n}/sc/${sid}`;
+        net.set(room, path + '/at', net.now()).catch(() => {}); return { sid, path }; },
+      push: (L, i, b) => net.set(room, `${L.path}/p${i}`, b).catch(() => {}),
+      end: (L, i) => net.set(room, `${L.path}/end`, i).catch(() => {}) });
     // Lắng nghe sau cùng: Firebase có thể gọi callback ngay lập tức (dữ liệu đã có trong bộ nhớ đệm từ net.get ở trên),
     // khi đó render() dùng setDraw / okSent... phải được khai báo rồi, nếu không sẽ lỗi và màn chờ không hiện (Quan)
     net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); actVoiceSync(room, game, embed ? 'embed' : 'player', () => !iDraw(), render); render(); });
@@ -3176,7 +3359,7 @@
       if (ttl.dataset.i18n !== tk) { ttl.dataset.i18n = tk; ttl.textContent = t_(tk); }
       $('hostAct').querySelector('.actSide .chatIco').textContent = final ? '📋' : '💬';
       $('actLog').classList.toggle('ans', final);
-      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : guesses.length ? guesses.map(x => actGuessBub(g, x)).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : actGsLive(guesses).length ? actGsLive(guesses).map(x => actGuessBub(g, x)).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if (!final && t.state === 'draw') actEmoPop($('hostAct').querySelector('.actCanvas'), guesses);
       if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = final ? 0 : $('actLog').scrollHeight; }
     }
@@ -3708,7 +3891,15 @@
   let noAuto = false; try { noAuto = !!sessionStorage.getItem('santa-noauto'); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
   if (params.get('admin')) askAdmin();
   else if (params.get('album')) openAlbum(params.get('album').toUpperCase().replace(/[^A-Z0-9]/g, ''), params.get('s'));
-  else if (params.get('join')) openChooser(params.get('join').toUpperCase().replace(/[^A-Z0-9]/g, ''));
+  else if (params.get('join')) {
+    const room = params.get('join').toUpperCase().replace(/[^A-Z0-9]/g, ''), as = params.get('as'), tok = params.get('swap');
+    let replaced = null; try { replaced = sessionStorage.getItem('santa-replaced'); sessionStorage.removeItem('santa-replaced'); } catch (e) {}
+    const msg = m => { $('joinErr').textContent = m; };
+    if (as && tok) { // QR "📱 Vào lại" của một người chơi: nhận lại chỗ cũ rồi vào phòng như lúc tải lại trang
+      history.replaceState(history.state, '', location.search.replace(/[?&](as|swap)=[^&]*/g, '').replace(/^&/, '?') || location.pathname);
+      claimSlot(room, as, tok).then(ok => { if (ok) noAuto = false; openChooser(room); if (!ok) msg(t_('rjUsed')); }).catch(e => { openChooser(room); msg(e.message); });
+    } else { openChooser(room); if (replaced === room) msg(t_('rjReplaced')); }
+  }
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {

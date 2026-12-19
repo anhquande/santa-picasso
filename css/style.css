@@ -948,7 +948,11 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .cd-deal .cdCard, .cd-wait .cdCard { animation: cdGrow 2.2s ease-in-out both; }
 .cd-deal .cdHand, .cd-wait .cdHand { animation: cdHand 2.2s ease-in-out both; }
 .cd-deal .cdIn { animation: cdFlip 2.2s ease-in-out both; }
-.cd-wait .cdIn { transform: rotateY(180deg); animation: cdFloat 2.6s ease-in-out 2.2s infinite; }
+/* máy C / người đoán (Quan: thẻ rung bần bật): thẻ chờ không lật nên vẽ phẳng (2D), không preserve-3d / backface / rotateY(180deg) —
+   lớp 3D động trên iPad / có zoom bị giật; chỉ bồng bềnh nhẹ, chậm */
+.cd-wait .cdCard { perspective: none; }
+.cd-wait .cdIn { transform: none; transform-style: flat; -webkit-transform-style: flat; animation: cdFloat 3.2s ease-in-out 2.2s infinite; }
+.cd-wait .cdBack { transform: none; }
 .cd-reveal .cdIn { animation: cdFlip2 1s ease-in-out both; }
 .cd-reveal { animation: cdFade .5s ease-in 2.5s both; }
 .cd-reveal .cdCard { animation: cdPop 1s ease-out both; }
@@ -962,7 +966,7 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
   78%, 100% { opacity: 0; transform: translate(150px, 230px) rotate(25deg); } }
 @keyframes cdFlip { 0%, 66% { transform: rotateY(180deg); } 88% { transform: rotateY(-12deg); } 100% { transform: rotateY(0); } }
 @keyframes cdFlip2 { 0%, 20% { transform: rotateY(180deg); } 80% { transform: rotateY(-12deg); } 100% { transform: rotateY(0); } }
-@keyframes cdFloat { 0%, 100% { transform: rotateY(180deg) translateY(0) rotate(0); } 50% { transform: rotateY(180deg) translateY(-8px) rotate(3deg); } }
+@keyframes cdFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
 @keyframes cdPop { 0% { transform: scale(1); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes cdFade { to { opacity: 0; transform: scale(.85); } }
 @keyframes cdRow { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -1665,3 +1669,58 @@ body.actHost #gBack { display:none; }
 .bzBtns .bzNo{background:#e53935;box-shadow:0 4px 0 #a32522;color:#fff}
 .bzQ{margin:6px 0 10px;font-size:18px}
 @keyframes bzPulse{from{box-shadow:0 0 0 0 rgba(255,159,28,.5)}to{box-shadow:0 0 0 8px rgba(255,159,28,0)}}
+
+/* Lượt tả bằng lời (Quan): người đoán chọn ⌨️ gõ hoặc 🙋 nói đáp án; ⏹ dừng nghe bất cứ lúc nào */
+.gAns{display:flex;gap:10px;align-items:stretch}
+.gAns .gBuzz{flex:1;min-width:0;width:auto}
+.gTypeGo{flex:1;min-width:0;margin:8px 0 0;padding:14px 18px;border:0;border-radius:18px;font:inherit;font-size:22px;font-weight:800;color:#fff;
+  background:linear-gradient(#8b5cf6,#6d3fe0);box-shadow:0 5px 0 #4c1d95;cursor:pointer}
+.gTypeGo:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
+.gTypeGo:disabled{background:#c9c9d6;box-shadow:0 5px 0 #9a9aab;cursor:default}
+.avStop{font:inherit;font-size:17px;font-weight:800;padding:8px 18px;border-radius:999px;border:2px solid #e53935;background:#fff;color:#c62828;cursor:pointer}
+.avStop:active{background:#ffebee}
+.avStage{justify-content:safe center;overflow:auto}
+@media (max-width:600px), (max-height:560px){
+  .gTypeGo,.gAns .gBuzz{font-size:17px;padding:11px 10px}
+  /* ô nhỏ (điện thoại): avatar bên trái, chữ + các đoạn + ⏹ bên phải, để nút nào cũng thấy được */
+  .avStage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;align-content:safe center;align-items:center;gap:6px 10px;padding:8px}
+  .avSpk{grid-row:1 / span 3;width:64px;height:64px}.avSpk span{width:54px;height:54px;font-size:30px}.avMic{font-size:20px}
+  .avEq{display:none}.avStage.rec .avEq{display:flex;height:16px;grid-column:2}
+  .avCap{font-size:15px;grid-column:2;text-align:left}
+  .avClips{grid-column:2;justify-content:flex-start;gap:6px}
+  .avStop{grid-column:2;justify-self:start}
+  .avClip,.avStop{font-size:14px;padding:5px 11px}
+}
+/* 🙋 trả lời bằng giọng nói: "… đang nói" với ba chấm nhảy, nút 🙋 đỏ khi đang ghi */
+.gRecL{display:inline-flex;align-items:center;gap:3px;color:#c62828;font-weight:700}
+.gRecL i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:gRecDot 1s infinite ease-in-out}
+.gRecL i:nth-of-type(2){animation-delay:.15s}.gRecL i:nth-of-type(3){animation-delay:.3s}
+@keyframes gRecDot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.gBuzz.recOn:disabled{background:linear-gradient(#ef5350,#c62828);box-shadow:0 5px 0 #8e1b1b;animation:pulse 1s infinite}
+.avClip.gAv{font-size:15px;padding:5px 12px;margin-top:2px}
+.bub.out .avClip.gAv{background:#fff;color:#5b21b6}
+
+/* 👁 Đáp án cho trọng tài (máy C, giữ nút để xem) */
+.actMid { position: relative; }
+.hostBtns .actPeek { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.hostBtns .actPeek.on { background: #fff4c2; border-color: #f0b400; color: #5a4300; }
+.actPeekBox { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 30; min-width: 240px; max-width: 90%; padding: 14px 22px; border-radius: 16px; background: #fffdf3; color: #2a1d10; border: 3px solid #f0b400; box-shadow: 0 10px 30px rgba(0,0,0,.35); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.actPeekBox .pkHead { font-size: .85rem; font-weight: 700; color: #8a6d00; }
+.actPeekBox .actBig { font-size: 2rem; line-height: 1.15; }
+.actPeekBox .pkAlt { opacity: .8; }
+
+/* 📱 Mời vào lại (máy người chơi bị lỗi): nút trên thanh menu của máy chủ + hộp chọn người chơi / đội */
+.rjNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
+.rjBox { max-width:min(560px, 94vw); max-height:90vh; display:flex; flex-direction:column; gap:12px; }
+.rjHint { font-size:16px; line-height:1.35; }
+.rjList { display:flex; flex-direction:column; gap:8px; overflow:auto; min-height:0; padding:2px; }
+.rjRow { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; color:var(--ink); text-shadow:none; border:3px solid var(--c, #ccc); border-radius:999px; padding:6px 14px 6px 8px; font-size:18px; box-shadow:none; }
+.rjRow:hover { background:#f4f3ff; }
+.rjRow i { width:10px; height:10px; border-radius:50%; background:#bbb; flex:none; }
+.rjRow.on i { background:#2bb36b; }
+.rjRow .rjAv { width:34px; height:34px; border-radius:50%; background:var(--c); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; }
+.rjRow b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rjRow small { font-size:13px; font-weight:700; opacity:.75; white-space:nowrap; }
+.rjRow:not(.on) { border-style:dashed; }
+.rjRow .rjGo { font-size:22px; }
