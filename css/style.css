@@ -1708,3 +1708,19 @@ body.actHost #gBack { display:none; }
 .actPeekBox .pkHead { font-size: .85rem; font-weight: 700; color: #8a6d00; }
 .actPeekBox .actBig { font-size: 2rem; line-height: 1.15; }
 .actPeekBox .pkAlt { opacity: .8; }
+
+/* 📱 Mời vào lại (máy người chơi bị lỗi): nút trên thanh menu của máy chủ + hộp chọn người chơi / đội */
+.rjNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
+.rjBox { max-width:min(560px, 94vw); max-height:90vh; display:flex; flex-direction:column; gap:12px; }
+.rjHint { font-size:16px; line-height:1.35; }
+.rjList { display:flex; flex-direction:column; gap:8px; overflow:auto; min-height:0; padding:2px; }
+.rjRow { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; color:var(--ink); text-shadow:none; border:3px solid var(--c, #ccc); border-radius:999px; padding:6px 14px 6px 8px; font-size:18px; box-shadow:none; }
+.rjRow:hover { background:#f4f3ff; }
+.rjRow i { width:10px; height:10px; border-radius:50%; background:#bbb; flex:none; }
+.rjRow.on i { background:#2bb36b; }
+.rjRow .rjAv { width:34px; height:34px; border-radius:50%; background:var(--c); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; }
+.rjRow b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rjRow small { font-size:13px; font-weight:700; opacity:.75; white-space:nowrap; }
+.rjRow:not(.on) { border-style:dashed; }
+.rjRow .rjGo { font-size:22px; }
