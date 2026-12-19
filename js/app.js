@@ -110,22 +110,63 @@
   ['play', 'pause'].forEach(ev => AVP.audio.addEventListener(ev, avMark));
   document.addEventListener('click', e => { const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
     if (AVP.cur === b.dataset.k && !AVP.audio.paused) AVP.audio.pause(); else avPlay(b.dataset.k); });
+  /* ---- Activity: nghe trực tiếp khi người tả đang nói (Quan) ----
+     Trong lúc ghi âm, người tả gửi tiếng nói từng mẩu LIVE_MS: PCM LIVE_SR Hz nén μ-law (1 byte / mẫu), base64,
+     vào act/t<n>/sc/<sid> = {at, p<số thứ tự>: mẩu, end: số mẩu}. Người đoán và máy C phát ngay bằng Web Audio (đệm ~0,3 giây cho đều).
+     Đoạn hoàn chỉnh (MediaRecorder) vẫn gửi vào act/t<n>/v/<k> kèm sid khi ghi xong, để nghe lại / đáp án / album;
+     máy đã nghe trực tiếp đoạn đó thì không tự phát lại. Máy chưa mở khoá loa / vào giữa chừng thì phát đoạn hoàn chỉnh như trước. */
+  const LIVE_SR = 12000, LIVE_MS = 300;
+  const LIVE = { ctx: null, next: {}, heard: new Set(), t: 0, srcs: [] };
+  const liveCtx = () => { if (!LIVE.ctx) try { LIVE.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return LIVE.ctx; };
+  // iPad / Chrome chỉ cho Web Audio chạy sau một lần chạm
+  document.addEventListener('pointerdown', () => { const c = liveCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }, { capture: true });
+  const liveOn = () => !!LIVE.ctx && LIVE.ctx.state === 'running';
+  function muEnc(v) {
+    let x = Math.max(-32635, Math.min(32635, Math.round(v * 32767))); const sign = x < 0 ? 0x80 : 0; if (x < 0) x = -x; x += 0x84;
+    let e = 7; for (let m = 0x4000; !(x & m) && e > 0; m >>= 1) e--;
+    return ~(sign | (e << 4) | ((x >> (e + 3)) & 0x0F)) & 0xFF;
+  }
+  const MU_DEC = new Float32Array(256).map((_, u) => { u = ~u & 0xFF; const x = (((u & 0x0F) << 3) + 0x84) << ((u >> 4) & 7); return ((u & 0x80) ? 0x84 - x : x - 0x84) / 32768; });
+  // hạ tần số mẫu (trung bình các mẫu trong mỗi khoảng) rồi nén μ-law
+  function liveEnc(rate) {
+    const r = rate / LIVE_SR, out = []; let acc = 0, n = 0, pos = 0;
+    return { add(f) { for (let i = 0; i < f.length; i++) { acc += f[i]; n++; if (++pos >= r) { pos -= r; out.push(muEnc(acc / n)); acc = 0; n = 0; } } },
+      take() { if (!out.length) return ''; let s = ''; for (let i = 0; i < out.length; i += 4096) s += String.fromCharCode.apply(null, out.slice(i, i + 4096)); out.length = 0; return btoa(s); } };
+  }
+  function livePlay(b64) {
+    const c = LIVE.ctx, bin = atob(b64), n = bin.length; if (!c || !n) return;
+    const len = Math.max(1, Math.round(n * c.sampleRate / LIVE_SR)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0), k = (n - 1) / Math.max(1, len - 1);
+    for (let i = 0; i < len; i++) { const p = i * k, j = p | 0, a = MU_DEC[bin.charCodeAt(j)], b = MU_DEC[bin.charCodeAt(Math.min(n - 1, j + 1))]; d[i] = a + (b - a) * (p - j); }
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination);
+    if (LIVE.t < c.currentTime + 0.05) LIVE.t = c.currentTime + 0.3; // bắt đầu / bị trễ: đệm lại 0,3 giây
+    s.start(LIVE.t); LIVE.t += buf.duration; LIVE.srcs.push(s); s.onended = () => { LIVE.srcs = LIVE.srcs.filter(x => x !== s); };
+  }
+  function liveStop() { LIVE.srcs.forEach(s => { try { s.stop(); } catch (e) {} }); LIVE.srcs = []; LIVE.next = {}; LIVE.heard = new Set(); LIVE.t = 0; }
+  // act/t<n>/sc đổi: phát các mẩu mới theo thứ tự. Luồng đã bắt đầu trước khi máy này theo dõi (hoặc máy không tự phát) thì bỏ qua
+  function liveFeed(v, play) {
+    for (const [sid, s] of Object.entries(v || {})) {
+      if (!s || typeof s !== 'object') continue;
+      if (!(sid in LIVE.next)) { const ok = play && liveOn() && (s.at || 0) > AVP.since; LIVE.next[sid] = ok ? 0 : Infinity; if (ok) LIVE.heard.add(sid); }
+      while (s['p' + LIVE.next[sid]] != null) { if (play && liveOn()) livePlay(s['p' + LIVE.next[sid]]); LIVE.next[sid]++; }
+    }
+  }
   // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
   function actVoiceSync(room, g, who, auto, cb) {
     AVP.cbs[who] = cb; AVP.autos[who] = auto;
     const t = (g && g.turn) || {}, key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
     if (key === AVP.key) return; AVP.key = key; AVP.offs.forEach(f => f()); AVP.offs = []; AVP.list = []; AVP.rec = null; AVP.q = []; AVP.seen = new Set();
-    AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; }
+    AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; } liveStop();
     bgmMute('actVoice', !!key); // lượt tả bằng lời: tắt nhạc nền trên mọi máy
     if (!key) return;
     const fire = () => Object.values(AVP.cbs).forEach(f => { try { f(); } catch (e) { console.warn('voice', e); } });
     AVP.offs.push(net.on(room, `act/t${t.n}/v`, v => {
       AVP.list = Object.entries(v || {}).filter(([, m]) => m && m.voice).map(([k, m]) => ({ k: 'v:' + k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
       const fresh = [], play = Object.values(AVP.autos).some(f => f && f());
-      AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since) fresh.push(m.k); } });
+      AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since && !(m.sid && LIVE.heard.has(m.sid))) fresh.push(m.k); } });
       if (fresh.length) avQueue(fresh);
       fire(); }));
     AVP.offs.push(net.on(room, `act/t${t.n}/rec`, v => { AVP.rec = v || null; fire(); }));
+    AVP.offs.push(net.on(room, `act/t${t.n}/sc`, v => liveFeed(v, Object.values(AVP.autos).some(f => f && f()))));
   }
   const avClipHtml = (m, i) => `<button type="button" class="avClip" data-k="${esc(m.k)}"><i class="avPl">▶</i> ${i + 1} · ${Math.max(1, Math.round(m.dur || 1))}s</button>`;
   // các đoạn tả của một lượt đã xong (đáp án, album): đăng ký vào AVP.src theo khoá pre:i
@@ -370,6 +411,7 @@
       const c = actNewCard(), used = actUsed(c), left = actLeft(used);
       await net.set(room, `act/t${n}/w`, { c, left });
       await net.set(room, 'stream/act', null).catch(() => {});
+      if (n > 1) net.set(room, `act/t${n - 1}/sc`, null).catch(() => {}); // tiếng nói trực tiếp của lượt trước (đoạn hoàn chỉnh vẫn ở v/)
       await save({ turn: { n, drawer, state: 'card', at: net.now(), left }, used });
     }
     // Rút thẻ khác (Quan): người vẽ chạm vào chồng bài -> act/t<n>/more = {k, side}; trọng tài chia thẻ mới (k = số lần rút lại),
@@ -461,6 +503,7 @@
     // Máy C bấm tay (chấm người đoán / bỏ qua / kết thúc) cũng đi qua đây, kể cả khi lúc đó máy C chưa lấy lại quyền trọng tài
     function actFinish(winner, skip, cheat) {
       const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
+      if (t.mode === 'voice') setTimeout(() => net.set(room, `act/t${t.n}/sc`, null).catch(() => {}), 8000); // mẩu nghe trực tiếp không cần giữ
       const cur = actCur(), card = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
       // Tính điểm (Quan, để 2 người chơi không luôn bằng điểm): người vẽ luôn được trọn điểm của thẻ; người đoán được trọn điểm
       // nếu đúng trong ACT_FULL_MS đầu, sau đó ít dần theo thời gian (không quá người vẽ, ít nhất 1). Hết giờ / bỏ qua: không ai được, không trừ.
@@ -1644,7 +1687,8 @@
   const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp quá 900k ký tự (base64 ×4/3), VD iPad bỏ qua audioBitsPerSecond
   // Ô gõ chữ + ghi âm kiểu WhatsApp (máy gợi ý, và lượt "tả" của Tam sao thất bản).
   // send(m) gửi {text} hoặc {voice, dur} và trả về Promise<true nếu đã gửi>; after() chạy khi ghi âm xong / huỷ.
-  function voiceComposer(send, after, onRec) {
+  // live (tuỳ chọn, Activity tả bằng lời): {begin() -> {sid, path} | null, push(L, i, mẩu), end(L, số mẩu)} = gửi tiếng nói trực tiếp trong lúc ghi
+  function voiceComposer(send, after, onRec, live) {
     let rec = null;
     $('gSendBtn').onclick = () => { const v = $('gText').value.trim().slice(0, 200); if (!v) return; $('gText').value = ''; send({ text: v }); $('gText').focus(); };
     $('gText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click(); };
@@ -1668,6 +1712,15 @@
       let mr; try { mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 }); }
       catch (e) { ms.getTracks().forEach(x => x.stop()); return fail(t_('micNo', { err: e.message })); }
       const parts = []; rec = mr; let cancelled = false, recMs = 0, runFrom = Date.now(), bytes = 0;
+      // nghe trực tiếp: lấy mẫu micro (ScriptProcessor, chạy được cả trên iPad cũ), gửi mỗi LIVE_MS; lúc tạm dừng thì không gửi
+      let lv = null;
+      if (live && ac) try { const L = live.begin(); if (L) {
+        const sp = ac.createScriptProcessor(4096, 1, 1), z = ac.createGain(), enc = liveEnc(ac.sampleRate); let seq = 0; z.gain.value = 0;
+        ac.createMediaStreamSource(ms).connect(sp); sp.connect(z); z.connect(ac.destination);
+        sp.onaudioprocess = e => { if (mr.state === 'recording') enc.add(e.inputBuffer.getChannelData(0)); };
+        const flush = () => { const b = enc.take(); if (b) live.push(L, seq++, b); }, fi = setInterval(flush, LIVE_MS);
+        lv = { sid: L.sid, end() { clearInterval(fi); flush(); sp.onaudioprocess = null; try { sp.disconnect(); } catch (e) {} live.end(L, seq); } };
+      } } catch (e) { console.warn('live voice', e); lv = null; }
       const elapsed = () => (recMs + (mr.state === 'recording' ? Date.now() - runFrom : 0)) / 1000;
       // sóng âm: mỗi 100 ms thêm một vạch theo độ to của micro, vạch mới nhất ở bên phải
       let an = null, buf = null; const levels = [];
@@ -1704,7 +1757,7 @@
       $('gRecCancel').onclick = () => { cancelled = true; mr.finish(); };
       mr.onstop = async () => {
         const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
-        clearInterval(iv); clearInterval(iw); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
+        clearInterval(iv); clearInterval(iw); if (lv) lv.end(); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
         const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
         const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); bgmMute('rec', false); if (onRec) onRec(false); after(); if (msg !== undefined) micMsg(...[].concat(msg)); };
         if (cancelled) return done('');
@@ -1712,7 +1765,7 @@
         recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
         const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
         if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
-        try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
+        try { done(await send({ voice: data, dur, ...(lv ? { sid: lv.sid } : {}) }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
       mr.start(1000); recPanel(true); tick(); draw(); bgmMute('rec', true); if (onRec) onRec(true);
     };
@@ -2543,7 +2596,7 @@
     setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
     const send = m => { const t = T(), at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       // người tả: chỉ gửi giọng nói (gõ chữ thì lộ đáp án)
-      if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at }).then(() => true) : Promise.resolve(false);
+      if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at, sid: m.sid || null }).then(() => true) : Promise.resolve(false);
       if (!m.text || t.state !== 'draw' || t.paused) return Promise.resolve(false);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
     // máy C chạy kèm cũng cần nút 🎤 khi chủ phòng tả bằng lời; act/t<n>/rec báo cho mọi người "đang nói…"
@@ -2551,7 +2604,13 @@
     comp = voiceComposer(send, () => render(), on => { const t = T();
       $('gModel').classList.toggle('avRecOn', !!on);
       if (on && iDraw() && t.mode === 'voice' && t.n) { recN = t.n; net.set(room, `act/t${t.n}/rec`, { at: net.now() }).catch(() => {}); }
-      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; } });
+      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; } }, {
+      // tiếng nói đi thẳng tới người đoán trong lúc ghi (Quan): act/t<n>/sc/<sid>
+      begin() { const t = T(); if (!iDraw() || t.mode !== 'voice' || t.state !== 'draw' || !t.n) return null;
+        const sid = net.now().toString(36) + Math.random().toString(36).slice(2, 6), path = `act/t${t.n}/sc/${sid}`;
+        net.set(room, path + '/at', net.now()).catch(() => {}); return { sid, path }; },
+      push: (L, i, b) => net.set(room, `${L.path}/p${i}`, b).catch(() => {}),
+      end: (L, i) => net.set(room, `${L.path}/end`, i).catch(() => {}) });
     // Lắng nghe sau cùng: Firebase có thể gọi callback ngay lập tức (dữ liệu đã có trong bộ nhớ đệm từ net.get ở trên),
     // khi đó render() dùng setDraw / okSent... phải được khai báo rồi, nếu không sẽ lỗi và màn chờ không hiện (Quan)
     net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); actVoiceSync(room, game, embed ? 'embed' : 'player', () => !iDraw(), render); render(); });
