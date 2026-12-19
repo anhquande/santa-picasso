@@ -948,7 +948,11 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
 .cd-deal .cdCard, .cd-wait .cdCard { animation: cdGrow 2.2s ease-in-out both; }
 .cd-deal .cdHand, .cd-wait .cdHand { animation: cdHand 2.2s ease-in-out both; }
 .cd-deal .cdIn { animation: cdFlip 2.2s ease-in-out both; }
-.cd-wait .cdIn { transform: rotateY(180deg); animation: cdFloat 2.6s ease-in-out 2.2s infinite; }
+/* máy C / người đoán (Quan: thẻ rung bần bật): thẻ chờ không lật nên vẽ phẳng (2D), không preserve-3d / backface / rotateY(180deg) —
+   lớp 3D động trên iPad / có zoom bị giật; chỉ bồng bềnh nhẹ, chậm */
+.cd-wait .cdCard { perspective: none; }
+.cd-wait .cdIn { transform: none; transform-style: flat; -webkit-transform-style: flat; animation: cdFloat 3.2s ease-in-out 2.2s infinite; }
+.cd-wait .cdBack { transform: none; }
 .cd-reveal .cdIn { animation: cdFlip2 1s ease-in-out both; }
 .cd-reveal { animation: cdFade .5s ease-in 2.5s both; }
 .cd-reveal .cdCard { animation: cdPop 1s ease-out both; }
@@ -962,7 +966,7 @@ body.chainP .sideWatch, body.chainP #btnMic, body.chainP #btnSettings, body.chai
   78%, 100% { opacity: 0; transform: translate(150px, 230px) rotate(25deg); } }
 @keyframes cdFlip { 0%, 66% { transform: rotateY(180deg); } 88% { transform: rotateY(-12deg); } 100% { transform: rotateY(0); } }
 @keyframes cdFlip2 { 0%, 20% { transform: rotateY(180deg); } 80% { transform: rotateY(-12deg); } 100% { transform: rotateY(0); } }
-@keyframes cdFloat { 0%, 100% { transform: rotateY(180deg) translateY(0) rotate(0); } 50% { transform: rotateY(180deg) translateY(-8px) rotate(3deg); } }
+@keyframes cdFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
 @keyframes cdPop { 0% { transform: scale(1); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes cdFade { to { opacity: 0; transform: scale(.85); } }
 @keyframes cdRow { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
