@@ -1651,3 +1651,17 @@ body.actHost #gBack { display:none; }
 /* Báo ăn gian (Activity, chủ phòng là trọng tài) */
 .hostBtns .actCheat{color:#c62828;border-color:#e57373}
 .hostBtns .actCheat:hover{background:#ffebee}
+
+/* 🙋 Giành quyền nói đáp án (Activity) */
+.gBuzz{display:block;width:100%;margin:8px 0 0;padding:14px 18px;border:0;border-radius:18px;font:inherit;font-size:22px;font-weight:800;color:#fff;
+  background:linear-gradient(#ff9f1c,#f07c00);box-shadow:0 5px 0 #b35a00;cursor:pointer}
+.gBuzz:active{transform:translateY(3px);box-shadow:0 2px 0 #b35a00}
+.gBuzz:disabled{background:#c9c9d6;box-shadow:0 5px 0 #9a9aab;color:#fff;cursor:default}
+.bzSt{color:#c25e00}.bzSt.me{color:#1a8f45;font-size:1.15em}
+.actBuzz{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;margin:6px 0;padding:10px 14px;border-radius:16px;
+  background:#fff3d6;border:3px solid #ff9f1c;color:#5a3300;font-weight:800;font-size:20px;animation:bzPulse 1s ease-in-out infinite alternate}
+.actBuzz .bzWho{display:flex;align-items:center;gap:8px}
+.bzBtns{display:flex;gap:10px;justify-content:center}
+.bzBtns .bzNo{background:#e53935;box-shadow:0 4px 0 #a32522;color:#fff}
+.bzQ{margin:6px 0 10px;font-size:18px}
+@keyframes bzPulse{from{box-shadow:0 0 0 0 rgba(255,159,28,.5)}to{box-shadow:0 0 0 8px rgba(255,159,28,0)}}
