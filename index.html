@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612310900">
+<link rel="stylesheet" href="css/style.css?v=202701011200">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -92,6 +92,7 @@
         <label class="chk actOnly"><input id="actHostPlay" type="checkbox" checked> <span data-i18n="actHostPlay"></span></label>
         <div id="actMe" class="actMe actOnly"></div>
         <label class="chk actOnly"><input id="actHints" type="checkbox" checked> <span data-i18n="actHintsL"></span></label>
+        <label class="chk actOnly"><input id="actVoice" type="checkbox" checked> <span data-i18n="actVoiceL"></span></label>
         <label class="actOnly"><span data-i18n="wlL"></span> <select id="wlSel"><option value="" data-i18n="wlBuiltin"></option><optgroup data-i18n-label="wlByAge"><option value="p:kids-3-5" data-i18n="wlPk35"></option><option value="p:kids-6-8" data-i18n="wlPk68"></option><option value="p:kids-9-12" data-i18n="wlPk912"></option><option value="p:silly" data-i18n="wlPsilly"></option></optgroup><optgroup data-i18n-label="wlByTopic"><option value="p:cat-animals" data-i18n="wlPcAnimals"></option><option value="p:cat-food" data-i18n="wlPcFood"></option><option value="p:cat-christmas" data-i18n="wlPcXmas"></option><option value="p:cat-jobs" data-i18n="wlPcJobs"></option><option value="p:cat-sports" data-i18n="wlPcSports"></option><option value="p:cat-home" data-i18n="wlPcHome"></option><option value="p:cat-vehicles" data-i18n="wlPcVehicles"></option><option value="p:cat-nature" data-i18n="wlPcNature"></option></optgroup><option value="mix" data-i18n="wlMix"></option><option value="url" data-i18n="wlCustom"></option></select></label>
         <div id="wlBox" class="wlBox actOnly hidden">
           <div class="wlRow"><input id="wlUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/words.yaml"><button id="wlLoad" type="button" data-i18n="wlLoad"></button></div>
@@ -418,7 +419,7 @@
       <div id="gLog" class="chatLog"></div>
       <div id="gQuick" class="gQuick"></div>
       <div id="gMicMsg" class="gMicMsg"></div>
-      <div class="gSend"><button id="gMic" class="gMic" data-i18n-title="voiceHint">🎤</button><input id="gText" maxlength="200" autocomplete="off" data-i18n-ph="chatPh"><button id="gSendBtn" class="gSendBtn" data-i18n-title="send" aria-label="Send">➤</button>
+      <div class="gSend"><button id="gMic" class="gMic" data-i18n-title="voiceHint">🎤<span class="gMicL" data-i18n="actSpeak"></span></button><input id="gText" maxlength="200" autocomplete="off" data-i18n-ph="chatPh"><button id="gSendBtn" class="gSendBtn" data-i18n-title="send" aria-label="Send">➤</button>
         <div id="gRecPanel" class="gRecPanel hidden"><div class="recRow"><span class="recDot"></span><span id="gRecTime" class="recTime">0:00</span><canvas id="gRecWave" class="recWave"></canvas></div><div class="recRow recBtns"><button id="gRecCancel" class="gRecDel" data-i18n-title="recCancel" aria-label="Delete"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.6v-8H10zm2.4 0v8H14v-8h-1.6z"/></svg></button><button id="gRecPause" class="gRecPause" data-i18n-title="recPause" aria-label="Pause"><svg class="icPause" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="icMic" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5h-1.7a4.3 4.3 0 0 1-8.6 0H6a6 6 0 0 0 5.1 5.9V21h1.8v-3.6a6 6 0 0 0 5.1-5.9z"/></svg></button><button id="gRecSend" class="gRecSend" data-i18n-title="recSend" aria-label="Send"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button></div></div></div>
       <button id="gDone" class="doneBtn hidden" data-i18n="chDone"></button>
     </aside>
@@ -427,17 +428,17 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612310900"></script>
-<script src="js/qrcode.js?v=202612310900"></script>
-<script src="js/config.js?v=202612310900"></script>
-<script src="js/net.js?v=202612310900"></script>
-<script src="js/santa.js?v=202612310900"></script>
-<script src="js/custom.js?v=202612310900"></script>
-<script src="js/board.js?v=202612310900"></script>
-<script src="js/applause.js?v=202612310900"></script>
-<script src="js/fireworks.js?v=202612310900"></script>
-<script src="js/words.js?v=202612310900"></script>
-<script src="js/wordlist.js?v=202612310900"></script>
-<script src="js/app.js?v=202612310900"></script>
+<script src="js/i18n.js?v=202701011200"></script>
+<script src="js/qrcode.js?v=202701011200"></script>
+<script src="js/config.js?v=202701011200"></script>
+<script src="js/net.js?v=202701011200"></script>
+<script src="js/santa.js?v=202701011200"></script>
+<script src="js/custom.js?v=202701011200"></script>
+<script src="js/board.js?v=202701011200"></script>
+<script src="js/applause.js?v=202701011200"></script>
+<script src="js/fireworks.js?v=202701011200"></script>
+<script src="js/words.js?v=202701011200"></script>
+<script src="js/wordlist.js?v=202701011200"></script>
+<script src="js/app.js?v=202701011200"></script>
 </body>
 </html>

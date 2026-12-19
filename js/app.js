@@ -87,6 +87,63 @@
       const e = document.createElement('span'); e.className = 'emoPop'; e.textContent = x.emo;
       e.style.left = (15 + Math.random() * 70) + '%'; box.appendChild(e); setTimeout(() => e.remove(), 2600); });
   }
+  /* ---- Activity: tả bằng lời thay vì vẽ (Quan) ----
+     Rút thẻ xong, người chơi chọn ✏️ Vẽ hoặc 🎤 Tả bằng lời (turn.mode = 'voice'; tắt được ở phòng chờ: game.voice = false).
+     Người tả ghi từng đoạn: act/t<n>/v/<k> = {voice, dur, at}; act/t<n>/rec = {at} trong lúc đang ghi.
+     Mọi máy (trừ người tả và khán giả) tự phát đoạn mới; chạm vào một đoạn (.avClip) để nghe lại. AVP.src: mã đoạn -> data URL,
+     nên đáp án / album cũng dùng chung nút .avClip mà không nhét tiếng vào HTML. */
+  /* Nhạc nền (Quan, làm sau): chỗ để tắt nhạc khi cần nghe tiếng nói. bgmMute(lý do, bật/tắt) giữ danh sách lý do;
+     nhạc nền sau này chỉ cần nghe sự kiện 'santa-bgm' (detail.mute) hoặc hỏi window.santaBgmMuted() trước khi phát. */
+  const BGM_WHY = new Set();
+  function bgmMute(why, on) {
+    const was = BGM_WHY.size > 0; on ? BGM_WHY.add(why) : BGM_WHY.delete(why);
+    const now = BGM_WHY.size > 0; if (now !== was) window.dispatchEvent(new CustomEvent('santa-bgm', { detail: { mute: now, why: [...BGM_WHY] } }));
+  }
+  window.santaBgmMuted = () => BGM_WHY.size > 0;
+  const AVP = { key: '', offs: [], list: [], rec: null, seen: new Set(), since: 0, cbs: {}, autos: {}, src: {}, q: [], cur: null, audio: new Audio() };
+  // iPad chỉ cho phát tiếng sau một lần chạm: lần chạm đầu phát một tiếng im lặng để "mở khoá"
+  document.addEventListener('pointerdown', () => { if (!AVP.cur) { AVP.audio.src = SILENT_WAV; AVP.audio.play().catch(() => {}); } }, { capture: true, once: true });
+  const avMark = () => document.querySelectorAll('.avClip').forEach(b => b.classList.toggle('on', b.dataset.k === AVP.cur && !AVP.audio.paused));
+  function avPlay(k) { const s = AVP.src[k]; if (!s) return; AVP.cur = k; AVP.audio.src = s; AVP.audio.play().catch(() => { AVP.cur = null; avMark(); }); avMark(); }
+  function avQueue(ks) { AVP.q.push(...ks); if (!AVP.cur || AVP.audio.paused) avPlay(AVP.q.shift()); }
+  AVP.audio.addEventListener('ended', () => { AVP.cur = null; const nx = AVP.q.shift(); if (nx) avPlay(nx); else avMark(); });
+  ['play', 'pause'].forEach(ev => AVP.audio.addEventListener(ev, avMark));
+  document.addEventListener('click', e => { const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
+    if (AVP.cur === b.dataset.k && !AVP.audio.paused) AVP.audio.pause(); else avPlay(b.dataset.k); });
+  // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
+  function actVoiceSync(room, g, who, auto, cb) {
+    AVP.cbs[who] = cb; AVP.autos[who] = auto;
+    const t = (g && g.turn) || {}, key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
+    if (key === AVP.key) return; AVP.key = key; AVP.offs.forEach(f => f()); AVP.offs = []; AVP.list = []; AVP.rec = null; AVP.q = []; AVP.seen = new Set();
+    AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; }
+    bgmMute('actVoice', !!key); // lượt tả bằng lời: tắt nhạc nền trên mọi máy
+    if (!key) return;
+    const fire = () => Object.values(AVP.cbs).forEach(f => { try { f(); } catch (e) { console.warn('voice', e); } });
+    AVP.offs.push(net.on(room, `act/t${t.n}/v`, v => {
+      AVP.list = Object.entries(v || {}).filter(([, m]) => m && m.voice).map(([k, m]) => ({ k: 'v:' + k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const fresh = [], play = Object.values(AVP.autos).some(f => f && f());
+      AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since) fresh.push(m.k); } });
+      if (fresh.length) avQueue(fresh);
+      fire(); }));
+    AVP.offs.push(net.on(room, `act/t${t.n}/rec`, v => { AVP.rec = v || null; fire(); }));
+  }
+  const avClipHtml = (m, i) => `<button type="button" class="avClip" data-k="${esc(m.k)}"><i class="avPl">▶</i> ${i + 1} · ${Math.max(1, Math.round(m.dur || 1))}s</button>`;
+  // các đoạn tả của một lượt đã xong (đáp án, album): đăng ký vào AVP.src theo khoá pre:i
+  const avClipsOf = (pre, list) => (list || []).filter(m => m && m.voice).map((m, i) => { const k = pre + ':' + i; AVP.src[k] = m.voice; return avClipHtml({ ...m, k }, i); }).join('');
+  const avList = v => Object.values(v || {}).filter(m => m && m.voice).sort((a, b) => (a.at || 0) - (b.at || 0)).map(m => ({ voice: m.voice, dur: m.dur || null, at: m.at || null }));
+  // được / không được khi tả bằng lời (Quan): thay cho bảng vẽ, người tả cần biết luật
+  const actDoDont = () => `<div class="avRules"><div class="avDo"><b>${esc(t_('actDoT'))}</b><ul>${(t_('actDoL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+    `<div class="avDont"><b>${esc(t_('actDontT'))}</b><ul>${(t_('actDontL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  const micOk = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  // giữa màn hình người đoán / máy C: avatar người tả nhấp nháy khi đang nói + các đoạn đã gửi
+  function actVoiceStage(g, t) {
+    const rec = !!AVP.rec && net.now() - (AVP.rec.at || 0) < 75000, nm = chName(g, t.drawer) + hostTagT(g, t.drawer);
+    const clips = AVP.list.map(avClipHtml).join('');
+    return `<div class="avStage${rec ? ' rec' : ''}"><div class="avSpk" style="--c:${chColor(g, t.drawer)}"><i></i><i></i><span>${esc(chAv(g, t.drawer))}</span><b class="avMic">🎙️</b></div>` +
+      `<div class="avEq" aria-hidden="true">${'<u></u>'.repeat(7)}</div>` +
+      `<div class="avCap">${esc(t_(rec ? 'actSpeaking' : AVP.list.length ? 'actListen' : 'actWaitVoice', { name: nm }))}</div>` +
+      (clips ? `<div class="avClips">${clips}</div>` : '') + '</div>';
+  }
   let net;
   $('logoSvg').innerHTML = Santa.logo();
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
@@ -213,7 +270,7 @@
       (isChain(game) ? archiveChain(room, game) : archiveAct(room, game)).then(id => save({ archive: id })).catch(e => console.warn('archive', e)).finally(() => { archiving = false; });
     }
     // Cài đặt: máy C đưa từ các ô ở phòng chờ; người chơi bấm Bắt đầu thì lấy game.cfg (máy C lưu mỗi khi đổi), không có thì mặc định
-    const cfgOf = c => Object.assign({ tDesc: 60, tDraw: 60, actDraw: 90, goal: 15, both: true, hints: true }, game.cfg || {}, c || {});
+    const cfgOf = c => Object.assign({ tDesc: 60, tDraw: 60, actDraw: 90, goal: 15, both: true, hints: true, voice: true }, game.cfg || {}, c || {});
     async function again() {
       if (isChain(game)) { await net.set(room, 'chain', null); return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...(game.cfg ? { cfg: game.cfg } : {}) }); }
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
@@ -265,7 +322,7 @@
       beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), host: ring.find(id => players[id] && players[id].host) || null, pos: Object.fromEntries(ring.map(id => [id, 0])),
-        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, ...(game.wl && deckOk() ? { wl: game.wl } : {}),
+        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, voice: c.voice !== false, ...(game.wl && deckOk() ? { wl: game.wl } : {}),
         lang: c.lang || I18N.lang, used: [], played: game.lang === (c.lang || I18N.lang) ? (game.played || []) : [], gameId: newId(), ...(game.cfg ? { cfg: game.cfg } : {}), ...(game.hostPlay === false ? { hostPlay: false } : {}) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
@@ -334,7 +391,8 @@
       clearTimeout(actPickTm); const t = game.turn || {}, n = t.n;
       if (lead() && game.phase === 'act' && t.state === 'card') actPickTm = setTimeout(() => { const u = game.turn || {}; if (lead() && u.n === n && u.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
     }
-    const onPick = () => actPicked(actTurn, +pickV);
+    // pick = số thứ tự từ (vẽ), hoặc {i, m: 'voice'} khi người rút thẻ chọn 🎤 tả bằng lời (Quan)
+    const onPick = () => { const v = pickV; actPicked(actTurn, v && typeof v === 'object' ? +v.i : +v, v && v.m === 'voice' && game.voice !== false ? 'voice' : null); };
     const onMore = () => actRedraw(actTurn, moreV);
     // người vẽ tự bấm "Vẽ xong" (chọn người) hoặc "Bỏ qua" trên máy của mình
     function onCmd() { const t = game.turn || {}, v = cmdV; if (!v || !lead() || t.n !== actTurn || t.state !== 'draw') return;
@@ -356,10 +414,10 @@
       actPickTimer();
     }
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
-    function actPicked(n, i) {
+    function actPicked(n, i, mode) {
       const t = game.turn || {}; if (!lead() || game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
       clearTimeout(actPickTm);
-      beep(880, 0.15); save({ played: [...(game.played || []), actKey(actWord.c[i].w)].slice(-500), turn: { ...t, state: 'draw', pick: i, pickAt: net.now(), pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
+      beep(880, 0.15); save({ played: [...(game.played || []), actKey(actWord.c[i].w)].slice(-500), turn: { ...t, state: 'draw', pick: i, mode: mode || null, pickAt: net.now(), pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
     // 🙋 Giành quyền trả lời bằng giọng nói (Quan, cho bé chưa biết gõ): người đoán bấm 🙋 -> act/t<n>/bz/<k> = {by, at}.
     // Trọng tài lấy lượt bấm sớm nhất hợp lệ (sau lần chấm trước, không bị cấm), dừng đồng hồ: turn.buzz = {by, at}, paused.
@@ -413,9 +471,9 @@
       const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
       if (winner) { beep(1000, 0.3); if (fx.cheer) fx.cheer(); } else beep(cheat ? 300 : 440, 0.6);
       const got = winner ? (t.buzz && t.buzz.by === winner ? { voice: true } : actGot(actGuesses, winner, cur, game.lang)) : null;
-      if (actWord) actToPile(t.n, actWord.k || 0, 'play', actWord.c, { by: t.drawer, pick: t.pick, ...(winner ? {} : { miss: true }) });
+      if (actWord) actToPile(t.n, actWord.k || 0, 'play', actWord.c, { by: t.drawer, pick: t.pick, ...(winner ? {} : { miss: true }), ...(t.mode === 'voice' ? { mode: 'voice' } : {}) });
       const wx = cur ? actWx(cur, game.lang) : null;
-      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', wx, pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, cheat: cheat ? true : null, card, dp: dp || null, got }).catch(() => {});
+      net.set(room, `act/t${t.n}/res`, { drawer: t.drawer, word: cur ? cur.w.split('|')[0] : '?', wx, pts, hint: t.hint || null, winner: winner || null, skip: skip ? true : null, cheat: cheat ? true : null, card, dp: dp || null, got, mode: t.mode || null }).catch(() => {});
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, state: 'done', paused: null, winner: winner || null, skip: !winner && skip ? true : null, cheat: cheat ? true : null, buzz: null, card, dp: dp || null, gpts: winner ? pts : null, word: cur ? cur.w.split('|')[0] : '?', wx, got, moved, from, doneAt: net.now() } });
     }
     // Báo ăn gian (Quan): chủ phòng là trọng tài, thấy người vẽ viết chữ lên tranh (hay gian lận kiểu khác) thì huỷ lượt.
@@ -582,15 +640,15 @@
       onGuesses: () => { if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct(); } });
     // cài đặt ở phòng chờ -> game.cfg, để người chơi bấm Bắt đầu / Chơi lại khi máy C đã tắt vẫn dùng đúng cài đặt
     const hostCfg = () => ({ tDesc: chSecs($('chDescT').value, 60), tDraw: chSecs($('chDrawT').value, 60), actDraw: chSecs($('actDrawT').value, 90),
-      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, lang: I18N.lang });
-    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
+      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, lang: I18N.lang });
+    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
 
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
     let cfgIn = false; // tải lại trang máy C: các ô cài đặt lấy lại giá trị đã lưu
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
       for (const [id, k] of [['chDescT', 'tDesc'], ['chDrawT', 'tDraw'], ['actDrawT', 'actDraw'], ['actGoal', 'goal']]) if (c[k] != null) $(id).value = c[k];
-      if (c.both != null) $('actBoth').checked = !!c.both; if (c.hints != null) $('actHints').checked = !!c.hints; };
+      if (c.both != null) $('actBoth').checked = !!c.both; if (c.hints != null) $('actHints').checked = !!c.hints; if (c.voice != null) $('actVoice').checked = !!c.voice; };
     net.on(room, 'game', v => { game = v || {}; cfgLoad(game.cfg); setHelpCtx(game, watch ? 'watch' : 'host'); render(); renderTeams(); hostPlayer(); if (game.phase === 'drawing') pauseBtn(); });
     // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
     net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
@@ -818,6 +876,7 @@
       // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
       if (final && !actAllOff) actAllOff = net.on(room, 'act', v => { actAll = v || {}; if (game.phase === 'final') renderAct(); });
       else if (!final && actAllOff) { actAllOff(); actAllOff = null; actAll = null; }
+      actVoiceSync(room, game, 'host', () => !watch && (game.turn || {}).drawer !== DEVICE_ID, renderAct);
       actView(beep).render(game, R.guesses(), actStream, { ans: actAll });
       // chấm tay: không có người vẽ và không có chính máy C (khi chủ phòng cũng chơi)
       const mark = t.state === 'draw' && !final ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` + game.ring.filter(id => id !== t.drawer && id !== DEVICE_ID).map(id => `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chAvName(game, id))}</button>`).join('') : '';
@@ -1585,7 +1644,7 @@
   const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp quá 900k ký tự (base64 ×4/3), VD iPad bỏ qua audioBitsPerSecond
   // Ô gõ chữ + ghi âm kiểu WhatsApp (máy gợi ý, và lượt "tả" của Tam sao thất bản).
   // send(m) gửi {text} hoặc {voice, dur} và trả về Promise<true nếu đã gửi>; after() chạy khi ghi âm xong / huỷ.
-  function voiceComposer(send, after) {
+  function voiceComposer(send, after, onRec) {
     let rec = null;
     $('gSendBtn').onclick = () => { const v = $('gText').value.trim().slice(0, 200); if (!v) return; $('gText').value = ''; send({ text: v }); $('gText').focus(); };
     $('gText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click(); };
@@ -1647,7 +1706,7 @@
         const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
         clearInterval(iv); clearInterval(iw); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
         const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
-        const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); after(); if (msg !== undefined) micMsg(...[].concat(msg)); };
+        const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); bgmMute('rec', false); if (onRec) onRec(false); after(); if (msg !== undefined) micMsg(...[].concat(msg)); };
         if (cancelled) return done('');
         if (dur < 0.6 || !blob.size) return done(t_('voiceShort'));
         recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
@@ -1655,7 +1714,7 @@
         if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
         try { done(await send({ voice: data, dur }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
-      mr.start(1000); recPanel(true); tick(); draw();
+      mr.start(1000); recPanel(true); tick(); draw(); bgmMute('rec', true); if (onRec) onRec(true);
     };
     return { get rec() { return rec; }, stop() { if (rec) rec.finish(); },
       // chờ tin thoại đang ghi được gửi xong (tối đa ~12 giây)
@@ -2170,7 +2229,7 @@
   // danh sách thẻ đã dùng: mới nhất trước; từ đã vẽ được tô đậm (lượt đang vẽ chưa có trong chồng nên không lộ đáp án)
   function renderPile() {
     const g = actPileG, l = actPile.slice().reverse();
-    $('pileList').innerHTML = l.length ? l.map(e => `<div class="pileRow ${e.st}"><div class="pileH"><b>${esc(t_('pileTurn', { n: e.n }))}</b>${e.by && g.names ? ` · ${esc(chAvName(g, e.by))}` : ''}<span>${esc(t_(e.st === 'play' ? (e.miss ? 'pileMiss' : 'pilePlay') : 'pileSkip'))}</span></div>` +
+    $('pileList').innerHTML = l.length ? l.map(e => `<div class="pileRow ${e.st}"><div class="pileH"><b>${esc(t_('pileTurn', { n: e.n }))}</b>${e.by && g.names ? ` · ${esc(chAvName(g, e.by))}` : ''}<span>${esc(t_(e.st === 'play' ? (e.mode === 'voice' ? (e.miss ? 'pileVoiceMiss' : 'pileVoice') : e.miss ? 'pileMiss' : 'pilePlay') : 'pileSkip'))}</span></div>` +
       `<div class="pileW">${e.c.map((x, i) => `<span class="lv${x.p}${e.st === 'play' && i === e.pick ? ' on' : ''}"><em>${'⭐'.repeat(x.p)}</em>${esc(String(x.w).split('|')[0])}</span>`).join('')}</div></div>`).join('')
       : `<p class="pileEmpty">${esc(t_('pileEmpty'))}</p>`;
   }
@@ -2274,7 +2333,7 @@
     wakeLock();
     const { board, finishSticker, fit } = setupBoardUI();
     const pc = pChatUI(fit);
-    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null;
+    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null, comp = null;
     if (!embed) {
       leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
         if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -2331,12 +2390,14 @@
       if (myKey === key && sentImg !== key) { sentImg = key; if (!board.isEmpty()) net.set(room, `act/t${t.n}/img`, board.exportImage()).catch(() => {}); } }
     function render() {
       const p = game.phase, t = T(), inRing = (game.ring || []).includes(me);
+      const desc = iDraw() && t.mode === 'voice' && t.state === 'draw';
+      $('guide').classList.toggle('actDesc', desc); if (!desc && comp && comp.rec) comp.stop();
       $('pTeam').textContent = $('gTeam').textContent = (av ? av + ' ' : '') + name;
       $('pTeam').style.color = $('gTeam').style.color = inRing ? chColor(game, me) : '';
       if (embed) { // máy C: chỉ lo lượt vẽ của chủ phòng
         if (iDraw() && (t.state === 'card' || t.state === 'draw')) return drawerView(t);
         if (iDraw() && t.state === 'done') sendFinal(t);
-        if (document.body.dataset.screen === 'player') { setDraw(false); overlay(null); embed.back(); }
+        if (['player', 'guide'].includes(document.body.dataset.screen)) { setDraw(false); overlay(null); embed.back(); }
         return;
       }
       if (!isAct(game) && p) { show('player'); setDraw(false); overlay(t_('chNotChain')); return; }
@@ -2351,14 +2412,19 @@
     function drawerView(t) {
       show('player');
       const key = game.gameId + ':' + t.n;
-      if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); }
+      if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); pickMode = 'draw'; }
       if (t.state === 'card') { setDraw(false);
-        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_('actYourTurn'))}</div>` + cardScene('deal', { n: t.n, redraw: card.k, side: card.side, left: card.left != null ? card.left : t.left },
+        const voiceOk = game.voice !== false, mOk = micOk();
+        // Vẽ hay tả bằng lời (Quan): chọn trước, rồi chạm một từ. Nút đang chọn được tô bằng markMode() để thẻ không phải vẽ lại
+        const modes = voiceOk ? `<div class="actModes"><span>${esc(t_('actModeQ'))}</span><button type="button" data-m="draw">${esc(t_('actModeDraw'))}</button>` +
+          `<button type="button" data-m="voice"${mOk ? '' : ` disabled title="${esc(t_('actModeNoMic'))}"`}>${esc(t_('actModeVoice'))}</button></div>` + (mOk ? '' : `<div class="actModeNo">${esc(t_('actModeNoMic'))}</div>`) : '';
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_(voiceOk ? 'actYourTurnV' : 'actYourTurn'))}</div>` + modes + cardScene('deal', { n: t.n, redraw: card.k, side: card.side, left: card.left != null ? card.left : t.left },
           actCardFront(card.c, game.lang, true), '', card.k && card.prev ? actCardFront(card.prev, game.lang, false) : '') +
           `<div class="actCardH"><b>${esc(t_('actRedrawHint'))}</b><br>${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
-        paintPiles();
+        paintPiles(); markMode();
         return; }
       const w = card && t.pick != null && card.c[t.pick];
+      if (t.state === 'draw' && t.mode === 'voice') return descView(t, w);
       if (t.state === 'draw') {
         setDraw(true); $('actWordBar').textContent = w ? `🃏 ${actLocal(w) ? `${actLocal(w)} (${w.w.split('|')[0]})` : w.w.split('|')[0]} · ${'⭐'.repeat(t.pts || w.p)}${t.hint && t.cat ? ' · 💡 ' + actCatName(t.cat) : ''}` : '';
         const list = guessBubbles(), sig = list.map(m => m.k).join(',');
@@ -2369,11 +2435,11 @@
     }
     // Người vẽ tự chấm: "✔ Vẽ xong" -> chọn người đoán đúng; "⏭️ Bỏ qua" -> hỏi lại rồi lộ đáp án, không ai được điểm
     function askHtml(t) {
-      if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
+      if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
       // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
       const last = {}; guesses.forEach(g => { last[g.by] = g; });
       const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
-      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_('actCancel'))}</button></div>`;
+      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
     }
     // 🙋 có bé giành quyền trả lời: người vẽ nghe bé nói rồi chấm (chủ phòng cũng chấm được trên máy C)
     const bzAskHtml = t => `<div class="actAskT">🙋 ${esc(t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</div><div class="bzQ">${esc(t_('bzJudgeQ'))}</div>`
@@ -2384,11 +2450,20 @@
     const openAsk = k => { const t = T(); if (!iDraw() || t.state !== 'draw') return; finishSticker(); ask = k; render(); };
     $('bActOk').onclick = () => openAsk('ok');
     $('bActSkip').onclick = () => openAsk('skip');
-    $('pMsg').addEventListener('click', e => { if (!ask) return; const b = e.target.closest('button'); if (!b) return;
+    const askClick = e => { if (!ask) return; const b = e.target.closest('button'); if (!b) return;
       const t = T(), k = b.dataset.k; ask = null;
       if (k && iDraw() && t.state === 'draw') { document.querySelectorAll('.actAsk button').forEach(x => x.disabled = true);
         net.set(room, `act/t${t.n}/cmd`, k === 'ok' ? { k, by: b.dataset.by, at: net.now() } : { k, at: net.now() }).catch(() => {}); return; }
-      render(); });
+      render(); };
+    $('pMsg').addEventListener('click', askClick);
+    // người tả (màn #guide): ✔ có người đoán đúng / ⏭️ bỏ qua, rồi cùng hộp hỏi như người vẽ
+    $('gModel').addEventListener('click', e => { if (!iDraw() || T().mode !== 'voice') return;
+      if (ask) return askClick(e);
+      if (e.target.closest('.avOk')) openAsk('ok'); else if (e.target.closest('.avSkip')) openAsk('skip'); });
+    // chọn ✏️ Vẽ / 🎤 Tả bằng lời trên thẻ
+    let pickMode = 'draw';
+    const markMode = () => document.querySelectorAll('.actModes button').forEach(b => { b.classList.toggle('on', b.dataset.m === pickMode); b.setAttribute('aria-pressed', b.dataset.m === pickMode); });
+    $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actModes button'); if (!b || b.disabled) return; pickMode = b.dataset.m; markMode(); });
     // chạm vào chồng bài: rút thẻ khác (máy C chia thẻ mới); trong lúc chờ thẻ mới thì không chọn được từ trên thẻ cũ
     $('pMsg').addEventListener('click', e => { const d = e.target.closest('.cd-deal:not(.chosen):not(.more) .cdDeck'); const t = T(); if (!d || !iDraw() || t.state !== 'card' || !card) return;
       const cd = d.closest('.cd'); cd.classList.add('more'); d.classList.add('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; });
@@ -2398,7 +2473,8 @@
     $('pMsg').addEventListener('click', e => { const b = e.target.closest('button.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
       document.querySelectorAll('button.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
       b.closest('.cd').classList.add('chosen');
-      setTimeout(() => net.set(room, `act/t${t.n}/pick`, +b.dataset.i), 700); });
+      const v = pickMode === 'voice' && game.voice !== false && micOk() ? { i: +b.dataset.i, m: 'voice' } : +b.dataset.i;
+      setTimeout(() => net.set(room, `act/t${t.n}/pick`, v), 700); });
     board.onchange = () => { streamDirty = true; };
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
     setInterval(() => {
@@ -2407,24 +2483,43 @@
       const txt = game.phase === 'act' && t.state === 'draw' ? (t.paused ? '⏸ ' + fmt(t.remain) : '⏱ ' + fmt(t.endsAt - net.now())) : '';
       $('pTimer').textContent = $('gTimer').textContent = txt;
     }, 700);
+    // ---- người tả bằng lời (Quan): màn #guide, bên trái là từ trên thẻ + ✔ / ⏭️, bên phải các đoạn đã gửi + lượt đoán, dưới cùng nút 🎤 ----
+    function descView(t, w) {
+      show('guide'); board.enabled = false;
+      setI18n($('gRole'), 'actRoleDesc'); setI18n($('gModelLbl'), 'actYourWord');
+      const word = w ? (actLocal(w) ? `${actLocal(w)} (${w.w.split('|')[0]})` : w.w.split('|')[0]) : '…';
+      const model = ask ? `<div class="avAskBox">${askHtml(t)}</div>` : t.paused ? `<div class="chPrompt">${esc(t_('pausedP'))}</div>`
+        : `<div class="avWord"><div class="avLive" aria-hidden="true"><span>🎙️</span><div class="avEq">${'<u></u>'.repeat(7)}</div></div><div class="avWordW lv${w ? w.p : 2}">${esc(word)}</div><div class="avWordS">${'⭐'.repeat(t.pts || (w && w.p) || 1)}${t.hint && t.cat ? ' · 💡 ' + esc(actCatName(t.cat)) : ''}</div>` +
+          `<div class="avTip">${esc(t_('actDescTip'))}</div>${actDoDont()}<div class="actAsk avBtns"><button type="button" class="avOk">${esc(t_('actOkV'))}</button><button type="button" class="avSkip">${esc(t_('actSkipBtn'))}</button></div></div>`;
+      if ($('gModel').dataset.h !== model) { $('gModel').dataset.h = model; $('gModel').innerHTML = model; }
+      const items = [...guesses.map(g => ({ at: g.at, h: actGuessBub(game, g) })), ...AVP.list.map((m, i) => ({ at: m.at, h: `<div class="bub out">${avClipHtml(m, i)}</div>` }))]
+        .sort((a, b) => (a.at || 0) - (b.at || 0)).map(x => x.h).join('');
+      const log = items || `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
+      avMark();
+      const st = '';
+      if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
+      $('gChat').classList.remove('off');
+      document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = false; });
+    }
     // ---- người đoán ----
     function guessView(t) {
       if (t.state !== 'draw') return boardView();
-      show('guide'); setDraw(false);
-      const dn = chName(game, t.drawer) + hostTagT(game, t.drawer);
-      setI18n($('gModelLbl'), 'actDrawing', { name: dn });
+      show('guide'); setDraw(false); setI18n($('gRole'), 'actRoleGuess');
+      const dn = chName(game, t.drawer) + hostTagT(game, t.drawer), voice = t.mode === 'voice';
+      setI18n($('gModelLbl'), voice ? 'actDescribing' : 'actDrawing', { name: dn });
       const img = $('gModel').dataset.img, fresh = actFresh(t);
-      const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
+      const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1)) : voice ? actVoiceStage(game, t)
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
-        cdFit(m, m.clientHeight - 16, m.clientWidth - 16); }
+        cdFit(m, m.clientHeight - 16, m.clientWidth - 16); avMark(); }
       const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : actGuessBub(game, g)).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
       actEmoPop($('gModel').parentNode, guesses);
       const bzMe = t.buzz && t.buzz.by === me;
       const st = (t.buzz ? `<b class="bzSt${bzMe ? ' me' : ''}">🙋 ${esc(bzMe ? t_('bzYou') : t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</b>`
-        : t.paused ? t_('pausedP') : t_('actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
+        : t.paused ? t_('pausedP') : t_(voice ? 'actDescHelp' : 'actGuessHelp', { name: esc(dn), n: t.pts || 0 })) + (t.hint ? `<div class="actHint">${actHintHtml(t)}</div>` : '');
       if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
       const can = !t.paused;
       $('gChat').classList.toggle('off', !can);
@@ -2446,13 +2541,20 @@
       net.set(room, `act/t${t.n}/bz/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, at }).catch(() => {});
       setTimeout(bzPaint, 4000); }; // trọng tài không trả lời: cho bấm lại
     setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
-    const send = m => { const t = T(); if (!m.text || iDraw() || t.state !== 'draw' || t.paused) return Promise.resolve(false);
-      const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
+    const send = m => { const t = T(), at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
+      // người tả: chỉ gửi giọng nói (gõ chữ thì lộ đáp án)
+      if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at }).then(() => true) : Promise.resolve(false);
+      if (!m.text || t.state !== 'draw' || t.paused) return Promise.resolve(false);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
-    if (!embed) voiceComposer(send, () => render());
+    // máy C chạy kèm cũng cần nút 🎤 khi chủ phòng tả bằng lời; act/t<n>/rec báo cho mọi người "đang nói…"
+    let recN = null;
+    comp = voiceComposer(send, () => render(), on => { const t = T();
+      $('gModel').classList.toggle('avRecOn', !!on);
+      if (on && iDraw() && t.mode === 'voice' && t.n) { recN = t.n; net.set(room, `act/t${t.n}/rec`, { at: net.now() }).catch(() => {}); }
+      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; } });
     // Lắng nghe sau cùng: Firebase có thể gọi callback ngay lập tức (dữ liệu đã có trong bộ nhớ đệm từ net.get ở trên),
     // khi đó render() dùng setDraw / okSent... phải được khai báo rồi, nếu không sẽ lỗi và màn chờ không hiện (Quan)
-    net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); render(); });
+    net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); actVoiceSync(room, game, embed ? 'embed' : 'player', () => !iDraw(), render); render(); });
     if (!embed) watchPile(net, room, () => game);
     net.on(room, 'players', v => { players = v || {}; const pm = players[me]; if (pm && pm.name) { name = pm.name; av = pm.av || null; } if (game.phase !== 'act') render(); });
     // máy này cũng có thể làm trọng tài khi máy chủ phòng tắt (máy C chơi kèm thì đã có trọng tài của máy C)
@@ -3044,9 +3146,9 @@
     let vArgs = [];
     function render(g, guesses, stream, o = {}) {
       vg = g; vArgs = [guesses, stream, o];
-      const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer) + hostTagT(g, t.drawer);
+      const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer) + hostTagT(g, t.drawer), voice = t.mode === 'voice' && t.state === 'draw';
       actBoard3d(g);
-      $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(g, t.drawer)}">${esc(chAv(g, t.drawer))}</span> ${esc(t_('actDrawing', { name: dn }))}`;
+      $('actWho').innerHTML = final ? esc(t_('actFinalTitle')) : `<span class="stAv" style="background:${chColor(g, t.drawer)}">${esc(chAv(g, t.drawer))}</span> ${esc(t_(t.mode === 'voice' ? 'actDescribing' : 'actDrawing', { name: dn }))}`;
       $('actPts').textContent = !final && t.pts ? t_('actPtsL', { n: t.pts }) : '';
       if (t.state !== 'draw' || final) $('actTimer').textContent = '';
       const hh = !final && t.state === 'draw' ? actHintHtml(t) : '';
@@ -3055,19 +3157,20 @@
       const bz = !final && t.state === 'draw' && t.buzz ? `<div class="bzWho"><span class="stAv" style="background:${chColor(g, t.buzz.by)}">${esc(chAv(g, t.buzz.by))}</span> ${esc(t_('bzAnswering', { name: chName(g, t.buzz.by) + hostTagT(g, t.buzz.by) }))}</div>`
         + `<div class="bzBtns hostOnly"><button type="button" class="big green" data-bz="ok">${esc(t_('bzOk'))}</button><button type="button" class="big bzNo" data-bz="no">${esc(t_('bzNo'))}</button></div>` : '';
       if ($('actBuzz').dataset.h !== bz) { $('actBuzz').dataset.h = bz; $('actBuzz').innerHTML = bz; $('actBuzz').classList.toggle('hidden', !bz); }
-      const img = final ? null : t.state === 'done' ? null : stream && stream.n === t.n ? stream.img : null;
+      const img = final || voice ? null : t.state === 'done' ? null : stream && stream.n === t.n ? stream.img : null;
       const sImg = imgSrc(img); $('actImg').classList.toggle('hidden', !sImg); if (sImg && $('actImg').getAttribute('src') !== sImg) $('actImg').src = sImg;
       const win = t.winner ? chName(g, t.winner) + hostTagT(g, t.winner) : '', fresh = !final && actFresh(t);
       const msg = final ? actFinalHtml(g)
         : t.state === 'card' ? cardScene('wait', t, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
         : fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
         : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div>${actAnsWord(t, g.lang, 'actBig')}<div>${esc(win ? t_('actWon', { name: win, n: t.gpts || t.pts || 0 }) : t_(t.cheat ? 'actCheated' : t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + actBonusHtml(t, dn) + (win ? actGotHtml(g, win, t.got) : '')
+        : voice ? actVoiceStage(g, t)
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
       // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không chạy lại; thẻ vừa chọn: vẽ lại sau 3,3 s (hết hoạt ảnh)
       if ($('actMsg').dataset.h !== mh) { const m = $('actMsg'), cv = m.parentNode; m.dataset.h = mh; m.innerHTML = mh; if (fresh) setTimeout(() => render(vg, vArgs[0], vArgs[1], vArgs[2]), 3300); paintPiles();
-        const cap = m.querySelector('.cdCap'); cdFit(m, cv.clientHeight - 40 - (cap ? cap.offsetHeight : 0), cv.clientWidth - 24); }
-      $('actMsg').classList.toggle('over', t.state === 'done' || final); $('actMsg').classList.toggle('fx', !!fresh);
+        const cap = m.querySelector('.cdCap'); cdFit(m, cv.clientHeight - 40 - (cap ? cap.offsetHeight : 0), cv.clientWidth - 24); avMark(); }
+      $('actMsg').classList.toggle('over', t.state === 'done' || final); $('actMsg').classList.toggle('voice', voice && !fresh); $('actMsg').classList.toggle('fx', !!fresh);
       // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
       const ttl = $('hostAct').querySelector('.actSide .chatTitle'), tk = final ? 'actAnswers' : 'actGuesses';
       if (ttl.dataset.i18n !== tk) { ttl.dataset.i18n = tk; ttl.textContent = t_(tk); }
@@ -3081,9 +3184,9 @@
   }
   // ⚡ đoán nhanh / ⏭️ bỏ qua bị lùi: một dòng nhỏ dưới kết quả lượt (x = turn hoặc res)
   function actBonusHtml(x, dn) {
-    return x.winner && x.dp ? `<div class="actBonus">${esc(t_('actDrawerPts', { name: dn, n: x.dp }))}</div>` : '';
+    return x.winner && x.dp ? `<div class="actBonus">${esc(t_(x.mode === 'voice' ? 'actDescPts' : 'actDrawerPts', { name: dn, n: x.dp }))}</div>` : '';
   }
-  const actBonusTag = x => x.winner && x.dp ? ` · ✏️ +${x.dp}` : '';
+  const actBonusTag = x => x.winner && x.dp ? ` · ${x.mode === 'voice' ? '🎤' : '✏️'} +${x.dp}` : '';
   function actFinalHtml(g) {
     const ch = g.champ || [], pos = g.pos || {};
     const rank = [...(g.ring || [])].sort((a, b) => (pos[b] || 0) - (pos[a] || 0)).map(id => `<span>${ch.includes(id) ? '🏆 ' : ''}${esc(chAvName(g, id))}: ${pos[id] || 0}/${g.goal}</span>`).join(' · ');
@@ -3092,7 +3195,7 @@
       `<div class="actPosL">${rank}</div>`;
   }
   // Activity kết thúc: đáp án từng lượt (Quan: phải nêu đáp án ra cho thuyết phục). act = nút `act` của phòng, chỉ các lượt đã xong (có res)
-  const actAnsList = act => Object.entries(act || {}).filter(([, v]) => v && v.res).map(([k, v]) => ({ n: +k.slice(1), ...v.res, img: imgSrc(v.img) || null })).sort((a, b) => a.n - b.n);
+  const actAnsList = act => Object.entries(act || {}).filter(([, v]) => v && v.res).map(([k, v]) => ({ n: +k.slice(1), ...v.res, img: imgSrc(v.img) || null, voice: v.v ? avList(v.v) : null })).sort((a, b) => a.n - b.n);
   // đáp án: từ bằng ngôn ngữ của máy này to và đậm, các ngôn ngữ khác nhỏ bên dưới (lượt cũ không có wx: chỉ từ của ván)
   function actAnsWord(x, lang, cls) {
     const w = actWordParts(x.wx || {}, x.wx && x.wx[I18N.lang] ? '' : x.word, lang);
@@ -3100,15 +3203,16 @@
   }
   function actAnsHtml(g, list, thumbs, me) {
     if (!list.length) return `<div class="chatEmpty">${esc(t_('actNoTurns'))}</div>`;
-    return list.map(x => `<div class="actAns${x.winner ? ' win' : ''}">` + (thumbs ? (x.img ? `<img src="${x.img}" alt="">` : '<div class="actAnsNo">🖼️</div>') : '') +
-      `<div class="actAnsT"><span class="actAnsBy">${esc(t_('actDrew', { name: chAvName(g, x.drawer) }))}</span>${actAnsWord(x, g.lang, '')}` +
+    return list.map(x => `<div class="actAns${x.winner ? ' win' : ''}">` + (thumbs ? (x.img ? `<img src="${x.img}" alt="">` : `<div class="actAnsNo">${x.mode === 'voice' ? '🎤' : '🖼️'}</div>`) : '') +
+      `<div class="actAnsT"><span class="actAnsBy">${esc(t_(x.mode === 'voice' ? 'actDescribed' : 'actDrew', { name: chAvName(g, x.drawer) }))}</span>${actAnsWord(x, g.lang, '')}` +
+      (x.voice && x.voice.length ? `<span class="avClips sm">${avClipsOf('a' + x.n, x.voice)}</span>` : '') +
       `<span class="actAnsR">${x.winner ? `✅ <span class="${x.winner === me ? 'me' : ''}">${esc(chAvName(g, x.winner))}</span> +${x.pts || 0}${x.got && x.got.text ? ` · “${esc(x.got.text)}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : ''}${esc(actBonusTag(x))}` : esc(x.cheat ? t_('actCheatTag') : x.skip ? t_('actSkipBtn') : t_('actNobody'))}</span></div></div>`).join('');
   }
   // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
   async function archiveAct(room, game) {
     await new Promise(r => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
     const act = (await net.get(room, 'act')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now();
-    const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null };
+    const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null, voice: v.v ? avList(v.v) : null };
     await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, avs: game.avs || null, host: game.host || null, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, ended: game.ended || null, turns });
     await net.set(room, `historyIdx/${id}`, { at, play: 'activity', players: chainN(game), rounds: Object.keys(turns).length });
     await pruneHist(room);
@@ -3223,7 +3327,6 @@
   async function buildChainZip(room, h, note) {
     const files = [], N = chainN(h), steps = h.steps || N, lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('playChain')}`, ''];
     if (note) lines.splice(1, 0, '📝 ' + note);
-    const aExt = t => /mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm';
     for (let i = 0; i < N; i++) {
       const story = (h.chain || {})['s' + i] || {};
       lines.push(t_('stTitle', { i: i + 1, n: N, name: chName(h, h.ring[i]) }));
@@ -3243,13 +3346,15 @@
     files.push({ name: 'stories.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
     return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
   }
+  const aExt = t => /mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm';
   async function buildActZip(room, h, note) {
     const files = [], lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('playAct')}`, ''];
     if (note) lines.splice(1, 0, '📝 ' + note);
     for (const x of actTurns(h)) {
       const base = `${String(x.n).padStart(2, '0')}-${safeName(x.word)}-${safeName(chName(h, x.drawer))}`, img = imgSrc(x.img);
       if (img) { const b = dataUrlToBlob(img); files.push({ name: `${base}.${extOf(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); }
-      lines.push(`${x.n}. ${t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' (' + ((t_('langNames') || {})[x.got.lang] || x.got.lang) + ')' : ''}` : '') : (x.cheat ? t_('actCheatTag') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody'))}${actBonusTag(x)}`);
+      let vi = 0; for (const m of x.voice || []) if (m && /^data:audio\//.test(m.voice || '')) { const b = dataUrlToBlob(m.voice); files.push({ name: `${base}-voice${++vi}.${aExt(b.type)}`, data: new Uint8Array(await b.arrayBuffer()) }); }
+      lines.push(`${x.n}. ${t_(x.mode === 'voice' ? 'actAlbCapV' : 'actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 })} · ${x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' (' + ((t_('langNames') || {})[x.got.lang] || x.got.lang) + ')' : ''}` : '') : (x.cheat ? t_('actCheatTag') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody'))}${actBonusTag(x)}`);
     }
     lines.push('', [...(h.ring || [])].map(id => `${chName(h, id)}: ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · '));
     if (h.ended) lines.push(t_('actEnded'));
@@ -3422,7 +3527,7 @@
       const R = [...(h.ring || [])].sort((a, b) => ((h.pos || {})[b] || 0) - ((h.pos || {})[a] || 0));
       $('albInfo').textContent = t_('albActInfo', { room, date: fmtWhen(h.at), n: chainN(h) }) + ' · ' + R.map(id => `${(h.champ || []).includes(id) ? '🏆 ' : ''}${chAvName(h, id)} ${(h.pos || {})[id] || 0}/${h.goal}`).join(' · ') + (h.ended ? ' · ' + t_('actEnded') : '');
       $('albBody').innerHTML = `<div class="albPosters"><button class="albZip">${esc(t_('downloadAll'))}</button></div><div class="albGrid actAlb">` + actTurns(h).map(x =>
-        `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_('actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
+        `<figure class="albCell${x.winner ? ' win' : ''}"><figcaption>${esc(t_(x.mode === 'voice' ? 'actAlbCapV' : 'actAlbCap', { name: chName(h, x.drawer), word: x.word, n: x.card || x.pts || 0 }))}</figcaption>${imgSrc(x.img) ? `<img src="${imgSrc(x.img)}" alt="">` : x.mode === 'voice' ? `<div class="albNo albVoice"><span>🎤</span><span class="avClips">${avClipsOf('h' + x.n, x.voice)}</span></div>` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
           <div class="albMeta"><span>${esc((x.winner ? '✅ ' + chName(h, x.winner) + (x.got && x.got.text ? ` “${x.got.text}”${x.got.lang ? ' ' + (LANG_FLAG[x.got.lang] || '') : ''}` : '') : (x.cheat ? t_('actCheatTag') : '❌ ' + t_(x.skip ? 'actSkipBtn' : 'actNobody'))) + actBonusTag(x))}</span>${imgSrc(x.img) ? `<button class="small albDl actDl" data-n="${x.n}">${esc(t_('download'))}</button>` : ''}</div></figure>`).join('') + '</div>';
       return;
     }
