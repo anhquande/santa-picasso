@@ -579,15 +579,45 @@
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: 'Santa Picasso', text: txt }).catch(() => {});
       copied(await copyText(txt), b); });
     // Nút "Vào lại" khi đang chơi: QR + link tự vào phòng
-    document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => {
+    const rejoinTeam = t => {
       // Mã dùng một lần: chỉ QR này mới thay được máy vẽ đang online của đội (iPad hỏng / đứng)
-      const t = b.dataset.team, tok = Math.random().toString(36).slice(2, 10);
+      const tok = Math.random().toString(36).slice(2, 10);
       if (!watch) net.set(room, `teams/${t}/swap`, tok);
       const url = joinUrl(t) + '&auto=1&swap=' + tok;
       $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) }); $('qrModalHint').textContent = t_('rejoinHint');
       $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
       $('qrModal').classList.remove('hidden');
-    });
+    };
+    document.querySelectorAll('.qrBtn').forEach(b => b.onclick = () => rejoinTeam(b.dataset.team));
+    // 📱 Mời vào lại (Quan: máy người chơi bị lỗi). Trò chia đội: QR thay máy vẽ của đội.
+    // Tam sao thất bản / Activity: QR một lần ?join=&as=<mã máy cũ>&swap=<mã> cho máy mới nhận lại chỗ của người chơi
+    // (tên, avatar, điểm, lượt); máy cũ nếu sống lại thì bị đẩy ra (players/<id>/gen)
+    const rejoinPlayer = pid => {
+      const tok = Math.random().toString(36).slice(2, 10), p = players[pid] || {};
+      if (!watch) net.update(room, `players/${pid}`, { swap: tok });
+      const url = Net.shareUrl(`join=${room}&as=${encodeURIComponent(pid)}&swap=${tok}`);
+      $('qrModalTitle').textContent = t_('rjPTitle', { name: (p.av ? p.av + ' ' : '') + (p.name || chName(game, pid)) }); $('qrModalHint').textContent = t_('rjPHint');
+      $('qrModalCode').innerHTML = qrSvg(url); $('qrModalLink').href = $('qrModalLink').textContent = url;
+      $('qrModal').classList.remove('hidden');
+    };
+    const rjPaint = () => {
+      if ($('rjModal').classList.contains('hidden')) return;
+      let rows;
+      if (isSolo(game)) {
+        const ids = game.phase && game.phase !== 'lobby' && game.ring ? game.ring : plist().map(p => p.id);
+        rows = ids.filter(id => id !== DEVICE_ID && players[id] && !players[id].host).map(id => { const p = players[id];
+          return `<button class="rjRow${p.online ? ' on' : ''}" data-p="${esc(id)}" style="--c:${chColor(game, id)}"><i></i><span class="rjAv">${esc(p.av || chAv(game, id))}</span><b>${esc(p.name || chName(game, id))}</b><small>${esc(t_(p.online ? 'rjOn' : 'rjOff'))}</small><span class="rjGo">📱</span></button>`; });
+      } else rows = teamsOf(game).map(t => { const tm = teams[t] || {};
+        return `<button class="rjRow${tm.online ? ' on' : ''}" data-t="${t}" style="--c:var(--${t})"><i></i><b>${esc(teamName(teams, t))}</b><small>${esc(t_(tm.online ? 'rjOn' : 'rjOff'))}</small><span class="rjGo">📱</span></button>`; });
+      $('rjHint').textContent = t_(isSolo(game) ? 'rjHintSolo' : 'rjHintTeam');
+      const html = rows.length ? rows.join('') : `<p class="chEmpty">${esc(t_('rjNone'))}</p>`;
+      if ($('rjList').dataset.h !== html) { $('rjList').dataset.h = html; $('rjList').innerHTML = html; }
+    };
+    $('btnRejoin').onclick = () => { $('rjModal').classList.remove('hidden'); rjPaint(); };
+    $('rjClose').onclick = () => $('rjModal').classList.add('hidden');
+    $('rjList').onclick = e => { const b = e.target.closest('.rjRow'); if (!b || watch) return;
+      $('rjModal').classList.add('hidden'); if (b.dataset.p) rejoinPlayer(b.dataset.p); else rejoinTeam(b.dataset.t); };
+    window.addEventListener('langchange', rjPaint);
     // Link khán giả: xem giống máy C nhưng không có nút điều khiển
     document.querySelectorAll('.watchBtn').forEach(b => b.onclick = () => {
       const url = Net.shareUrl(`watch=${room}`);
@@ -643,7 +673,7 @@
       goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, lang: I18N.lang });
     ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
 
-    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); });
+    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); rjPaint(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
     let cfgIn = false; // tải lại trang máy C: các ô cài đặt lấy lại giá trị đã lưu
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
@@ -655,7 +685,7 @@
 
     // ===== Tam sao thất bản trên máy C: danh sách người chơi, tiến độ từng bước, trình diễn câu chuyện =====
     let players = {}, chain = {}, chAdvancing = '', chLastSec = null;
-    net.on(room, 'players', v => { players = v || {}; playersIn = true; hostPlayer(); renderTeams(); if (game.phase === 'chain') renderChain(); });
+    net.on(room, 'players', v => { players = v || {}; playersIn = true; hostPlayer(); renderTeams(); if (game.phase === 'chain') renderChain(); rjPaint(); });
     net.on(room, 'chain', v => { chain = v || {}; if (game.phase === 'chain') renderChain(); else if (game.phase === 'show' || game.phase === 'final') renderStory(); });
     $('chainQr').innerHTML = qrSvg(roomUrl); $('chainLink').href = $('chainLink').textContent = roomUrl; $('chainQr').onclick = () => window.open(roomUrl, '_blank'); $('chainQr').title = roomUrl;
     $('chainCopy').onclick = async () => copied(await copyText(roomUrl), $('chainCopy')); // chỉ chép link, không kèm lời mời (Quan)
@@ -1276,7 +1306,8 @@
   let DEVICE_ID = sessionStorage.getItem('santa-device') || newId(); sessionStorage.setItem('santa-device', DEVICE_ID);
   const PAGE = newId(), tabCh = window.BroadcastChannel ? new BroadcastChannel('santa-tabs') : null;
   if (tabCh) tabCh.onmessage = e => { if (e.data && e.data.q === DEVICE_ID && e.data.from !== PAGE) tabCh.postMessage({ dup: DEVICE_ID }); };
-  const uniqueTabId = () => new Promise(ok => { if (!tabCh) return ok();
+  let slotClaimed = false; // vừa nhận lại chỗ bằng QR 📱: giữ mã máy cũ dù tab cũ (cùng trình duyệt) vẫn đang mở
+  const uniqueTabId = () => new Promise(ok => { if (!tabCh || slotClaimed) return ok();
     const ch = new BroadcastChannel('santa-tabs'), my = DEVICE_ID;
     ch.onmessage = e => { if (e.data && e.data.dup === my && DEVICE_ID === my) { DEVICE_ID = newId(); sessionStorage.setItem('santa-device', DEVICE_ID); } };
     ch.postMessage({ q: my, from: PAGE }); setTimeout(() => { ch.close(); ok(); }, 250); });
@@ -1836,13 +1867,38 @@
   const nameKey = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
   const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey(p.name) === nameKey(name));
   const nameTakenMsg = (players, name, me) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
-    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }); };
+    const holder = Object.values(players || {}).find(p => p && nameKey(p.name) === nameKey(name));
+    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }) + (holder && !holder.online ? ' ' + t_('rjAsk') : ''); };
   // Kiểm tra lại trên dữ liệu mới nhất ngay trước khi ghi (máy đã vào với tên này rồi thì cho vào lại)
   async function checkName(room, me, name, old) {
     if (old.name && nameKey(old.name) === nameKey(name)) return;
     const players = await net.get(room, 'players');
     if (nameTaken(players, name, me)) throw new Error(nameTakenMsg(players, name, me));
   }
+  // 📱 Vào lại bằng máy khác (Quan): máy C tạo mã một lần players/<id>/swap; máy mới mở ?join=&as=<id>&swap=<mã> thì nhận mã máy cũ
+  // (DEVICE_ID) và ghi players/<id>/gen = mã. Máy nào giữ mã máy đó mà gen khác gen của tab mình thì đã bị thay: không vào, tự rời phòng.
+  const genKey = room => 'santa-gen:' + room;
+  const myGen = room => { try { return sessionStorage.getItem(genKey(room)) || ''; } catch (e) { return ''; } };
+  async function claimSlot(room, pid, tok) {
+    const p = await net.get(room, `players/${pid}`);
+    if (!p || !p.name || p.swap !== tok) return false;
+    await net.update(room, `players/${pid}`, { swap: null, gen: tok });
+    DEVICE_ID = pid; slotClaimed = true; try { sessionStorage.setItem('santa-device', pid); sessionStorage.setItem(genKey(room), tok); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    return true;
+  }
+  // Máy này đã được thay: lấy mã máy mới, quay về trang vào phòng và báo cho người dùng
+  function replacedOut(room, stop) {
+    if (stop) stop(); // bỏ onDisconnect, để máy mới không bị báo là offline
+    DEVICE_ID = newId();
+    try { sessionStorage.setItem('santa-device', DEVICE_ID); sessionStorage.removeItem(genKey(room)); sessionStorage.setItem('santa-noauto', '1'); sessionStorage.setItem('santa-replaced', room); } catch (e) {}
+    leaveGuard = null; location.replace(location.pathname + `?join=${room}` + location.search.replace(/^\?/, '&').split('&').filter(kv => /^(mode|lan)=/.test(kv)).map(kv => '&' + kv).join(''));
+  }
+  // Gọi khi vào phòng (Tam sao / Activity): đã bị thay thì không cho vào; trả về hàm theo dõi để máy cũ sống lại cũng tự rời đi
+  async function guardSlot(room, me) {
+    const g = await net.get(room, `players/${me}/gen`);
+    if (g && g !== myGen(room)) { DEVICE_ID = newId(); try { sessionStorage.setItem('santa-device', DEVICE_ID); } catch (e) {} throw new Error(t_('rjReplaced')); }
+  }
+  const watchSlot = (room, me, stop) => net.on(room, `players/${me}/gen`, g => { if (g && g !== myGen(room)) replacedOut(room, stop()); });
   const chSecs = (v, d) => Math.max(15, Math.min(600, Math.round(parseFloat(v) || d)));
   // Thời gian trình diễn tự động: gõ chữ (ms mỗi ký tự, tối đa ST_TYPE_MAX), đọc, nghe tin thoại, xem tranh
   const ST_TYPE = 40, ST_TYPE_MAX = 4500, ST_STORY_GAP = 3000;
@@ -1959,6 +2015,7 @@
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
     await uniqueTabId();
+    await guardSlot(room, DEVICE_ID);
     const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
     name = String(name || old.name || '').trim().slice(0, 20) || '?';
     await checkName(room, me, name, old);
@@ -1966,7 +2023,7 @@
     await net.update(room, `players/${me}`, { name, at: old.at || net.now(), av });
     try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-    net.presence(room, `players/${me}/online`);
+    const stopP = net.presence(room, `players/${me}/online`); watchSlot(room, me, () => stopP);
     document.body.classList.add('chainP'); $('guide').classList.add('chain');
     show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
@@ -2317,6 +2374,7 @@
       const game0 = await net.get(room, 'game');
       if (!game0) throw new Error(t_('roomNotFound', { room }));
       await uniqueTabId();
+      await guardSlot(room, DEVICE_ID);
       const old = (await net.get(room, `players/${DEVICE_ID}`)) || {};
       name = String(name || old.name || '').trim().slice(0, 20) || '?';
       await checkName(room, DEVICE_ID, name, old);
@@ -2324,7 +2382,7 @@
       await net.update(room, `players/${DEVICE_ID}`, { name, at: old.at || net.now(), av });
       try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
       (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-      net.presence(room, `players/${DEVICE_ID}/online`);
+      const stopP = net.presence(room, `players/${DEVICE_ID}/online`); watchSlot(room, DEVICE_ID, () => stopP);
       document.body.classList.add('chainP', 'actP'); $('roomCode').textContent = room;
       show('player'); setRoomChip(room);
     } else document.body.classList.add('actHost');
@@ -3708,7 +3766,15 @@
   let noAuto = false; try { noAuto = !!sessionStorage.getItem('santa-noauto'); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
   if (params.get('admin')) askAdmin();
   else if (params.get('album')) openAlbum(params.get('album').toUpperCase().replace(/[^A-Z0-9]/g, ''), params.get('s'));
-  else if (params.get('join')) openChooser(params.get('join').toUpperCase().replace(/[^A-Z0-9]/g, ''));
+  else if (params.get('join')) {
+    const room = params.get('join').toUpperCase().replace(/[^A-Z0-9]/g, ''), as = params.get('as'), tok = params.get('swap');
+    let replaced = null; try { replaced = sessionStorage.getItem('santa-replaced'); sessionStorage.removeItem('santa-replaced'); } catch (e) {}
+    const msg = m => { $('joinErr').textContent = m; };
+    if (as && tok) { // QR "📱 Vào lại" của một người chơi: nhận lại chỗ cũ rồi vào phòng như lúc tải lại trang
+      history.replaceState(history.state, '', location.search.replace(/[?&](as|swap)=[^&]*/g, '').replace(/^&/, '?') || location.pathname);
+      claimSlot(room, as, tok).then(ok => { if (ok) noAuto = false; openChooser(room); if (!ok) msg(t_('rjUsed')); }).catch(e => { openChooser(room); msg(e.message); });
+    } else { openChooser(room); if (replaced === room) msg(t_('rjReplaced')); }
+  }
   else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
