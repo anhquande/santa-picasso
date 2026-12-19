@@ -156,11 +156,42 @@
   const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
   /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
   let curRoom = '';
-  function setRoomChip(room) { curRoom = room;
+  function setRoomChip(room) { curRoom = room; rememberRoom(room);
     document.querySelectorAll('.roomChip').forEach(b => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
   function openRoomSw() { if (!curRoom) return;
     $('rmNow').innerHTML = t_('roomSwNow', { room: esc(curRoom) }); $('rmErr').textContent = ''; $('rmCode').value = '';
-    $('roomModal').classList.remove('hidden'); setTimeout(() => $('rmCode').focus(), 60); }
+    $('roomModal').classList.remove('hidden'); paintRecent($('rmRecent'), curRoom, code => { $('rmCode').value = code; roomSwGo(); });
+    if (!isMobile() || !readRecent().some(v => v.room !== curRoom)) setTimeout(() => $('rmCode').focus(), 60); }
+  /* ---- Phòng đã vào gần đây (Quan: người chơi không muốn lần nào cũng phải quét QR) ----
+     Máy nhớ tối đa RECENT_MAX phòng đã vào (localStorage santa-rooms, tách theo chế độ fb / emu / local như santa-last-host).
+     Trang chủ và hộp "Đổi phòng" hiện chúng thành nút bấm một chạm; phòng đã bị xoá thì tự quên. */
+  const RECENT = 'santa-rooms', RECENT_MAX = 6, netKind = () => !net ? '' : net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb';
+  const readRecent = () => { try { const a = JSON.parse(localStorage.getItem(RECENT)); return Array.isArray(a) ? a.filter(v => v && v.room && v.k === netKind()) : []; } catch (e) { return []; } };
+  function writeRecent(fn) { try { let all = JSON.parse(localStorage.getItem(RECENT)); if (!Array.isArray(all)) all = [];
+    localStorage.setItem(RECENT, JSON.stringify(fn(all.filter(v => v && v.room)))); } catch (e) {} }
+  function rememberRoom(room) { const k = netKind(); if (!room || !k || document.body.classList.contains('actHost')) return;
+    writeRecent(all => { const mine = [{ room, k, t: Date.now() }].concat(all.filter(v => v.k === k && v.room !== room)).slice(0, RECENT_MAX);
+      return mine.concat(all.filter(v => v.k !== k)); }); }
+  const forgetRoom = room => { const k = netKind(); writeRecent(all => all.filter(v => !(v.k === k && v.room === room))); };
+  // Vẽ danh sách vào box: nút "🔑 ABCD · tên trò · đang chờ/đang chơi/đã xong" + ✖ quên. skip = phòng đang ở (không hiện)
+  async function paintRecent(box, skip, go) {
+    const list = readRecent().filter(v => v.room !== skip), tok = box._tok = (box._tok || 0) + 1;
+    if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    const info = await Promise.all(list.map(v => net.get(v.room, 'game').then(g => g, () => undefined)));
+    if (box._tok !== tok) return;
+    const rows = list.map((v, i) => ({ room: v.room, g: info[i] })).filter(r => { if (r.g === null) forgetRoom(r.room); return r.g; });
+    box.classList.toggle('hidden', !rows.length);
+    const paint = () => { if (box._tok !== tok) return window.removeEventListener('langchange', paint);
+      box.innerHTML = `<div class="rcHead">${esc(t_('recentHead'))}</div><div class="rcList">` + rows.map(({ room, g }) => {
+        const gi = GAME_INFO[g.play === 'online' || g.play === 'chain' || g.play === 'activity' ? g.play : 'hall'];
+        const st = g.phase === 'lobby' ? 'recentLobby' : g.phase === 'final' ? 'recentEnd' : 'recentPlaying';
+        return `<div class="rcItem"><button type="button" class="rcGo" data-room="${esc(room)}"><b>🔑 ${esc(room)}</b><span>${esc(t_(gi[0]))}</span><small class="rcSt ${st}">${esc(t_(st))}</small></button>` +
+          `<button type="button" class="rcDel" data-del="${esc(room)}" title="${esc(t_('recentForget'))}" aria-label="${esc(t_('recentForget'))}">✖</button></div>`; }).join('') + '</div>'; };
+    paint(); window.addEventListener('langchange', paint);
+    box.onclick = e => { const d = e.target.closest('.rcDel'), b = e.target.closest('.rcGo');
+      if (d) { forgetRoom(d.dataset.del); const it = d.closest('.rcItem'); it && it.remove(); if (!box.querySelector('.rcItem')) box.classList.add('hidden'); }
+      else if (b) go(b.dataset.room); };
+  }
   async function roomSwGo() {
     const code = String($('rmCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), err = $('rmErr'); err.textContent = '';
     if (!/^[A-Z0-9]{4,6}$/.test(code)) { err.textContent = t_(code ? 'codeBad' : 'enterRoom'); $('rmCode').focus(); return; }
@@ -188,7 +219,7 @@
     if (v === 'games') renderGames();
   }
   const showJoin = () => homeView('join');
-  const hideJoin = () => homeView('main');
+  const hideJoin = () => { homeView('main'); if (net) showRecent(); };
   function navBack() {
     if (navDepth() > 0) { navLeaving = true; history.back(); return; } // popstate bên dưới vẽ lại trang trước
     const cur = document.body.dataset.screen || 'home';
@@ -216,7 +247,7 @@
       el.setAttribute('data-i18n-title', net.emu ? 'modeOffline' : 'modeOnline'); el.classList.remove('hidden'); });
     I18N.apply();
   }
-  const hostOwnLink = () => `<br><a class="albLink hostOwn" target="_blank" rel="noopener" href="${SITE_URL}?ref=final">${esc(t_('hostOwn'))}</a><br><button class="albLink fbOpen">${esc(t_('fbShort'))}</button>`;
+  const hostOwnLink = () => `<br><a class="albLink hostOwn" target="_blank" rel="noopener" href="${SITE_URL}?ref=final">${esc(t_('hostOwn'))}</a><br><button class="albLink fbOpen">${esc(t_('fbShort'))}</button><br><button class="albLink roomOther">${esc(t_('roomOther'))}</button>`;
   // Mã QR vẽ thẳng lên canvas (poster, PDF)
   function drawQr(x, url, px, py, size) {
     try { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), s = size / (n + 4);
@@ -2853,6 +2884,7 @@
   }
   $('btnFeedback').onclick = openFb;
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.fbOpen')) openFb(); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.roomOther')) openRoomSw(); });
   document.querySelectorAll('#fbStars button').forEach(b => b.onclick = () => { fbState.stars = +b.dataset.v;
     document.querySelectorAll('#fbStars button').forEach(x => x.classList.toggle('on', +x.dataset.v <= fbState.stars)); });
   document.querySelectorAll('#fbAgain button').forEach(b => b.onclick = () => { fbState.again = b.dataset.v;
@@ -3629,6 +3661,7 @@
     navPush('chooser', '?join=' + code); openChooser(code);
   }
   $('btnCodeJoin').onclick = joinByCode;
+  const showRecent = () => paintRecent($('recentBox'), '', code => { $('inCode').value = code; joinByCode(); });
   $('inCode').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) joinByCode(); };
   // "Bạn là 🐧 Minh · ✏️ Đổi": tên đã lưu trên máy này, đổi được bất cứ lúc nào
   function paintMe() { const p = loadProfile(), el = $('meLine'); el.classList.toggle('hidden', !p); if (!p) return;
@@ -3738,6 +3771,6 @@
     }
   }
   else if (history.state && history.state.scr === 'join') showJoin(); // tải lại / quay lại trang "Vào phòng"
-  else if (history.state && history.state.scr === 'games') { homeView('games'); showResume(); }
-  else showResume();
+  else if (history.state && history.state.scr === 'games') { homeView('games'); showResume(); showRecent(); }
+  else { showResume(); showRecent(); }
 })();

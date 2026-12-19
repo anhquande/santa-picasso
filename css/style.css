@@ -1665,3 +1665,21 @@ body.actHost #gBack { display:none; }
 .bzBtns .bzNo{background:#e53935;box-shadow:0 4px 0 #a32522;color:#fff}
 .bzQ{margin:6px 0 10px;font-size:18px}
 @keyframes bzPulse{from{box-shadow:0 0 0 0 rgba(255,159,28,.5)}to{box-shadow:0 0 0 8px rgba(255,159,28,0)}}
+
+/* ===== Phòng đã vào gần đây (trang chủ + hộp Đổi phòng), Quan: vào lại bằng một chạm, không cần quét QR ===== */
+.recentBox { display:flex; flex-direction:column; gap:6px; margin-top:4px; text-align:left; }
+.recentBox.hidden { display:none; }
+.rcHead { font-size:14px; font-weight:700; opacity:.75; }
+.rcList { display:flex; flex-direction:column; gap:6px; max-height:212px; overflow-y:auto; }
+.rcItem { display:flex; align-items:stretch; gap:6px; }
+.rcGo { flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:14px; background:#f4f1ff; color:var(--ink);
+  box-shadow:0 3px 0 rgba(42,35,80,.18); font-size:15px; text-align:left; }
+.rcGo b { flex:none; letter-spacing:1.5px; color:var(--purple); font-weight:800; }
+.rcGo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rcGo .rcSt { flex:none; font-size:12px; font-weight:700; padding:2px 8px; border-radius:10px; background:#e5e7eb; }
+.rcGo .rcSt.recentPlaying { background:#dcfce7; color:#15803d; }
+.rcGo .rcSt.recentLobby { background:#fef3c7; color:#92400e; }
+.rcGo:active { transform:translateY(2px); box-shadow:none; }
+.rcDel { flex:none; width:38px; padding:0; border-radius:12px; background:transparent; color:#9ca3af; font-size:15px; box-shadow:none; }
+.rcDel:hover { color:#dc2626; background:#fee2e2; }
+.roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
