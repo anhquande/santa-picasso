@@ -103,17 +103,23 @@
   const AVP = { key: '', offs: [], list: [], rec: null, seen: new Set(), since: 0, cbs: {}, autos: {}, src: {}, q: [], cur: null, audio: new Audio() };
   // iPad chỉ cho phát tiếng sau một lần chạm: lần chạm đầu phát một tiếng im lặng để "mở khoá"
   document.addEventListener('pointerdown', () => { if (!AVP.cur) { AVP.audio.src = SILENT_WAV; AVP.audio.play().catch(() => {}); } }, { capture: true, once: true });
-  const avMark = () => document.querySelectorAll('.avClip').forEach(b => b.classList.toggle('on', b.dataset.k === AVP.cur && !AVP.audio.paused));
+  // đang phát: đoạn đó hiện ⏸, nút ⏹ Dừng nghe hiện ra (Quan: nghe nửa chừng đã đoán ra thì dừng được ngay)
+  const avMark = () => { const on = !!AVP.cur && !AVP.audio.paused;
+    document.querySelectorAll('.avClip').forEach(b => { const me = on && b.dataset.k === AVP.cur; b.classList.toggle('on', me); const i = b.querySelector('.avPl'); if (i) i.textContent = me ? '⏸' : '▶'; });
+    document.querySelectorAll('.avStop').forEach(b => b.classList.toggle('hidden', !on)); };
+  function avStop() { AVP.q = []; if (AVP.cur) { AVP.audio.pause(); AVP.cur = null; } avMark(); }
   function avPlay(k) { const s = AVP.src[k]; if (!s) return; AVP.cur = k; AVP.audio.src = s; AVP.audio.play().catch(() => { AVP.cur = null; avMark(); }); avMark(); }
   function avQueue(ks) { AVP.q.push(...ks); if (!AVP.cur || AVP.audio.paused) avPlay(AVP.q.shift()); }
   AVP.audio.addEventListener('ended', () => { AVP.cur = null; const nx = AVP.q.shift(); if (nx) avPlay(nx); else avMark(); });
   ['play', 'pause'].forEach(ev => AVP.audio.addEventListener(ev, avMark));
-  document.addEventListener('click', e => { const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
+  document.addEventListener('click', e => { if (e.target.closest('.avStop')) { e.preventDefault(); return avStop(); } const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
     if (AVP.cur === b.dataset.k && !AVP.audio.paused) AVP.audio.pause(); else avPlay(b.dataset.k); });
   // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
   function actVoiceSync(room, g, who, auto, cb) {
     AVP.cbs[who] = cb; AVP.autos[who] = auto;
     const t = (g && g.turn) || {}, key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
+    // 🙋 có người đang nói đáp án: tắt tiếng tả để cả phòng nghe rõ
+    if (key && t.buzz && AVP.cur && AVP.cur.startsWith('v:')) avStop();
     if (key === AVP.key) return; AVP.key = key; AVP.offs.forEach(f => f()); AVP.offs = []; AVP.list = []; AVP.rec = null; AVP.q = []; AVP.seen = new Set();
     AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; }
     bgmMute('actVoice', !!key); // lượt tả bằng lời: tắt nhạc nền trên mọi máy
@@ -142,7 +148,7 @@
     return `<div class="avStage${rec ? ' rec' : ''}"><div class="avSpk" style="--c:${chColor(g, t.drawer)}"><i></i><i></i><span>${esc(chAv(g, t.drawer))}</span><b class="avMic">🎙️</b></div>` +
       `<div class="avEq" aria-hidden="true">${'<u></u>'.repeat(7)}</div>` +
       `<div class="avCap">${esc(t_(rec ? 'actSpeaking' : AVP.list.length ? 'actListen' : 'actWaitVoice', { name: nm }))}</div>` +
-      (clips ? `<div class="avClips">${clips}</div>` : '') + '</div>';
+      (clips ? `<div class="avClips">${clips}</div><button type="button" class="avStop hidden">${esc(t_('actStop'))}</button>` : '') + '</div>';
   }
   let net;
   $('logoSvg').innerHTML = Santa.logo();
@@ -2524,6 +2530,7 @@
       const can = !t.paused;
       $('gChat').classList.toggle('off', !can);
       bzPaint();
+      $('gTypeGo').classList.toggle('hidden', !voice); $('gTypeGo').disabled = !can || !!t.buzz;
       document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = !can; });
     }
     // 🙋 nút giành quyền nói đáp án (Quan: bé chưa biết gõ). Bấm sai bị cấm ACT_BZ_BAN; đang có người trả lời / tạm dừng thì không bấm được
@@ -2536,8 +2543,10 @@
       if (b.textContent !== txt) b.textContent = txt;
       b.disabled = !!t.paused || wait > 0 || pend;
     }
+    // lượt tả bằng lời: người đoán chọn ⌨️ gõ đáp án hoặc 🙋 nói đáp án (Quan); ⌨️ đưa con trỏ vào ô gõ
+    $('gTypeGo').onclick = () => { const i = $('gText'); if (i.disabled) return; i.scrollIntoView({ block: 'nearest' }); i.focus(); };
     $('gBuzz').onclick = () => { const t = T(); if ($('gBuzz').disabled || iDraw() || t.state !== 'draw' || t.paused) return;
-      const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
+      avStop(); const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
       net.set(room, `act/t${t.n}/bz/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, at }).catch(() => {});
       setTimeout(bzPaint, 4000); }; // trọng tài không trả lời: cho bấm lại
     setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
