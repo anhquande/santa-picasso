@@ -1687,3 +1687,11 @@ body.actHost #gBack { display:none; }
   .avStop{grid-column:2;justify-self:start}
   .avClip,.avStop{font-size:14px;padding:5px 11px}
 }
+/* 🙋 trả lời bằng giọng nói: "… đang nói" với ba chấm nhảy, nút 🙋 đỏ khi đang ghi */
+.gRecL{display:inline-flex;align-items:center;gap:3px;color:#c62828;font-weight:700}
+.gRecL i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:gRecDot 1s infinite ease-in-out}
+.gRecL i:nth-of-type(2){animation-delay:.15s}.gRecL i:nth-of-type(3){animation-delay:.3s}
+@keyframes gRecDot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.gBuzz.recOn:disabled{background:linear-gradient(#ef5350,#c62828);box-shadow:0 5px 0 #8e1b1b;animation:pulse 1s infinite}
+.avClip.gAv{font-size:15px;padding:5px 12px;margin-top:2px}
+.bub.out .avClip.gAv{background:#fff;color:#5b21b6}

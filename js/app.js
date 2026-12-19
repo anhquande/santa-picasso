@@ -72,14 +72,20 @@
     return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
   // Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
   const imgSrc = u => typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; // chỉ nhận ảnh data URL (dữ liệu do máy khác ghi)
-  const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
+  const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.who ? `<b class="gName">${esc(m.who)}</b>` : '') + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
     (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
   // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
   // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
   const ACT_EMOS = ['💩', '🤡', '🙈', '🤪', '💀', '🐔', '😜', '🎉', '😤', '😱'];
   const actGuessBub = (g, x) => x.emo
     ? `<div class="bub in emo"><b class="gName" style="color:${chColor(g, x.by)}">✏️ ${esc(chAvName(g, x.by))}</b><span class="bEmo" title="${esc((t_('actEmos') || {})[x.emo] || '')}">${esc(x.emo)}</span></div>`
-    : `<div class="bub in"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b><span>${esc(x.text || '')}</span></div>`;
+    : `<div class="bub in${x.rec ? ' gRec' : ''}"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b>${actGuessBody(x)}</div>`;
+  /* 🙋 Nói đáp án (Quan): người đoán ghi âm câu trả lời rồi gửi, trò chơi không dừng. Lúc đang ghi: act/t<n>/g/r_<máy> = {by, rec: true, at}
+     (mọi máy thấy "… đang nói"), gửi xong: act/t<n>/g/<k> = {by, voice, dur, at} (không có text nên không tự chấm; người vẽ / tả hoặc chủ phòng chấm tay) */
+  const actGuessBody = x => x.rec ? `<span class="gRecL">🎙️ ${esc(t_('actGuessRec'))}<i></i><i></i><i></i></span>` : x.voice ? avGuessClip(x) : `<span>${esc(x.text || '')}</span>`;
+  const avGuessClip = x => { const k = 'g:' + x.k; AVP.src[k] = x.voice; return `<button type="button" class="avClip gAv" data-k="${esc(k)}"><i class="avPl">▶</i> 🗣️ ${Math.max(1, Math.round(x.dur || 1))}s</button>`; };
+  // bỏ dấu "đang nói" cũ (máy tắt giữa chừng)
+  const actGsLive = list => (list || []).filter(x => !x.rec || net.now() - (x.at || 0) < 75000);
   // emoji mới của người vẽ bay lên to trên tranh (mỗi emoji một lần, chỉ khi vừa gửi)
   function actEmoPop(box, list) {
     const seen = box._emoSeen || (box._emoSeen = new Set());
@@ -447,7 +453,8 @@
     function actWinAt(id) {
       const bz = (game.turn || {}).buzz; if (bz && bz.by === id) return bz.at;
       const cur = actCur(), m = cur && actGuesses.filter(g => g.by === id && actMatch(g.text, actForms(cur))).pop();
-      return m && m.at ? m.at : net.now();
+      const v = !m && actGuesses.filter(g => g.by === id && g.voice).pop(); // 🙋 trả lời bằng giọng nói: tính từ lúc gửi
+      return m && m.at ? m.at : v && v.at ? v.at : net.now();
     }
     function actCheck() {
       const t = game.turn || {}, cur = actCur(); if (!lead() || t.state !== 'draw' || !cur) return;
@@ -2159,13 +2166,14 @@
   // Đoán đúng (Quan): người thắng đã gõ chữ gì, và chữ đó khớp với đáp án ở ngôn ngữ nào (đáp án đa ngôn ngữ).
   // got = {text, lang, form} — lang/form = null khi người vẽ tự chấm đúng mà không lượt đoán nào khớp (hand: true).
   function actGot(guesses, by, cur, lang0) {
-    const mine = (guesses || []).filter(g => g.by === by && g.text); if (!mine.length) return null;
+    const said = (guesses || []).some(g => g.by === by && g.voice);
+    const mine = (guesses || []).filter(g => g.by === by && g.text); if (!mine.length) return said ? { voice: true } : null;
     const langs = cur ? [[lang0 || 'en', cur.w], ...Object.entries(cur.x || {}).filter(([l]) => l !== lang0)] : [];
     for (let i = mine.length - 1; i >= 0; i--) {
       const hit = langs.find(([, f]) => actMatch(mine[i].text, f));
       if (hit) return { text: mine[i].text, lang: hit[0], form: String(hit[1]).split('|')[0] };
     }
-    return { text: mine[mine.length - 1].text, lang: null, form: null, hand: true };
+    return said ? { voice: true } : { text: mine[mine.length - 1].text, lang: null, form: null, hand: true };
   }
   const LANG_FLAG = { vi: '🇻🇳', en: '🇬🇧', de: '🇩🇪', fr: '🇫🇷' };
   // dòng "Minh gõ “cat” ✅ khớp với 🇬🇧 Tiếng Anh: cat"
@@ -2359,7 +2367,7 @@
       const n = game.phase === 'act' && T().n ? T().n : null;
       if (n === turnN) return; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = ''; streamV = null; $('gModel').dataset.img = '';
       if (!n) return;
-      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); autoOk(); render(); }));
+      offs.push(net.on(room, `act/t${n}/g`, v => { guesses = actGsLive(Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0))); autoOk(); render(); avHear(); }));
       if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
       else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { streamV = v; $('gModel').dataset.img = imgSrc(v.img); render(); } }));
     }
@@ -2374,7 +2382,16 @@
     }
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); $('pEmo').classList.toggle('hidden', !on);
       $('bActOk').classList.toggle('hidden', !on); $('bActSkip').classList.toggle('hidden', !on); if (!on) ask = null; board.enabled = !!on && !T().paused; if (!on) finishSticker(); fit(); };
-    const guessBubbles = () => guesses.map(g => ({ k: g.k, text: g.emo ? `${t_('actEmoMe')} ${g.emo}` : `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at }));
+    const guessBubbles = () => guesses.map(g => g.voice ? { k: g.k, voice: g.voice, dur: g.dur, who: chAvName(game, g.by), at: g.at }
+      : { k: g.k, text: g.emo ? `${t_('actEmoMe')} ${g.emo}` : g.rec ? `${chAvName(game, g.by)}: 🎙️ ${t_('actGuessRec')}` : `${chAvName(game, g.by)}: ${g.text || ''}`, at: g.at });
+    // câu trả lời bằng giọng nói mới tới: chỉ máy người vẽ / người tả (người chấm) tự phát, các máy khác chạm để nghe
+    const heard = new Set(); let heardN = null;
+    function avHear() {
+      const t = T(); if (heardN !== t.n) { heardN = t.n; heard.clear(); guesses.forEach(g => { if (g.voice && net.now() - (g.at || 0) > 8000) heard.add(g.k); }); }
+      const fresh = guesses.filter(g => g.voice && !heard.has(g.k)); fresh.forEach(g => heard.add(g.k));
+      if (!fresh.length || !iDraw() || t.state !== 'draw') return;
+      if (t.mode === 'voice') { if (!(comp && comp.rec)) avQueue(fresh.map(g => 'g:' + g.k)); } else pc.play(guessBubbles().find(m => m.k === fresh[fresh.length - 1].k));
+    }
     // Thanh emoji của người vẽ (Quan): chạm là gửi vào khung đoán, nghỉ 1 giây giữa hai lần để khỏi spam
     $('pEmo').innerHTML = ACT_EMOS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
     const emoTips = () => $('pEmo').querySelectorAll('button').forEach(b => { b.title = (t_('actEmos') || {})[b.dataset.e] || ''; });
@@ -2397,7 +2414,8 @@
     function render() {
       const p = game.phase, t = T(), inRing = (game.ring || []).includes(me);
       const desc = iDraw() && t.mode === 'voice' && t.state === 'draw';
-      $('guide').classList.toggle('actDesc', desc); if (!desc && comp && comp.rec) comp.stop();
+      const gRec = p === 'act' && !iDraw() && t.state === 'draw' && inRing; // người đoán đang ghi câu trả lời
+      $('guide').classList.toggle('actDesc', desc); if (!desc && !gRec && comp && comp.rec) comp.stop();
       $('pTeam').textContent = $('gTeam').textContent = (av ? av + ' ' : '') + name;
       $('pTeam').style.color = $('gTeam').style.color = inRing ? chColor(game, me) : '';
       if (embed) { // máy C: chỉ lo lượt vẽ của chủ phòng
@@ -2443,9 +2461,9 @@
     function askHtml(t) {
       if (ask === 'skip') return `<div class="actAskT">${esc(t_('actSkipQ'))}</div><div class="actAsk"><button class="actAskSkip" data-k="skip">${esc(t_('actSkipBtn'))}</button><button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
       // người đã đoán (mới nhất trước) lên đầu, kèm lượt đoán gần nhất
-      const last = {}; guesses.forEach(g => { last[g.by] = g; });
+      const last = {}; guesses.forEach(g => { if (!g.rec && !g.emo) last[g.by] = g; });
       const ids = (game.ring || []).filter(id => id !== me).sort((a, b) => ((last[b] || {}).at || 0) - ((last[a] || {}).at || 0));
-      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>“${esc(last[id].text || '')}”</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
+      return `<div class="actAskT">${esc(t_('actWhoOk'))}</div><div class="actAsk">${ids.map(id => `<button class="actAskWho" data-k="ok" data-by="${esc(id)}" style="--c:${chColor(game, id)}"><b>✔ ${esc(chAvName(game, id))}</b>${last[id] ? `<span>${last[id].voice ? '🗣️ ' + esc(t_('actSaidIt')) : `“${esc(last[id].text || '')}”`}</span>` : ''}</button>`).join('')}<button class="actAskNo">${esc(t_(t.mode === 'voice' ? 'actCancelV' : 'actCancel'))}</button></div>`;
     }
     // 🙋 có bé giành quyền trả lời: người vẽ nghe bé nói rồi chấm (chủ phòng cũng chấm được trên máy C)
     const bzAskHtml = t => `<div class="actAskT">🙋 ${esc(t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</div><div class="bzQ">${esc(t_('bzJudgeQ'))}</div>`
@@ -2519,7 +2537,8 @@
         : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); avMark(); }
-      const log = guesses.length ? guesses.map(g => g.by === me ? chatBubble(g, 'out') : actGuessBub(game, g)).join('')
+      const mine = guesses.filter(g => !(g.by === me && g.rec)); // đang ghi của chính mình: panel ghi âm đã hiện
+      const log = mine.length ? mine.map(g => g.by === me ? (g.voice ? `<div class="bub out">${avGuessClip(g)}</div>` : chatBubble(g, 'out')) : actGuessBub(game, g)).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if ($('gLog').dataset.h !== log) { $('gLog').dataset.h = log; $('gLog').innerHTML = log; $('gLog').scrollTop = $('gLog').scrollHeight; }
       actEmoPop($('gModel').parentNode, guesses);
@@ -2539,28 +2558,40 @@
       const t = T(), b = $('gBuzz'), on = game.phase === 'act' && t.state === 'draw' && !iDraw() && (game.ring || []).includes(me);
       b.classList.toggle('hidden', !on); if (!on) return;
       const wait = Math.max(((t.bzBan || {})[me] || 0) - net.now(), 0), pend = !t.buzz && bzSent > (t.bzLast || t.pickAt || 0) && net.now() - bzSent < 4000;
-      const txt = wait > 0 ? '⏳ ' + t_('bzWait', { n: Math.ceil(wait / 1000) }) : t_('bzBtn');
+      const recOn = !!(comp && comp.rec);
+      const txt = recOn ? t_('bzRecOn') : wait > 0 ? '⏳ ' + t_('bzWait', { n: Math.ceil(wait / 1000) }) : t_('bzBtn');
       if (b.textContent !== txt) b.textContent = txt;
-      b.disabled = !!t.paused || wait > 0 || pend;
+      b.classList.toggle('recOn', recOn);
+      b.disabled = !!t.paused || wait > 0 || pend || recOn;
     }
     // lượt tả bằng lời: người đoán chọn ⌨️ gõ đáp án hoặc 🙋 nói đáp án (Quan); ⌨️ đưa con trỏ vào ô gõ
     $('gTypeGo').onclick = () => { const i = $('gText'); if (i.disabled) return; i.scrollIntoView({ block: 'nearest' }); i.focus(); };
     $('gBuzz').onclick = () => { const t = T(); if ($('gBuzz').disabled || iDraw() || t.state !== 'draw' || t.paused) return;
-      avStop(); const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
+      avStop();
+      // có micro (Quan): mở panel ghi âm ngay, nói đáp án rồi bấm gửi; trò chơi chạy tiếp, máy khác chỉ thấy "… đang nói"
+      if (micOk()) { if (!(comp && comp.rec)) { $('gMic').click(); setTimeout(() => { $('gRecPanel').scrollIntoView({ block: 'nearest' }); bzPaint(); }, 400); } return; }
+      // không ghi âm được (LAN http…): như cũ, dừng lượt và nói to cho cả phòng nghe
+      const at = net.now(); bzSent = at; $('gBuzz').disabled = true;
       net.set(room, `act/t${t.n}/bz/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, { by: me, at }).catch(() => {});
       setTimeout(bzPaint, 4000); }; // trọng tài không trả lời: cho bấm lại
     setInterval(() => { if (curScreen() === 'guide' && isAct(game)) bzPaint(); }, 500);
     const send = m => { const t = T(), at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       // người tả: chỉ gửi giọng nói (gõ chữ thì lộ đáp án)
       if (iDraw()) return t.mode === 'voice' && t.state === 'draw' && m.voice ? net.set(room, `act/t${t.n}/v/${k}`, { voice: m.voice, dur: m.dur || null, at }).then(() => true) : Promise.resolve(false);
-      if (!m.text || t.state !== 'draw' || t.paused) return Promise.resolve(false);
+      if (t.state !== 'draw' || t.paused) return Promise.resolve(false);
+      if (m.voice) return net.set(room, `act/t${t.n}/g/${k}`, { by: me, voice: m.voice, dur: m.dur || null, at }).then(() => true);
+      if (!m.text) return Promise.resolve(false);
       return net.set(room, `act/t${t.n}/g/${k}`, { by: me, text: m.text, at }).then(() => true); };
     // máy C chạy kèm cũng cần nút 🎤 khi chủ phòng tả bằng lời; act/t<n>/rec báo cho mọi người "đang nói…"
-    let recN = null;
+    let recN = null, gRecN = null;
     comp = voiceComposer(send, () => render(), on => { const t = T();
       $('gModel').classList.toggle('avRecOn', !!on);
       if (on && iDraw() && t.mode === 'voice' && t.n) { recN = t.n; net.set(room, `act/t${t.n}/rec`, { at: net.now() }).catch(() => {}); }
-      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; } });
+      else if (!on && recN) { net.set(room, `act/t${recN}/rec`, null).catch(() => {}); recN = null; }
+      // người đoán đang ghi câu trả lời: mọi máy thấy "🎙️ … đang nói" trong khung đoán
+      if (on && !iDraw() && t.state === 'draw' && t.n) { gRecN = t.n; net.set(room, `act/t${t.n}/g/r_${me}`, { by: me, rec: true, at: net.now() }).catch(() => {}); }
+      else if (!on && gRecN) { net.set(room, `act/t${gRecN}/g/r_${me}`, null).catch(() => {}); gRecN = null; }
+      bzPaint(); });
     // Lắng nghe sau cùng: Firebase có thể gọi callback ngay lập tức (dữ liệu đã có trong bộ nhớ đệm từ net.get ở trên),
     // khi đó render() dùng setDraw / okSent... phải được khai báo rồi, nếu không sẽ lỗi và màn chờ không hiện (Quan)
     net.on(room, 'game', v => { game = v || {}; if (!embed) setHelpCtx(game, 'solo'); sync(); autoOk(); actVoiceSync(room, game, embed ? 'embed' : 'player', () => !iDraw(), render); render(); });
@@ -3185,7 +3216,7 @@
       if (ttl.dataset.i18n !== tk) { ttl.dataset.i18n = tk; ttl.textContent = t_(tk); }
       $('hostAct').querySelector('.actSide .chatIco').textContent = final ? '📋' : '💬';
       $('actLog').classList.toggle('ans', final);
-      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : guesses.length ? guesses.map(x => actGuessBub(g, x)).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
+      const log = final ? (o.ans ? actAnsHtml(g, actAnsList(o.ans), true, o.me) : '') : actGsLive(guesses).length ? actGsLive(guesses).map(x => actGuessBub(g, x)).join('') : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
       if (!final && t.state === 'draw') actEmoPop($('hostAct').querySelector('.actCanvas'), guesses);
       if ($('actLog').dataset.h !== log) { $('actLog').dataset.h = log; $('actLog').innerHTML = log; $('actLog').scrollTop = final ? 0 : $('actLog').scrollHeight; }
     }
