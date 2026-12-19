@@ -256,7 +256,7 @@
     const beep = (...a) => { if (fx.beep) fx.beep(...a); };
     let game = {}, players = {}, deck = null, judge = null, okAt = 0, wasLead = false, archiving = false, stopped = false;
     let chSig = '', chOffs = [], chDone = [], chAdv = '';
-    let actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
+    let actV0 = null, actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
     const subs = [], save = patch => net.update(room, 'game', patch);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
     const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
@@ -414,10 +414,12 @@
     function actSync() {
       const n = isAct(game) && game.phase === 'act' && game.turn ? game.turn.n : null;
       if (n === actTurn) { if (n && (game.turn || {}).state === 'card' && !actPickTm) actPickTimer(); return; }
-      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = bzV = null; actMoreK = 0;
+      actTurn = n; actOffs.forEach(f => f()); actOffs = []; actWord = null; actGuesses = []; actFinishing = null; pickV = moreV = cmdV = bzV = null; actMoreK = 0; actV0 = null;
       clearTimeout(actPickTm); actPickTm = null; clearTimeout(actAutoTm); actAutoTm = null;
       if (!n) return;
       actOffs.push(net.on(room, `act/t${n}/w`, v => { if (v && v.c) { actWord = v; actCheck(); } }));
+      // lượt tả bằng lời: lúc người tả gửi đoạn đầu tiên (đồng hồ điểm của người đoán chạy từ đây, Quan)
+      actOffs.push(net.on(room, `act/t${n}/v`, v => { const a = Object.values(v || {}).map(m => m && m.at).filter(Boolean); actV0 = a.length ? Math.min(...a) : null; }));
       actOffs.push(net.on(room, `act/t${n}/pick`, v => { pickV = v; if (v != null) onPick(); }));
       actOffs.push(net.on(room, `act/t${n}/more`, v => { moreV = v; if (v) onMore(); }));
       actOffs.push(net.on(room, `act/t${n}/cmd`, v => { cmdV = v; onCmd(); }));
@@ -477,7 +479,7 @@
       const cur = actCur(), card = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
       // Tính điểm (Quan, để 2 người chơi không luôn bằng điểm): người vẽ luôn được trọn điểm của thẻ; người đoán được trọn điểm
       // nếu đúng trong ACT_FULL_MS đầu, sau đó ít dần theo thời gian (không quá người vẽ, ít nhất 1). Hết giờ / bỏ qua: không ai được, không trừ.
-      const pts = winner ? actGuessPts(game, t, actWinAt(winner), card) : card, dp = winner && game.both !== false ? card : 0;
+      const pts = winner ? actGuessPts(game, t, actWinAt(winner), card, t.mode === 'voice' ? actV0 || Infinity : null) : card, dp = winner && game.both !== false ? card : 0;
       if (winner) { moved[winner] = pts; if (dp) moved[t.drawer] = (moved[t.drawer] || 0) + dp; }
       const from = {}; for (const id of Object.keys(moved)) from[id] = pos[id] || 0; // để trọng tài huỷ lượt (ăn gian) trả quân về chỗ cũ
       for (const [id, d] of Object.entries(moved)) pos[id] = Math.max(0, Math.min(game.goal, (pos[id] || 0) + d));
@@ -2144,8 +2146,11 @@
   // Điểm người đoán (Quan): trọn điểm thẻ nếu đúng trong ACT_FULL_MS đầu, sau đó giảm dần tuyến tính tới hết giờ, ít nhất 1.
   // Gợi ý dần (game.hints) vẫn hạ trần điểm này (t.pts). Không bao giờ hơn điểm thẻ (= điểm người vẽ).
   const ACT_FULL_MS = 15000;
-  function actGuessPts(g, t, at, card) {
-    const total = (g.tDraw || 90) * 1000, left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at, el = total - left;
+  // Lượt tả bằng lời (Quan): đồng hồ điểm chỉ chạy từ lúc người tả gửi đoạn đầu tiên (v0; Infinity = chưa gửi gì -> trọn điểm),
+  // khoảng giảm dần là phần thời gian còn lại tính từ lúc đó.
+  function actGuessPts(g, t, at, card, v0) {
+    const left = t.paused ? (t.remain || 0) : (t.endsAt || 0) - at;
+    const el = v0 != null ? Math.max(0, at - v0) : (g.tDraw || 90) * 1000 - left, total = v0 != null ? left + el : (g.tDraw || 90) * 1000;
     const byTime = el <= ACT_FULL_MS ? card : Math.ceil(card * Math.max(0, left) / Math.max(1, total - ACT_FULL_MS));
     return Math.max(1, Math.min(card, byTime, t.pts || card));
   }
