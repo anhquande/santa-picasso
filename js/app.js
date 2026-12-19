@@ -465,7 +465,7 @@
     }
     // Gợi ý dần (Quan, tuỳ chọn game.hints): trọng tài ghi chủ đề / câu gợi ý vào turn khi tới 1/3 và 2/3 thời gian, điểm của lượt bớt theo
     function actGiveHint(st) {
-      const t = game.turn || {}, cur = actCur(), key = t.n + ':' + st; if (!lead() || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
+      const t = game.turn || {}, cur = actCur(), key = game.gameId + ':' + t.n + ':' + st; if (!lead() || !cur || actHintAt === key || actFinishing === t.n) return; actHintAt = key;
       const h = actHintOf(game.lang, cur); if (!h) return;
       // bộ từ riêng có thể thiếu chủ đề / lời giải thích: bỏ bậc đó, không trừ điểm
       const tip = st >= 2 ? h.tip : null, given = (h.cat ? 1 : 0) + (tip ? 1 : 0);
@@ -506,7 +506,8 @@
       save({ pos, champ: champ.length ? champ : null, turn: { ...t, winner: null, cheat: true, cheatW: t.winner, gpts: null, dp: null, got: null, moved: {}, doneAt: net.now() } });
     }
     function actNextTurn() {
-      const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'done' || actAutoN === 'go' + t.n) return; actAutoN = 'go' + t.n;
+      // khoá theo ván + lượt: sau "Chơi lại" lượt 1 của ván mới không bị chặn vì ván cũ đã từng sang lượt từ lượt 1
+      const t = game.turn || {}, key = game.gameId + ':' + t.n; if (game.phase !== 'act' || t.state !== 'done' || actAutoN === key) return; actAutoN = key;
       if (game.champ) return save({ phase: 'final' });
       const ring = game.ring, k = ring.indexOf(t.drawer);
       let nx = ring[(k + 1) % ring.length];
@@ -2379,10 +2380,10 @@
     // Người đoán gõ đúng đáp án: máy người vẽ cũng tự báo "đoán đúng" để vòng kết thúc ngay (máy C vẫn tự chấm như cũ)
     let okSent = null;
     function autoOk() {
-      const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === t.n) return;
+      const t = T(), w = card && card.c && t.pick != null && card.c[t.pick]; if (!iDraw() || t.state !== 'draw' || !w || okSent === game.gameId + ':' + t.n) return;
       const hit = guesses.find(g => g.by !== me && (game.ring || []).includes(g.by) && actMatch(g.text, actForms(w))); if (!hit) return;
       // máy C thường đã chấm xong trước; chỉ gửi nếu sau 1,5 giây vòng vẫn chưa kết thúc
-      okSent = t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
+      okSent = game.gameId + ':' + t.n; setTimeout(() => { const u = T(); if (u.n === t.n && u.state === 'draw' && iDraw())
         net.set(room, `act/t${t.n}/cmd`, { k: 'ok', by: hit.by, at: net.now(), auto: true }).catch(() => {}); }, 1500);
     }
     const setDraw = on => { $('pChat').classList.toggle('hidden', !on); $('actWordBar').classList.toggle('hidden', !on); $('pEmo').classList.toggle('hidden', !on);
