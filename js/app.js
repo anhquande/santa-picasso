@@ -248,7 +248,7 @@
     const subs = [], save = patch => net.update(room, 'game', patch);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
     const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
-    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge,
+    const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge, cur: () => actCur(),
       hostAway: () => !isHost && lead() }; // người chơi đang làm trọng tài = máy C không có mặt
     async function beat() {
       if (stopped) return;
@@ -722,6 +722,22 @@
     $('actCheat').onclick = () => { const t = game.turn || {}; if (watch || !isAct(game) || game.phase !== 'act' || t.cheat || !confirm(t_('actCheatQ', { name: chName(game, t.drawer) }))) return; R.cheat(); };
     $('actAgain').onclick = () => R.again();
     $('actAlbum').onclick = () => $('btnAlbum').onclick();
+    // 👁 Đáp án cho trọng tài (Quan: phải thấy đáp án mới chấm được ai đúng, ai sai, ai ăn gian). Giữ nút thì hiện từ, thả ra là ẩn,
+    // vì máy C thường chiếu lên màn hình lớn. Không có khi chủ phòng cũng đang đoán lượt này (khán giả cũng không).
+    const canPeek = () => { const t = game.turn || {}; return !watch && isAct(game) && game.phase === 'act' && t.state === 'draw' && (t.drawer === DEVICE_ID || !(game.ring || []).includes(DEVICE_ID)); };
+    function peekHtml() {
+      const cur = R.cur(); if (!cur) return `<div class="pkHead">${esc(t_('actPeekNone'))}</div>`;
+      const ws = String(cur.w).split('|').map(x => x.trim()).filter(Boolean), alts = ws.slice(1);
+      return `<div class="pkHead">${esc(t_('actPeekHead'))}</div>` + actAnsWord({ word: ws[0], wx: actWx(cur, game.lang) }, game.lang, 'actBig')
+        + (alts.length ? `<small class="pkAlt">${esc(t_('actPeekAlt'))} ${esc(alts.join(', '))}</small>` : '') + `<div class="pkPts">${'⭐'.repeat(cur.p || 1)}</div>`;
+    }
+    const peek = on => { on = on && canPeek(); const b = $('actPeekBox'); if (on) b.innerHTML = peekHtml(); b.classList.toggle('hidden', !on); $('actPeek').classList.toggle('on', on); };
+    $('actPeek').addEventListener('pointerdown', e => { e.preventDefault(); try { $('actPeek').setPointerCapture(e.pointerId); } catch (_) {} peek(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('actPeek').addEventListener(ev, () => peek(false));
+    $('actPeek').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); peek(true); } });
+    $('actPeek').addEventListener('keyup', () => peek(false));
+    $('actPeek').addEventListener('blur', () => peek(false));
+    $('actPeek').addEventListener('contextmenu', e => e.preventDefault());
     setInterval(() => {
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
       if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
@@ -886,6 +902,7 @@
       $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
       $('actEnd').classList.toggle('hidden', final);
       $('actCheat').classList.toggle('hidden', final || !!t.cheat || !(t.state === 'draw' || (t.state === 'done' && t.winner)));
+      const pk = canPeek(); $('actPeek').classList.toggle('hidden', !pk); if (!pk && !$('actPeekBox').classList.contains('hidden')) peek(false);
       // chủ phòng cũng chơi: ô đoán ngay dưới các lượt đoán (người vẽ là người khác)
       const canGuess = !watch && !final && t.state === 'draw' && t.drawer !== DEVICE_ID && game.ring.includes(DEVICE_ID);
       $('actGuess').classList.toggle('hidden', !canGuess); $('actGuessIn').disabled = $('actGuessGo').disabled = !!t.paused;
