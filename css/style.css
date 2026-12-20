@@ -1742,3 +1742,8 @@ body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
 .rcDel { flex:none; width:38px; padding:0; border-radius:12px; background:transparent; color:#9ca3af; font-size:15px; box-shadow:none; }
 .rcDel:hover { color:#dc2626; background:#fee2e2; }
 .roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
+
+/* ↩️ "Đó là mình": nhận lại chỗ cũ sau khi rớt mạng / mở tab mới (BUG-02) */
+.rjMe { display:block; width:100%; margin:6px 0 10px; padding:12px 14px; border-radius:14px; border:0; background:#2e7d32; color:#fff; font:inherit; font-weight:700; font-size:17px; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+.rjMe:disabled { opacity:.7; cursor:wait; }
+.rjMe.hidden { display:none; }
