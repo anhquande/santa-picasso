@@ -670,17 +670,19 @@
       // khoá theo ván + lượt: sau "Chơi lại" lượt 1 của ván mới không bị chặn vì ván cũ đã từng sang lượt từ lượt 1
       const t = game.turn || {}, key = game.gameId + ':' + t.n; if (game.phase !== 'act' || t.state !== 'done' || actAutoN === key) return; actAutoN = key;
       if (game.champ) return save({ phase: 'final' });
+      save({ turn: { ...t, go: net.now() } }); // đếm ngược trên mọi máy dừng ngay, không chờ chia thẻ mới
       const ring = game.ring, k = ring.indexOf(t.drawer);
       let nx = ring[(k + 1) % ring.length];
       for (let j = 1; j <= ring.length; j++) { const id = ring[(k + j) % ring.length]; if (players[id] && players[id].online) { nx = id; break; } }
       actStartTurn((t.n || 0) + 1, nx);
     }
-    // tự sang lượt sau 15 giây sau khi lộ đáp án (tính từ lúc lộ, nên máy mới nhận làm trọng tài không chờ lại từ đầu)
+    // tự sang lượt sau ACT_NEXT_MS sau khi lộ đáp án (tính từ turn.doneAt = giờ máy chủ, nên mọi máy đếm ngược giống nhau
+    // và máy mới nhận làm trọng tài không chờ lại từ đầu)
     function actAuto() {
       const t = game.turn || {};
       if (!lead() || !isAct(game) || game.phase !== 'act' || t.state !== 'done' || actAutoTm) return;
       actAutoTm = setTimeout(() => { actAutoTm = null; const u = game.turn || {}; if (u.n === t.n && u.doneAt !== t.doneAt) return actAuto(); if (lead() && u.n === t.n && u.state === 'done' && game.phase === 'act') actNextTurn(); },
-        Math.max(0, (t.doneAt || net.now()) + 15000 - net.now()));
+        Math.max(0, (t.doneAt || net.now()) + ACT_NEXT_MS - net.now()));
     }
     // Kết thúc sớm (máy C): lượt đang dở không tính, ai dẫn đầu bàn cờ lúc này thì thắng (hòa thì cùng thắng)
     function actEnd() {
@@ -969,7 +971,16 @@
     watchPile(net, room, () => game);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
     async function startActGame() { wakeLock(); return R.startAct(hostCfg()); }
-    $('actNext').onclick = () => R.next();
+    // FEAT-10: bấm tay thì đếm ngược dừng ngay (nhãn không còn số giây) cho tới khi lượt mới về
+    let actNextGo = '';
+    const actNextKey = () => (game.gameId || '') + ':' + ((game.turn || {}).n || 0);
+    $('actNext').onclick = () => { if (watch) return; actNextGo = actNextKey(); actNextLbl(); R.next(); };
+    function actNextLbl() {
+      const t = game.turn || {}, b = $('actNext'), go = !!t.go || actNextGo === actNextKey();
+      const s = t.state === 'done' && !go ? actNextLeft(t) : null, txt = t_(game.champ ? 'actSeeChamp' : 'actNextTurn') + (s != null ? ` (${s}s)` : '');
+      if (b.textContent !== txt) b.textContent = txt;
+      b.classList.toggle('counting', s != null); b.disabled = go;
+    }
     // Chủ phòng kết thúc sớm: lượt đang dở không tính, ai dẫn đầu bàn cờ lúc này thì thắng (hòa thì cùng thắng)
     $('actEnd').onclick = () => { if (watch || !isAct(game) || game.phase !== 'act' || !confirm(t_('actEndQ'))) return; R.end(); };
     $('actSkip').onclick = () => { const t = game.turn || {}; if (t.state === 'draw') R.finish(null); else if (t.state === 'card') net.set(room, `act/t${t.n}/pick`, 1); };
@@ -997,7 +1008,8 @@
     $('actPeek').addEventListener('blur', () => peek(false));
     $('actPeek').addEventListener('contextmenu', e => e.preventDefault());
     setInterval(() => {
-      const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
+      const t = game.turn || {}; if (isAct(game) && game.phase === 'act' && t.state === 'done') actNextLbl();
+      if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
       if (t.paused) { $('actTimer').textContent = '⏸ ' + fmt(t.remain); return; }
       const left = t.endsAt - net.now(); $('actTimer').textContent = '⏱ ' + fmt(left); $('actTimer').classList.toggle('warn', left < 10000);
     }, 250);
@@ -1174,7 +1186,7 @@
       if ($('actMark').dataset.h !== mark) { $('actMark').dataset.h = mark; $('actMark').innerHTML = mark; }
       $('actPause').classList.toggle('hidden', t.state !== 'draw' || final || !!t.buzz); $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
       $('actSkip').classList.toggle('hidden', !(t.state === 'draw' || t.state === 'card') || final);
-      $('actNext').classList.toggle('hidden', t.state !== 'done' || final); $('actNext').textContent = t_(game.champ ? 'actSeeChamp' : 'actNextTurn');
+      $('actNext').classList.toggle('hidden', t.state !== 'done' || final); actNextLbl();
       $('actEnd').classList.toggle('hidden', final);
       $('actCheat').classList.toggle('hidden', final || !!t.cheat || !(t.state === 'draw' || (t.state === 'done' && t.winner)));
       const pk = canPeek(); $('actPeek').classList.toggle('hidden', !pk); if (!pk && !$('actPeekBox').classList.contains('hidden')) peek(false);
@@ -3522,6 +3534,9 @@
   /* ---- Activity: bàn cờ 3D + tranh / đáp án / các lượt đoán (#hostAct). Dùng chung cho máy C, khán giả và máy người chơi
      (Quan: bàn cờ hiện trên mọi máy). beep: tiếng tách khi quân đi (máy người chơi: im lặng) ---- */
   let actViewOne = null;
+  // FEAT-10: lượt xong -> tự sang lượt sau ACT_NEXT_MS; số giây còn lại tính từ turn.doneAt theo giờ máy chủ (net.now()), mọi máy thấy như nhau
+  const ACT_NEXT_MS = 15000;
+  const actNextLeft = t => Math.max(0, Math.ceil(((t.doneAt || net.now()) + ACT_NEXT_MS - net.now()) / 1000));
   function actView(beep) {
     if (actViewOne) return actViewOne;
     let vg = {}; // ván đang hiện: bước đi của quân tự vẽ lại bàn cờ theo ván này
@@ -3659,6 +3674,14 @@
     if ($('actLegend').dataset.h !== lg) { $('actLegend').dataset.h = lg; $('actLegend').innerHTML = lg; }
   }
     let vArgs = [];
+    // FEAT-10: "Lượt tiếp theo sau 10 giây" cho mọi máy (người chơi, khán giả, máy C), tính từ turn.doneAt (giờ máy chủ)
+    function nextTick() {
+      const el = $('actMsg').querySelector('.actNextIn'); if (!el) return;
+      const t = vg.turn || {}, s = vg.phase === 'act' && t.state === 'done' && !t.go ? actNextLeft(t) : null;
+      const txt = s == null ? '' : t_(vg.champ ? 'actChampIn' : 'actNextIn', { n: s });
+      if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('hidden', !txt); el.classList.toggle('soon', s != null && s <= 3);
+    }
+    setInterval(nextTick, 250);
     function render(g, guesses, stream, o = {}) {
       vg = g; vArgs = [guesses, stream, o];
       const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer) + hostTagT(g, t.drawer), voice = t.mode === 'voice' && t.state === 'draw';
@@ -3678,13 +3701,14 @@
       const msg = final ? actFinalHtml(g)
         : t.state === 'card' ? cardScene('wait', t, '') + `<div class="cdCap">${esc(t_('actPicking', { name: dn }))}</div>`
         : fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1))
-        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div>${actAnsWord(t, g.lang, 'actBig')}<div>${esc(win ? t_('actWon', { name: win, n: t.gpts || t.pts || 0 }) : t_(t.cheat ? 'actCheated' : t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + actBonusHtml(t, dn) + (win ? actGotHtml(g, win, t.got) : '')
+        : t.state === 'done' ? `<div>${esc(t_('actAnswer'))}</div>${actAnsWord(t, g.lang, 'actBig')}<div>${esc(win ? t_('actWon', { name: win, n: t.gpts || t.pts || 0 }) : t_(t.cheat ? 'actCheated' : t.skip ? 'actSkipped' : 'actNobody', { name: dn }))}</div>` + actBonusHtml(t, dn) + (win ? actGotHtml(g, win, t.got) : '') + '<div class="actNextIn"></div>'
         : voice ? actVoiceStage(g, t)
         : sImg ? '' : `<div>${esc(t_('liveEmpty'))}</div>`;
       const mh = msg + (final && o.own ? hostOwnLink() : '');
       // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không chạy lại; thẻ vừa chọn: vẽ lại sau 3,3 s (hết hoạt ảnh)
       if ($('actMsg').dataset.h !== mh) { const m = $('actMsg'), cv = m.parentNode; m.dataset.h = mh; m.innerHTML = mh; if (fresh) setTimeout(() => render(vg, vArgs[0], vArgs[1], vArgs[2]), 3300); paintPiles();
         const cap = m.querySelector('.cdCap'); cdFit(m, cv.clientHeight - 40 - (cap ? cap.offsetHeight : 0), cv.clientWidth - 24); avMark(); }
+      nextTick();
       $('actMsg').classList.toggle('over', t.state === 'done' || final); $('actMsg').classList.toggle('voice', voice && !fresh); $('actMsg').classList.toggle('fx', !!fresh);
       // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
       const ttl = $('hostAct').querySelector('.actSide .chatTitle'), tk = final ? 'actAnswers' : 'actGuesses';
