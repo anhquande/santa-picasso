@@ -213,8 +213,27 @@
   const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
   /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
   let curRoom = '';
-  function setRoomChip(room) { curRoom = room; rememberRoom(room); watchNotice(room);
+  function setRoomChip(room) { curRoom = room; rememberRoom(room); watchClosed(room); watchNotice(room);
     document.querySelectorAll('.roomChip').forEach(b => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
+  /* ---- 🚪 Đóng phòng (Quan): máy C ghi rooms/<room>/closed = {at}. Không ai vào được nữa; ai đang ở trong phòng thấy #closedModal ----
+     roomShut: dừng trọng tài trên máy này (không ghi gì vào phòng đã đóng nữa) */
+  let roomShut = false, closedWatch = '';
+  const isClosed = room => net.get(room, 'closed').then(v => !!v, () => false);
+  async function assertOpen(room) { if (await isClosed(room)) throw new Error(t_('roomClosed', { room })); }
+  function watchClosed(room, host) {
+    if (!room || closedWatch === room) return; closedWatch = room;
+    net.on(room, 'closed', async v => {
+      if (!v || roomShut) return; roomShut = true; leaveGuard = null; forgetRoom(room); forgetHost(room);
+      let arch = null; try { arch = await net.get(room, 'game/archive'); } catch (e) {}
+      const paint = () => { $('closedMsg').textContent = t_(host ? 'closedMine' : 'closedMsg', { room }); };
+      paint(); window.addEventListener('langchange', paint);
+      $('closedAlbum').classList.toggle('hidden', !arch);
+      $('closedAlbum').onclick = () => location.assign(location.pathname + `?album=${room}&s=${encodeURIComponent(arch)}`);
+      $('closedHome').onclick = () => { try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} location.assign(location.pathname); };
+      document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'closedModal') m.classList.add('hidden'); });
+      $('closedModal').classList.remove('hidden');
+    });
+  }
   /* ---- 📣 Thông báo của chủ phòng (Quan, FEAT-04) ----
      Máy chủ (không phải khán giả) bấm 📣 -> #ntModal -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
      (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện #ntShow trên mọi màn hình, kêu "ting"
@@ -261,7 +280,7 @@
   async function paintRecent(box, skip, go) {
     const list = readRecent().filter(v => v.room !== skip), tok = box._tok = (box._tok || 0) + 1;
     if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-    const info = await Promise.all(list.map(v => net.get(v.room, 'game').then(g => g, () => undefined)));
+    const info = await Promise.all(list.map(v => Promise.all([net.get(v.room, 'game'), net.get(v.room, 'closed')]).then(([g, c]) => c ? null : g, () => undefined))); // phòng đã xoá / đã đóng: quên
     if (box._tok !== tok) return;
     const rows = list.map((v, i) => ({ room: v.room, g: info[i] })).filter(r => { if (r.g === null) forgetRoom(r.room); return r.g; });
     box.classList.toggle('hidden', !rows.length);
@@ -284,6 +303,7 @@
     try { g = await net.get(code, 'game'); } catch (e) {}
     $('rmGo').disabled = false;
     if (!g) { err.textContent = t_('roomNotFound', { room: code }); $('rmCode').select(); return; }
+    if (await isClosed(code)) { err.textContent = t_('roomClosed', { room: code }); forgetRoom(code); $('rmCode').select(); return; }
     $('roomModal').classList.add('hidden');
     if (leaveGuard && !leaveGuard()) return; // đang chơi: hỏi trước như nút ⬅
     leaveGuard = null; try { sessionStorage.removeItem('santa-noauto'); } catch (e) {}
@@ -372,7 +392,7 @@
       const next = [...(seen[k] || []).filter(x => !keys.includes(x)), ...keys].slice(k === 'p' ? -3000 : -1500);
       seen = { ...seen, [k]: next }; net.set(room, 'actSeen/' + k, next).catch(() => {});
     }
-    const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
+    const lead = () => !stopped && !roomShut && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
     const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge, cur: () => actCur(),
       hostAway: () => !isHost && lead() }; // người chơi đang làm trọng tài = máy C không có mặt
     async function beat() {
@@ -677,9 +697,11 @@
     }
     if (watch) {
       if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
+      if (await isClosed(room)) { alert(t_('roomClosed', { room })); history.replaceState(null, '', location.pathname); return; }
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('watch') ? navSet : navPush)('host', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
     } else {
       if (resume && !(await net.get(room, 'game'))) { forgetHost(room); alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
+      if (resume && await isClosed(room)) { forgetHost(room); alert(t_('roomClosed', { room })); history.replaceState(null, '', location.pathname); return; }
       rememberHost(room); // trang chủ hiện nút "Quay lại phòng" (Quan)
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('host') ? navSet : navPush)('host', '?host=' + room);
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
@@ -690,6 +712,10 @@
     // ⬅ Trang chủ: phòng vẫn mở (máy vẽ vẫn nối), tải lại trang để bỏ mọi listener; đang chơi thì hỏi trước
     leaveGuard = () => watch || !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveConfirm'));
     $('btnHome').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
+    watchClosed(room, !watch);
+    // 🚪 Đóng phòng: hỏi một lần, rồi mọi máy trong phòng thấy thông báo kết thúc (watchClosed)
+    $('btnCloseRoom').onclick = () => { if (watch || roomShut || !confirm(t_('closeRoomQ', { room }))) return;
+      net.update(room, '', { closed: { at: net.now() }, judge: null }).catch(e => alert(e.message)); };
     const joinUrl = t => Net.shareUrl(`room=${room}&team=${t}`);
     for (const t of ALL_TEAMS) { const a = $('link' + t), url = joinUrl(t); a.href = a.textContent = url; $('qr' + t).innerHTML = qrSvg(url); $('qr' + t).onclick = () => window.open(url, '_blank'); $('qr' + t).title = url; }
     // Chơi online: link / QR riêng cho máy gợi ý của từng đội (thấy hình mẫu, gửi chữ / giọng nói)
@@ -1733,6 +1759,7 @@
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
     if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
+    await assertOpen(room);
     // Đội đã có máy khác đang online: chặn, trừ khi bấm "Thay máy". Máy cũ đã tắt / mất mạng thì cho vào luôn (vào lại khi iPad hỏng)
     await uniqueTabId();
     const tm0 = (await net.get(room, `teams/${team}`)) || {};
@@ -1947,6 +1974,7 @@
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
     if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
+    await assertOpen(room);
     await uniqueTabId();
     (history.state && history.state.scr === 'guide' ? navSet : navPush)('guide', `?room=${room}&team=${team}&role=guide`);
     net.presence(room, `teams/${team}/guides/${DEVICE_ID}`);
@@ -2217,6 +2245,7 @@
   async function startChain(room, name, av) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
+    await assertOpen(room);
     await uniqueTabId();
     await guardSlot(room, DEVICE_ID);
     const me = DEVICE_ID, old = (await net.get(room, `players/${me}`)) || {};
@@ -2581,6 +2610,7 @@
     if (!embed) {
       const game0 = await net.get(room, 'game');
       if (!game0) throw new Error(t_('roomNotFound', { room }));
+      await assertOpen(room);
       await uniqueTabId();
       await guardSlot(room, DEVICE_ID);
       const old = (await net.get(room, `players/${DEVICE_ID}`)) || {};
@@ -2905,7 +2935,7 @@
   function openChooser(room) {
     closeChooser(); showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
     const box = $('chooser'); box.classList.remove('hidden');
-    let game, teams = {}, busyBtn = false, players, autoTried = false, av = null, form = null, closed = false;
+    let game, teams = {}, busyBtn = false, players, autoTried = false, av = null, form = null, closed = false, shut = false;
     let prof = loadProfile(), editing = !prof; // trò chia đội: hỏi tên trước khi chọn đội
     // Tam sao thất bản / Activity: không chọn đội, chỉ cần tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
     const chainJoin = nm => { busyBtn = true; $('joinErr').textContent = '';
@@ -2929,6 +2959,7 @@
       if (closed || busyBtn || curScreen() !== 'home') return;
       if (game === undefined) { box.innerHTML = '⏳'; return; }
       if (!game) { box.innerHTML = `<p class="err">${esc(t_('roomNotFound', { room }))}</p>`; return; }
+      if (shut) { form = null; box.innerHTML = `<p class="err">${esc(t_('roomClosed', { room }))}</p>`; return; } // 🚪 phòng đã đóng: không cho vào
       if (isSolo(game)) return paintChain();
       if (editing) { // hỏi tên + avatar một lần, lần sau vào thẳng bước chọn đội
         if (!form || !$('chName')) form = profileUI(box, { head: t_('profHead', { room: esc(room) }), btn: t_('profNext'), name: (prof && prof.name) || '', av: prof && prof.av,
@@ -2946,7 +2977,7 @@
       }).join('');
     };
     paint();
-    const offs = [net.on(room, 'game', v => { game = v; paint(); }), net.on(room, 'teams', v => { teams = v || {}; paint(); }), net.on(room, 'players', v => { players = v || {}; paint(); })];
+    const offs = [net.on(room, 'game', v => { game = v; paint(); }), net.on(room, 'teams', v => { teams = v || {}; paint(); }), net.on(room, 'players', v => { players = v || {}; paint(); }), net.on(room, 'closed', v => { shut = !!v; if (shut) forgetRoom(room); paint(); })];
     box.onclick = async e => {
       if (e.target.closest('.chMe')) { editing = true; box.innerHTML = ''; return paint(); }
       const b = e.target.closest('.chBtn'); if (!b || b.disabled) return;
@@ -3105,7 +3136,7 @@
   });
   let admRooms = [], admTimer = null; const admSel = new Set();
   // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
-  const isJunk = r => !isActive(r) && r.phase === 'lobby' && !r.keep && !Object.keys(r.hist || {}).length;
+  const isJunk = r => !isActive(r) && (r.phase === 'lobby' || r.closed) && !r.keep && !Object.keys(r.hist || {}).length;
   const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)) || Object.values(r.players || {}).some(p => p && p.online));
   // Lưu phòng theo đăng ký: admin bấm 📌 để giữ phòng (và các ván đã lưu của nó) mãi mãi.
   // Phòng không 📌 tự bị xoá KEEP_HOURS giờ sau lần dùng cuối (tạo phòng, máy C mở lại, ván lưu cuối), trừ khi đang có người online.
@@ -3207,7 +3238,7 @@
     $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
       const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
       const hv = Object.values(r.hist || {}), nH = hv.length, lastH = Math.max(0, ...hv.map(v => v.at || 0));
-      const ph = r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
+      const ph = r.closed ? t_('ph_closed') : r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
       return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
         <td class="who">${dot(r.host && r.host.online, '🖥️')}${RT.map(t => dot(tm[t] && tm[t].online, t)).join('')}</td>
@@ -3901,6 +3932,7 @@
     let game, teams;
     try { [game, teams] = await Promise.all([net.get(v.room, 'game'), net.get(v.room, 'teams')]); } catch (e) { return; }
     if (!game) return forgetHost(v.room); // phòng đã bị xoá
+    if (await isClosed(v.room)) return forgetHost(v.room); // 🚪 phòng đã đóng
     if (curScreen() !== 'home') return;
     const paint = () => {
       const T = teamsOf(game), n = T.filter(t => teams && teams[t] && teams[t].online).length;
@@ -3927,6 +3959,7 @@
     try { g = await net.get(code, 'game'); } catch (e) {}
     $('btnCodeJoin').disabled = false;
     if (!g) { $('codeErr').textContent = t_('roomNotFound', { room: code }); $('inCode').select(); return; }
+    if (await isClosed(code)) { $('codeErr').textContent = t_('roomClosed', { room: code }); forgetRoom(code); $('inCode').select(); return; }
     navPush('chooser', '?join=' + code); openChooser(code);
   }
   $('btnCodeJoin').onclick = joinByCode;
