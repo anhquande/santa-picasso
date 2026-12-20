@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Jobs.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age group (4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,7 +9,7 @@ name: Jobs · Nghề nghiệp
 words:
   doctor:
     level: 1
-    age: 3
+    age: 4
     en:
       word: doctor
       desc: Listens to your heart and helps when you are sick
@@ -29,7 +29,7 @@ words:
 
   teacher:
     level: 1
-    age: 3
+    age: 4
     en:
       word: teacher
       desc: Writes on the board and helps children learn
@@ -49,7 +49,7 @@ words:
 
   cook:
     level: 1
-    age: 6
+    age: 7
     en:
       word: "cook | chef"
       desc: Wears a tall white hat in the kitchen
@@ -69,7 +69,7 @@ words:
 
   farmer:
     level: 1
-    age: 6
+    age: 7
     en:
       word: farmer
       desc: Grows food and takes care of cows and hens
@@ -89,7 +89,7 @@ words:
 
   police officer:
     level: 1
-    age: 3
+    age: 4
     en:
       word: "police officer | policeman"
       desc: Wears a uniform and a cap and stops thieves
@@ -109,7 +109,7 @@ words:
 
   firefighter:
     level: 1
-    age: 3
+    age: 4
     en:
       word: "firefighter | fireman"
       desc: Puts out fires with a big hose
@@ -129,7 +129,7 @@ words:
 
   singer:
     level: 1
-    age: 6
+    age: 7
     en:
       word: singer
       desc: Holds a microphone and sings on stage
@@ -149,7 +149,7 @@ words:
 
   clown:
     level: 1
-    age: 3
+    age: 4
     en:
       word: clown
       desc: "Red nose, big shoes, makes everyone laugh"
@@ -169,7 +169,7 @@ words:
 
   fisherman:
     level: 1
-    age: 6
+    age: 7
     en:
       word: fisherman
       desc: Sits in a boat with a rod and waits
@@ -189,7 +189,7 @@ words:
 
   painter:
     level: 2
-    age: 6
+    age: 7
     en:
       word: "painter | artist"
       desc: Holds a brush and a palette of colours
@@ -209,7 +209,7 @@ words:
 
   builder:
     level: 2
-    age: 6
+    age: 7
     en:
       word: builder
       desc: Wears a hard hat and builds houses with bricks
@@ -229,7 +229,7 @@ words:
 
   dentist:
     level: 2
-    age: 6
+    age: 7
     en:
       word: dentist
       desc: Looks at your teeth with a little mirror
@@ -249,7 +249,7 @@ words:
 
   pilot:
     level: 2
-    age: 6
+    age: 7
     en:
       word: pilot
       desc: Flies a plane and talks to passengers
@@ -269,7 +269,7 @@ words:
 
   mail carrier:
     level: 2
-    age: 9
+    age: 10
     en:
       word: "mail carrier | postman"
       desc: Brings letters and parcels to your door
@@ -289,7 +289,7 @@ words:
 
   baker:
     level: 2
-    age: 6
+    age: 7
     en:
       word: baker
       desc: Gets up early to make bread
@@ -309,7 +309,7 @@ words:
 
   nurse:
     level: 2
-    age: 6
+    age: 7
     en:
       word: nurse
       desc: Helps the doctor and gives injections
@@ -329,7 +329,7 @@ words:
 
   magician:
     level: 2
-    age: 6
+    age: 7
     en:
       word: magician
       desc: Pulls a rabbit out of a hat
@@ -349,7 +349,7 @@ words:
 
   gardener:
     level: 2
-    age: 9
+    age: 10
     en:
       word: gardener
       desc: Waters flowers and cuts the grass
@@ -369,7 +369,7 @@ words:
 
   photographer:
     level: 2
-    age: 9
+    age: 10
     en:
       word: photographer
       desc: Takes pictures with a camera
@@ -389,7 +389,7 @@ words:
 
   astronaut:
     level: 3
-    age: 6
+    age: 7
     en:
       word: astronaut
       desc: Wears a big helmet and floats in space
@@ -409,7 +409,7 @@ words:
 
   scientist:
     level: 3
-    age: 9
+    age: 10
     en:
       word: scientist
       desc: Mixes liquids in tubes in a lab
@@ -429,7 +429,7 @@ words:
 
   vet:
     level: 3
-    age: 9
+    age: 10
     en:
       word: "vet | veterinarian"
       desc: A doctor for animals
@@ -449,7 +449,7 @@ words:
 
   hairdresser:
     level: 3
-    age: 9
+    age: 10
     en:
       word: hairdresser
       desc: Cuts and washes your hair
@@ -469,7 +469,7 @@ words:
 
   conductor:
     level: 3
-    age: 12
+    age: 13
     en:
       word: conductor
       desc: Waves a little stick in front of an orchestra
@@ -489,7 +489,7 @@ words:
 
   mechanic:
     level: 3
-    age: 9
+    age: 10
     en:
       word: mechanic
       desc: Repairs cars with a wrench
