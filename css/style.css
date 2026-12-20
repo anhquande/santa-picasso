@@ -1779,6 +1779,22 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 .deadRoom .drJoin .err { margin:0; min-height:0; }
 .deadRoom .drTip { margin:0; font-size:14px; opacity:.75; }
 .deadRoom .drHome { align-self:center; }
+/* 🧒 Nhóm tuổi (Quan, FEAT-03): ô chọn nhiều nhóm, nhóm đã chọn hiện thành chip; danh sách ô tích mở ngay bên dưới (không bị khung cài đặt cắt) */
+.ageField { display:flex; flex-direction:column; gap:6px; }
+.ageRow { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(14px, 2.1vh, 17px); line-height:1.2; }
+.ageBtn { flex:0 1 auto; min-width:0; max-width:62%; display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:12px; background:#fff; color:var(--ink); box-shadow:none; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
+.ageBtn:disabled { opacity:.75; cursor:default; }
+.ageChips { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+.ageChip { font-style:normal; font-weight:800; font-size:13px; line-height:1; padding:4px 8px; border-radius:999px; background:#ffd54a; color:#4a2a00; white-space:nowrap; }
+.ageChip.none { background:#eee; color:#666; font-weight:600; }
+.ageCaret { flex:none; font-size:11px; opacity:.7; transition:transform .15s; }
+.ageField.open .ageCaret { transform:rotate(180deg); }
+.ageList { display:flex; flex-direction:column; gap:2px; align-self:flex-end; min-width:min(220px, 100%); padding:6px; border-radius:14px; background:#fff; color:var(--ink); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.ageList.hidden { display:none; }
+.settings .ageOpt { display:flex; flex-direction:row; align-items:center; text-align:left; margin:0; gap:8px; padding:5px 8px; border-radius:10px; font-size:15px; cursor:pointer; user-select:none; }
+.settings .ageOpt:hover { background:rgba(58,123,253,.1); }
+.settings .ageOpt input { flex:none; width:20px; height:20px; padding:0; margin:0; accent-color:var(--bg); }
+.ageAllOpt { font-weight:800; border-bottom:1px solid rgba(0,0,0,.1); border-radius:10px 10px 0 0; margin-bottom:2px; }
 /* 🚪 Phòng đã đóng: kết quả chỉ xem trong .deadRoom (Quan) */
 .deadRoom .drRes { text-align:left; padding:12px 14px; border-radius:16px; background:#f3f7ff; border:2px solid #dbe6ff; }
 .drRes:empty { display:none; }
