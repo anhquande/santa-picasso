@@ -1807,3 +1807,8 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 .drRes .cA { color:var(--A); } .drRes .cB { color:var(--B); } .drRes .cC { color:var(--C); } .drRes .cD { color:var(--D); }
 .crTbl th { white-space:normal; }
 .crTbl td:first-child small { white-space:normal; min-width:90px; max-width:160px; font-size:12px; }
+
+/* FEAT-10: đếm ngược sang lượt sau */
+.actNextIn { margin-top: 6px; font-size: .85em; font-weight: 700; opacity: .8; }
+.actNextIn.soon { color: #e5484d; opacity: 1; }
+#actNext.counting { font-variant-numeric: tabular-nums; }
