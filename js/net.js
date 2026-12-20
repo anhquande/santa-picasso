@@ -72,8 +72,8 @@
       return Promise.all(codes.map(async code => {
         const [created, game, teams, host, teamCount] = await Promise.all(['created', 'game/phase', 'teams', 'host', 'game/teamCount'].map(p => this.get(code, p).catch(() => null)));
         const [round, totalRounds] = await Promise.all(['game/round', 'game/totalRounds'].map(p => this.get(code, p).catch(() => null)));
-        const [hist, keep, seen, players, ref] = await Promise.all(['historyIdx', 'keep', 'seen', 'players', 'ref'].map(p => this.get(code, p).catch(() => null))); // historyIdx: tóm tắt các ván đã lưu (nhỏ, không có tranh)
-        return { code, created, phase: game, round, totalRounds, teams, host, teamCount, hist, keep, seen, players, ref };
+        const [hist, keep, seen, players, ref, closed] = await Promise.all(['historyIdx', 'keep', 'seen', 'players', 'ref', 'closed'].map(p => this.get(code, p).catch(() => null))); // historyIdx: tóm tắt các ván đã lưu (nhỏ, không có tranh)
+        return { code, created, phase: game, round, totalRounds, teams, host, teamCount, hist, keep, seen, players, ref, closed };
       }));
     }
     removeRoom(room) { return this.ref(room, '').remove(); }
@@ -122,7 +122,7 @@
       setTimeout(() => this._emit(room), 0); return () => { this.subs = this.subs.filter(x => x !== s); }; }
     async listRooms() {
       return Object.keys(localStorage).filter(k => k.startsWith('santaroom:')).map(k => { const code = k.slice(10), t = this._load(code), g = t.game || {};
-        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teamCount: g.teamCount, teams: t.teams, host: t.host, hist: t.historyIdx, keep: t.keep, seen: t.seen, players: t.players, ref: t.ref }; });
+        return { code, created: t.created, phase: g.phase, round: g.round, totalRounds: g.totalRounds, teamCount: g.teamCount, teams: t.teams, host: t.host, hist: t.historyIdx, keep: t.keep, seen: t.seen, players: t.players, ref: t.ref, closed: t.closed }; });
     }
     _fb() { try { return JSON.parse(localStorage.getItem('santafeedback')) || {}; } catch (e) { return {}; } }
     addFeedback(v) { const all = this._fb(); all[Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = v; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
