@@ -6,7 +6,7 @@ Project notes for Claude. Read them before working on this repo.
 Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, Telephone, Activity). Plain static HTML/CSS/JavaScript, Firebase Realtime Database links the devices, UI in VI / EN / DE / FR. Hosted on Firebase Hosting (https://santa-picasso.web.app) and GitHub Pages.
 
 ## Where things are written down
-- `.specify/memory/constitution.md`: the rules every change must follow (no build step, no CDN, online/offline, 4 languages, bump `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first.
+- `.specify/memory/constitution.md`: the rules every change must follow (version 2.0.0: TypeScript with one build step, no CDN, online/offline, 4 languages, hashed file names instead of `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first. Until `specs/018-typescript-build` is implemented, its transition notes apply and the rules below still hold for the code on `main`.
 - `specs/000-baseline/spec.md`: shared project context and runtime constraints.
 - `specs/000-baseline/implementation-notes.md`: the old detailed notes (ids, RTDB paths, i18n keys, Quan's decisions). Use them when planning; the specs win where they differ.
 - `specs/README.md`: catalog of current app and operations behavior. Read the relevant as-built spec before changing a feature.
@@ -19,7 +19,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 - Existing features may be backfilled into as-built specs when the product owner explicitly requests it; these snapshots are not proposals for implementation.
 - When a change alters behavior already described by an as-built spec, update that spec in the same PR. Update the baseline when shared project context changes.
 
-## Rules for every change (details in the constitution)
+## Rules for every change until 018 lands (details in the constitution)
 - No build step, no framework, no npm dependencies for the app, no external CDN assets: everything must load offline.
 - New RTDB paths go into `database.rules.json`; online, emulator and test mode (LocalNet) must all work.
 - Every visible text in all 4 languages (`js/i18n.js`).
