@@ -1,5 +1,7 @@
 # Implementation notes as of 2026-12-20 (snapshot)
 
+> Reference material for `/speckit-plan`, not a spec. It does not define behaviour; the as-built specs do.
+
 **Status**: Reference snapshot, not a spec. Restored verbatim from `specs/000-baseline/spec.md` at commit `f93ae23` (originally the "Project" to "Conventions" sections of `CLAUDE.md`).
 
 Why it is kept: the as-built specs in `specs/NNN-*/spec.md` describe *what* the app does and *why*, without implementation. This file keeps the *how* that those specs leave out on purpose: element ids, RTDB paths, i18n keys, constants, function names, and the reason behind each of Quan's decisions. Read it when planning a change (`/speckit-plan`) to find the code involved.
