@@ -53,13 +53,14 @@ window.ACT_HINTS = {
   }
 };
 
-/* Độ tuổi (Quan): tuổi nhỏ nhất hợp với từ, cùng thứ tự với ACT_WORDS. 3 = 3–5 tuổi, 6 = 6–8, 9 = 9–12, 12 = thiếu niên & người lớn.
-   Chủ phòng chọn tuổi người chơi ở phòng chờ thì chỉ chia các từ có tuổi <= nhóm đó. Thêm từ mới thì thêm cả tuổi ở đây. */
+/* Độ tuổi (Quan): nhóm tuổi nhỏ nhất hợp với từ, cùng thứ tự với ACT_WORDS. 4 = 4–6 tuổi, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+.
+   Từ hợp với nhóm đó và mọi nhóm lớn hơn. Chủ phòng chọn các nhóm tuổi ở phòng chờ thì chỉ chia các từ hợp với ít nhất một nhóm đã chọn.
+   Thêm từ mới thì thêm cả tuổi ở đây. */
 window.ACT_AGES = {
   //  cat dog house sun tree snowman present fish car balloon star apple icecream moon flower umbrella sleep eat swim run jump laugh cry read
-  1: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  1: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
   //  reindeer chimney sleigh bell sock cookie glasses airplane elephant snake rainbow cake ski football brushteeth shower cook sing dance fish ridebike snowballfight paint phone
-  2: [3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 6, 6, 3, 3, 6, 6, 6, 6, 6],
+  2: [4, 7, 7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 7, 7, 4, 7, 7, 4, 4, 7, 7, 7, 7, 7],
   //  santa angel lighthouse volcano pirate astronaut pyramid fireplace hourglass igloo robot dinosaur oversleep slip wrap candles decorate buildsnowman sneeze climb photo surf search whisper
-  3: [3, 6, 9, 6, 6, 6, 9, 6, 9, 9, 6, 6, 12, 9, 6, 6, 6, 6, 6, 6, 6, 9, 9, 9]
+  3: [4, 7, 10, 7, 7, 7, 10, 7, 10, 10, 7, 7, 13, 10, 7, 7, 7, 7, 7, 7, 7, 10, 10, 10]
 };

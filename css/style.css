@@ -1816,3 +1816,68 @@ body[data-screen^="host"]:not(.spectator) .plNavBtn { display:inline-block; }
 .blkShow:not(.on) .ntCard { border-color:#2e7d32; }
 .blkShow:not(.on) .ntTitle { color:#2e7d32; }
 .blkMsg { font-size:clamp(18px, 3.6vw, 26px); }
+/* 🧒 Nhóm tuổi (Quan, FEAT-03): ô chọn nhiều nhóm, nhóm đã chọn hiện thành chip; danh sách ô tích mở ngay bên dưới (không bị khung cài đặt cắt) */
+.ageField { display:flex; flex-direction:column; gap:6px; }
+.ageRow { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(14px, 2.1vh, 17px); line-height:1.2; }
+.ageBtn { flex:0 1 auto; min-width:0; max-width:62%; display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:12px; background:#fff; color:var(--ink); box-shadow:none; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
+.ageBtn:disabled { opacity:.75; cursor:default; }
+.ageChips { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+.ageChip { font-style:normal; font-weight:800; font-size:13px; line-height:1; padding:4px 8px; border-radius:999px; background:#ffd54a; color:#4a2a00; white-space:nowrap; }
+.ageChip.none { background:#eee; color:#666; font-weight:600; }
+.ageCaret { flex:none; font-size:11px; opacity:.7; transition:transform .15s; }
+.ageField.open .ageCaret { transform:rotate(180deg); }
+.ageList { display:flex; flex-direction:column; gap:2px; align-self:flex-end; min-width:min(220px, 100%); padding:6px; border-radius:14px; background:#fff; color:var(--ink); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.ageList.hidden { display:none; }
+.settings .ageOpt { display:flex; flex-direction:row; align-items:center; text-align:left; margin:0; gap:8px; padding:5px 8px; border-radius:10px; font-size:15px; cursor:pointer; user-select:none; }
+.settings .ageOpt:hover { background:rgba(58,123,253,.1); }
+.settings .ageOpt input { flex:none; width:20px; height:20px; padding:0; margin:0; accent-color:var(--bg); }
+.ageAllOpt { font-weight:800; border-bottom:1px solid rgba(0,0,0,.1); border-radius:10px 10px 0 0; margin-bottom:2px; }
+/* 🚪 Phòng đã đóng: kết quả chỉ xem trong .deadRoom (Quan) */
+.deadRoom .drRes { text-align:left; padding:12px 14px; border-radius:16px; background:#f3f7ff; border:2px solid #dbe6ff; }
+.drRes:empty { display:none; }
+.drRes h4 { margin:0 0 4px; font-size:19px; }
+.drRes h5 { margin:12px 0 4px; font-size:15px; opacity:.8; }
+.drRes .crMid, .drRes .crNone, .drRes .crLoad { margin:4px 0; font-size:14px; opacity:.8; }
+.drRes .crGame { font-weight:700; opacity:.75; }
+.drRes .crWin { margin:6px 0; padding:8px 10px; border-radius:12px; background:#fff3c4; font-size:18px; font-weight:800; text-align:center; }
+.drRes .crWin.none { background:#eef0f4; }
+.crRank { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.crRank li { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; background:#fff; }
+.crRank li.top { background:#fff7d6; box-shadow:inset 0 0 0 2px #f5c542; }
+.crRank .crMd { width:28px; text-align:center; font-size:18px; font-weight:800; }
+.crRank .crNm { flex:1; font-weight:700; min-width:0; overflow-wrap:anywhere; }
+.crRank .crSc { text-align:right; font-weight:800; white-space:nowrap; }
+.crRank .crSc small { display:block; font-weight:600; opacity:.7; }
+.crTblW { overflow-x:auto; }
+.crTbl { width:100%; border-collapse:collapse; font-size:14px; background:#fff; border-radius:10px; overflow:hidden; }
+.crTbl th, .crTbl td { padding:5px 8px; border-bottom:1px solid #e6ebf5; text-align:center; white-space:nowrap; }
+.crTbl td:first-child { text-align:left; font-weight:800; }
+.crTbl td small { display:block; font-weight:600; opacity:.65; }
+.crTbl td.win { background:#fff7d6; font-weight:800; }
+.crTurns { display:flex; flex-direction:column; gap:4px; max-height:320px; overflow:auto; }
+.crPl { margin:0; padding-left:20px; }
+.drRes .crRO { margin:10px 0 0; font-size:13px; opacity:.7; text-align:center; }
+.drRes .cA { color:var(--A); } .drRes .cB { color:var(--B); } .drRes .cC { color:var(--C); } .drRes .cD { color:var(--D); }
+.crTbl th { white-space:normal; }
+.crTbl td:first-child small { white-space:normal; min-width:90px; max-width:160px; font-size:12px; }
+
+/* 🔒 PIN người dẫn (FEAT-06) */
+.pinBox { display:flex; flex-direction:column; gap:12px; align-items:center; max-width:min(92vw, 440px); }
+.pinBox .pinMsg { font-size:16px; line-height:1.35; }
+.pinBox .pinMsg b { letter-spacing:2px; color:var(--purple); }
+.pinIn { font:inherit; font-size:40px; font-weight:800; letter-spacing:14px; text-align:center; width:min(60vw, 210px);
+  padding:6px 0 6px 14px; border:3px solid var(--purple); border-radius:16px; color:var(--ink); }
+.pinIn::placeholder { color:#cfc6ff; }
+.pinPlay { font-size:15px; }
+.pinChip { margin-left:8px; font:inherit; font-size:.55em; vertical-align:middle; padding:2px 10px; border-radius:999px; border:0;
+  background:rgba(255,255,255,.2); color:inherit; cursor:pointer; letter-spacing:2px; }
+/* FEAT-10: đếm ngược sang lượt sau */
+.actNextIn { margin-top: 6px; font-size: .85em; font-weight: 700; opacity: .8; }
+.actNextIn.soon { color: #e5484d; opacity: 1; }
+#actNext.counting { font-variant-numeric: tabular-nums; }
+
+/* Loại thẻ Activity (Quan, FEAT-09): thẻ vẽ / thẻ tả bằng lời, phải chọn ít nhất một */
+.settings .actCards { display:flex; flex-direction:column; gap:6px; }
+.settings .actCards .actCardsL { font-size:clamp(14px, 2.1vh, 17px); line-height:1.2; }
+.settings .actCards .chk { padding-left:14px; }
+.settings .actCards.none .chk span { color:#ffe0a3; }
