@@ -62,6 +62,7 @@ The administrator can preserve a room beyond the normal retention period and add
 - **FR-009**: The administrator MUST be able to expand a room's saved-game list and edit a note for each saved game.
 - **FR-010**: The saved-game list MUST provide its available image ZIP and PDF export actions.
 - **FR-011**: The administration password prompt MUST be presented before showing administration controls.
+- **FR-012**: The administrator MUST be able to select all junk rooms (nobody online, still in the lobby or closed, not kept, no saved games) in one step and delete them with the normal delete action.
 
 ### Key Entities *(include if feature involves data)*
 

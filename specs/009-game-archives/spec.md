@@ -64,6 +64,8 @@ A player downloads individual pictures, a team poster, or a package of game imag
 - **FR-010**: Export actions MUST remain available from the saved-game list in room administration.
 - **FR-011**: The local test mode MUST retain the two newest saved games, while online and emulator modes retain saved games until their room is deleted.
 - **FR-012**: Starting another game in the same room MUST preserve the earlier saved game.
+- **FR-013**: Telephone games MUST offer ZIP export but no PDF report.
+- **FR-014**: Posters MUST carry a footer with the site link and QR code, and every PDF page a small site line.
 
 ### Key Entities *(include if feature involves data)*
 

@@ -38,5 +38,6 @@ Santa Picasso is a browser-based party drawing game. A host runs a room on a sha
 
 - Read this file for shared project context and constraints.
 - Read the feature spec for the user flow being changed; the catalog lists each current feature.
+- Read [implementation-notes.md](implementation-notes.md) when planning a change: it keeps the element ids, database paths, i18n keys, constants and Quan's reasons that the specs leave out.
 - A new behavior change still follows the Spec Kit workflow in the project constitution and gets its own feature directory and planning artifacts.
 - When a change alters current behavior, update the relevant as-built spec in the same change so it continues to describe the product accurately.

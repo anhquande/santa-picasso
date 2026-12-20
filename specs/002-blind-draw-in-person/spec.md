@@ -79,6 +79,8 @@ People who are not drawing can open a spectator link to follow the host screen a
 - **FR-009**: The app MUST show each team's clap score, round winner or shared winners, and cumulative rounds won.
 - **FR-010**: The final champion MUST be determined by rounds won; total claps MUST be shown as additional information only.
 - **FR-011**: Results MUST identify ties clearly and show each team's score so that an equal result is understandable.
+- **FR-012**: Player devices MUST show every team’s claps after a round and every team’s rounds won at the end, with their own team marked.
+- **FR-013**: When teams share the top, the result MUST say so in words and fit all pictures on the screen.
 
 ### Key Entities *(include if feature involves data)*
 

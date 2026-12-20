@@ -40,6 +40,21 @@ A player, guide, host, or spectator opens help and sees instructions for the cur
 2. **Given** an active game role, **When** the player opens contextual help, **Then** the help shows the steps and the player's responsibilities for that role.
 3. **Given** a language change, **When** the player returns to the current screen, **Then** its visible text uses the chosen language.
 
+---
+
+### User Story 3 - Enjoy the wait before the game starts (Priority: P3)
+
+A player who joined an Activity or Telephone room sees a playful waiting screen instead of an empty board: a greeting, how many players are still needed, every joined player as a hopping avatar, and silly Santa gags.
+
+**Why this priority**: Players in the lobby did not know what was happening; kids wait more happily when something funny happens.
+
+**Independent Test**: Join a room as two players before Start and tap Santa and an avatar.
+
+**Acceptance Scenarios**:
+
+1. **Given** a joined player before Start, **When** the waiting screen shows, **Then** it says the host will press Start and how many more players are needed.
+2. **Given** the waiting screen, **When** a few seconds pass or the player taps Santa or an avatar, **Then** a short gag or avatar move plays on that device only.
+
 ### Edge Cases
 
 - A player who has not set a profile MUST be able to provide a name when joining a player-based game.
@@ -62,6 +77,9 @@ A player, guide, host, or spectator opens help and sees instructions for the cur
 - **FR-009**: The app MUST let users choose Vietnamese, English, German, or French on every game screen.
 - **FR-010**: The chosen language MUST be reused on the same browser and shared to the separate community ideas page.
 - **FR-011**: The home screen MUST show available game modes and their current play and like counts where those counts are available.
+- **FR-012**: Game names MUST be: VI Vẽ mù / Vẽ mù online / Tam sao thất bản / Activity; EN Blind Draw / Blind Draw Online / Telephone / Activity; DE Blindes Zeichnen / Blindes Zeichnen online / Stille Post / Activity; FR Dessin à l’aveugle / Dessin à l’aveugle en ligne / Téléphone dessiné / Activity.
+- **FR-013**: The home screen MUST offer one main "Create a room" action, a room-code box, the player’s saved name and avatar, and a way back to the host’s last room while it still exists.
+- **FR-014**: The waiting screen MUST include playful animations (snow, a dancing Santa, gags about every five seconds) and tappable Santa and avatars.
 
 ### Key Entities *(include if feature involves data)*
 

@@ -47,6 +47,8 @@ The host and participants can return to rooms they recently used, switch to anot
 - A host PIN with five failed attempts MUST trigger the current temporary wait before another attempt.
 - A participant MUST be asked before switching rooms during an active game.
 - A closed room MUST refuse new play while leaving available results readable.
+- On the player drawing board, the back button MUST be held for five seconds before leaving, so a child cannot leave by a mistaken tap.
+- Leaving a running game by the in-app or browser back action MUST ask for confirmation first.
 
 ## Requirements *(mandatory)*
 
@@ -66,6 +68,9 @@ The host and participants can return to rooms they recently used, switch to anot
 - **FR-012**: Navigation within a room MUST allow returning to the prior app screen or home while preserving the current room state.
 - **FR-013**: When the host changes the selected game in the lobby, joined devices MUST move to the matching game join or waiting flow.
 - **FR-014**: A room code MUST contain four to six uppercase letters or digits.
+- **FR-015**: Every in-app screen MUST be a browser history entry, so the in-app Back, the browser Back, and swipe-back return to the previous screen.
+- **FR-016**: When a team drawing device is connected, that team’s join QR code MUST be blurred and its link hidden until the device disconnects.
+- **FR-017**: The player board, guide view, and waiting screen MUST show the current room code, which opens the room switcher.
 
 ### Key Entities *(include if feature involves data)*
 
