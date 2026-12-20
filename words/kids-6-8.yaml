@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list. Ages 6 to 8: animals, fairy tales, jobs, everyday objects and a few actions.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # 40 words (level 1 / 2 / 3: 15 / 15 / 10).
 
 name: Ages 6–8 · 6–8 tuổi
@@ -8,6 +8,7 @@ name: Ages 6–8 · 6–8 tuổi
 words:
   pizza:
     level: 1
+    age: 6
     en:
       word: pizza
       desc: Round flat bread with tomato and cheese, cut in slices
@@ -27,6 +28,7 @@ words:
 
   robot:
     level: 1
+    age: 6
     en:
       word: robot
       desc: A metal machine that moves and talks like a person
@@ -46,6 +48,7 @@ words:
 
   dinosaur:
     level: 1
+    age: 6
     en:
       word: dinosaur
       desc: A giant animal that lived a very long time ago
@@ -65,6 +68,7 @@ words:
 
   snake:
     level: 1
+    age: 6
     en:
       word: snake
       desc: A long animal without legs that hisses
@@ -84,6 +88,7 @@ words:
 
   ghost:
     level: 1
+    age: 6
     en:
       word: ghost
       desc: A white sheet that floats and says boo
@@ -103,6 +108,7 @@ words:
 
   crown:
     level: 1
+    age: 6
     en:
       word: crown
       desc: Gold with points, a king or a queen wears it
@@ -122,6 +128,7 @@ words:
 
   glasses:
     level: 1
+    age: 6
     en:
       word: glasses
       desc: Two round lenses you wear on your nose to see better
@@ -141,6 +148,7 @@ words:
 
   guitar:
     level: 1
+    age: 6
     en:
       word: guitar
       desc: An instrument with six strings that you strum
@@ -160,6 +168,7 @@ words:
 
   kite:
     level: 1
+    age: 6
     en:
       word: kite
       desc: It flies in the wind on a long string
@@ -179,6 +188,7 @@ words:
 
   clock:
     level: 1
+    age: 6
     en:
       word: clock
       desc: It has hands and numbers and goes tick-tock
@@ -198,6 +208,7 @@ words:
 
   key:
     level: 1
+    age: 6
     en:
       word: key
       desc: A small metal thing that opens a lock
@@ -217,6 +228,7 @@ words:
 
   spider:
     level: 1
+    age: 6
     en:
       word: spider
       desc: It has eight legs and spins a web
@@ -236,6 +248,7 @@ words:
 
   pencil:
     level: 1
+    age: 6
     en:
       word: pencil
       desc: You write and draw with it, and sharpen it
@@ -255,6 +268,7 @@ words:
 
   bed:
     level: 1
+    age: 6
     en:
       word: bed
       desc: You sleep in it with a pillow and a blanket
@@ -274,6 +288,7 @@ words:
 
   bus:
     level: 1
+    age: 6
     en:
       word: bus | school bus
       desc: A big vehicle that takes many people or children to school
@@ -293,6 +308,7 @@ words:
 
   pirate:
     level: 2
+    age: 6
     en:
       word: pirate
       desc: A sailor with an eye patch, a hook and a treasure map
@@ -312,6 +328,7 @@ words:
 
   mermaid:
     level: 2
+    age: 6
     en:
       word: mermaid
       desc: Half girl, half fish, she lives in the sea
@@ -331,6 +348,7 @@ words:
 
   dragon:
     level: 2
+    age: 6
     en:
       word: dragon
       desc: A big flying lizard that breathes fire
@@ -350,6 +368,7 @@ words:
 
   volcano:
     level: 2
+    age: 6
     en:
       word: volcano
       desc: A mountain that spits hot lava
@@ -369,6 +388,7 @@ words:
 
   tent:
     level: 2
+    age: 6
     en:
       word: tent
       desc: A small house made of cloth, for camping
@@ -388,6 +408,7 @@ words:
 
   scissors:
     level: 2
+    age: 6
     en:
       word: scissors
       desc: Two blades that cut paper
@@ -407,6 +428,7 @@ words:
 
   toothbrush:
     level: 2
+    age: 6
     en:
       word: toothbrush
       desc: You use it with toothpaste every morning and evening
@@ -426,6 +448,7 @@ words:
 
   penguin:
     level: 2
+    age: 6
     en:
       word: penguin
       desc: A black and white bird that cannot fly but swims in the cold
@@ -445,6 +468,7 @@ words:
 
   octopus:
     level: 2
+    age: 6
     en:
       word: octopus
       desc: A sea animal with eight long arms
@@ -464,6 +488,7 @@ words:
 
   superhero:
     level: 2
+    age: 6
     en:
       word: superhero
       desc: A hero with a cape and super powers who saves people
@@ -483,6 +508,7 @@ words:
 
   treasure:
     level: 2
+    age: 6
     en:
       word: treasure | treasure chest
       desc: A chest full of gold coins and jewels
@@ -502,6 +528,7 @@ words:
 
   ladder:
     level: 2
+    age: 6
     en:
       word: ladder
       desc: You climb it step by step to reach high places
@@ -521,6 +548,7 @@ words:
 
   firefighter:
     level: 2
+    age: 6
     en:
       word: firefighter | fireman
       desc: A brave person with a helmet and a hose who puts out fires
@@ -540,6 +568,7 @@ words:
 
   watermelon:
     level: 2
+    age: 6
     en:
       word: watermelon
       desc: A big green fruit, red inside with black seeds
@@ -559,6 +588,7 @@ words:
 
   frog:
     level: 2
+    age: 6
     en:
       word: frog
       desc: A green animal that jumps and says ribbit
@@ -578,6 +608,7 @@ words:
 
   astronaut:
     level: 3
+    age: 6
     en:
       word: astronaut
       desc: A person in a space suit who flies to the moon
@@ -597,6 +628,7 @@ words:
 
   skeleton:
     level: 3
+    age: 6
     en:
       word: skeleton
       desc: All the bones of a body, popular at Halloween
@@ -616,6 +648,7 @@ words:
 
   waterfall:
     level: 3
+    age: 6
     en:
       word: waterfall
       desc: A river that falls down from a cliff
@@ -635,6 +668,7 @@ words:
 
   island:
     level: 3
+    age: 6
     en:
       word: island
       desc: Land with water all around, maybe with a palm tree
@@ -654,6 +688,7 @@ words:
 
   playground:
     level: 3
+    age: 6
     en:
       word: playground
       desc: A place with swings and slides for children
@@ -673,6 +708,7 @@ words:
 
   swimming:
     level: 3
+    age: 6
     en:
       word: swimming | swim
       desc: Moving through water with your arms and legs
@@ -692,6 +728,7 @@ words:
 
   sleeping:
     level: 3
+    age: 6
     en:
       word: sleeping | sleep
       desc: What you do in bed at night with your eyes closed
@@ -711,6 +748,7 @@ words:
 
   birthday:
     level: 3
+    age: 6
     en:
       word: birthday | birthday party
       desc: A party with cake, candles and presents, once a year
@@ -730,6 +768,7 @@ words:
 
   sleigh:
     level: 3
+    age: 6
     en:
       word: sleigh | sled | sledge
       desc: Santa rides it through the snow
@@ -749,6 +788,7 @@ words:
 
   reindeer:
     level: 3
+    age: 6
     en:
       word: reindeer
       desc: An animal with big antlers that pulls Santa through the sky

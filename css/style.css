@@ -1743,6 +1743,11 @@ body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
 .rcDel:hover { color:#dc2626; background:#fee2e2; }
 .roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
 
+/* Độ tuổi của thẻ (Quan): nhãn "6+" dưới các ngôi sao, trong danh sách thẻ đã dùng và ô xem đáp án */
+.agTag { display: inline-block; font-style: normal; font-weight: 800; font-size: 11px; line-height: 1; padding: 2px 5px; margin-left: 4px; border-radius: 8px;
+  background: #e8f4ff; color: #2b6cb0; border: 1px solid #b9dcff; vertical-align: 2px; white-space: nowrap; }
+.actPick em .agTag { margin: 3px 0 0; flex-basis: auto; }
+.ageStatus { margin-top: -4px; }
 /* ↩️ "Đó là mình": nhận lại chỗ cũ sau khi rớt mạng / mở tab mới (BUG-02) */
 .rjMe { display:block; width:100%; margin:6px 0 10px; padding:12px 14px; border-radius:14px; border:0; background:#2e7d32; color:#fff; font:inherit; font-weight:700; font-size:17px; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.25); }
 .rjMe:disabled { opacity:.7; cursor:wait; }

@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Sports & games.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,6 +9,7 @@ name: "Sports & games · Thể thao & trò chơi"
 words:
   football:
     level: 1
+    age: 3
     en:
       word: "football | soccer"
       desc: Kick the ball into the goal
@@ -28,6 +29,7 @@ words:
 
   swimming:
     level: 1
+    age: 3
     en:
       word: "swimming | swim"
       desc: Moving your arms and legs in the pool
@@ -47,6 +49,7 @@ words:
 
   running:
     level: 1
+    age: 3
     en:
       word: "running | run"
       desc: Moving very fast on your feet
@@ -66,6 +69,7 @@ words:
 
   swing:
     level: 1
+    age: 3
     en:
       word: swing
       desc: You sit on it and fly back and forth
@@ -85,6 +89,7 @@ words:
 
   slide:
     level: 1
+    age: 3
     en:
       word: slide
       desc: You climb the ladder and whoosh down
@@ -104,6 +109,7 @@ words:
 
   cycling:
     level: 1
+    age: 6
     en:
       word: "cycling | bike"
       desc: Pedalling on two wheels
@@ -123,6 +129,7 @@ words:
 
   basketball:
     level: 1
+    age: 6
     en:
       word: basketball
       desc: Throw the ball into a high basket
@@ -142,6 +149,7 @@ words:
 
   kite:
     level: 1
+    age: 6
     en:
       word: kite
       desc: It flies high in the wind on a long string
@@ -161,6 +169,7 @@ words:
 
   jump rope:
     level: 1
+    age: 6
     en:
       word: "jump rope | skipping"
       desc: Jumping again and again over a rope
@@ -180,6 +189,7 @@ words:
 
   tennis:
     level: 2
+    age: 6
     en:
       word: tennis
       desc: Hit a small yellow ball over a net with a racket
@@ -199,6 +209,7 @@ words:
 
   skiing:
     level: 2
+    age: 6
     en:
       word: "skiing | ski"
       desc: Sliding down a snowy mountain on two long boards
@@ -218,6 +229,7 @@ words:
 
   surfing:
     level: 2
+    age: 9
     en:
       word: "surfing | surf"
       desc: Standing on a board on a big wave
@@ -237,6 +249,7 @@ words:
 
   boxing:
     level: 2
+    age: 9
     en:
       word: boxing
       desc: Two people punch with big gloves in a ring
@@ -256,6 +269,7 @@ words:
 
   golf:
     level: 2
+    age: 9
     en:
       word: golf
       desc: Hit a tiny ball into a hole with a club
@@ -275,6 +289,7 @@ words:
 
   skateboard:
     level: 2
+    age: 6
     en:
       word: skateboard
       desc: A board with four wheels you ride
@@ -294,6 +309,7 @@ words:
 
   karate:
     level: 2
+    age: 9
     en:
       word: karate
       desc: Kicks and chops in a white suit with a belt
@@ -313,6 +329,7 @@ words:
 
   volleyball:
     level: 2
+    age: 9
     en:
       word: volleyball
       desc: Hit the ball over a high net with your hands
@@ -332,6 +349,7 @@ words:
 
   hide and seek:
     level: 2
+    age: 6
     en:
       word: hide and seek
       desc: "One counts, the others hide"
@@ -351,6 +369,7 @@ words:
 
   seesaw:
     level: 2
+    age: 6
     en:
       word: seesaw
       desc: Two children go up and down on a plank
@@ -370,6 +389,7 @@ words:
 
   diving:
     level: 3
+    age: 9
     en:
       word: diving
       desc: Jumping head first into the pool from a high board
@@ -389,6 +409,7 @@ words:
 
   snowboarding:
     level: 3
+    age: 9
     en:
       word: "snowboarding | snowboard"
       desc: Sliding down the snow on one wide board
@@ -408,6 +429,7 @@ words:
 
   weightlifting:
     level: 3
+    age: 9
     en:
       word: weightlifting
       desc: Lifting a heavy bar above your head
@@ -427,6 +449,7 @@ words:
 
   gymnastics:
     level: 3
+    age: 9
     en:
       word: gymnastics
       desc: "Flips, balance beam and rings"
@@ -446,6 +469,7 @@ words:
 
   archery:
     level: 3
+    age: 9
     en:
       word: archery
       desc: Shooting arrows at a round target
@@ -465,6 +489,7 @@ words:
 
   rowing:
     level: 3
+    age: 12
     en:
       word: rowing
       desc: Pulling two long paddles to move a boat
