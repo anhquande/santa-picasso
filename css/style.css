@@ -1779,3 +1779,8 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 .deadRoom .drJoin .err { margin:0; min-height:0; }
 .deadRoom .drTip { margin:0; font-size:14px; opacity:.75; }
 .deadRoom .drHome { align-self:center; }
+
+/* FEAT-10: đếm ngược sang lượt sau */
+.actNextIn { margin-top: 6px; font-size: .85em; font-weight: 700; opacity: .8; }
+.actNextIn.soon { color: #e5484d; opacity: 1; }
+#actNext.counting { font-variant-numeric: tabular-nums; }
