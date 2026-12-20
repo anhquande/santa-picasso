@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft (waiting for Quan's approval; no plan or code before that)
+**Status**: Approved by Quan (project thread, 2026-12-20)
 
 **Input**: Quan: rewrite the game in TypeScript with compile and minify; the constitution was amended to 2.0.0 for it (build step, cache busting, deploy).
 
