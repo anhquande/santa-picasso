@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list. Ages 9 to 12: harder objects, places, science, jobs and ideas that need a clever drawing.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # 40 words (level 1 / 2 / 3: 15 / 14 / 11).
 
 name: Ages 9–12 · 9–12 tuổi
@@ -8,6 +8,7 @@ name: Ages 9–12 · 9–12 tuổi
 words:
   camera:
     level: 1
+    age: 9
     en:
       word: camera
       desc: You take photos with it, click!
@@ -27,6 +28,7 @@ words:
 
   lightning:
     level: 1
+    age: 9
     en:
       word: lightning | thunderstorm
       desc: A bright zigzag in the sky during a storm
@@ -46,6 +48,7 @@ words:
 
   pyramid:
     level: 1
+    age: 9
     en:
       word: pyramid
       desc: A huge stone triangle in the Egyptian desert
@@ -65,6 +68,7 @@ words:
 
   helicopter:
     level: 1
+    age: 9
     en:
       word: helicopter
       desc: It flies with a big spinning rotor on top
@@ -84,6 +88,7 @@ words:
 
   submarine:
     level: 1
+    age: 9
     en:
       word: submarine
       desc: A ship that travels under the sea
@@ -103,6 +108,7 @@ words:
 
   cactus:
     level: 1
+    age: 9
     en:
       word: cactus
       desc: A prickly plant in the desert that needs little water
@@ -122,6 +128,7 @@ words:
 
   anchor:
     level: 1
+    age: 9
     en:
       word: anchor
       desc: A heavy metal hook that keeps a ship in place
@@ -141,6 +148,7 @@ words:
 
   telescope:
     level: 1
+    age: 9
     en:
       word: telescope
       desc: A long tube to look at stars and planets
@@ -160,6 +168,7 @@ words:
 
   windmill:
     level: 1
+    age: 9
     en:
       word: windmill
       desc: A building with big sails that turn in the wind
@@ -179,6 +188,7 @@ words:
 
   parachute:
     level: 1
+    age: 9
     en:
       word: parachute
       desc: A big cloth that lets you float down from a plane
@@ -198,6 +208,7 @@ words:
 
   tornado:
     level: 1
+    age: 9
     en:
       word: tornado
       desc: A spinning funnel of wind that sucks things up
@@ -217,6 +228,7 @@ words:
 
   magnet:
     level: 1
+    age: 9
     en:
       word: magnet
       desc: A U-shaped piece of metal that pulls iron
@@ -236,6 +248,7 @@ words:
 
   skateboard:
     level: 1
+    age: 9
     en:
       word: skateboard
       desc: A board with four small wheels to ride and do tricks
@@ -255,6 +268,7 @@ words:
 
   headphones:
     level: 1
+    age: 9
     en:
       word: headphones
       desc: You wear them on your ears to listen to music alone
@@ -274,6 +288,7 @@ words:
 
   backpack:
     level: 1
+    age: 9
     en:
       word: backpack | school bag | rucksack
       desc: A bag you carry on your back with books inside
@@ -293,6 +308,7 @@ words:
 
   fireworks:
     level: 2
+    age: 9
     en:
       word: fireworks
       desc: Colourful explosions in the sky on New Year's Eve
@@ -312,6 +328,7 @@ words:
 
   roller coaster:
     level: 2
+    age: 9
     en:
       word: roller coaster
       desc: A fast ride with loops and drops at a theme park
@@ -331,6 +348,7 @@ words:
 
   scarecrow:
     level: 2
+    age: 9
     en:
       word: scarecrow
       desc: A straw man in a field that keeps the birds away
@@ -350,6 +368,7 @@ words:
 
   vampire:
     level: 2
+    age: 9
     en:
       word: vampire
       desc: A pale creature with fangs and a black cape who comes out at night
@@ -369,6 +388,7 @@ words:
 
   wizard:
     level: 2
+    age: 9
     en:
       word: wizard | magician
       desc: An old man with a pointy hat, a long beard and a magic wand
@@ -388,6 +408,7 @@ words:
 
   microscope:
     level: 2
+    age: 9
     en:
       word: microscope
       desc: Scientists look through it to see tiny things
@@ -407,6 +428,7 @@ words:
 
   trampoline:
     level: 2
+    age: 9
     en:
       word: trampoline
       desc: A bouncy net where you jump very high
@@ -426,6 +448,7 @@ words:
 
   igloo:
     level: 2
+    age: 9
     en:
       word: igloo
       desc: A round house made of blocks of ice
@@ -445,6 +468,7 @@ words:
 
   Eiffel Tower:
     level: 2
+    age: 9
     en:
       word: Eiffel Tower | Eiffel
       desc: The famous iron tower in Paris
@@ -464,6 +488,7 @@ words:
 
   knight:
     level: 2
+    age: 9
     en:
       word: knight
       desc: A soldier in shiny armour with a sword and a shield
@@ -483,6 +508,7 @@ words:
 
   hot-air balloon:
     level: 2
+    age: 9
     en:
       word: hot-air balloon | hot air balloon
       desc: A huge colourful bag of warm air with a basket underneath
@@ -502,6 +528,7 @@ words:
 
   dentist:
     level: 2
+    age: 9
     en:
       word: dentist
       desc: The doctor who checks your teeth
@@ -521,6 +548,7 @@ words:
 
   referee:
     level: 2
+    age: 9
     en:
       word: referee
       desc: The person with a whistle and cards who runs a match
@@ -540,6 +568,7 @@ words:
 
   map:
     level: 2
+    age: 9
     en:
       word: map
       desc: A drawing of a country or a city that shows the way
@@ -559,6 +588,7 @@ words:
 
   eclipse:
     level: 3
+    age: 9
     en:
       word: eclipse | solar eclipse
       desc: When the moon hides the sun and the day turns dark
@@ -578,6 +608,7 @@ words:
 
   homework:
     level: 3
+    age: 9
     en:
       word: homework
       desc: School work you do at home in the evening
@@ -597,6 +628,7 @@ words:
 
   traffic jam:
     level: 3
+    age: 9
     en:
       word: traffic jam
       desc: Lots of cars stuck on the road, honking
@@ -616,6 +648,7 @@ words:
 
   recycling:
     level: 3
+    age: 9
     en:
       word: recycling
       desc: Sorting paper, plastic and glass so they can be used again
@@ -635,6 +668,7 @@ words:
 
   fishing:
     level: 3
+    age: 9
     en:
       word: fishing
       desc: Sitting by the lake with a rod, waiting for a bite
@@ -654,6 +688,7 @@ words:
 
   karaoke:
     level: 3
+    age: 9
     en:
       word: karaoke
       desc: Singing along with a microphone while the words run on a screen
@@ -673,6 +708,7 @@ words:
 
   time travel:
     level: 3
+    age: 9
     en:
       word: time travel | time machine
       desc: Going back to the dinosaurs or forward to the future
@@ -692,6 +728,7 @@ words:
 
   Olympics:
     level: 3
+    age: 9
     en:
       word: Olympic Games | Olympics
       desc: The biggest sports event, with five rings and medals
@@ -711,6 +748,7 @@ words:
 
   hide and seek:
     level: 3
+    age: 9
     en:
       word: hide and seek | hide-and-seek
       desc: One player counts with closed eyes, the others run off to a secret spot
@@ -730,6 +768,7 @@ words:
 
   sunrise:
     level: 3
+    age: 9
     en:
       word: sunrise
       desc: In the morning the sun comes up over the hills
@@ -749,6 +788,7 @@ words:
 
   shadow:
     level: 3
+    age: 9
     en:
       word: shadow
       desc: The dark shape that follows you in the sun
