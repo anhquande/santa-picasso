@@ -8,6 +8,7 @@
         ".read": true,
         ".write": "!data.child('closed').exists() || !newData.exists()",
         ".validate": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+        "pin": { ".validate": "newData.isString() && newData.val().length < 40 && (!data.exists() || newData.val() === data.val())" },
         "keep": { ".write": true },
         "seen": { ".write": true },
         "historyIdx": { "$id": { "note": { ".write": true } } },
