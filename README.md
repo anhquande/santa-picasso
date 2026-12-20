@@ -96,6 +96,10 @@ Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf202
 - 📌 **Lưu phòng**: bấm 📌 Lưu ở cột cuối để giữ phòng (và album các ván đã chơi) mãi mãi. Phòng không được lưu sẽ tự xoá 24 giờ sau lần dùng cuối (trừ khi đang có người online). Việc dọn phòng chạy khi mở trang quản trị và khi máy C tạo phòng mới. Các phòng tạo trước khi có tính năng này được tự đánh dấu 📌.
 - Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/app.js`.
 
+## 💡 Trang góp ý & lộ trình
+
+`https://santa-picasso.web.app/feedback` (hoặc `feedback.html`): ai cũng gửi được báo lỗi, ý tưởng, cải tiến hay nhận xét mà không cần vào phòng; xem góp ý của mọi người, tìm, lọc, bình chọn (mỗi trình duyệt 1 phiếu) và xem lộ trình (Mới gửi → Đang xem xét → Đã lên kế hoạch → Đang phát triển → Đang kiểm thử → Đã hoàn thành, hoặc Không triển khai). Bấm 🔐 trên trang, nhập mật khẩu quản trị để đổi trạng thái, trả lời hoặc xoá. Mật khẩu này chỉ khoá trong trình duyệt (như trang quản trị), chưa phải bảo mật thật.
+
 ## Deploy lên GitHub Pages
 1. Tạo repo mới trên GitHub, đẩy toàn bộ thư mục này lên nhánh `main`.
 2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / `/ (root)` → Save.

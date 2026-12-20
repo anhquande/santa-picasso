@@ -28,6 +28,37 @@
         ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && (!newData.child('text').exists() || newData.child('text').isString() && newData.child('text').val().length <= 1500) && (!newData.child('stars').exists() || newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5)"
       }
     },
+    "ideas": {
+      ".read": true,
+      ".indexOn": ["t"],
+      "$id": {
+        ".write": "!data.exists() || !newData.exists()",
+        ".validate": "newData.hasChildren(['type', 'title', 't', 'status', 'by']) && (data.exists() || newData.child('status').val() === 'submitted' && !newData.hasChild('votes') && !newData.hasChild('reply') && !newData.hasChild('hist') && !newData.hasChild('sAt'))",
+        "type": { ".validate": "newData.isString() && newData.val().matches(/^(bug|feature|improve|general)$/) && (!data.exists() || newData.val() === data.val())" },
+        "title": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 120 && (!data.exists() || newData.val() === data.val())" },
+        "body": { ".validate": "newData.isString() && newData.val().length <= 3000 && (!data.exists() || newData.val() === data.val())" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "lang": { ".validate": "newData.isString() && newData.val().length <= 5" },
+        "by": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{6,40}$/)" },
+        "t": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() <= now + 60000)" },
+        "status": { ".write": true, ".validate": "newData.isString() && newData.val().matches(/^(submitted|review|planned|progress|testing|done|rejected)$/)" },
+        "sAt": { ".write": true, ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "reply": { ".write": true, ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "hist": {
+          "$h": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['s', 'at'])",
+            "s": { ".validate": "newData.isString() && newData.val().matches(/^(submitted|review|planned|progress|testing|done|rejected)$/)" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "votes": {
+          "$voter": { ".write": true, ".validate": "newData.val() === true && $voter.matches(/^[A-Za-z0-9_-]{6,40}$/)" }
+        },
+        "$other": { ".validate": false }
+      }
+    },
     "stats": {
       ".read": true,
       "$game": {
