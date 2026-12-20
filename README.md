@@ -94,7 +94,7 @@ Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf202
 - Cần Rules có `"rooms": { ".read": true, ... }` (đã có trong `database.rules.json`).
 - Mật khẩu chỉ là khoá nhẹ, được kiểm tra trong trình duyệt. Ai biết cách có thể đọc hoặc xoá dữ liệu phòng trực tiếp qua Firebase.
 - 📌 **Lưu phòng**: bấm 📌 Lưu ở cột cuối để giữ phòng (và album các ván đã chơi) mãi mãi. Phòng không được lưu sẽ tự xoá 24 giờ sau lần dùng cuối (trừ khi đang có người online). Việc dọn phòng chạy khi mở trang quản trị và khi máy C tạo phòng mới. Các phòng tạo trước khi có tính năng này được tự đánh dấu 📌.
-- Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/app.js`.
+- Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/config.js`.
 
 ## 💡 Trang góp ý & lộ trình
 
@@ -217,4 +217,4 @@ Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Sp
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
 - `js/vendor/`: Firebase SDK 13.4.0 (compat); `fonts/`: font Baloo 2; chép sẵn để chạy offline
 - `firebase.json`, `.firebaserc`: cấu hình Firebase Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
-- `js/app.js`: luồng trò chơi cho máy C và máy A/B
+- `js/app/`: luồng trò chơi cho máy C và máy A/B, chia thành nhiều file nhỏ (`core.js`, `host.js`, `drawer.js`, `activity.js`, `album.js`, ...); `js/app/loader.js` nạp các file theo đúng thứ tự

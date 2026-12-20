@@ -237,7 +237,7 @@
   }
   function setCustom(list) { BASE = list || []; rebuild(); }
   function setCloud(list) { CLOUD = list || []; rebuild(); }
-  // Tải ảnh Firebase cho máy khác (khán giả): app.js gán Santa.picLoader = path => Promise<{data, url}>
+  // Tải ảnh Firebase cho máy khác (khán giả): js/app/loader.js gán Santa.picLoader = path => Promise<{data, url}>
   const pending = new Map();
   function fetchPic(c) {
     if (!api.picLoader || pending.has(c.id)) return;

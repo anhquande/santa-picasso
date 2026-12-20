@@ -192,7 +192,7 @@
       await cloud.db.ref('pics/' + id.slice(2)).remove(); await cloudLoad();
     },
   };
-  // Gọi từ app.js khi đã nối Firebase thật (không phải Emulator). Trả về true nếu chuyển sang lưu ảnh trên Firebase.
+  // Gọi từ js/app/loader.js khi đã nối Firebase thật (không phải Emulator). Trả về true nếu chuyển sang lưu ảnh trên Firebase.
   async function useCloud(net) {
     if (!net || net.mode !== 'firebase' || net.emu) return false;
     cloud = { db: net.db, lib: libKey() };
