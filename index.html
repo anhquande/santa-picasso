@@ -7,7 +7,7 @@
 <title>Santa Picasso</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=202612201300">
+<link rel="stylesheet" href="css/style.css?v=202612201700">
 </head>
 <body>
 <div id="modeBanner" class="banner hidden"></div>
@@ -93,7 +93,10 @@
         <label class="chk actOnly"><input id="actHostPlay" type="checkbox" checked> <span data-i18n="actHostPlay"></span></label>
         <div id="actMe" class="actMe actOnly"></div>
         <label class="chk actOnly"><input id="actHints" type="checkbox" checked> <span data-i18n="actHintsL"></span></label>
-        <label class="chk actOnly"><input id="actVoice" type="checkbox" checked> <span data-i18n="actVoiceL"></span></label>
+        <div class="actCards actOnly" role="group" aria-labelledby="actCardsL"><span id="actCardsL" class="actCardsL" data-i18n="actCardsL"></span>
+          <label class="chk"><input id="actCardDraw" type="checkbox" checked> <span data-i18n="actCardDrawL"></span></label>
+          <label class="chk"><input id="actVoice" type="checkbox" checked> <span data-i18n="actCardDescL"></span></label>
+          <div id="actCardsErr" class="wlStatus bad hidden" data-i18n="actCardsNone"></div></div>
         <label class="actOnly"><span data-i18n="ageL"></span> <select id="actAge"><option value="" data-i18n="ageAll"></option><option value="3" data-i18n="age3"></option><option value="6" data-i18n="age6"></option><option value="9" data-i18n="age9"></option></select></label>
         <div id="ageStatus" class="wlStatus ageStatus actOnly hidden"></div>
         <label class="chk actOnly"><input id="actSay" type="checkbox"> <span data-i18n="actSayL"></span></label>
@@ -456,17 +459,17 @@
 
 <div id="stickerTray" class="stickerTray hidden"></div>
 
-<script src="js/i18n.js?v=202612201300"></script>
-<script src="js/qrcode.js?v=202612201300"></script>
-<script src="js/config.js?v=202612201300"></script>
-<script src="js/net.js?v=202612201300"></script>
-<script src="js/santa.js?v=202612201300"></script>
-<script src="js/custom.js?v=202612201300"></script>
-<script src="js/board.js?v=202612201300"></script>
-<script src="js/applause.js?v=202612201300"></script>
-<script src="js/fireworks.js?v=202612201300"></script>
-<script src="js/words.js?v=202612201300"></script>
-<script src="js/wordlist.js?v=202612201300"></script>
-<script src="js/app.js?v=202612201300"></script>
+<script src="js/i18n.js?v=202612201700"></script>
+<script src="js/qrcode.js?v=202612201700"></script>
+<script src="js/config.js?v=202612201700"></script>
+<script src="js/net.js?v=202612201700"></script>
+<script src="js/santa.js?v=202612201700"></script>
+<script src="js/custom.js?v=202612201700"></script>
+<script src="js/board.js?v=202612201700"></script>
+<script src="js/applause.js?v=202612201700"></script>
+<script src="js/fireworks.js?v=202612201700"></script>
+<script src="js/words.js?v=202612201700"></script>
+<script src="js/wordlist.js?v=202612201700"></script>
+<script src="js/app.js?v=202612201700"></script>
 </body>
 </html>

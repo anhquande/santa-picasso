@@ -198,6 +198,12 @@
   const actDoDont = () => `<div class="avRules"><div class="avDo"><b>${esc(t_('actDoT'))}</b><ul>${(t_('actDoL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
     `<div class="avDont"><b>${esc(t_('actDontT'))}</b><ul>${(t_('actDontL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
   const micOk = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  // Loại thẻ Activity (Quan, FEAT-09): game.draw = false -> chỉ thẻ tả bằng lời; game.voice = false -> chỉ thẻ vẽ; cả hai -> người rút thẻ chọn.
+  // Cả hai đều tắt thì không cho bắt đầu (phòng cũ không có draw: vẫn là thẻ vẽ)
+  const actDescOnly = g => !!g && g.draw === false && g.voice !== false;
+  const actMixed = g => !!g && g.draw !== false && g.voice !== false;
+  const actCardsOk = c => !c || c.draw !== false || c.voice !== false;
+  const actModeOf = (g, v) => actDescOnly(g) || (v && typeof v === 'object' && v.m === 'voice' && g.voice !== false) ? 'voice' : null;
   // giữa màn hình người đoán / máy C: avatar người tả nhấp nháy khi đang nói + các đoạn đã gửi
   function actVoiceStage(g, t) {
     const rec = !!AVP.rec && net.now() - (AVP.rec.at || 0) < 75000, nm = chName(g, t.drawer) + hostTagT(g, t.drawer);
@@ -424,7 +430,7 @@
       (isChain(game) ? archiveChain(room, game) : archiveAct(room, game)).then(id => save({ archive: id })).catch(e => console.warn('archive', e)).finally(() => { archiving = false; });
     }
     // Cài đặt: máy C đưa từ các ô ở phòng chờ; người chơi bấm Bắt đầu thì lấy game.cfg (máy C lưu mỗi khi đổi), không có thì mặc định
-    const cfgOf = c => Object.assign({ tDesc: 60, tDraw: 60, actDraw: 90, goal: 15, both: true, hints: true, voice: true, say: false }, game.cfg || {}, c || {});
+    const cfgOf = c => Object.assign({ tDesc: 60, tDraw: 60, actDraw: 90, goal: 15, both: true, hints: true, voice: true, draw: true, say: false }, game.cfg || {}, c || {});
     async function again() {
       if (isChain(game)) { await net.set(room, 'chain', null); return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...(game.cfg ? { cfg: game.cfg } : {}) }); }
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
@@ -471,12 +477,12 @@
     async function deckReady() { if (game.wl && !deckOk()) deck = await net.get(room, 'deck').catch(() => null); }
     async function startActGame(c) {
       const ring = plist().filter(p => p.online).map(p => p.id); if (ring.length < ACT_MIN) return;
-      countPlay('activity'); c = cfgOf(c); await deckReady();
+      c = cfgOf(c); if (!actCardsOk(c)) return; countPlay('activity'); await deckReady();
       const names = Object.fromEntries(ring.map(id => [id, String(players[id].name).slice(0, 20)]));
       beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), host: ring.find(id => players[id] && players[id].host) || null, pos: Object.fromEntries(ring.map(id => [id, 0])),
-        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, voice: c.voice !== false, say: c.say === true, ...(game.wl && deckOk() ? { wl: game.wl } : {}), ...(ACT_AGE_GROUPS.includes(+c.age) ? { age: +c.age } : {}),
+        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, voice: c.voice !== false, draw: c.draw !== false, say: c.say === true, ...(game.wl && deckOk() ? { wl: game.wl } : {}), ...(ACT_AGE_GROUPS.includes(+c.age) ? { age: +c.age } : {}),
         lang: c.lang || I18N.lang, used: [], played: game.lang === (c.lang || I18N.lang) ? (game.played || []) : [], gameId: newId(), ...(game.cfg ? { cfg: game.cfg } : {}), ...(game.hostPlay === false ? { hostPlay: false } : {}) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
@@ -555,7 +561,7 @@
       if (lead() && game.phase === 'act' && t.state === 'card') actPickTm = setTimeout(() => { const u = game.turn || {}; if (lead() && u.n === n && u.state === 'card') net.set(room, `act/t${n}/pick`, 1); }, 30000);
     }
     // pick = số thứ tự từ (vẽ), hoặc {i, m: 'voice'} khi người rút thẻ chọn 🎤 tả bằng lời (Quan)
-    const onPick = () => { const v = pickV; actPicked(actTurn, v && typeof v === 'object' ? +v.i : +v, v && v.m === 'voice' && game.voice !== false ? 'voice' : null); };
+    const onPick = () => { const v = pickV; actPicked(actTurn, v && typeof v === 'object' ? +v.i : +v, actModeOf(game, v)); };
     const onMore = () => actRedraw(actTurn, moreV);
     // người vẽ tự bấm "Vẽ xong" (chọn người) hoặc "Bỏ qua" trên máy của mình
     function onCmd() { const t = game.turn || {}, v = cmdV; if (!v || !lead() || t.n !== actTurn || t.state !== 'draw') return;
@@ -884,8 +890,9 @@
       onGuesses: () => { if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct(); } });
     // cài đặt ở phòng chờ -> game.cfg, để người chơi bấm Bắt đầu / Chơi lại khi máy C đã tắt vẫn dùng đúng cài đặt
     const hostCfg = () => ({ tDesc: chSecs($('chDescT').value, 60), tDraw: chSecs($('chDrawT').value, 60), actDraw: chSecs($('actDrawT').value, 90),
-      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, say: $('actSay').checked, lang: I18N.lang, age: +$('actAge').value || null });
-    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice', 'actSay', 'actAge'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
+      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, draw: $('actCardDraw').checked, say: $('actSay').checked, lang: I18N.lang, age: +$('actAge').value || null });
+    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice', 'actCardDraw', 'actSay', 'actAge'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
+    ['actVoice', 'actCardDraw'].forEach(id => $(id).addEventListener('change', () => renderTeams()));
     // tuổi người chơi (Quan): nhớ lựa chọn cuối trên máy này cho phòng mới
     $('actAge').addEventListener('change', () => { try { localStorage.setItem('santa-age', $('actAge').value); } catch (e) {} renderTeams(); });
     try { const a = localStorage.getItem('santa-age'); if (a && ACT_AGE_GROUPS.includes(+a)) $('actAge').value = a; } catch (e) {}
@@ -895,7 +902,7 @@
     let cfgIn = false; // tải lại trang máy C: các ô cài đặt lấy lại giá trị đã lưu
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
       for (const [id, k] of [['chDescT', 'tDesc'], ['chDrawT', 'tDraw'], ['actDrawT', 'actDraw'], ['actGoal', 'goal']]) if (c[k] != null) $(id).value = c[k];
-      if (c.both != null) $('actBoth').checked = !!c.both; if (c.hints != null) $('actHints').checked = !!c.hints; if (c.voice != null) $('actVoice').checked = !!c.voice; if (c.say != null) $('actSay').checked = !!c.say;
+      if (c.both != null) $('actBoth').checked = !!c.both; if (c.hints != null) $('actHints').checked = !!c.hints; if (c.voice != null) $('actVoice').checked = !!c.voice; if (c.draw != null) $('actCardDraw').checked = !!c.draw; if (c.say != null) $('actSay').checked = !!c.say;
       if ('age' in c || c.goal != null) $('actAge').value = ACT_AGE_GROUPS.includes(+c.age) ? String(c.age) : ''; };
     net.on(room, 'game', v => { game = v || {}; cfgLoad(game.cfg); setHelpCtx(game, watch ? 'watch' : 'host'); render(); renderTeams(); hostPlayer(); if (game.phase === 'drawing') pauseBtn(); });
     // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
@@ -917,7 +924,10 @@
       if ($('chainPlayers').dataset.h !== html) { $('chainPlayers').dataset.h = html; $('chainPlayers').innerHTML = html; }
       $('chainNeed').textContent = on.length >= MIN ? t_('chReady', { n: on.length }) : t_('chNeed', { n: on.length, min: MIN });
       $('chainNeed').classList.toggle('ok', on.length >= MIN);
-      $('btnStart').disabled = on.length < MIN;
+      // phải chọn ít nhất một loại thẻ (Quan, FEAT-09)
+      const cardsOk = !isAct(game) || $('actCardDraw').checked || $('actVoice').checked;
+      $('actCardsErr').classList.toggle('hidden', cardsOk); document.querySelector('.actCards').classList.toggle('none', !cardsOk);
+      $('btnStart').disabled = on.length < MIN || !cardsOk;
     }
     async function startChainGame() { wakeLock(); return R.startChain(hostCfg()); }
     const chEnts = s => (game.ring || []).map((pid, j) => ((chain['s' + chStory(game, j, s)] || {})['e' + s]) || {});
@@ -2690,7 +2700,7 @@
     // Máy chủ phòng không có mặt và máy này đang làm trọng tài: người chơi tự bấm Bắt đầu (Quan: máy host chỉ để tạo phòng)
     const lead = !!(curRef && curRef.hostAway()), on = list.filter(([, x]) => x.online).length;
     $('wWaitT').textContent = t_(lead ? 'waitNoHost' : 'waitHost');
-    $('wStart').classList.toggle('hidden', !lead); $('wStart').disabled = on < min;
+    $('wStart').classList.toggle('hidden', !lead); $('wStart').disabled = on < min || (isAct(game) && !actCardsOk(game.cfg));
     $('wStart').onclick = () => { if (!curRef || !curRef.hostAway()) return; $('wStart').disabled = true;
       (isChain(game) ? curRef.startChain() : curRef.startAct()).catch(e => console.warn('start', e)).finally(() => { $('wStart').disabled = false; }); };
     $('wCount').innerHTML = t_('waitCount', { n }) + ' · ' + (n < min ? t_('waitNeed', { k: min - n }) : t_('waitEnough'));
@@ -2818,13 +2828,13 @@
     function drawerView(t) {
       show('player');
       const key = game.gameId + ':' + t.n;
-      if (myKey !== key) { myKey = key; resetTools(); board.clear(); sentImg = null; pc.open(); pickMode = 'draw'; }
+      if (myKey !== key) { myKey = key; resetTools(); board.clear(); sentImg = null; pc.open(); pickMode = actDescOnly(game) ? 'voice' : 'draw'; }
       if (t.state === 'card') { setDraw(false);
-        const voiceOk = game.voice !== false, mOk = micOk();
+        const voiceOk = actMixed(game), only = actDescOnly(game), mOk = micOk();
         // Vẽ hay tả bằng lời (Quan): chọn trước, rồi chạm một từ. Nút đang chọn được tô bằng markMode() để thẻ không phải vẽ lại
         const modes = voiceOk ? `<div class="actModes"><span>${esc(t_('actModeQ'))}</span><button type="button" data-m="draw">${esc(t_('actModeDraw'))}</button>` +
           `<button type="button" data-m="voice"${mOk ? '' : ` disabled title="${esc(t_('actModeNoMic'))}"`}>${esc(t_('actModeVoice'))}</button></div>` + (mOk ? '' : `<div class="actModeNo">${esc(t_('actModeNoMic'))}</div>`) : '';
-        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_(voiceOk ? 'actYourTurnV' : 'actYourTurn'))}</div>` + modes + cardScene('deal', { n: t.n, redraw: card.k, side: card.side, left: card.left != null ? card.left : t.left },
+        overlay(!card ? '⏳' : `<div class="actCardT">${esc(t_(only ? 'actYourTurnD' : voiceOk ? 'actYourTurnV' : 'actYourTurn'))}</div>` + modes + (only && !mOk ? `<div class="actModeNo">${esc(t_('actDescNoMic'))}</div>` : '') + cardScene('deal', { n: t.n, redraw: card.k, side: card.side, left: card.left != null ? card.left : t.left },
           actCardFront(card.c, game.lang, true), '', card.k && card.prev ? actCardFront(card.prev, game.lang, false) : '') +
           `<div class="actCardH"><b>${esc(t_('actRedrawHint'))}</b><br>${esc(t_('actCardHint'))}<br>${esc(t_('actLangHint'))}</div>`);
         paintPiles(); markMode();
@@ -2879,7 +2889,7 @@
     $('pMsg').addEventListener('click', e => { const b = e.target.closest('button.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
       document.querySelectorAll('button.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
       b.closest('.cd').classList.add('chosen');
-      const v = pickMode === 'voice' && game.voice !== false && micOk() ? { i: +b.dataset.i, m: 'voice' } : +b.dataset.i;
+      const v = actDescOnly(game) || (pickMode === 'voice' && game.voice !== false && micOk()) ? { i: +b.dataset.i, m: 'voice' } : +b.dataset.i;
       setTimeout(() => net.set(room, `act/t${t.n}/pick`, v), 700); });
     board.onchange = () => { streamDirty = true; };
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
@@ -2896,7 +2906,7 @@
       const word = w ? (actLocal(w) ? `${actLocal(w)} (${w.w.split('|')[0]})` : w.w.split('|')[0]) : '…';
       const model = ask ? `<div class="avAskBox">${askHtml(t)}</div>` : t.paused ? `<div class="chPrompt">${t_('pausedP')}</div>`
         : `<div class="avWord"><div class="avLive" aria-hidden="true"><span>🎙️</span><div class="avEq">${'<u></u>'.repeat(7)}</div></div><div class="avWordW lv${w ? w.p : 2}">${esc(word)}</div><div class="avWordS">${'⭐'.repeat(t.pts || (w && w.p) || 1)}${t.hint && t.cat ? ' · 💡 ' + esc(actCatName(t.cat)) : ''}</div>` +
-          `<div class="avTip">${esc(t_('actDescTip'))}</div>${actDoDont()}<div class="actAsk avBtns"><button type="button" class="avOk">${esc(t_('actOkV'))}</button><button type="button" class="avSkip">${esc(t_('actSkipBtn'))}</button></div></div>`;
+          `<div class="avTip">${esc(t_(micOk() ? 'actDescTip' : 'actDescNoMic'))}</div>${actDoDont()}<div class="actAsk avBtns"><button type="button" class="avOk">${esc(t_('actOkV'))}</button><button type="button" class="avSkip">${esc(t_('actSkipBtn'))}</button></div></div>`;
       if ($('gModel').dataset.h !== model) { $('gModel').dataset.h = model; $('gModel').innerHTML = model; }
       const items = [...guesses.map(g => ({ at: g.at, h: actGuessBub(game, g) })), ...AVP.list.map((m, i) => ({ at: m.at, h: `<div class="bub out">${avClipHtml(m, i)}</div>` }))]
         .sort((a, b) => (a.at || 0) - (b.at || 0)).map(x => x.h).join('');
