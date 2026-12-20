@@ -1743,6 +1743,13 @@ body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
 .rcDel:hover { color:#dc2626; background:#fee2e2; }
 .roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
 
+/* 🚪 Đóng phòng (Quan): nút trên thanh menu máy C + thông báo cho mọi máy trong phòng */
+.closeNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not(.spectator) .closeNavBtn { display:inline-block; }
+#closedModal { z-index:90; }
+.closedBox { display:flex; flex-direction:column; gap:14px; align-items:center; max-width:min(92vw, 460px); }
+.closedIco { font-size:56px; line-height:1; }
+.closedMsg { font-size:18px; line-height:1.4; }
 /* ===== 📣 Thông báo của chủ phòng (Quan, FEAT-04) ===== */
 .ntNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
 body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
