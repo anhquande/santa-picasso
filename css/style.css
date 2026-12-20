@@ -1742,3 +1742,9 @@ body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
 .rcDel { flex:none; width:38px; padding:0; border-radius:12px; background:transparent; color:#9ca3af; font-size:15px; box-shadow:none; }
 .rcDel:hover { color:#dc2626; background:#fee2e2; }
 .roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
+
+/* Độ tuổi của thẻ (Quan): nhãn "6+" dưới các ngôi sao, trong danh sách thẻ đã dùng và ô xem đáp án */
+.agTag { display: inline-block; font-style: normal; font-weight: 800; font-size: 11px; line-height: 1; padding: 2px 5px; margin-left: 4px; border-radius: 8px;
+  background: #e8f4ff; color: #2b6cb0; border: 1px solid #b9dcff; vertical-align: 2px; white-space: nowrap; }
+.actPick em .agTag { margin: 3px 0 0; flex-basis: auto; }
+.ageStatus { margin-top: -4px; }

@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Vehicles.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,6 +9,7 @@ name: Vehicles · Phương tiện
 words:
   car:
     level: 1
+    age: 3
     en:
       word: car
       desc: "Four wheels, a steering wheel and seat belts"
@@ -28,6 +29,7 @@ words:
 
   bus:
     level: 1
+    age: 3
     en:
       word: bus
       desc: A long vehicle that takes many people to school or work
@@ -47,6 +49,7 @@ words:
 
   airplane:
     level: 1
+    age: 3
     en:
       word: "airplane | plane"
       desc: "Big wings, flies high above the clouds"
@@ -66,6 +69,7 @@ words:
 
   boat:
     level: 1
+    age: 3
     en:
       word: boat
       desc: It floats on the water
@@ -85,6 +89,7 @@ words:
 
   train:
     level: 1
+    age: 3
     en:
       word: train
       desc: "Wagons running on rails, choo choo"
@@ -104,6 +109,7 @@ words:
 
   bicycle:
     level: 1
+    age: 3
     en:
       word: "bicycle | bike"
       desc: Two wheels and pedals
@@ -123,6 +129,7 @@ words:
 
   tractor:
     level: 1
+    age: 6
     en:
       word: tractor
       desc: "Big back wheels, works on the farm"
@@ -142,6 +149,7 @@ words:
 
   rocket:
     level: 1
+    age: 3
     en:
       word: rocket
       desc: It flies to the moon with fire at the bottom
@@ -161,6 +169,7 @@ words:
 
   scooter:
     level: 1
+    age: 6
     en:
       word: scooter
       desc: Stand on it and push with one foot
@@ -180,6 +189,7 @@ words:
 
   fire truck:
     level: 2
+    age: 3
     en:
       word: "fire truck | fire engine"
       desc: "Red, with a ladder and a siren"
@@ -199,6 +209,7 @@ words:
 
   helicopter:
     level: 2
+    age: 6
     en:
       word: helicopter
       desc: It has a big propeller on top
@@ -218,6 +229,7 @@ words:
 
   motorbike:
     level: 2
+    age: 6
     en:
       word: "motorbike | motorcycle"
       desc: Two wheels and a loud engine
@@ -237,6 +249,7 @@ words:
 
   ambulance:
     level: 2
+    age: 6
     en:
       word: ambulance
       desc: Takes sick people to hospital with a siren
@@ -256,6 +269,7 @@ words:
 
   sailboat:
     level: 2
+    age: 6
     en:
       word: sailboat
       desc: The wind pushes its big cloth
@@ -275,6 +289,7 @@ words:
 
   hot air balloon:
     level: 2
+    age: 6
     en:
       word: hot air balloon
       desc: A big colourful ball with a basket under it
@@ -294,6 +309,7 @@ words:
 
   digger:
     level: 2
+    age: 6
     en:
       word: "digger | excavator"
       desc: A yellow machine with a big shovel arm
@@ -313,6 +329,7 @@ words:
 
   taxi:
     level: 2
+    age: 6
     en:
       word: taxi
       desc: A yellow car you pay to ride in
@@ -332,6 +349,7 @@ words:
 
   truck:
     level: 2
+    age: 3
     en:
       word: "truck | lorry"
       desc: A big vehicle that carries heavy things
@@ -351,6 +369,7 @@ words:
 
   submarine:
     level: 3
+    age: 9
     en:
       word: submarine
       desc: A ship that dives under the sea
@@ -370,6 +389,7 @@ words:
 
   parachute:
     level: 3
+    age: 9
     en:
       word: parachute
       desc: You jump from a plane and it opens above you
@@ -389,6 +409,7 @@ words:
 
   cable car:
     level: 3
+    age: 9
     en:
       word: cable car
       desc: A cabin hanging on a wire going up the mountain
@@ -408,6 +429,7 @@ words:
 
   garbage truck:
     level: 3
+    age: 6
     en:
       word: garbage truck
       desc: Picks up the bins every week
@@ -427,6 +449,7 @@ words:
 
   canoe:
     level: 3
+    age: 9
     en:
       word: "canoe | kayak"
       desc: A narrow boat you move with a paddle
@@ -446,6 +469,7 @@ words:
 
   police car:
     level: 2
+    age: 3
     en:
       word: police car
       desc: A car with a siren and blue lights
@@ -465,6 +489,7 @@ words:
 
   tank:
     level: 3
+    age: 9
     en:
       word: tank
       desc: A heavy army vehicle with a long cannon

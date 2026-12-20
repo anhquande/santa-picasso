@@ -2,6 +2,7 @@
    Mỗi nút gốc là một từ tiếng Anh; bên trong là từ đó + lời giải thích ở từng ngôn ngữ (en / fr / vi / de).
      snowman:
        level: 1            # 1 = dễ, 2 = vừa (mặc định), 3 = khó: số điểm
+       age: 3              # tuỳ chọn: tuổi nhỏ nhất hợp với từ này (3, 6, 9, 12), để chủ phòng lọc thẻ theo tuổi
        topic: Christmas    # tuỳ chọn, gợi ý đầu tiên; có thể ghi theo ngôn ngữ {en: ..., vi: ...}
        en: A man made of snow with a carrot nose      # chuỗi ở en = lời giải thích (từ = tên nút)
        fr: { word: bonhomme de neige, desc: Un personnage fait de neige }
@@ -136,6 +137,13 @@
   const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
   const words = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split('|')).map(x => clip(x, 60)).filter(Boolean);
   const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return null; };
+  // tuổi (Quan): tuổi nhỏ nhất hợp với từ, làm tròn xuống nhóm 3 / 6 / 9 / 12; "6+", "6-8", "6–8 tuổi" đều đọc được
+  const AGES = [3, 6, 9, 12];
+  function age(v) {
+    const n = parseInt(String(v == null ? '' : v).replace(/^\D+/, ''), 10);
+    if (!(n > 0)) return null;
+    return AGES.filter(a => a <= n).pop() || 3;
+  }
   function entry(key, v) {
     if (v == null || typeof v !== 'object' || Array.isArray(v)) v = { en: v };
     // Định dạng chuẩn (Quan): mỗi ngôn ngữ một nút giống hệt nhau, en / de / fr / vi: {word, desc, topic}.
@@ -161,6 +169,8 @@
     const lv = parseInt(pick(v, ['level', 'points', 'pts', 'p', 'difficulty']), 10);
     const e = { p: lv >= 1 && lv <= 3 ? lv : 2, w };
     if (Object.keys(d).length) e.d = d;
+    const ag = age(pick(v, ['age', 'ages', 'minAge', 'min_age']));
+    if (ag) e.a = ag;
     let cat = pick(v, ['topic', 'category', 'cat', 'theme']);
     if (cat && typeof cat === 'object') { const c = {}; for (const [k, x] of Object.entries(cat)) { const l = lk(k); if (l && clip(x, 40)) c[l] = clip(x, 40); } cat = Object.keys(c).length ? c : null; }
     else cat = cat != null ? clip(cat, 40) || null : null;
@@ -210,5 +220,5 @@
     return deck;
   }
 
-  window.WordList = { parse, parseYaml, toDeck, fromText, load, rawUrl, LANGS };
+  window.WordList = { parse, parseYaml, toDeck, fromText, load, rawUrl, LANGS, AGES, age };
 })();
