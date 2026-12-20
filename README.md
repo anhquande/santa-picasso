@@ -150,18 +150,18 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 - Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
 - Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
 
-### 🧸 Bộ từ theo độ tuổi (có sẵn)
-Mục **📚 Bộ từ** ở phòng chờ Activity có sẵn 4 bộ, mỗi bộ 40 từ, đủ 4 ngôn ngữ, có chủ đề và lời gợi ý:
-- 🧸 **Mẫu giáo (3–5 tuổi)**: [`words/kids-3-5.yaml`](words/kids-3-5.yaml), đồ vật, con vật quen thuộc, vẽ bằng vài hình đơn giản.
-- 🎒 **6–8 tuổi**: [`words/kids-6-8.yaml`](words/kids-6-8.yaml), con vật, cổ tích, nghề nghiệp, vài hành động.
-- 🚀 **9–12 tuổi**: [`words/kids-9-12.yaml`](words/kids-9-12.yaml), địa danh, khoa học, ý tưởng cần vẽ khéo.
+### 🧒 Nhóm tuổi
+Mỗi từ có ghi nhóm tuổi nhỏ nhất hợp với nó: 4–6, 7–9, 10–12, 13–15 hoặc 16+ (từ hợp với nhóm đó và mọi nhóm lớn hơn). Ở phòng chờ Activity, ô **🧒 Nhóm tuổi** cho chọn một hoặc nhiều nhóm (có **Chọn tất cả**; mặc định chọn tất cả); các nhóm đã chọn hiện thành chip trên ô. Chỉ những thẻ hợp với ít nhất một nhóm đã chọn được chia. Nếu còn quá ít từ thì dùng cả bộ.
+
+### 🎲 Bộ sưu tập (có sẵn)
+- 🎲 **Đủ thứ**: [`words/everyday.yaml`](words/everyday.yaml), 120 từ (con vật, đồ vật, cổ tích, nghề nghiệp, khoa học, ý tưởng…), mỗi từ có nhóm tuổi.
 - 🤪 **Nhí nhố**: [`words/silly.yaml`](words/silly.yaml), hắt hơi, đánh rắm, ngoáy mũi, gãi mông… cho trẻ con cười.
 
 ### 🗂️ Bộ từ theo chủ đề và 🎲 trộn nhiều bộ
 Thêm 8 bộ theo chủ đề, mỗi bộ khoảng 25 từ, đủ 4 ngôn ngữ, có chủ đề nhỏ và lời gợi ý:
 🐾 Con vật (`words/cat-animals.yaml`), 🍕 Đồ ăn & thức uống (`cat-food`), 🎄 Giáng sinh & mùa đông (`cat-christmas`), 👩‍🚒 Nghề nghiệp (`cat-jobs`), ⚽ Thể thao & trò chơi (`cat-sports`), 🏠 Đồ vật trong nhà (`cat-home`), 🚗 Phương tiện (`cat-vehicles`), 🌳 Thiên nhiên & thời tiết (`cat-nature`).
 
-Chọn **🎲 Trộn nhiều bộ** trong mục 📚 Bộ từ rồi chạm vào các bộ muốn trộn (kho có sẵn, các bộ theo tuổi, các bộ theo chủ đề). Các bộ được gộp lại, từ trùng chỉ giữ một lần, rồi xáo ngẫu nhiên; mỗi thẻ vẫn được rút ngẫu nhiên từ phần còn lại. Lựa chọn được nhớ cho lần sau trên máy C.
+Chọn **🎲 Trộn nhiều bộ** trong mục 📚 Bộ từ rồi chạm vào các bộ muốn trộn (kho có sẵn, các bộ sưu tập, các bộ theo chủ đề). Các bộ được gộp lại, từ trùng chỉ giữ một lần, rồi xáo ngẫu nhiên; mỗi thẻ vẫn được rút ngẫu nhiên từ phần còn lại. Lựa chọn được nhớ cho lần sau trên máy C.
 
 Các file nằm ngay trong trang web nên chạy được cả online lẫn offline. Muốn sửa thì sửa file YAML trong thư mục `words/`.
 

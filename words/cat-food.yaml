@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Food & drinks.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age group (4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 26 words (level 1 / 2 / 3: 9 / 11 / 6).
 
@@ -9,7 +9,7 @@ name: "Food & drinks · Đồ ăn & thức uống"
 words:
   banana:
     level: 1
-    age: 3
+    age: 4
     en:
       word: banana
       desc: "Long, yellow and curved, monkeys love it"
@@ -29,7 +29,7 @@ words:
 
   apple:
     level: 1
-    age: 3
+    age: 4
     en:
       word: apple
       desc: "Red or green, keeps the doctor away"
@@ -49,7 +49,7 @@ words:
 
   carrot:
     level: 1
-    age: 3
+    age: 4
     en:
       word: carrot
       desc: "Orange and long, rabbits love it"
@@ -69,7 +69,7 @@ words:
 
   ice cream:
     level: 1
-    age: 3
+    age: 4
     en:
       word: ice cream
       desc: Cold and sweet on a cone
@@ -89,7 +89,7 @@ words:
 
   egg:
     level: 1
-    age: 3
+    age: 4
     en:
       word: egg
       desc: "A hen lays it, fried or boiled"
@@ -109,7 +109,7 @@ words:
 
   watermelon:
     level: 1
-    age: 3
+    age: 4
     en:
       word: watermelon
       desc: "Green outside, red inside with black seeds"
@@ -129,7 +129,7 @@ words:
 
   lollipop:
     level: 1
-    age: 3
+    age: 4
     en:
       word: lollipop
       desc: A candy on a stick
@@ -149,7 +149,7 @@ words:
 
   milk:
     level: 1
-    age: 3
+    age: 4
     en:
       word: milk
       desc: White drink from a cow
@@ -169,7 +169,7 @@ words:
 
   cherry:
     level: 1
-    age: 3
+    age: 4
     en:
       word: cherry
       desc: Two small red fruits on one stem
@@ -189,7 +189,7 @@ words:
 
   hamburger:
     level: 2
-    age: 3
+    age: 4
     en:
       word: hamburger
       desc: "A bun with meat, cheese and salad inside"
@@ -209,7 +209,7 @@ words:
 
   spaghetti:
     level: 2
-    age: 6
+    age: 7
     en:
       word: spaghetti
       desc: Long noodles with red sauce
@@ -229,7 +229,7 @@ words:
 
   mushroom:
     level: 2
-    age: 3
+    age: 4
     en:
       word: mushroom
       desc: "Grows in the forest, has a cap and a stem"
@@ -249,7 +249,7 @@ words:
 
   pineapple:
     level: 2
-    age: 6
+    age: 7
     en:
       word: pineapple
       desc: Spiky fruit with a green crown
@@ -269,7 +269,7 @@ words:
 
   sandwich:
     level: 2
-    age: 6
+    age: 7
     en:
       word: sandwich
       desc: Two slices of bread with something in between
@@ -289,7 +289,7 @@ words:
 
   donut:
     level: 2
-    age: 6
+    age: 7
     en:
       word: donut
       desc: A sweet ring with a hole in the middle
@@ -309,7 +309,7 @@ words:
 
   corn:
     level: 2
-    age: 6
+    age: 7
     en:
       word: corn
       desc: Yellow kernels on a cob
@@ -329,7 +329,7 @@ words:
 
   soup:
     level: 2
-    age: 6
+    age: 7
     en:
       word: soup
       desc: Hot food you eat with a spoon from a bowl
@@ -349,7 +349,7 @@ words:
 
   juice:
     level: 2
-    age: 3
+    age: 4
     en:
       word: juice
       desc: Drink pressed from fruit
@@ -369,7 +369,7 @@ words:
 
   chocolate:
     level: 2
-    age: 3
+    age: 4
     en:
       word: chocolate
       desc: "Brown and sweet, melts in your mouth"
@@ -389,7 +389,7 @@ words:
 
   grapes:
     level: 2
-    age: 3
+    age: 4
     en:
       word: grapes
       desc: Small round fruits in a bunch
@@ -409,7 +409,7 @@ words:
 
   sushi:
     level: 3
-    age: 9
+    age: 10
     en:
       word: sushi
       desc: Rice rolled with fish and seaweed
@@ -429,7 +429,7 @@ words:
 
   popcorn:
     level: 3
-    age: 6
+    age: 7
     en:
       word: popcorn
       desc: "Corn that pops in the pot, eaten at the cinema"
@@ -449,7 +449,7 @@ words:
 
   pancake:
     level: 3
-    age: 6
+    age: 7
     en:
       word: pancake
       desc: "Flat and round, stacked with syrup on top"
@@ -469,7 +469,7 @@ words:
 
   broccoli:
     level: 3
-    age: 6
+    age: 7
     en:
       word: broccoli
       desc: Looks like a little green tree
@@ -489,7 +489,7 @@ words:
 
   hot chocolate:
     level: 3
-    age: 9
+    age: 10
     en:
       word: hot chocolate
       desc: Warm brown drink with whipped cream in a mug
@@ -509,7 +509,7 @@ words:
 
   cupcake:
     level: 3
-    age: 6
+    age: 7
     en:
       word: cupcake
       desc: A little cake in a paper cup with icing

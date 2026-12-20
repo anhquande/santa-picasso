@@ -76,12 +76,20 @@
     (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
   // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
   // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
-  // Độ tuổi của thẻ (Quan): từ có a = tuổi nhỏ nhất (3 / 6 / 9 / 12); chủ phòng chọn tuổi người chơi (game.age = 3 | 6 | 9, không có = mọi tuổi)
-  // thì chỉ chia từ có a <= game.age. Lọc xong còn ít hơn ACT_AGE_MIN từ thì bỏ lọc, để trò chơi không hết thẻ.
-  const ACT_AGE_GROUPS = [3, 6, 9], ACT_AGE_MIN = 9;
-  const actAgeOk = (g, a) => !g || !a || a <= g;
+  // Nhóm tuổi của thẻ (Quan, FEAT-03): 4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+. Mỗi từ có a = nhóm nhỏ nhất hợp với nó
+  // (b = nhóm lớn nhất, chỉ khi bộ từ ghi khoảng "4-9"); từ hợp với mọi nhóm từ a đến b (không có b = đến 16+).
+  // Chủ phòng chọn một hoặc nhiều nhóm (game.age = [4, 7, …], null / không có = mọi nhóm) -> chỉ chia từ hợp với ít nhất một nhóm đã chọn.
+  // Lọc xong còn ít hơn ACT_AGE_MIN từ thì bỏ lọc, để trò chơi không hết thẻ. Số tuổi cũ (3 / 6 / 9 / 12) được đổi sang nhóm chứa nó.
+  const ACT_AGE_GROUPS = [4, 7, 10, 13, 16], ACT_AGE_MIN = 9;
+  const ageGrp = n => ACT_AGE_GROUPS.filter(a => a <= n).pop() || ACT_AGE_GROUPS[0];
+  const ageHi = g => { const i = ACT_AGE_GROUPS.indexOf(g); return i >= 0 && i < ACT_AGE_GROUPS.length - 1 ? ACT_AGE_GROUPS[i + 1] - 1 : null; };
+  const ageLbl = g => ageHi(g) ? `${g}–${ageHi(g)}` : `${g}+`;
+  // danh sách nhóm đã chọn -> null khi không lọc (không chọn gì, chọn tất cả, hoặc giá trị cũ dạng số)
+  const ageSel = v => { if (!Array.isArray(v)) return null; const l = ACT_AGE_GROUPS.filter(g => v.map(Number).includes(g)); return l.length && l.length < ACT_AGE_GROUPS.length ? l : null; };
+  const actAgeOk = (sel, a, b) => { sel = ageSel(sel); if (!sel || !a) return true; const lo = ageGrp(+a), hi = b ? ageGrp(+b) : Infinity; return sel.some(g => g >= lo && g <= hi); };
   const actBankN = b => [1, 2, 3].reduce((n, p) => n + (b[p] || []).length, 0);
-  const ageTag = a => a ? `<i class="agTag" title="${esc(t_('ageTip', { a }))}">${a}+</i>` : '';
+  const ageTag = (a, b) => { if (!a) return ''; const lo = ageGrp(+a), hi = b ? ageHi(ageGrp(+b)) : null;
+    const txt = hi ? `${lo}–${hi}` : `${lo}+`; return `<i class="agTag" title="${esc(hi ? t_('ageTipR', { a: lo, b: hi }) : t_('ageTip', { a: lo }))}">${txt}</i>`; };
   const ACT_EMOS = ['💩', '🤡', '🙈', '🤪', '💀', '🐔', '😜', '🎉', '😤', '😱'];
   const actGuessBub = (g, x) => x.emo
     ? `<div class="bub in emo"><b class="gName" style="color:${chColor(g, x.by)}">✏️ ${esc(chAvName(g, x.by))}</b><span class="bEmo" title="${esc((t_('actEmos') || {})[x.emo] || '')}">${esc(x.emo)}</span></div>`
@@ -478,7 +486,7 @@
       beep(880, 0.05);
       await Promise.all(['act', 'stream'].map(k => net.set(room, k, null).catch(() => {})));
       const g = { phase: 'act', play: 'activity', ring, names, avs: avsOf(ring, players), host: ring.find(id => players[id] && players[id].host) || null, pos: Object.fromEntries(ring.map(id => [id, 0])),
-        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, voice: c.voice !== false, say: c.say === true, ...(game.wl && deckOk() ? { wl: game.wl } : {}), ...(ACT_AGE_GROUPS.includes(+c.age) ? { age: +c.age } : {}),
+        goal: Math.max(5, Math.min(40, parseInt(c.goal) || 15)), tDraw: chSecs(c.actDraw, 90), both: c.both !== false, hints: c.hints !== false, voice: c.voice !== false, say: c.say === true, ...(game.wl && deckOk() ? { wl: game.wl } : {}), ...(ageSel(c.age) ? { age: ageSel(c.age) } : {}),
         lang: c.lang || I18N.lang, used: [], played: game.lang === (c.lang || I18N.lang) ? (game.played || []) : [], gameId: newId(), ...(game.cfg ? { cfg: game.cfg } : {}), ...(game.hostPlay === false ? { hostPlay: false } : {}) };
       await net.set(room, 'game', g); game = g; actStartTurn(1, ring[0]);
     }
@@ -493,12 +501,12 @@
       });
     }
     // kho từ đang dùng: bank[1|2|3] = các từ hiển thị; by = từ -> mục của bộ từ riêng (game.wl); full = kho có sẵn chưa lọc (để tìm chỉ số)
-    // Lọc theo tuổi (Quan): game.age = tuổi người chơi (3 / 6 / 9) -> chỉ giữ từ có tuổi <= game.age (từ không ghi tuổi luôn được giữ)
+    // Lọc theo nhóm tuổi (Quan): game.age = các nhóm đã chọn -> chỉ giữ từ hợp với ít nhất một nhóm (từ không ghi tuổi luôn được giữ)
     function actBank() {
-      const fits = a => actAgeOk(game.age, a);
+      const fits = (a, b) => actAgeOk(game.age, a, b);
       if (game.wl && deckOk()) {
         const L = game.lang, mk = f => { const bank = { 1: [], 2: [], 3: [] }, by = new Map();
-          for (const e of deck.words) { if (!f(e.a)) continue; const w = e.w[L] || e.w.en || Object.values(e.w)[0]; if (w && !by.has(w)) { by.set(w, e); (bank[e.p] || bank[2]).push(w); } }
+          for (const e of deck.words) { if (!f(e.a, e.b)) continue; const w = e.w[L] || e.w.en || Object.values(e.w)[0]; if (w && !by.has(w)) { by.set(w, e); (bank[e.p] || bank[2]).push(w); } }
           return { bank, by }; };
         const r = mk(fits); return actBankN(r.bank) >= ACT_AGE_MIN ? r : mk(() => true);
       }
@@ -511,7 +519,7 @@
       const { bank, by, full } = actBank();
       if (by) {
         return actDeal(bank, actOff(), actShown()).map(c => {
-          const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null }, ...(e.a ? { a: e.a } : {}) }; });
+          const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null }, ...(e.a ? { a: e.a } : {}), ...(e.b ? { b: e.b } : {}) }; });
       }
       // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
       return actDeal(bank, actOff(), actShown()).map(e => {
@@ -523,10 +531,10 @@
       const { bank } = actBank(), off = new Set([...actOff(), ...used.map(actKey)]);
       const n = p => new Set((bank[p] || []).map(actKey).filter(k => !off.has(k))).size;
       // lọc theo tuổi làm các cấp lệch nhau (thẻ lấy bù từ cấp khác): đếm theo tổng số từ còn lại
-      return game.age ? Math.floor((n(1) + n(2) + n(3)) / 3) : Math.min(...[1, 2, 3].map(n));
+      return ageSel(game.age) ? Math.floor((n(1) + n(2) + n(3)) / 3) : Math.min(...[1, 2, 3].map(n));
     }
     // chồng "Đã dùng" (Quan): act/pile/<key> = {n, k, by, st: 'skip' (đổi thẻ) | 'play' (đã vẽ, pick = từ đã chọn), c: [{w, p}], at}
-    const actPileC = c => c.map(x => ({ w: x.w, p: x.p, ...(x.a ? { a: x.a } : {}) }));
+    const actPileC = c => c.map(x => ({ w: x.w, p: x.p, ...(x.a ? { a: x.a } : {}), ...(x.b ? { b: x.b } : {}) }));
     const actToPile = (n, k, st, c, more) => net.set(room, `act/pile/t${n}k${k}`, { n, k, st, c: actPileC(c), at: net.now(), ...more }).catch(() => {});
     const actUsed = c => { seenAdd('u', c.flatMap(actForms)); return [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200); };
     async function actStartTurn(n, drawer) {
@@ -896,11 +904,28 @@
       onGuesses: () => { if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct(); } });
     // cài đặt ở phòng chờ -> game.cfg, để người chơi bấm Bắt đầu / Chơi lại khi máy C đã tắt vẫn dùng đúng cài đặt
     const hostCfg = () => ({ tDesc: chSecs($('chDescT').value, 60), tDraw: chSecs($('chDrawT').value, 60), actDraw: chSecs($('actDrawT').value, 90),
-      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, say: $('actSay').checked, lang: I18N.lang, age: +$('actAge').value || null });
-    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice', 'actSay', 'actAge'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
-    // tuổi người chơi (Quan): nhớ lựa chọn cuối trên máy này cho phòng mới
-    $('actAge').addEventListener('change', () => { try { localStorage.setItem('santa-age', $('actAge').value); } catch (e) {} renderTeams(); });
-    try { const a = localStorage.getItem('santa-age'); if (a && ACT_AGE_GROUPS.includes(+a)) $('actAge').value = a; } catch (e) {}
+      goal: Math.max(5, Math.min(40, parseInt($('actGoal').value) || 15)), both: $('actBoth').checked, hints: $('actHints').checked, voice: $('actVoice').checked, say: $('actSay').checked, lang: I18N.lang, age: ageSel(ageSet) });
+    ['chDescT', 'chDrawT', 'actDrawT', 'actGoal', 'actBoth', 'actHints', 'actVoice', 'actSay'].forEach(id => $(id).addEventListener('change', () => { if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() }); }));
+    // 🧒 nhóm tuổi (Quan, FEAT-03): ô chọn nhiều nhóm (danh sách ô tích + "Chọn tất cả"), nhóm đã chọn hiện thành chip trên ô.
+    // Mặc định chọn tất cả; lựa chọn cuối được nhớ trên máy này cho phòng mới (localStorage santa-age = [4, 7, …])
+    var ageSet = ACT_AGE_GROUPS.slice(), ageOpen = false; // var: renderTeams() có thể chạy trước dòng này
+    try { const a = JSON.parse(localStorage.getItem('santa-age') || 'null'); if (Array.isArray(a)) ageSet = ACT_AGE_GROUPS.filter(g => a.includes(g)); } catch (e) {}
+    function ageSetTo(l) {
+      ageSet = ACT_AGE_GROUPS.filter(g => l.includes(g));
+      try { localStorage.setItem('santa-age', JSON.stringify(ageSet)); } catch (e) {}
+      if (!watch && game.phase === 'lobby') save({ cfg: hostCfg() });
+      renderTeams();
+    }
+    function ageShow(on) { ageOpen = on && !$('ageBtn').disabled; $('ageList').classList.toggle('hidden', !ageOpen); $('ageBtn').setAttribute('aria-expanded', String(ageOpen)); $('ageField').classList.toggle('open', ageOpen);
+      if (ageOpen) try { $('ageList').scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    $('ageBtn').onclick = () => ageShow(!ageOpen);
+    $('ageList').onchange = e => {
+      const c = e.target; if (!c || c.type !== 'checkbox') return;
+      if (c.id === 'ageAllChk') return ageSetTo(c.checked ? ACT_AGE_GROUPS : []);
+      ageSetTo([...$('ageList').querySelectorAll('input[data-g]:checked')].map(x => +x.dataset.g));
+    };
+    document.addEventListener('pointerdown', e => { if (ageOpen && !$('ageField').contains(e.target)) ageShow(false); });
+    document.addEventListener('keydown', e => { if (ageOpen && e.key === 'Escape') { ageShow(false); $('ageBtn').focus(); } });
 
     net.on(room, 'teams', v => { teams = v || {}; renderTeams(); rjPaint(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
@@ -908,7 +933,7 @@
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
       for (const [id, k] of [['chDescT', 'tDesc'], ['chDrawT', 'tDraw'], ['actDrawT', 'actDraw'], ['actGoal', 'goal']]) if (c[k] != null) $(id).value = c[k];
       if (c.both != null) $('actBoth').checked = !!c.both; if (c.hints != null) $('actHints').checked = !!c.hints; if (c.voice != null) $('actVoice').checked = !!c.voice; if (c.say != null) $('actSay').checked = !!c.say;
-      if ('age' in c || c.goal != null) $('actAge').value = ACT_AGE_GROUPS.includes(+c.age) ? String(c.age) : ''; };
+      if ('age' in c || c.goal != null) ageSet = ageSel(c.age) || ACT_AGE_GROUPS.slice(); };
     net.on(room, 'game', v => { game = v || {}; cfgLoad(game.cfg); setHelpCtx(game, watch ? 'watch' : 'host'); render(); renderTeams(); hostPlayer(); if (game.phase === 'drawing') pauseBtn(); });
     // Chơi online: ảnh nhỏ bản vẽ trực tiếp của từng đội trên màn hình đang vẽ
     net.on(room, 'stream', v => { streams = v || {}; renderTeams(); });
@@ -998,7 +1023,7 @@
       const cur = R.cur(); if (!cur) return `<div class="pkHead">${esc(t_('actPeekNone'))}</div>`;
       const ws = String(cur.w).split('|').map(x => x.trim()).filter(Boolean), alts = ws.slice(1);
       return `<div class="pkHead">${esc(t_('actPeekHead'))}</div>` + actAnsWord({ word: ws[0], wx: actWx(cur, game.lang) }, game.lang, 'actBig')
-        + (alts.length ? `<small class="pkAlt">${esc(t_('actPeekAlt'))} ${esc(alts.join(', '))}</small>` : '') + `<div class="pkPts">${'⭐'.repeat(cur.p || 1)}${ageTag(cur.a)}</div>`;
+        + (alts.length ? `<small class="pkAlt">${esc(t_('actPeekAlt'))} ${esc(alts.join(', '))}</small>` : '') + `<div class="pkPts">${'⭐'.repeat(cur.p || 1)}${ageTag(cur.a, cur.b)}</div>`;
     }
     const peek = on => { on = on && canPeek(); const b = $('actPeekBox'); if (on) b.innerHTML = peekHtml(); b.classList.toggle('hidden', !on); $('actPeek').classList.toggle('on', on); };
     $('actPeek').addEventListener('pointerdown', e => { e.preventDefault(); try { $('actPeek').setPointerCapture(e.pointerId); } catch (_) {} peek(true); });
@@ -1057,8 +1082,8 @@
     // Bộ từ riêng (Quan): file YAML từ một URL http(s) (GitHub, Gist, Pages…) hoặc chọn từ máy. Cả bộ nằm ở rooms/<room>/deck
     // (máy C chia thẻ từ đó, kể cả sau khi tải lại trang), game.wl = {name, n, url} = đang dùng bộ này (null = kho có sẵn).
     var deck = null, wlOpen = false, wlMsg = '', wlPending = ''; // var: renderTeams() có thể chạy trước dòng này
-    // Bộ từ có sẵn theo độ tuổi và theo chủ đề (Quan): file trong words/ của chính trang, nên chạy cả online lẫn offline
-    const WL_PRESETS = { 'kids-3-5': 'wlPk35', 'kids-6-8': 'wlPk68', 'kids-9-12': 'wlPk912', silly: 'wlPsilly',
+    // Bộ từ có sẵn: bộ sưu tập (Đủ thứ, Nhí nhố) và theo chủ đề (Quan). Độ tuổi không còn là bộ riêng: lọc bằng 🧒 nhóm tuổi: file trong words/ của chính trang, nên chạy cả online lẫn offline
+    const WL_PRESETS = { everyday: 'wlPevery', silly: 'wlPsilly',
       'cat-animals': 'wlPcAnimals', 'cat-food': 'wlPcFood', 'cat-christmas': 'wlPcXmas', 'cat-jobs': 'wlPcJobs',
       'cat-sports': 'wlPcSports', 'cat-home': 'wlPcHome', 'cat-vehicles': 'wlPcVehicles', 'cat-nature': 'wlPcNature' };
     // Trộn nhiều bộ (Quan): game.wl.mix = ['builtin', 'cat-food', …]; deck = các bộ gộp lại, bỏ từ trùng (theo từ tiếng Anh), xáo ngẫu nhiên
@@ -1145,7 +1170,7 @@
       $('wlBox').classList.toggle('hidden', !sv);
       $('wlBox').querySelectorAll('.wlRow, .wlActs').forEach(el => el.classList.toggle('hidden', sv !== 'url'));
       ['wlUrl', 'wlLoad', 'wlFile'].forEach(id => { $(id).disabled = !lobby; });
-      // trộn nhiều bộ: một ô chọn cho mỗi bộ (kho có sẵn + bộ theo tuổi + bộ theo chủ đề)
+      // trộn nhiều bộ: một ô chọn cho mỗi bộ (kho có sẵn + bộ sưu tập + bộ theo chủ đề)
       $('wlMix').classList.toggle('hidden', sv !== 'mix');
       const pick = wlMixSel || mix || [], chips = WL_MIX.map(id => `<label class="wlChip${pick.includes(id) ? ' on' : ''}"><input type="checkbox" value="${id}"${pick.includes(id) ? ' checked' : ''}${lobby ? '' : ' disabled'}><span>${esc(wlLabel(id))}</span></label>`).join('');
       if ($('wlMixChips').dataset.h !== chips) { $('wlMixChips').dataset.h = chips; $('wlMixChips').innerHTML = chips; }
@@ -1156,19 +1181,29 @@
       $('wlStatus').classList.toggle('bad', /^❌|^⚠️/.test(wlMsg || (ok ? '' : html)));
       renderAge();
     }
-    // 🧒 tuổi người chơi: đếm số từ hợp tuổi trong bộ đang dùng; quá ít thì báo là sẽ dùng cả bộ
+    // 🧒 nhóm tuổi: chip của các nhóm đã chọn, danh sách ô tích, và số từ hợp tuổi trong bộ đang dùng (quá ít thì báo là sẽ dùng cả bộ)
     function renderAge() {
-      const lobby = game.phase === 'lobby' && !watch, ag = +$('actAge').value || 0; $('actAge').disabled = !lobby;
+      if (!ageSet) return;
+      const lobby = game.phase === 'lobby' && !watch, sel = ageSel(ageSet), all = ageSet.length === ACT_AGE_GROUPS.length;
+      $('ageBtn').disabled = !lobby; if (!lobby && ageOpen) ageShow(false);
+      const chips = !ageSet.length ? `<i class="ageChip none">${esc(t_('ageNoneSel'))}</i>`
+        : all ? `<i class="ageChip">${esc(t_('ageAll'))}</i>` : ageSet.map(g => `<i class="ageChip">${esc(ageLbl(g))}</i>`).join('');
+      if ($('ageChips').dataset.h !== chips) { $('ageChips').dataset.h = chips; $('ageChips').innerHTML = chips; }
+      const list = `<label class="ageOpt ageAllOpt"><input type="checkbox" id="ageAllChk"${all ? ' checked' : ''}> <span>${esc(t_('ageSelAll'))}</span></label>`
+        + ACT_AGE_GROUPS.map(g => `<label class="ageOpt"><input type="checkbox" data-g="${g}"${ageSet.includes(g) ? ' checked' : ''}> <span>${esc(t_('ageYears', { g: ageLbl(g) }))}</span></label>`).join('');
+      if ($('ageList').dataset.h !== list) { $('ageList').dataset.h = list; $('ageList').innerHTML = list; }
+      const ac = $('ageAllChk'); if (ac) ac.indeterminate = !all && ageSet.length > 0;
       let html = '', bad = false;
-      if (ag) {
-        let all = [];
-        if (game.wl && deckOk()) all = deck.words.map(e => e.a);
-        else { const W = (window.ACT_WORDS || {}).en || {}, A = window.ACT_AGES || {}; all = [1, 2, 3].flatMap(p => (W[p] || []).map((_, i) => (A[p] || [])[i])); }
-        const n = all.filter(a => actAgeOk(ag, a)).length, tagged = all.some(Boolean);
+      if (sel) {
+        let ws = [];
+        if (game.wl && deckOk()) ws = deck.words.map(e => [e.a, e.b]);
+        else { const W = (window.ACT_WORDS || {}).en || {}, A = window.ACT_AGES || {}; ws = [1, 2, 3].flatMap(p => (W[p] || []).map((_, i) => [(A[p] || [])[i]])); }
+        const n = ws.filter(([a, b]) => actAgeOk(sel, a, b)).length, tagged = ws.some(([a]) => a);
         bad = n < ACT_AGE_MIN || !tagged;
-        html = esc(!tagged ? '⚠️ ' + t_('ageNone') : bad ? '⚠️ ' + t_('ageFew', { n }) : '🧒 ' + t_('ageOk', { n, total: all.length }));
-      }
-      if (lobby && ag && game.phase && (game.cfg || {}).age !== ag) save({ cfg: hostCfg() }); // người chơi trọng tài bấm Bắt đầu cũng dùng đúng tuổi
+        html = esc(!tagged ? '⚠️ ' + t_('ageNone') : bad ? '⚠️ ' + t_('ageFew', { n }) : '🧒 ' + t_('ageOk', { n, total: ws.length }));
+      } else if (!ageSet.length) html = esc('🧒 ' + t_('ageNoneTip'));
+      // người chơi trọng tài bấm Bắt đầu cũng dùng đúng nhóm tuổi
+      if (lobby && game.phase && JSON.stringify((game.cfg || {}).age || null) !== JSON.stringify(sel)) save({ cfg: hostCfg() });
       const st = $('ageStatus'); if (st.dataset.h !== html) { st.dataset.h = html; st.innerHTML = html; }
       st.classList.toggle('hidden', !html); st.classList.toggle('bad', bad);
     }
@@ -2621,7 +2656,7 @@
     const tag = btn ? 'button' : 'div';
     return `<div class="cdHead">🎄 ACTIVITY 🎄</div><div class="actCard">${c.map((x, i) => {
       const w = actWordParts(actWx(x, lang), String(x.w).split('|')[0], lang);
-      return `<${tag} class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}${ageTag(x.a)}</em><b lang="${w.ml}">${esc(w.main)}</b>${w.sub ? `<small>${w.sub}</small>` : ''}<span>+${x.p}</span></${tag}>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`;
+      return `<${tag} class="actPick lv${x.p}" data-i="${i}" style="--k:${i}"><em>${'⭐'.repeat(x.p)}${ageTag(x.a, x.b)}</em><b lang="${w.ml}">${esc(w.main)}</b>${w.sub ? `<small>${w.sub}</small>` : ''}<span>+${x.p}</span></${tag}>`; }).join('')}</div><div class="cdFoot">❄️ ⛄ 🍬 🎁 ❄️</div>`;
   }
   // chồng "Đã dùng" của phòng đang xem (act/pile), cũ trước; getGame = ván đang hiện (tên người chơi trong danh sách)
   let actPile = [], actPileRoom = null, actPileOff = null, actPileG = {}, actPileGet = () => ({});
@@ -2643,7 +2678,7 @@
   function renderPile() {
     const g = actPileG, l = actPile.slice().reverse();
     $('pileList').innerHTML = l.length ? l.map(e => `<div class="pileRow ${e.st}"><div class="pileH"><b>${esc(t_('pileTurn', { n: e.n }))}</b>${e.by && g.names ? ` · ${esc(chAvName(g, e.by))}` : ''}<span>${esc(t_(e.st === 'play' ? (e.mode === 'voice' ? (e.miss ? 'pileVoiceMiss' : 'pileVoice') : e.miss ? 'pileMiss' : 'pilePlay') : 'pileSkip'))}</span></div>` +
-      `<div class="pileW">${e.c.map((x, i) => `<span class="lv${x.p}${e.st === 'play' && i === e.pick ? ' on' : ''}"><em>${'⭐'.repeat(x.p)}</em>${esc(String(x.w).split('|')[0])}${ageTag(x.a)}</span>`).join('')}</div></div>`).join('')
+      `<div class="pileW">${e.c.map((x, i) => `<span class="lv${x.p}${e.st === 'play' && i === e.pick ? ' on' : ''}"><em>${'⭐'.repeat(x.p)}</em>${esc(String(x.w).split('|')[0])}${ageTag(x.a, x.b)}</span>`).join('')}</div></div>`).join('')
       : `<p class="pileEmpty">${esc(t_('pileEmpty'))}</p>`;
   }
   function openPile(g) { actPileG = g || {}; renderPile(); $('pileModal').classList.remove('hidden'); $('pileList').scrollTop = 0; }
