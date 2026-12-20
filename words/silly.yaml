@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list. Silly words that make kids giggle: sneezing, farting, nose picking and more.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age group (4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # 40 words (level 1 / 2 / 3: 15 / 15 / 10).
 
 name: Nhí nhố · Silly
@@ -8,7 +8,7 @@ name: Nhí nhố · Silly
 words:
   sneeze:
     level: 1
-    age: 3
+    age: 4
     en:
       word: sneeze | sneezing | achoo
       desc: Your nose tickles and then... ATCHOO!
@@ -28,7 +28,7 @@ words:
 
   fart:
     level: 1
-    age: 6
+    age: 7
     en:
       word: fart | farting | toot
       desc: A noisy, smelly wind from your bottom
@@ -48,7 +48,7 @@ words:
 
   burp:
     level: 1
-    age: 3
+    age: 4
     en:
       word: burp | burping
       desc: A loud noise from your tummy after a fizzy drink
@@ -68,7 +68,7 @@ words:
 
   yawn:
     level: 1
-    age: 3
+    age: 4
     en:
       word: yawn | yawning
       desc: A big wide open mouth when you are sleepy
@@ -88,7 +88,7 @@ words:
 
   snore:
     level: 1
-    age: 3
+    age: 4
     en:
       word: snore | snoring
       desc: Loud zzz noises while sleeping
@@ -108,7 +108,7 @@ words:
 
   picking your nose:
     level: 1
-    age: 6
+    age: 7
     en:
       word: picking your nose | nose picking | pick nose
       desc: A finger goes up your nostril to look for treasure
@@ -128,7 +128,7 @@ words:
 
   scratching your head:
     level: 1
-    age: 6
+    age: 7
     en:
       word: scratching your head | scratch head
       desc: What you do when you are thinking hard or have nits
@@ -148,7 +148,7 @@ words:
 
   tickling:
     level: 1
-    age: 6
+    age: 7
     en:
       word: tickling | tickle
       desc: Wiggly fingers under the arms that make you laugh
@@ -168,7 +168,7 @@ words:
 
   sticking out your tongue:
     level: 1
-    age: 6
+    age: 7
     en:
       word: sticking out your tongue | tongue out | sticking out tongue
       desc: Showing your tongue to someone, bleeeh!
@@ -188,7 +188,7 @@ words:
 
   funny face:
     level: 1
-    age: 6
+    age: 7
     en:
       word: funny face | pulling a face
       desc: Crossed eyes, puffy cheeks, anything to make people laugh
@@ -208,7 +208,7 @@ words:
 
   drooling:
     level: 1
-    age: 6
+    age: 7
     en:
       word: drooling | drool
       desc: Water dripping from your mouth when you see a cake
@@ -228,7 +228,7 @@ words:
 
   belly button:
     level: 1
-    age: 6
+    age: 7
     en:
       word: belly button | navel
       desc: The little hole in the middle of your tummy
@@ -248,7 +248,7 @@ words:
 
   booger:
     level: 1
-    age: 6
+    age: 7
     en:
       word: booger | bogey | snot
       desc: The green sticky thing inside your nose
@@ -268,7 +268,7 @@ words:
 
   poop:
     level: 1
-    age: 3
+    age: 4
     en:
       word: poop | poo
       desc: A brown swirly pile in the toilet, with flies around
@@ -288,7 +288,7 @@ words:
 
   toilet paper:
     level: 1
-    age: 6
+    age: 7
     en:
       word: toilet paper | toilet roll | loo roll
       desc: A white roll you use after the toilet
@@ -308,7 +308,7 @@ words:
 
   hiccup:
     level: 2
-    age: 6
+    age: 7
     en:
       word: hiccup | hiccups | hiccuping
       desc: Hic! Hic! Your body jumps and you cannot stop
@@ -328,7 +328,7 @@ words:
 
   smelly socks:
     level: 2
-    age: 6
+    age: 7
     en:
       word: smelly socks | stinky socks
       desc: Something you wear on your feet that makes flies fall over
@@ -348,7 +348,7 @@ words:
 
   scratching your bottom:
     level: 2
-    age: 6
+    age: 7
     en:
       word: scratching your bottom | scratching your bum | scratch bum | scratch butt
       desc: A hand goes behind you where you sit
@@ -368,7 +368,7 @@ words:
 
   scratching your ear:
     level: 2
-    age: 6
+    age: 7
     en:
       word: scratching your ear | scratch ear
       desc: A finger wiggles beside your head where you listen
@@ -388,7 +388,7 @@ words:
 
   bad breath:
     level: 2
-    age: 9
+    age: 10
     en:
       word: bad breath | stinky breath
       desc: When you talk, everybody holds their nose
@@ -408,7 +408,7 @@ words:
 
   slipping on a banana peel:
     level: 2
-    age: 6
+    age: 7
     en:
       word: slipping on a banana peel | banana peel | banana skin
       desc: Whoops! Someone steps on a yellow fruit skin and flies
@@ -428,7 +428,7 @@ words:
 
   pillow fight:
     level: 2
-    age: 6
+    age: 7
     en:
       word: pillow fight
       desc: Hitting each other with soft things from the bed, feathers everywhere
@@ -448,7 +448,7 @@ words:
 
   bed hair:
     level: 2
-    age: 6
+    age: 7
     en:
       word: bed hair | messy hair
       desc: Your hair sticks out everywhere when you wake up
@@ -468,7 +468,7 @@ words:
 
   underpants on your head:
     level: 2
-    age: 6
+    age: 7
     en:
       word: underpants on your head | pants on head | underwear on head
       desc: Something that goes under your trousers is worn as a hat
@@ -488,7 +488,7 @@ words:
 
   cross-eyed:
     level: 2
-    age: 6
+    age: 7
     en:
       word: cross-eyed | crossed eyes
       desc: Both eyes look at your nose at the same time
@@ -508,7 +508,7 @@ words:
 
   mosquito bite:
     level: 2
-    age: 6
+    age: 7
     en:
       word: mosquito bite | mosquito
       desc: A buzzing bug bites you and now it is super itchy
@@ -528,7 +528,7 @@ words:
 
   snot bubble:
     level: 2
-    age: 6
+    age: 7
     en:
       word: snot bubble
       desc: A bubble comes out of your nose when you cry or laugh
@@ -548,7 +548,7 @@ words:
 
   giggling:
     level: 2
-    age: 6
+    age: 7
     en:
       word: giggling | giggle
       desc: Laughing hee hee hee and you cannot stop
@@ -568,7 +568,7 @@ words:
 
   whoopee cushion:
     level: 2
-    age: 6
+    age: 7
     en:
       word: whoopee cushion | fart cushion
       desc: A rubber toy that makes a rude noise when someone sits on it
@@ -588,7 +588,7 @@ words:
 
   tripping over:
     level: 2
-    age: 6
+    age: 7
     en:
       word: tripping over | tripping | trip
       desc: Your foot catches something and you fall flat
@@ -608,7 +608,7 @@ words:
 
   itchy bum:
     level: 3
-    age: 6
+    age: 7
     en:
       word: itchy bum | itchy bottom | itchy butt
       desc: Your behind tickles and you wriggle on your chair
@@ -628,7 +628,7 @@ words:
 
   farting in the bath:
     level: 3
-    age: 6
+    age: 7
     en:
       word: farting in the bath | bath fart
       desc: Bubbles come up in the bathwater... blub blub
@@ -648,7 +648,7 @@ words:
 
   chicken dance:
     level: 3
-    age: 6
+    age: 7
     en:
       word: chicken dance
       desc: Flapping your arms like wings and wiggling, cluck cluck
@@ -668,7 +668,7 @@ words:
 
   wedgie:
     level: 3
-    age: 9
+    age: 10
     en:
       word: wedgie
       desc: Underpants pulled up too high, stuck in your bottom
@@ -688,7 +688,7 @@ words:
 
   needing a wee:
     level: 3
-    age: 6
+    age: 7
     en:
       word: needing a wee | need to pee | pee dance
       desc: Hopping from foot to foot, holding it in, where is the toilet?
@@ -708,7 +708,7 @@ words:
 
   smelly armpit:
     level: 3
-    age: 6
+    age: 7
     en:
       word: smelly armpit | stinky armpit | sweaty armpit
       desc: Lift your arm after sport and everyone runs away
@@ -728,7 +728,7 @@ words:
 
   tummy rumbling:
     level: 3
-    age: 9
+    age: 10
     en:
       word: tummy rumbling | rumbling tummy | hungry tummy
       desc: Grrr goes your belly when you are hungry
@@ -748,7 +748,7 @@ words:
 
   wobbly tooth:
     level: 3
-    age: 6
+    age: 7
     en:
       word: wobbly tooth | loose tooth
       desc: It wiggles in your mouth and soon the tooth fairy comes
@@ -768,7 +768,7 @@ words:
 
   brain freeze:
     level: 3
-    age: 9
+    age: 10
     en:
       word: brain freeze
       desc: Eating ice cream too fast and your head hurts
@@ -788,7 +788,7 @@ words:
 
   falling off a chair:
     level: 3
-    age: 6
+    age: 7
     en:
       word: falling off a chair | falling off the chair
       desc: Rocking back too far... and BOOM on the floor

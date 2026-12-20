@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Nature & weather.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age group (4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,7 +9,7 @@ name: "Nature & weather · Thiên nhiên & thời tiết"
 words:
   sun:
     level: 1
-    age: 3
+    age: 4
     en:
       word: sun
       desc: "Bright and hot, it shines in the day"
@@ -29,7 +29,7 @@ words:
 
   moon:
     level: 1
-    age: 3
+    age: 4
     en:
       word: moon
       desc: "You see it at night, sometimes round, sometimes a banana"
@@ -49,7 +49,7 @@ words:
 
   rain:
     level: 1
-    age: 3
+    age: 4
     en:
       word: rain
       desc: Drops of water falling from clouds
@@ -69,7 +69,7 @@ words:
 
   cloud:
     level: 1
-    age: 3
+    age: 4
     en:
       word: cloud
       desc: White and fluffy in the sky
@@ -89,7 +89,7 @@ words:
 
   flower:
     level: 1
-    age: 3
+    age: 4
     en:
       word: flower
       desc: It has petals and smells nice
@@ -109,7 +109,7 @@ words:
 
   tree:
     level: 1
-    age: 3
+    age: 4
     en:
       word: tree
       desc: "Tall with a trunk, branches and leaves"
@@ -129,7 +129,7 @@ words:
 
   mountain:
     level: 1
-    age: 6
+    age: 7
     en:
       word: mountain
       desc: Very high land with snow on top
@@ -149,7 +149,7 @@ words:
 
   leaf:
     level: 1
-    age: 3
+    age: 4
     en:
       word: leaf
       desc: "Green, falls from trees in autumn"
@@ -169,7 +169,7 @@ words:
 
   rainbow:
     level: 1
-    age: 3
+    age: 4
     en:
       word: rainbow
       desc: Seven colours in the sky after rain
@@ -189,7 +189,7 @@ words:
 
   lightning:
     level: 2
-    age: 6
+    age: 7
     en:
       word: "lightning | thunderstorm"
       desc: A bright zigzag in the sky during a storm
@@ -209,7 +209,7 @@ words:
 
   island:
     level: 2
-    age: 6
+    age: 7
     en:
       word: island
       desc: Land with water all around it
@@ -229,7 +229,7 @@ words:
 
   volcano:
     level: 2
-    age: 6
+    age: 7
     en:
       word: volcano
       desc: A mountain that spits fire and lava
@@ -249,7 +249,7 @@ words:
 
   cactus:
     level: 2
-    age: 6
+    age: 7
     en:
       word: cactus
       desc: A spiky green plant in the desert
@@ -269,7 +269,7 @@ words:
 
   waterfall:
     level: 2
-    age: 6
+    age: 7
     en:
       word: waterfall
       desc: Water falling down from a cliff
@@ -289,7 +289,7 @@ words:
 
   wind:
     level: 2
-    age: 6
+    age: 7
     en:
       word: wind
       desc: "You cannot see it, but it moves the trees"
@@ -309,7 +309,7 @@ words:
 
   shooting star:
     level: 2
-    age: 6
+    age: 7
     en:
       word: shooting star
       desc: "A light that zooms across the night sky, make a wish"
@@ -329,7 +329,7 @@ words:
 
   sunflower:
     level: 2
-    age: 6
+    age: 7
     en:
       word: sunflower
       desc: A tall yellow flower that turns to the light
@@ -349,7 +349,7 @@ words:
 
   beach:
     level: 2
-    age: 6
+    age: 7
     en:
       word: beach
       desc: "Sand, waves and seashells"
@@ -369,7 +369,7 @@ words:
 
   cave:
     level: 2
-    age: 6
+    age: 7
     en:
       word: cave
       desc: A dark hole in a mountain where bats live
@@ -389,7 +389,7 @@ words:
 
   desert:
     level: 3
-    age: 9
+    age: 10
     en:
       word: desert
       desc: Hot sand everywhere and almost no water
@@ -409,7 +409,7 @@ words:
 
   tornado:
     level: 3
-    age: 9
+    age: 10
     en:
       word: tornado
       desc: A spinning wind shaped like a funnel
@@ -429,7 +429,7 @@ words:
 
   planet:
     level: 3
-    age: 9
+    age: 10
     en:
       word: "planet | Saturn"
       desc: A big round world with a ring around it
@@ -449,7 +449,7 @@ words:
 
   river:
     level: 3
-    age: 9
+    age: 10
     en:
       word: river
       desc: Water that flows from the mountains to the sea
@@ -469,7 +469,7 @@ words:
 
   eclipse:
     level: 3
-    age: 12
+    age: 13
     en:
       word: eclipse
       desc: The moon hides the sun in the middle of the day
@@ -489,7 +489,7 @@ words:
 
   palm tree:
     level: 3
-    age: 6
+    age: 7
     en:
       word: palm tree
       desc: A tall tree on the beach with big leaves and coconuts

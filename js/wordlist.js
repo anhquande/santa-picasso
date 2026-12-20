@@ -137,12 +137,17 @@
   const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
   const words = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split('|')).map(x => clip(x, 60)).filter(Boolean);
   const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return null; };
-  // tuổi (Quan): tuổi nhỏ nhất hợp với từ, làm tròn xuống nhóm 3 / 6 / 9 / 12; "6+", "6-8", "6–8 tuổi" đều đọc được
-  const AGES = [3, 6, 9, 12];
+  // nhóm tuổi (Quan): 4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+. Một số tuổi thuộc nhóm chứa nó (6 -> 4, 8 -> 7, dưới 4 -> 4).
+  // age(v) = {a, b?}: a = nhóm nhỏ nhất hợp với từ; b = nhóm lớn nhất (chỉ khi ghi khoảng "4-9"). "7", "7+", "7 tuổi" = từ nhóm 7–9 trở lên.
+  const AGES = [4, 7, 10, 13, 16];
+  const grp = n => AGES.filter(a => a <= n).pop() || AGES[0];
   function age(v) {
-    const n = parseInt(String(v == null ? '' : v).replace(/^\D+/, ''), 10);
+    const m = /(\d+)(?:\s*[-–—]\s*(\d+))?/.exec(String(v == null ? '' : v));
+    const n = m ? parseInt(m[1], 10) : 0;
     if (!(n > 0)) return null;
-    return AGES.filter(a => a <= n).pop() || 3;
+    const r = { a: grp(n) }, x = m[2] ? parseInt(m[2], 10) : 0;
+    if (x >= n && grp(x) < AGES[AGES.length - 1]) r.b = grp(x);
+    return r;
   }
   function entry(key, v) {
     if (v == null || typeof v !== 'object' || Array.isArray(v)) v = { en: v };
@@ -170,7 +175,7 @@
     const e = { p: lv >= 1 && lv <= 3 ? lv : 2, w };
     if (Object.keys(d).length) e.d = d;
     const ag = age(pick(v, ['age', 'ages', 'minAge', 'min_age']));
-    if (ag) e.a = ag;
+    if (ag) { e.a = ag.a; if (ag.b) e.b = ag.b; }
     let cat = pick(v, ['topic', 'category', 'cat', 'theme']);
     if (cat && typeof cat === 'object') { const c = {}; for (const [k, x] of Object.entries(cat)) { const l = lk(k); if (l && clip(x, 40)) c[l] = clip(x, 40); } cat = Object.keys(c).length ? c : null; }
     else cat = cat != null ? clip(cat, 40) || null : null;
@@ -220,5 +225,5 @@
     return deck;
   }
 
-  window.WordList = { parse, parseYaml, toDeck, fromText, load, rawUrl, LANGS, AGES, age };
+  window.WordList = { parse, parseYaml, toDeck, fromText, load, rawUrl, LANGS, AGES, age, grp };
 })();
