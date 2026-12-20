@@ -7,13 +7,15 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 
 ## Where things are written down
 - `.specify/memory/constitution.md`: the rules every change must follow (no build step, no CDN, online/offline, 4 languages, bump `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first.
-- `specs/000-baseline/spec.md`: how every existing feature works today (files, online/offline mode, start-local scripts, all game and screen conventions with Quan's decisions). Search it before changing a feature; it was moved here from this file.
-- `specs/NNN-short-name/`: one folder per new feature (spec, plan, tasks).
+- `specs/000-baseline/spec.md`: shared project context and runtime constraints.
+- `specs/README.md`: catalog of current app and operations behavior. Read the relevant as-built spec before changing a feature.
+- `specs/NNN-short-name/`: one folder per new behavior change (spec, plan, tasks); existing feature specs are current-state references.
 
 ## Workflow (spec-kit, `/speckit-*` skills in `.claude/skills/`)
 1. `/speckit-specify` writes the spec. 2. Quan approves the spec. 3. `/speckit-plan`. 4. `/speckit-tasks`. 5. `/speckit-implement`. 6. PR with the spec, plan and tasks next to the code.
 - Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip the spec; say so in the PR.
-- Do not rewrite old features as new specs. When a change makes a paragraph in `specs/000-baseline/spec.md` wrong, update it in the same PR and point to the new spec.
+- Existing features may be backfilled into as-built specs when the product owner explicitly requests it; these snapshots are not proposals for implementation.
+- When a change alters behavior already described by an as-built spec, update that spec in the same PR. Update the baseline when shared project context changes.
 
 ## Rules for every change (details in the constitution)
 - No build step, no framework, no npm dependencies for the app, no external CDN assets: everything must load offline.

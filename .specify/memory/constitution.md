@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report
-- Version: (template) -> 1.0.0
-- Ratified: first constitution. It records rules that were already in force in CLAUDE.md; no rule is new except the spec-driven workflow (VIII).
+- Version: 1.0.0 -> 1.1.0
+- Ratified: first constitution. Version 1.1.0 clarifies that explicitly requested as-built spec backfills document existing behavior without starting implementation.
 - Templates checked: plan-template.md (Constitution Check reads this file, no change needed), spec-template.md, tasks-template.md: no change needed.
-- Follow-up: none.
+- Follow-up: as-built feature catalog added in specs/README.md.
 -->
 
 # Santa Picasso Constitution
 
-Santa Picasso is a party drawing game (Blind Draw, Blind Draw Online, Telephone, Activity) that runs in the browser on a host laptop ("device C"), iPads and phones. These principles apply to every change. The full description of existing features is in `specs/000-baseline/spec.md`.
+Santa Picasso is a party drawing game (Blind Draw, Blind Draw Online, Telephone, Activity) that runs in the browser on a host laptop ("device C"), iPads and phones. These principles apply to every change. Shared project context is in `specs/000-baseline/spec.md`; current app and operations behavior is cataloged in `specs/README.md`.
 
 ## Core Principles
 
@@ -42,7 +42,7 @@ Every feature follows this order:
 5. Code (`/speckit-implement`).
 6. Pull request that contains the spec, plan and tasks together with the code.
 
-Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip the spec; the PR says why. Old features are not rewritten as new specs: they stay in `specs/000-baseline/`. When a change makes a baseline paragraph wrong, the same PR updates that paragraph and points to the new spec.
+Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip the spec; the PR says why. Existing features may be documented in as-built specs when the product owner explicitly requests that backfill. These specs record current behavior and are not proposals for implementation. When a change makes an as-built spec or baseline statement wrong, the same PR updates it.
 
 ## Additional Constraints
 
@@ -55,4 +55,4 @@ Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip t
 
 This constitution overrides other habits in the repository. `CLAUDE.md` is a short guide that points here and to `specs/`. Amendments are made with `/speckit-constitution`, need Quan's approval, and bump the version: MAJOR when a principle is removed or reversed, MINOR when one is added or widened, PATCH for wording. Each plan's "Constitution Check" lists any principle the plan breaks and why; a plan that breaks one needs Quan's approval.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 1.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
