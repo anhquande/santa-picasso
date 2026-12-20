@@ -202,6 +202,10 @@ Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 - **Ảnh cho bố mẹ**: sau buổi chơi, gửi bố mẹ tranh con mình vẽ, hoặc bấm **📸 Xem lại & tải tranh** ở màn hình chung cuộc để hiện mã QR cho bố mẹ tự tải về.
 - **Chọn hình đơn giản**: người vẽ không được nhìn và chỉ dựa vào lời tả, nên hình đơn giản cũng đã đủ khó và đủ vui.
 
+## Phát triển theo Spec Kit
+
+Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Spec Kit dành cho developer](docs/spec-kit-workflow.md). Tài liệu mô tả từng bước làm việc trong Claude Code, các lệnh `/speckit-*`, ví dụ nhạc nền cho Activity và sơ đồ workflow.
+
 ## Cấu trúc
 - `index.html`, `css/style.css`
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm

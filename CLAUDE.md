@@ -11,6 +11,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 - `specs/000-baseline/implementation-notes.md`: the old detailed notes (ids, RTDB paths, i18n keys, Quan's decisions). Use them when planning; the specs win where they differ.
 - `specs/README.md`: catalog of current app and operations behavior. Read the relevant as-built spec before changing a feature.
 - `specs/NNN-short-name/`: one folder per new behavior change (spec, plan, tasks); existing feature specs are current-state references.
+- `docs/spec-kit-workflow.md`: developer walkthrough with the Activity background-music example, Claude Code prompts and a workflow diagram.
 
 ## Workflow (spec-kit, `/speckit-*` skills in `.claude/skills/`)
 1. `/speckit-specify` writes the spec. 2. Quan approves the spec. 3. `/speckit-plan`. 4. `/speckit-tasks`. 5. `/speckit-implement`. 6. PR with the spec, plan and tasks next to the code.
