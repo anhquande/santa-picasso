@@ -8,7 +8,7 @@ No game data changes: rooms, albums, ideas, feedback, stats and every RTDB path 
 | --- | --- | --- |
 | Pages | `index.html`, `feedback.html` | Tags point to hashed files; served no-cache. |
 | Shared scripts | `js/<name>-<hash8>.js` | One minified classic script per source file in step 1; after step 5 `i18n` becomes `js/i18n-core-<hash>.js` + `js/lang/<vi|en|de|fr>-<hash>.js`. |
-| App groups | `js/app/g1-<hash>.js` (core, voice), `g2-<hash>.js` (room), `g3-<hash>.js` (net-ui … main) | Same groups and order as `js/app/loader.js` today. |
+| App parts | `js/app/<part>-<hash8>.js` (core, voice, room, net-ui … main) | One file per part, loaded in the same groups and order as `js/app/loader.js` today. |
 | Loader | `js/app/loader-<hash>.js` | Contains the group manifest (below). |
 | Styles | `css/style-<hash>.css`, `css/feedback-<hash>.css` | Minified. |
 | Copied as they are | `fonts/`, `img/`, `words/`, `assets/`, `js/vendor/`, `phone.png`, `.nojekyll` | Same paths as today (shared links keep working). |
@@ -16,13 +16,13 @@ No game data changes: rooms, albums, ideas, feedback, stats and every RTDB path 
 
 **Rule**: a hashed file's content never changes under the same name; any change gives a new name.
 
-## Group manifest (inside the loader)
+## Part manifest (inside the loader)
 
 ```text
-{ g1: "g1-<hash>.js", g2: "g2-<hash>.js", g3: "g3-<hash>.js" }   // dev build: unhashed names
+{ core: "core-<hash>.js", voice: "voice-<hash>.js", room: "room-<hash>.js", ... }   // dev build and source run: no manifest, plain names
 ```
 
-The loader loads `g1`, waits for custom pictures, loads `g2`, connects to Firebase, then loads `g3`, exactly as today (FR-004, 017 FR-004).
+The loader loads core + voice, waits for custom pictures, loads room, connects to Firebase, then loads the rest, exactly as today (FR-004, 017 FR-004).
 
 ## Build info (`build-info.json`)
 

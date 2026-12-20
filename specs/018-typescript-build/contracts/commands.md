@@ -8,7 +8,7 @@
 | `npm run typecheck` | `tsc --noEmit` on all sources. | ≠ 0 on any type error |
 | `npm run build` | Clean `dist/`, build, minify, hash, rewrite HTML, copy assets, write `build-info.json`. | ≠ 0 on any error; nothing half-written is left in `dist/` |
 | `npm run dev` | Watch build into `dist/` (unminified, unhashed, live reload) + Firebase emulators serving `dist/` on port 5000. | runs until stopped |
-| `npm run test:smoke` | Builds if needed, then runs the Playwright smoke test on `dist/` in test mode. | ≠ 0 on a failed step or a console error |
+| `npm run test:smoke` | Builds if needed, then runs the Playwright smoke test on `dist/` served by the Firebase emulator (`emulators:exec`). | ≠ 0 on a failed step or a console error |
 | `npm run package:offline` | Zips `dist/` + emulator config into `santa-picasso-offline.zip` (used by CI). | ≠ 0 on error |
 
 ## Start scripts (the laptop; English output)

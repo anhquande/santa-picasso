@@ -54,7 +54,7 @@ Minifying alone (whitespace, syntax and local names) gives about 570 KB own code
 ## 7. CI and deploy
 
 - **Decision**:
-  - `ci.yml` on every pull request: `npm ci`, `npm run typecheck`, `npm run build`, `npm run test:smoke` (Playwright, Chromium, test mode). Quan marks the job as required once in branch protection.
+  - `ci.yml` on every pull request: `npm ci`, `npm run typecheck`, `npm run build`, `npm run test:smoke` (Playwright, Chromium, inside `firebase emulators:exec`). Quan marks the job as required once in branch protection.
   - `deploy.yml` (replaces `firebase-deploy.yml`) on push to `main` and manual run: job **build** (same commands, uploads `dist/` as an artifact) → jobs **firebase** (deploy `dist/` + `database.rules.json`, secret `FIREBASE_SERVICE_ACCOUNT`, skips with a warning without it), **pages** (`actions/upload-pages-artifact` + `actions/deploy-pages`), **offline-package** (zip + upload to the rolling GitHub release `offline-latest`, replacing the asset). If **build** fails, none of the deploy jobs run.
 - **Rationale**: FR-006, FR-007, FR-008, FR-014, SC-007: one build, three destinations.
 - **Alternatives considered**: Pages from a `gh-pages` branch (extra branch with build output, more noise); a versioned release per deploy (many releases; the rolling one is all the laptop needs, and the commit is inside the package).
@@ -73,5 +73,5 @@ Minifying alone (whitespace, syntax and local names) gives about 570 KB own code
 
 ## 10. Smoke test for "players notice nothing"
 
-- **Decision**: one Playwright script (`tests/smoke.spec.ts`) that opens the built site in test mode (LocalNet), creates a room for each of the four games, joins players in extra pages, plays one round of each, opens album / admin / settings / help and switches the four languages, collecting screenshots and console errors. Run against `main` before the first PR to record the reference, then on every PR. Manual run of the same flow against the emulator and the live site at the end of each step (quickstart).
+- **Decision**: one Playwright script (`tests/smoke.spec.ts`) that opens the built site served by the Firebase emulator (`firebase emulators:exec`, the same path as the offline party), creates a room for each of the four games, joins players in extra pages, plays one round of each, opens album / admin / settings / help and switches the four languages, collecting screenshots and console errors. Run against the unbuilt source before the first PR to record the reference, then on every PR. Manual run of the same flow against the emulator and the live site at the end of each step (quickstart).
 - **Rationale**: SC-001; no test suite exists today.

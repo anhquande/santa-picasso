@@ -14,7 +14,7 @@ Add one build (esbuild + `tsc`) that turns the current classic scripts into mini
 
 **Storage**: Firebase Realtime Database, unchanged (no new paths, `database.rules.json` unchanged).
 
-**Testing**: `tsc --noEmit` (type-check), Playwright smoke test in test mode (LocalNet), manual scripted session on emulator and live site ([quickstart.md](./quickstart.md)).
+**Testing**: `tsc --noEmit` (type-check), Playwright smoke test on the Firebase emulator, manual scripted session on emulator and live site ([quickstart.md](./quickstart.md)).
 
 **Target Platform**: browsers on iPad, phones and the host laptop; build on Node.js 20+ (Windows, macOS, Linux; GitHub Actions `ubuntu-latest`, Node 22).
 
@@ -34,7 +34,7 @@ Add one build (esbuild + `tsc`) that turns the current classic scripts into mini
 | --- | --- | --- |
 | I. TypeScript source, one build step | ✅ | `npm run build` type-checks and builds; no UI framework; only devDependencies. Transition note removed in step 6. |
 | II. Works offline, no CDN | ✅ | Build copies vendor SDK, fonts and assets; offline package served by the start scripts without internet; the CDN fallback in `js/net.js` is removed in step 6 (the vendored file is always in the build). |
-| III. Firebase, online / emulator / LocalNet | ✅ | No data or rules change; smoke test runs LocalNet, quickstart runs emulator and live. Step 6b keeps `Net`'s interface. |
+| III. Firebase, online / emulator / LocalNet | ✅ | No data or rules change; smoke test runs on the emulator, quickstart covers emulator, LocalNet and live. Step 6b keeps `Net`'s interface. |
 | IV. Four languages | ✅ | Texts unchanged; step 5 only changes how they are loaded; smoke test switches all 4. |
 | V. Cache busting | ✅ | Hashed names + no-cache HTML from step 1; `?v=` removed in step 1. |
 | VI. Deploy through GitHub Actions | ✅ | `ci.yml` on PRs, `deploy.yml` on `main`: one build → Firebase, Pages, offline package. |
@@ -82,7 +82,7 @@ types/globals.d.ts             # shared globals, window fields, Firebase compat 
 js/vendor/                     # Firebase compat SDK (until step 6)
 css/, fonts/, img/, words/, assets/, phone.png   # copied as they are
 scripts/build.mjs              # the build (esbuild): groups, minify, hash, HTML rewrite, copy, build-info
-tests/smoke.spec.ts            # Playwright smoke test (test mode)
+tests/smoke.spec.ts            # Playwright smoke test (Firebase emulator)
 package.json, package-lock.json, tsconfig.json
 .github/workflows/ci.yml       # PR: typecheck, build, smoke
 .github/workflows/deploy.yml   # main: build → Firebase, Pages, offline package (replaces firebase-deploy.yml)
