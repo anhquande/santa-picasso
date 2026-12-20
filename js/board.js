@@ -53,6 +53,11 @@
     if (s.sticker === 'cane') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.setLineDash([7, 12]); ctx.stroke(path(def.line[0])); ctx.setLineDash([]); }
     ctx.restore();
   }
+  // Canvas tạm dùng lại cho snapshot / exportImage. Trước đây mỗi lần gọi (0,7 giây một lần khi đang vẽ) tạo một canvas mới;
+  // Safari trên iPad dọn canvas cũ rất chậm, bộ nhớ canvas đầy dần (giới hạn vài trăm MB) rồi getContext trả về null => bảng vẽ "đứng".
+  const SCRATCH = {};
+  const scratch = (w, h) => { const k = w + 'x' + h; let o = SCRATCH[k];
+    if (!o) { o = SCRATCH[k] = document.createElement('canvas'); o.width = w; o.height = h; } return o; };
   class Board {
     constructor(canvas) {
       this.c = canvas; this.ctx = canvas.getContext('2d');
@@ -180,13 +185,13 @@
     isEmpty() { return this.strokes.length === 0; }
     exportImage() { // ảnh nhỏ gọn để gửi qua mạng
       // WebP nhỏ hơn ~40% nhưng Safari/iPad chưa nén được WebP, khi đó dùng JPEG chất lượng 0.65
-      const o = document.createElement('canvas'); o.width = 800; o.height = 600; const x = o.getContext('2d');
+      const o = scratch(800, 600), x = o.getContext('2d');
       x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 600); x.drawImage(this.c, 0, 0, 800, 600);
       const w = o.toDataURL('image/webp', 0.7);
       return w.startsWith('data:image/webp') ? w : o.toDataURL('image/jpeg', 0.65);
     }
     // Ảnh nhỏ cho máy gợi ý xem trực tiếp khi chơi online (gửi vài lần mỗi giây, nên nhẹ hơn exportImage)
-    snapshot() { const o = document.createElement('canvas'); o.width = 480; o.height = 360; const x = o.getContext('2d');
+    snapshot() { const o = scratch(480, 360), x = o.getContext('2d');
       x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 360); x.drawImage(this.c, 0, 0, 480, 360); return o.toDataURL('image/jpeg', 0.6); }
   }
   // Ô xem trước của cọ: vẽ một nét lượn đúng loại cọ và màu lên canvas nhỏ (k = tỉ lệ độ dày)

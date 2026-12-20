@@ -52,3 +52,14 @@ window.ACT_HINTS = {
     3: ["Barbe blanche, habit rouge, ho ho ho", "Des ailes blanches et une auréole", "Haute tour au bord de la mer, guide les bateaux la nuit", "Crache de la lave brûlante et de la fumée", "Bandeau sur l'œil, jambe de bois, cherche un trésor", "Combinaison blanche, part dans l'espace", "Monument en triangle en Égypte", "Bois qui crépite dans le salon, réchauffe l'hiver", "Deux ampoules de verre, le temps s'écoule grain à grain", "Abri rond en blocs de glace dans l'Arctique", "En métal, marche raide, bip bip", "Vivait il y a des millions d'années, comme le T-Rex", "Le réveil sonne mais tu restes au lit, en retard !", "Marcher sur une peau de banane et... oups !", "Papier, ciseaux, scotch et un nœud", "Fais un vœu, puis... pfff !", "Accrocher boules, guirlandes et une étoile au sommet", "Rouler trois boules blanches, ajouter un nez en carotte", "Le nez qui chatouille, un rhume, vite un mouchoir", "Monter une paroi avec corde et baudrier", "On lève l'appareil, tout le monde dit ouistiti !", "Debout sur une planche, sur les vagues", "Quelque chose a disparu : on regarde partout avec une loupe", "Parler tout bas à l'oreille, chut !"]
   }
 };
+
+/* Độ tuổi (Quan): tuổi nhỏ nhất hợp với từ, cùng thứ tự với ACT_WORDS. 3 = 3–5 tuổi, 6 = 6–8, 9 = 9–12, 12 = thiếu niên & người lớn.
+   Chủ phòng chọn tuổi người chơi ở phòng chờ thì chỉ chia các từ có tuổi <= nhóm đó. Thêm từ mới thì thêm cả tuổi ở đây. */
+window.ACT_AGES = {
+  //  cat dog house sun tree snowman present fish car balloon star apple icecream moon flower umbrella sleep eat swim run jump laugh cry read
+  1: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  //  reindeer chimney sleigh bell sock cookie glasses airplane elephant snake rainbow cake ski football brushteeth shower cook sing dance fish ridebike snowballfight paint phone
+  2: [3, 6, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 3, 6, 6, 3, 3, 6, 6, 6, 6, 6],
+  //  santa angel lighthouse volcano pirate astronaut pyramid fireplace hourglass igloo robot dinosaur oversleep slip wrap candles decorate buildsnowman sneeze climb photo surf search whisper
+  3: [3, 6, 9, 6, 6, 6, 9, 6, 9, 9, 6, 6, 12, 9, 6, 6, 6, 6, 6, 6, 6, 9, 9, 9]
+};

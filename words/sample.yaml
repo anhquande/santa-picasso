@@ -3,6 +3,8 @@
 #
 # Every entry has the same shape. The entry name is just an id (usually the English word).
 #   level: 1 (easy, 1 point) | 2 (medium, default) | 3 (hard, 3 points)
+#   age:   optional, the youngest age the word suits: 3 (ages 3–5), 6 (6–8), 9 (9–12) or 12 (teens and adults).
+#          The host can then keep only the cards for the players' age. No age = fits every age.
 #   en / de / fr / vi: one block per language, all with the same fields:
 #     word:  the accepted answers. "Christmas tree | Noel tree" (or a list [Christmas tree, Noel tree])
 #            means typing either one counts as right. Only a whole answer counts: "tree" alone does not.
@@ -15,6 +17,7 @@ name: Christmas sample
 words:
   snowman:
     level: 1
+    age: 3
     en:
       word: snowman
       desc: A figure made of snow balls, with a carrot nose
@@ -34,6 +37,7 @@ words:
 
   christmas tree:
     level: 1
+    age: 3
     en:
       word: Christmas tree | Noel tree
       desc: A green fir tree with lights and a star on top
@@ -53,6 +57,7 @@ words:
 
   candle:
     level: 1
+    age: 3
     en:
       word: candle
       desc: A wax stick with a little flame on top
@@ -72,6 +77,7 @@ words:
 
   gingerbread man:
     level: 2
+    age: 6
     en:
       word: gingerbread man | gingerbread
       desc: A spicy brown cookie shaped like a little person
@@ -91,6 +97,7 @@ words:
 
   mistletoe:
     level: 3
+    age: 12
     en:
       word: mistletoe
       desc: >
@@ -112,6 +119,7 @@ words:
 
   ice skating:
     level: 2
+    age: 9
     en:
       word: ice skating | skating
       desc: Gliding on frozen water with blades on your shoes
@@ -131,6 +139,7 @@ words:
 
   wrapping paper:
     level: 3
+    age: 6
     en:
       word: wrapping paper
       desc: Colourful paper you put around a present

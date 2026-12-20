@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Christmas & winter.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,6 +9,7 @@ name: "Christmas & winter · Giáng sinh & mùa đông"
 words:
   star:
     level: 1
+    age: 3
     en:
       word: star
       desc: It shines at the very top of the tree
@@ -28,6 +29,7 @@ words:
 
   snowman:
     level: 1
+    age: 3
     en:
       word: snowman
       desc: Three snowballs and a carrot nose
@@ -47,6 +49,7 @@ words:
 
   present:
     level: 1
+    age: 3
     en:
       word: present
       desc: A box with paper and a bow
@@ -66,6 +69,7 @@ words:
 
   bell:
     level: 1
+    age: 3
     en:
       word: bell
       desc: "It rings: jingle, jingle"
@@ -85,6 +89,7 @@ words:
 
   candle:
     level: 1
+    age: 3
     en:
       word: candle
       desc: It has a small flame and melts
@@ -104,6 +109,7 @@ words:
 
   snowflake:
     level: 1
+    age: 6
     en:
       word: snowflake
       desc: Tiny ice star falling from the sky
@@ -123,6 +129,7 @@ words:
 
   reindeer:
     level: 1
+    age: 3
     en:
       word: reindeer
       desc: It has antlers and pulls the sleigh
@@ -142,6 +149,7 @@ words:
 
   Christmas tree:
     level: 1
+    age: 3
     en:
       word: Christmas tree
       desc: "Green and pointy, decorated with lights and balls"
@@ -161,6 +169,7 @@ words:
 
   stocking:
     level: 1
+    age: 6
     en:
       word: "stocking | sock"
       desc: Hangs by the fireplace and gets filled with gifts
@@ -180,6 +189,7 @@ words:
 
   Santa Claus:
     level: 2
+    age: 3
     en:
       word: "Santa Claus | Santa"
       desc: "Red suit, white beard, ho ho ho"
@@ -199,6 +209,7 @@ words:
 
   elf:
     level: 2
+    age: 6
     en:
       word: elf
       desc: "Santa's little helper with pointy ears"
@@ -218,6 +229,7 @@ words:
 
   sleigh:
     level: 2
+    age: 6
     en:
       word: sleigh
       desc: "It slides on the snow, pulled by animals"
@@ -237,6 +249,7 @@ words:
 
   candy cane:
     level: 2
+    age: 6
     en:
       word: candy cane
       desc: Red and white striped sweet shaped like a hook
@@ -256,6 +269,7 @@ words:
 
   gingerbread man:
     level: 2
+    age: 6
     en:
       word: gingerbread man
       desc: A cookie shaped like a little person
@@ -275,6 +289,7 @@ words:
 
   wreath:
     level: 2
+    age: 9
     en:
       word: wreath
       desc: A green ring hanging on the door
@@ -294,6 +309,7 @@ words:
 
   mittens:
     level: 2
+    age: 6
     en:
       word: mittens
       desc: "They keep your hands warm, the thumb has its own place"
@@ -313,6 +329,7 @@ words:
 
   scarf:
     level: 2
+    age: 6
     en:
       word: scarf
       desc: You wrap it around your neck in winter
@@ -332,6 +349,7 @@ words:
 
   igloo:
     level: 2
+    age: 9
     en:
       word: igloo
       desc: A round house made of ice blocks
@@ -351,6 +369,7 @@ words:
 
   angel:
     level: 2
+    age: 6
     en:
       word: angel
       desc: "Has wings and a halo, sits on top of the tree"
@@ -370,6 +389,7 @@ words:
 
   fireplace:
     level: 3
+    age: 6
     en:
       word: fireplace
       desc: "Santa comes down through it, a fire burns inside"
@@ -389,6 +409,7 @@ words:
 
   ice skating:
     level: 3
+    age: 9
     en:
       word: ice skating
       desc: Gliding on ice with blades under your shoes
@@ -408,6 +429,7 @@ words:
 
   mistletoe:
     level: 3
+    age: 12
     en:
       word: mistletoe
       desc: "A green twig with white berries, people kiss under it"
@@ -427,6 +449,7 @@ words:
 
   snowball fight:
     level: 3
+    age: 6
     en:
       word: snowball fight
       desc: Throwing balls of snow at each other
@@ -446,6 +469,7 @@ words:
 
   Christmas dinner:
     level: 3
+    age: 9
     en:
       word: Christmas dinner
       desc: The whole family eats a big meal on the holiday
@@ -465,6 +489,7 @@ words:
 
   carol singing:
     level: 3
+    age: 9
     en:
       word: "carol singing | carols"
       desc: Singing songs together at the door in winter

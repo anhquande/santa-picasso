@@ -1,6 +1,6 @@
 # Santa Picasso: Activity word list by topic: Animals.
 # Same format as words/sample.yaml: level 1 (easy) to 3 (hard), one block per language,
-# word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
+# age = youngest suitable age (3 / 6 / 9 / 12), word = accepted answers ("a | b"), desc = clue hint, topic = first hint.
 # In the lobby pick it alone, or tick several lists under "Mix lists" to shuffle them together.
 # 25 words (level 1 / 2 / 3: 9 / 10 / 6).
 
@@ -9,6 +9,7 @@ name: Animals · Con vật
 words:
   cow:
     level: 1
+    age: 3
     en:
       word: cow
       desc: It says moo and gives us milk
@@ -28,6 +29,7 @@ words:
 
   pig:
     level: 1
+    age: 3
     en:
       word: pig
       desc: "Pink, round nose, loves mud"
@@ -47,6 +49,7 @@ words:
 
   horse:
     level: 1
+    age: 3
     en:
       word: horse
       desc: "You can ride it, it has a long mane"
@@ -66,6 +69,7 @@ words:
 
   fish:
     level: 1
+    age: 3
     en:
       word: fish
       desc: It swims with fins and breathes in water
@@ -85,6 +89,7 @@ words:
 
   duck:
     level: 1
+    age: 3
     en:
       word: duck
       desc: It swims on a pond and says quack
@@ -104,6 +109,7 @@ words:
 
   snail:
     level: 1
+    age: 3
     en:
       word: snail
       desc: "Slow, carries its house on its back"
@@ -123,6 +129,7 @@ words:
 
   lion:
     level: 1
+    age: 3
     en:
       word: lion
       desc: King of the animals with a big mane
@@ -142,6 +149,7 @@ words:
 
   butterfly:
     level: 1
+    age: 3
     en:
       word: butterfly
       desc: "Colourful wings, it was a caterpillar before"
@@ -161,6 +169,7 @@ words:
 
   sheep:
     level: 1
+    age: 3
     en:
       word: sheep
       desc: "Woolly and white, says baa"
@@ -180,6 +189,7 @@ words:
 
   giraffe:
     level: 2
+    age: 3
     en:
       word: giraffe
       desc: The animal with the longest neck
@@ -199,6 +209,7 @@ words:
 
   monkey:
     level: 2
+    age: 3
     en:
       word: monkey
       desc: Climbs trees and loves bananas
@@ -218,6 +229,7 @@ words:
 
   octopus:
     level: 2
+    age: 6
     en:
       word: octopus
       desc: Eight arms and squirts ink
@@ -237,6 +249,7 @@ words:
 
   crab:
     level: 2
+    age: 6
     en:
       word: crab
       desc: Walks sideways with two big claws
@@ -256,6 +269,7 @@ words:
 
   zebra:
     level: 2
+    age: 3
     en:
       word: zebra
       desc: A horse with black and white stripes
@@ -275,6 +289,7 @@ words:
 
   owl:
     level: 2
+    age: 6
     en:
       word: owl
       desc: "Big round eyes, awake at night"
@@ -294,6 +309,7 @@ words:
 
   kangaroo:
     level: 2
+    age: 6
     en:
       word: kangaroo
       desc: Jumps far and carries its baby in a pouch
@@ -313,6 +329,7 @@ words:
 
   spider:
     level: 2
+    age: 6
     en:
       word: spider
       desc: Eight legs and spins a web
@@ -332,6 +349,7 @@ words:
 
   turtle:
     level: 2
+    age: 3
     en:
       word: turtle
       desc: Hides in its hard shell
@@ -351,6 +369,7 @@ words:
 
   penguin:
     level: 2
+    age: 3
     en:
       word: penguin
       desc: A black and white bird that cannot fly and lives on ice
@@ -370,6 +389,7 @@ words:
 
   jellyfish:
     level: 3
+    age: 6
     en:
       word: jellyfish
       desc: "See-through, floats in the sea and can sting"
@@ -389,6 +409,7 @@ words:
 
   chameleon:
     level: 3
+    age: 9
     en:
       word: chameleon
       desc: A lizard that changes its colour
@@ -408,6 +429,7 @@ words:
 
   peacock:
     level: 3
+    age: 9
     en:
       word: peacock
       desc: A bird that opens a huge tail full of eyes
@@ -427,6 +449,7 @@ words:
 
   seahorse:
     level: 3
+    age: 9
     en:
       word: seahorse
       desc: A tiny fish that looks like a chess knight
@@ -446,6 +469,7 @@ words:
 
   bat:
     level: 3
+    age: 6
     en:
       word: bat
       desc: Sleeps upside down and flies at night
@@ -465,6 +489,7 @@ words:
 
   bee:
     level: 3
+    age: 3
     en:
       word: bee
       desc: Makes honey and buzzes
