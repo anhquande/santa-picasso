@@ -41,12 +41,31 @@ After the final step, the host presents each story in order so the group can com
 2. **Given** a story step that includes voice, **When** that step is presented, **Then** its audio can play.
 3. **Given** a room without the host device, **When** a player holds the active game lead, **Then** the game can continue from its shared current step.
 
+---
+
+### User Story 3 - Watch the stories unfold on every device (Priority: P2)
+
+After the last step, every device (host, players, spectators) plays the stories on its own, like a chat: a "… is typing / drawing / recording" bubble, then the step, with text typed out letter by letter and voice played automatically.
+
+**Why this priority**: Players want to follow along on their own screen without waiting for the host.
+
+**Independent Test**: Finish a three-player game, pause and resume on one phone, show a whole story at once, and confirm the other devices are not affected.
+
+**Acceptance Scenarios**:
+
+1. **Given** the game has ended, **When** a device shows the stories, **Then** they play automatically one story after another, each step staying long enough to read, listen, or look.
+2. **Given** a story is playing, **When** the viewer pauses, taps "show all", or picks another story tab, **Then** only that device changes.
+3. **Given** all stories have played, **When** the viewer taps watch again, **Then** playback restarts.
+4. **Given** a game is still running, **When** the host looks at the host screen, **Then** it shows progress only and no story content.
+
 ### Edge Cases
 
 - A room with fewer than three eligible players MUST not start Telephone.
 - A step that reaches its time limit MUST be submitted automatically so the story does not wait indefinitely.
 - If a player is skipped or blocked, later story steps MUST continue for the remaining players.
 - If the host device disappears, the active game step MUST remain recoverable by the room.
+- Two players MUST not use the same name in a room; names are compared ignoring case and extra spaces but keeping accents, and a free name is suggested.
+- If a step was left empty, the next player MUST receive the latest earlier content of that story.
 
 ## Requirements *(mandatory)*
 
@@ -62,6 +81,10 @@ After the final step, the host presents each story in order so the group can com
 - **FR-008**: The host MUST be able to pause, skip a step, and present completed stories.
 - **FR-009**: The game MUST preserve current step completion so play can continue if the host device is absent or replaced.
 - **FR-010**: The game MUST save completed story chains for later viewing and export through the game archive.
+- **FR-011**: Every device MUST play the finished stories independently, with typing indicators, typewriter text, automatic voice playback, pause, show-all, story tabs, and watch again.
+- **FR-012**: While the game runs, the host screen MUST show each player’s progress without revealing story content.
+- **FR-013**: Player names MUST be unique within a room, and the join form MUST flag a taken name while typing and suggest a free one.
+- **FR-014**: The game MUST advance a step when every entry is done, when the remaining players are offline, or 12 seconds after time-up.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -80,6 +103,6 @@ After the final step, the host presents each story in order so the group can com
 
 ## Assumptions
 
-- The host can also participate if the lobby option for host play is enabled.
+- The host device does not play in Telephone (host play is an Activity option); it creates the room and shows progress.
 - All joined players use the same room and game language is selected by the host.
 - Voice capture depends on browser microphone permission and context.

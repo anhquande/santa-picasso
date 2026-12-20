@@ -62,6 +62,10 @@ A player places a sticker on the board, then moves, resizes, rotates, recolors, 
 - **FR-008**: Drawing with another tool MUST allow strokes to pass over sticker content.
 - **FR-009**: Drawing interactions MUST work with pointer and touch input.
 - **FR-010**: The board MUST expose a completed drawing to its current game so it can be submitted or passed to the next player.
+- **FR-011**: Textured brushes (pencil, chalk) MUST look the same after undo or redraw as when first drawn.
+- **FR-012**: A select tool MUST let the player pick an already placed sticker again without drawing.
+- **FR-013**: Tapping a color while the eraser or bucket is active MUST switch back to the last brush; with a sticker selected it MUST recolor the sticker and fix it.
+- **FR-014**: Undo and Clear MUST sit with the colors in the side column; Clear MUST ask once by turning red.
 
 ### Key Entities *(include if feature involves data)*
 

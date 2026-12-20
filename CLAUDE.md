@@ -8,6 +8,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 ## Where things are written down
 - `.specify/memory/constitution.md`: the rules every change must follow (no build step, no CDN, online/offline, 4 languages, bump `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first.
 - `specs/000-baseline/spec.md`: shared project context and runtime constraints.
+- `specs/000-baseline/implementation-notes.md`: the old detailed notes (ids, RTDB paths, i18n keys, Quan's decisions). Use them when planning; the specs win where they differ.
 - `specs/README.md`: catalog of current app and operations behavior. Read the relevant as-built spec before changing a feature.
 - `specs/NNN-short-name/`: one folder per new behavior change (spec, plan, tasks); existing feature specs are current-state references.
 
