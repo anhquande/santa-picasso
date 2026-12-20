@@ -1,11 +1,11 @@
 <!--
 Sync Impact Report
-- Version: 1.1.0 -> 2.0.0 (MAJOR: principle I reversed, V replaced, II and VI widened)
+- Version: 1.1.0 -> 2.0.0 (MAJOR: principle I reversed, V replaced, II and VI widened) -> 2.0.1 (V transition note removed)
 - I. "Plain static web app, no build step" -> "TypeScript source, one build step".
 - II. Works offline, no external CDN: now also covers the build output and offline builds.
 - V. Cache busting: manual ?v= stamps -> content-hashed file names from the build.
 - VI. Deploy through GitHub Actions: CI builds and type-checks; PR checks must pass before merge; one build goes to Firebase Hosting, GitHub Pages and an offline download package.
-- Transition: until specs/018-typescript-build is implemented, the old rules of I and V (no build, manual ?v=) still apply to the code on main.
+- Transition: until specs/018-typescript-build is implemented, the old rule of I (plain JavaScript classic scripts) still applies to the code on main. 2.0.1: the transition note of V is removed (step 1 of 018 added the build with hashed names).
 - Templates checked: plan-template.md, spec-template.md, tasks-template.md: no change needed.
 - Follow-up: when 018 lands, update CLAUDE.md, specs/000-baseline, specs/015, specs/016, README.md and docs/spec-kit-workflow.md.
 -->
@@ -19,7 +19,7 @@ Santa Picasso is a party drawing game (Blind Draw, Blind Draw Online, Telephone,
 ### I. TypeScript source, one build step
 The app is written in TypeScript. One build command type-checks the source, then compiles, bundles and minifies it into an output folder; browsers only load that output. npm packages may be used at build time and may be bundled into the output, but the page never fetches code from npm or a CDN while it runs. No UI framework unless an approved spec adds one. The build must run with one command on Windows, macOS and Linux with the same Node.js version the local start scripts already need.
 
-*Transition*: until `specs/018-typescript-build` is implemented, the code on `main` is still plain JavaScript without a build, and changes to it follow the old rule (classic scripts that run from the repository as they are).
+*Transition*: until `specs/018-typescript-build` is implemented, the code on `main` is still plain JavaScript (classic scripts that also run unbuilt from the repository), built by the step-1 pipeline.
 
 ### II. Works offline, no external CDN
 Everything the page loads must come from this repository or its build output: libraries such as the Firebase JS SDK and the fonts are vendored or bundled. No external CDN, font service or remote script. The offline party setup (laptop running the Firebase emulator, a Wi-Fi router without internet, iPads) must keep working, using a ready-made build downloaded beforehand: starting the game at the party must not need internet or the build tools.
@@ -32,8 +32,6 @@ Every text the user sees exists in Vietnamese, English, German and French (`js/i
 
 ### V. Cache busting
 iPads that already opened the game must get the new code after a change. The build gives every script and style file a name that contains a hash of its content; the HTML pages that point to them are always re-checked by the browser (no-cache). Nobody bumps a version stamp by hand.
-
-*Transition*: until `specs/018-typescript-build` is implemented, bump the `?v=` stamp on the script and style tags in `index.html` (and any other page that loads the changed file) whenever a JS or CSS file changes.
 
 ### VI. Deploy through GitHub Actions
 Every pull request runs the type-check and the build in GitHub Actions; both must pass before merging. Pushing to `main` builds the app once and deploys that build to Firebase Hosting together with `database.rules.json` (secret `FIREBASE_SERVICE_ACCOUNT`), to GitHub Pages, and as a downloadable package for the offline laptop; all three carry the same build. Nobody builds or runs `firebase deploy` by hand for production. A change is live when it is merged to `main`.
@@ -63,4 +61,4 @@ Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip t
 
 This constitution overrides other habits in the repository. `CLAUDE.md` is a short guide that points here and to `specs/`. Amendments are made with `/speckit-constitution`, need Quan's approval, and bump the version: MAJOR when a principle is removed or reversed, MINOR when one is added or widened, PATCH for wording. Each plan's "Constitution Check" lists any principle the plan breaks and why; a plan that breaks one needs Quan's approval.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 2.0.1 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20

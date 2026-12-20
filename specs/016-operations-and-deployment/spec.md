@@ -20,9 +20,10 @@ A game organizer prepares the local game service once, then starts it for an off
 
 **Acceptance Scenarios**:
 
-1. **Given** the organizer's computer has the required runtime tools, **When** they run the start script, **Then** the script detects the LAN address, starts the local game service, and prints links for the host and players.
+1. **Given** the organizer downloaded the offline build with `start-local update` while online (see specs/018-typescript-build), **When** they run the start script without internet, **Then** the script detects the LAN address, starts the local game service, and prints links for the host and players.
 2. **Given** the local hosting service is ready, **When** its web address responds, **Then** the script opens the host view in a browser.
 3. **Given** the game service has been stopped and started again, **When** a prior local data export exists, **Then** saved room data is loaded for the next run.
+4. **Given** no offline build has been downloaded, **When** the organizer runs the start script, **Then** it explains in English how to run `update` while online and does not start.
 
 ---
 
@@ -36,9 +37,9 @@ A maintainer pushes a change to the main branch or manually starts the deploymen
 
 **Acceptance Scenarios**:
 
-1. **Given** a push to the main branch and a valid deployment secret, **When** the workflow runs, **Then** the site and database rules are deployed.
+1. **Given** a push to the main branch and a valid deployment secret, **When** the workflow runs, **Then** it builds once and deploys that build to Firebase Hosting with the database rules, to GitHub Pages, and as the offline package on the release `offline-latest`; if the build fails nothing is deployed (see specs/018-typescript-build).
 2. **Given** a manual workflow run and a valid deployment secret, **When** the maintainer starts deployment, **Then** the same hosted deployment steps run.
-3. **Given** the deployment secret is absent, **When** the workflow runs, **Then** it reports a warning and skips deployment without failing for a missing secret.
+3. **Given** the deployment secret is absent, **When** the workflow runs, **Then** it reports a warning and skips the Firebase deployment without failing for a missing secret; GitHub Pages and the offline package still deploy.
 
 ### Edge Cases
 
@@ -60,6 +61,8 @@ A maintainer pushes a change to the main branch or manually starts the deploymen
 - **FR-007**: A successful deployment MUST update the hosted game and its database rules together.
 - **FR-008**: The deployment workflow MUST use the FIREBASE_SERVICE_ACCOUNT repository secret and MUST skip with a warning when the secret is not present.
 - **FR-009**: The local start scripts MUST print their console messages in English.
+- **FR-010**: The local start scripts MUST serve a ready-made build downloaded beforehand with `start-local update` (into `offline/`), print its version and commit, and never need the build tools (see specs/018-typescript-build).
+- **FR-011**: Every pull request MUST run the type-check, the build and the smoke test in GitHub Actions.
 
 ### Key Entities *(include if feature involves data)*
 

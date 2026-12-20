@@ -1,0 +1,146 @@
+# Deploys the game every time something lands on main (specs/018-typescript-build).
+# One build, three places, always the same commit:
+#   - Firebase Hosting (https://santa-picasso.web.app) + database.rules.json
+#   - GitHub Pages (Settings > Pages > Source must be "GitHub Actions")
+#   - the offline package santa-picasso-offline.zip on the release "offline-latest" (start-local update)
+# If the type-check or the build fails, nothing is deployed.
+#
+# Firebase needs the repository secret FIREBASE_SERVICE_ACCOUNT: the full JSON key of a service account
+# of the santa-picasso project (Firebase Console > Project settings > Service accounts >
+# Generate new private key). Unlike a `firebase login:ci` token it does not expire.
+# Without it the Firebase job only warns; Pages and the offline package still deploy.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Offline package
+        run: npm run package:offline
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-package
+          path: santa-picasso-offline.zip
+          retention-days: 7
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  firebase:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Check secret
+        id: secret
+        run: |
+          if [ -z "$SA_JSON" ]; then
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set, skipping the Firebase deploy."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.ok == 'true'
+
+      - uses: actions/download-artifact@v4
+        if: steps.secret.outputs.ok == 'true'
+        with:
+          name: dist
+          path: dist/
+
+      - uses: actions/setup-node@v4
+        if: steps.secret.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Deploy hosting and database rules
+        if: steps.secret.outputs.ok == 'true'
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@15 deploy \
+            --only hosting,database \
+            --project santa-picasso \
+            --non-interactive \
+            --message "GitHub ${GITHUB_SHA::7}"
+
+      - name: Remove key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  offline-package:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-package
+
+      - name: Publish to the release "offline-latest"
+        run: |
+          VERSION=$(unzip -p santa-picasso-offline.zip build-info.json | jq -r .version)
+          NOTES="Offline build $VERSION (commit ${GITHUB_SHA::7}). Download it on the laptop with: start-local update"
+          if ! gh release view offline-latest >/dev/null 2>&1; then
+            gh release create offline-latest --title "Offline build (latest)" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
+          else
+            gh release edit offline-latest --notes "$NOTES"
+          fi
+          gh release upload offline-latest santa-picasso-offline.zip --clobber
