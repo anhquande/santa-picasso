@@ -1742,3 +1742,20 @@ body[data-screen^="host"]:not(.spectator) .rjNavBtn { display:inline-block; }
 .rcDel { flex:none; width:38px; padding:0; border-radius:12px; background:transparent; color:#9ca3af; font-size:15px; box-shadow:none; }
 .rcDel:hover { color:#dc2626; background:#fee2e2; }
 .roomSwBox .recentBox { width:min(78vw, 340px); margin:0 auto 10px; }
+
+/* ===== 📣 Thông báo của chủ phòng (Quan, FEAT-04) ===== */
+.ntNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
+body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
+.ntBox { max-width:min(560px, 94vw); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.ntHint { font-size:16px; line-height:1.35; margin:0; }
+.ntQuick { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.ntQuick .qMsg { font-size:15px; padding:6px 12px; border-radius:16px; background:#fff6d6; color:var(--ink); box-shadow:none; border:2px solid var(--gold); }
+#ntText { width:100%; box-sizing:border-box; font:inherit; font-size:18px; padding:10px 12px; border-radius:14px; border:3px solid #d8d2ee; resize:vertical; }
+.ntLast { font-size:14px; opacity:.8; margin:0; min-height:1em; overflow-wrap:anywhere; }
+.ntShow { position:fixed; inset:0; z-index:200; display:flex; align-items:flex-start; justify-content:center; padding:max(16px, 8vh) 12px 12px; background:rgba(42,35,80,.45); }
+.ntShow.hidden { display:none; }
+.ntCard { background:#fff; color:var(--ink); text-shadow:none; border:6px solid var(--gold); border-radius:26px; padding:16px 22px; max-width:min(560px, 94vw); text-align:center;
+  box-shadow:0 14px 40px rgba(0,0,0,.35); animation:ntPop .45s cubic-bezier(.2,1.6,.4,1); }
+.ntTitle { font-size:18px; font-weight:800; color:#c0392b; }
+.ntMsg { font-size:clamp(22px, 4.5vw, 34px); font-weight:800; line-height:1.25; margin:10px 0 14px; overflow-wrap:anywhere; white-space:pre-wrap; }
+@keyframes ntPop { from { transform:translateY(-40px) scale(.7); opacity:0; } to { transform:none; opacity:1; } }

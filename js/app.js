@@ -213,8 +213,35 @@
   const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
   /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
   let curRoom = '';
-  function setRoomChip(room) { curRoom = room; rememberRoom(room);
+  function setRoomChip(room) { curRoom = room; rememberRoom(room); watchNotice(room);
     document.querySelectorAll('.roomChip').forEach(b => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
+  /* ---- 📣 Thông báo của chủ phòng (Quan, FEAT-04) ----
+     Máy chủ (không phải khán giả) bấm 📣 -> #ntModal -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
+     (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện #ntShow trên mọi màn hình, kêu "ting"
+     và rung; bấm OK thì ghi notice/seen/<DEVICE_ID> để máy chủ đếm "đã xem". Tin mới ghi đè cả nút nên "seen" tự xoá.
+     Chỉ hiện tin trong NT_FRESH và mỗi tin một lần mỗi tab (sessionStorage santa-nt:<room>). */
+  const NT_MAX = 200, NT_FRESH = 10 * 60 * 1000;
+  let hostingRoom = '', ntRoom = '', ntOff = null, ntCur = null;
+  function ntDing() {
+    try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+    try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ac = ntDing.ac = ntDing.ac || new C(); if (ac.state === 'suspended') ac.resume();
+      [880, 1320].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * 0.16;
+        o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.4); }); } catch (e) {}
+  }
+  function watchNotice(room) {
+    if (!net || !room || room === ntRoom || room === hostingRoom) return;
+    if (ntOff) ntOff(); ntRoom = room; const key = 'santa-nt:' + room;
+    $('ntOk').onclick = () => { $('ntShow').classList.add('hidden');
+      if (ntCur) { try { sessionStorage.setItem(key, ntCur.id); } catch (e) {} net.set(room, `notice/seen/${DEVICE_ID}`, true).catch(() => {}); ntCur = null; } };
+    ntOff = net.on(room, 'notice', v => {
+      if (!v || !v.id || !v.text) { ntCur = null; $('ntShow').classList.add('hidden'); return; }
+      if (ntCur && ntCur.id === v.id) return;
+      let seen = ''; try { seen = sessionStorage.getItem(key) || ''; } catch (e) {}
+      if (v.id === seen || net.now() - (v.at || 0) > NT_FRESH) return;
+      ntCur = v; $('ntMsg').textContent = String(v.text).slice(0, NT_MAX); $('ntShow').classList.remove('hidden'); ntDing();
+    });
+  }
   function openRoomSw() { if (!curRoom) return;
     $('rmNow').innerHTML = t_('roomSwNow', { room: esc(curRoom) }); $('rmErr').textContent = ''; $('rmCode').value = '';
     $('roomModal').classList.remove('hidden'); paintRecent($('rmRecent'), curRoom, code => { $('rmCode').value = code; roomSwGo(); });
@@ -335,6 +362,16 @@
     let actV0 = null, actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
     const subs = [], save = patch => net.update(room, 'game', patch);
     const actKey = w => String(w).split('|')[0].trim().toLowerCase();
+    // Từ đã ra trong cả phòng (Quan, BUG-03: "Hamburger" ra lại ở ván sau): rooms/<room>/actSeen = {p: từ đã chọn để vẽ, u: từ chỉ hiện trên thẻ}.
+    // Nằm ngoài game nên không mất khi đổi trò (Tam sao thất bản rồi quay lại), đổi ngôn ngữ hay đổi bộ từ; lưu mọi dạng ngôn ngữ của từ (x).
+    let seen = { p: [], u: [] };
+    const actForms = c => [...new Set([c.w, ...Object.values(c.x || {})].filter(Boolean).map(actKey))];
+    const actOff = () => new Set([...(game.played || []), ...seen.p].map(actKey));
+    const actShown = () => new Set([...(game.used || []), ...seen.u].map(actKey));
+    function seenAdd(k, keys) {
+      const next = [...(seen[k] || []).filter(x => !keys.includes(x)), ...keys].slice(k === 'p' ? -3000 : -1500);
+      seen = { ...seen, [k]: next }; net.set(room, 'actSeen/' + k, next).catch(() => {});
+    }
     const lead = () => !stopped && !!judge && judge.id === me && Date.now() - okAt < JUDGE_STALE - 2000;
     const R = { lead, stop, guesses: () => actGuesses, startAct: startActGame, startChain: startChainGame, again, finish: actFinish, next: actNextTurn, end: actEnd, cheat: actCheat, buzz: actBuzzJudge, cur: () => actCur(),
       hostAway: () => !isHost && lead() }; // người chơi đang làm trọng tài = máy C không có mặt
@@ -437,22 +474,22 @@
       // Bộ từ riêng (game.wl, từ file YAML): mỗi mục có từ + lời giải thích ở từng ngôn ngữ; h = chủ đề + lời giải thích cho gợi ý dần
       const { bank, by } = actBank();
       if (by) {
-        return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(c => {
+        return actDeal(bank, actOff(), actShown()).map(c => {
           const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null } }; });
       }
       // x = cùng từ đó trong mọi ngôn ngữ (kho từ các ngôn ngữ xếp cùng thứ tự), để người chơi đoán bằng ngôn ngữ nào cũng được
-      return actDeal(bank, new Set((game.played || []).map(actKey)), new Set((game.used || []).map(actKey))).map(e => {
+      return actDeal(bank, actOff(), actShown()).map(e => {
         const q = [1, 2, 3].find(l => (bank[l] || []).includes(e.w)); return q ? { ...e, x: actTrans(q, bank[q].indexOf(e.w)) } : e; });
     }
     // chồng "Thẻ mới" (Quan): còn bao nhiêu thẻ chưa lộ mặt = số từ chưa ra ở cấp ít từ nhất (mỗi thẻ có 1 từ mỗi cấp)
     function actLeft(used) {
-      const { bank } = actBank(), off = new Set([...(game.played || []), ...used].map(actKey));
+      const { bank } = actBank(), off = new Set([...actOff(), ...used.map(actKey)]);
       return Math.min(...[1, 2, 3].map(p => new Set((bank[p] || []).map(actKey).filter(k => !off.has(k))).size));
     }
     // chồng "Đã dùng" (Quan): act/pile/<key> = {n, k, by, st: 'skip' (đổi thẻ) | 'play' (đã vẽ, pick = từ đã chọn), c: [{w, p}], at}
     const actPileC = c => c.map(x => ({ w: x.w, p: x.p }));
     const actToPile = (n, k, st, c, more) => net.set(room, `act/pile/t${n}k${k}`, { n, k, st, c: actPileC(c), at: net.now(), ...more }).catch(() => {});
-    const actUsed = c => [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200);
+    const actUsed = c => { seenAdd('u', c.flatMap(actForms)); return [...(game.used || []), ...c.map(x => actKey(x.w))].slice(-200); };
     async function actStartTurn(n, drawer) {
       await deckReady();
       const c = actNewCard(), used = actUsed(c), left = actLeft(used);
@@ -510,7 +547,7 @@
     const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
     function actPicked(n, i, mode) {
       const t = game.turn || {}; if (!lead() || game.phase !== 'act' || t.n !== n || t.state !== 'card' || !actWord || !actWord.c[i]) return;
-      clearTimeout(actPickTm);
+      clearTimeout(actPickTm); seenAdd('p', actForms(actWord.c[i]));
       beep(880, 0.15); save({ played: [...(game.played || []), actKey(actWord.c[i].w)].slice(-500), turn: { ...t, state: 'draw', pick: i, mode: mode || null, pickAt: net.now(), pts: actWord.c[i].p, endsAt: net.now() + (game.tDraw || 90) * 1000 } });
     }
     // 🙋 Giành quyền trả lời bằng giọng nói (Quan, cho bé chưa biết gõ): người đoán bấm 🙋 -> act/t<n>/bz/<k> = {by, at}.
@@ -621,6 +658,7 @@
       if (left <= 0) actFinish(null);
     }, 250);
     subs.push(net.on(room, 'judge', v => { judge = v; changed(); }));
+    subs.push(net.on(room, 'actSeen', v => { seen = { p: (v && v.p) || [], u: (v && v.u) || [] }; }));
     subs.push(net.on(room, 'players', v => { players = v || {}; chainCheck(); }));
     subs.push(net.on(room, 'game', v => { game = v || {}; if (game.phase === 'lobby') deck = null; actSync(); chSync(); actAuto(); chainCheck(); archive(); actBuzzCheck(); }));
     const beatTm = o.watch ? null : setInterval(beat, JUDGE_BEAT); if (!o.watch) beat(); // khán giả: chỉ xem, không nhận làm trọng tài
@@ -710,6 +748,25 @@
       const html = rows.length ? rows.join('') : `<p class="chEmpty">${esc(t_('rjNone'))}</p>`;
       if ($('rjList').dataset.h !== html) { $('rjList').dataset.h = html; $('rjList').innerHTML = html; }
     };
+    // 📣 Gửi thông báo đến mọi máy trong phòng (Quan, FEAT-04)
+    let ntSent = null;
+    const ntPaint = () => {
+      $('ntQuick').innerHTML = t_('ntQuick').map(q => `<button type="button" class="qMsg">${esc(q)}</button>`).join('');
+      const n = ntSent && ntSent.seen ? Object.keys(ntSent.seen).length : 0;
+      $('ntLast').innerHTML = ntSent && ntSent.text ? t_('ntLast', { time: new Date(ntSent.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), text: esc(ntSent.text), n }) : '';
+    };
+    if (watch) watchNotice(room);
+    else { hostingRoom = room; net.on(room, 'notice', v => { ntSent = v; if (!$('ntModal').classList.contains('hidden')) ntPaint(); }); }
+    $('btnNotice').onclick = () => { if (watch) return; ntPaint(); $('ntModal').classList.remove('hidden'); if (!isMobile()) setTimeout(() => $('ntText').focus(), 60); };
+    $('ntQuick').onclick = e => { const b = e.target.closest('.qMsg'); if (b) { $('ntText').value = b.textContent; $('ntText').focus(); } };
+    $('ntSend').onclick = async () => { const text = $('ntText').value.trim().slice(0, NT_MAX); if (!text || watch) return $('ntText').focus();
+      $('ntSend').disabled = true;
+      try { await net.set(room, 'notice', { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, at: net.now() }); $('ntText').value = ''; $('ntModal').classList.add('hidden'); }
+      catch (e) { alert(String(e && e.message || e)); }
+      $('ntSend').disabled = false; };
+    $('ntText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ntSend').click(); } };
+    $('ntClose').onclick = () => $('ntModal').classList.add('hidden');
+    window.addEventListener('langchange', () => { if (!$('ntModal').classList.contains('hidden')) ntPaint(); });
     $('btnRejoin').onclick = () => { $('rjModal').classList.remove('hidden'); rjPaint(); };
     $('rjClose').onclick = () => $('rjModal').classList.add('hidden');
     $('rjList').onclick = e => { const b = e.target.closest('.rjRow'); if (!b || watch) return;
