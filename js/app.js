@@ -3420,7 +3420,7 @@
   /* ================= Trang quản trị ================= */
   // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới
   // (ví dụ: echo -n 'matkhaumoi' | shasum -a 256). Mặc định: dvf2026
-  const ADMIN_HASH = '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a';
+  const ADMIN_HASH = window.ADMIN_HASH || '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a'; // js/config.js
   const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
   const curScreen = () => document.body.dataset.screen || 'home';
   const confirmBox = (title, text) => new Promise(ok => {

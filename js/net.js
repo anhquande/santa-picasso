@@ -82,6 +82,17 @@
     async listFeedback() { const v = (await this.db.ref('feedback').orderByChild('t').limitToLast(200).get()).val() || {};
       return Object.entries(v).map(([k, x]) => ({ k, ...x })); }
     removeFeedback(k) { return this.db.ref('feedback/' + k).remove(); }
+    // Trang góp ý cộng đồng (feedback.html): ideas/<key> = {type, title, body, name?, by, lang, t, status, sAt?, reply?, votes: {<voter>: true}, hist: {<k>: {s, at}}}
+    onIdeas(cb) { const r = this.db.ref('ideas').orderByChild('t').limitToLast(1000), h = s => cb(s.val() || {});
+      r.on('value', h, e => cb(null, e)); return () => r.off('value', h); }
+    async addIdea(v) { const r = this.db.ref('ideas').push(); await r.set({ ...v, t: firebase.database.ServerValue.TIMESTAMP }); return r.key; }
+    voteIdea(id, voter, on) { return this.db.ref(`ideas/${id}/votes/${voter}`).set(on ? true : null); }
+    // patch: {status, reply}; trạng thái mới thì ghi thêm một dòng lịch sử hist/<key> = {s, at}
+    updateIdea(id, patch) { const r = this.db.ref('ideas/' + id), up = {}, ts = firebase.database.ServerValue.TIMESTAMP;
+      if ('reply' in patch) up.reply = patch.reply || null;
+      if (patch.status) { up.status = patch.status; up.sAt = ts; up['hist/' + r.child('hist').push().key] = { s: patch.status, at: ts }; }
+      return r.update(up); }
+    removeIdea(id) { return this.db.ref('ideas/' + id).remove(); }
     // Thống kê chung của từng trò (trang chọn trò): stats/<trò> = {likes, plays}
     onStats(cb) { const r = this.db.ref('stats'), h = s => cb(s.val() || {}); r.on('value', h, () => cb({})); return () => r.off('value', h); }
     bumpStat(game, field, d) { return this.db.ref(`stats/${game}/${field}`).transaction(v => Math.max(0, (typeof v === 'number' ? v : 0) + d)); }
@@ -128,6 +139,19 @@
     addFeedback(v) { const all = this._fb(); all[Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = v; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
     async listFeedback() { return Object.entries(this._fb()).map(([k, x]) => ({ k, ...x })); }
     removeFeedback(k) { const all = this._fb(); delete all[k]; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
+    _ideas() { try { return JSON.parse(localStorage.getItem('santaideas')) || {}; } catch (e) { return {}; } }
+    _saveIdeas(all) { localStorage.setItem('santaideas', JSON.stringify(all)); (this.ideaSubs || []).forEach(f => f()); return Promise.resolve(); }
+    onIdeas(cb) { const f = () => cb(this._ideas()), g = e => { if (e.key === 'santaideas') f(); };
+      (this.ideaSubs = this.ideaSubs || []).push(f); window.addEventListener('storage', g); setTimeout(f, 0);
+      return () => { this.ideaSubs = this.ideaSubs.filter(x => x !== f); window.removeEventListener('storage', g); }; }
+    async addIdea(v) { const all = this._ideas(), k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); all[k] = { ...v, t: Date.now() }; await this._saveIdeas(all); return k; }
+    voteIdea(id, voter, on) { const all = this._ideas(), x = all[id]; if (!x) return Promise.resolve();
+      x.votes = x.votes || {}; if (on) x.votes[voter] = true; else delete x.votes[voter]; return this._saveIdeas(all); }
+    updateIdea(id, patch) { const all = this._ideas(), x = all[id]; if (!x) return Promise.resolve();
+      if ('reply' in patch) { if (patch.reply) x.reply = patch.reply; else delete x.reply; }
+      if (patch.status) { x.status = patch.status; x.sAt = Date.now(); (x.hist = x.hist || {})[Date.now().toString(36)] = { s: patch.status, at: Date.now() }; }
+      return this._saveIdeas(all); }
+    removeIdea(id) { const all = this._ideas(); delete all[id]; return this._saveIdeas(all); }
     async claim(room, path, me, staleMs) { let ok = false; const parts = splitPath(path);
       await this._mutate(room, t => { const v = this._at(t, parts), now = Date.now();
         ok = !v || v.id === me.id || now - (v.at || 0) > staleMs || (me.host && !v.host);
