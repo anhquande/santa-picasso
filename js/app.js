@@ -1766,7 +1766,7 @@
       render();
     }
     net.on(room, 'teams', v => { teams = v || {}; pTeam.textContent = teamName(teams, team); });
-    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'draw'); render(); chatSync(); streamDirty = true; });
+    net.on(room, 'game', v => { game = v || {}; if (followGame(room, 'team', game)) return; setHelpCtx(game, 'draw'); render(); chatSync(); streamDirty = true; });
     // ===== Chơi online: nhận lời gợi ý (chữ / giọng nói) từ máy gợi ý của đội, gửi bản vẽ trực tiếp cho máy gợi ý =====
     let chatOff = null, chatR = null, heard = null, streamDirty = false;
     const pc = pChatUI(fit);
@@ -1953,7 +1953,7 @@
     };
     net.on(room, 'teams', v => { teams = v || {}; render(); });
     net.on(room, `stream/${team}`, v => { stream = v; render(); });
-    net.on(room, 'game', v => { game = v || {}; setHelpCtx(game, 'guide'); subscribe(); render(); });
+    net.on(room, 'game', v => { game = v || {}; if (followGame(room, 'team', game)) return; setHelpCtx(game, 'guide'); subscribe(); render(); });
     const status = html => { if ($('gStatus').dataset.h !== html) { $('gStatus').dataset.h = html; $('gStatus').innerHTML = html; } };
     const scoreLine = (val, ico) => teamsOf(game).map(t => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}</span>`).join(' · ');
     function render() {
@@ -2069,6 +2069,17 @@
     DEVICE_ID = newId();
     try { sessionStorage.setItem('santa-device', DEVICE_ID); sessionStorage.removeItem(genKey(room)); sessionStorage.setItem('santa-noauto', '1'); sessionStorage.setItem('santa-replaced', room); } catch (e) {}
     leaveGuard = null; location.replace(location.pathname + `?join=${room}` + location.search.replace(/^\?/, '&').split('&').filter(kv => /^(mode|lan)=/.test(kv)).map(kv => '&' + kv).join(''));
+  }
+  // Chủ phòng đổi trò ở phòng chờ (vd. Activity -> Tam sao thất bản, BUG-04): máy người chơi đang chạy màn của trò cũ,
+  // nên tải lại trang vào phòng (?join=) để vào đúng trò; Tam sao / Activity tự vào lại bằng tên cũ, trò chia đội thì chọn đội
+  const playKind = g => isChain(g) ? 'chain' : isAct(g) ? 'act' : 'team';
+  let following = false;
+  function followGame(room, kind, g) {
+    if (!g || !g.phase || playKind(g) === kind) return false;
+    if (following) return true; following = true;
+    leaveGuard = null; try { sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    location.replace(location.pathname + `?join=${room}` + location.search.replace(/^\?/, '&').split('&').filter(kv => /^(mode|lan)=/.test(kv)).map(kv => '&' + kv).join(''));
+    return true;
   }
   // Gọi khi vào phòng (Tam sao / Activity): đã bị thay thì không cho vào; trả về hàm theo dõi để máy cũ sống lại cũng tự rời đi
   async function guardSlot(room, me) {
@@ -2234,7 +2245,7 @@
       $('pTeam').textContent = $('gTeam').textContent = (av ? av + ' ' : '') + name;
       const col = P ? chColor(game, me) : ''; $('pTeam').style.color = $('gTeam').style.color = col;
       document.body.classList.toggle('chainView', p === 'show' || p === 'final');
-      if (!isChain(game) && p) { show('player'); setDraw(false); overlay(t_('chNotChain')); return; }
+      if (followGame(room, 'chain', game)) return; // chủ phòng đã đổi sang trò khác
       if (p === 'show' || p === 'final') { show('hostStory'); storyView(); return; }
       if (!P && (!p || p === 'lobby')) { setDraw(false); overlay(null); waitView(room, game, players, me, name, av, CH_MIN); return; }
       if (!P) { show('player'); setDraw(false); overlay(t_('chSpectate')); return; }
@@ -2649,7 +2660,7 @@
         if (['player', 'guide'].includes(document.body.dataset.screen)) { setDraw(false); overlay(null); embed.back(); }
         return;
       }
-      if (!isAct(game) && p) { show('player'); setDraw(false); overlay(t_('chNotChain')); return; }
+      if (followGame(room, 'act', game)) return; // chủ phòng đã đổi sang trò khác
       if (!p || p === 'lobby') { setDraw(false); overlay(null); waitView(room, game, players, me, name, av, ACT_MIN); return; }
       if (p === 'final' && !ansOff) ansOff = net.on(room, 'act', v => { ansAct = v || {}; if (game.phase === 'final') render(); });
       else if (p !== 'final' && ansOff) { ansOff(); ansOff = null; ansAct = null; }
