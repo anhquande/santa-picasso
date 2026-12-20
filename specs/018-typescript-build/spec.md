@@ -8,6 +8,13 @@
 
 **Input**: Quan: rewrite the game in TypeScript with compile and minify; the constitution was amended to 2.0.0 for it (build step, cache busting, deploy).
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Keep GitHub Pages or use only santa-picasso.web.app? → A: Keep GitHub Pages; it is deployed from the same build by GitHub Actions.
+- Q: How does the offline laptop get the build: rebuild in the start script or download a ready-made build? → A: Download a ready-made build beforehand; the laptop does not need the build tools.
+
 ## Summary
 
 Today the game is about 1 MB of plain JavaScript (835 KB of our own code in `js/` and `js/app/`, 197 KB of vendored Firebase SDK) and 178 KB of CSS, loaded as-is by every iPad and phone. After this change the source is TypeScript, one command type-checks it and produces a small, minified build, and every hosted copy and the offline laptop serve that build. Players must not notice any change except faster loading. The team gets type errors before a game night instead of during it.
@@ -42,8 +49,9 @@ Quan prepares the laptop at home, then at the party starts the game with the usu
 **Acceptance Scenarios**:
 
 1. **Given** a laptop prepared beforehand, **When** the start script runs without internet, **Then** the game starts and serves the current build.
-2. **Given** the source changed since the last build, **When** the start script runs, **Then** it [NEEDS CLARIFICATION: rebuild automatically (needs the build tools installed once while online) or use a ready-made build downloaded beforehand?]
-3. **Given** a laptop that was never prepared, **When** the start script runs without internet, **Then** it explains in English what to do while online, instead of failing silently.
+2. **Given** the source changed since the last build, **When** the start script runs, **Then** it does not build anything: it serves the ready-made build that was downloaded beforehand and prints in English which version (date and commit) that build is. Getting a newer build means downloading it again while online.
+3. **Given** a laptop that was never prepared (no downloaded build), **When** the start script runs without internet, **Then** it explains in English how to download the build while online, instead of failing silently.
+4. **Given** the laptop is online, **When** Quan downloads the build (one command or one link in the README), **Then** he gets the build of the latest deploy of `main`, the same one that is live on the hosted sites.
 
 ---
 
@@ -111,8 +119,9 @@ The 4,600 lines of app code and the other files are moved to TypeScript in sever
 - **FR-005**: Online, emulator and test (LocalNet) modes MUST keep working, including the mode detection from the page address and the `?mode=` / `?lan=` parameters.
 - **FR-006**: Every PR MUST run the type-check and build in GitHub Actions; the result MUST be a required check before merging.
 - **FR-007**: The deploy on `main` MUST build first and deploy only a successful build, together with the database rules, as one deploy.
-- **FR-008**: GitHub Pages MUST [NEEDS CLARIFICATION: keep serving the game (then it is deployed from the same build by GitHub Actions, and the Pages setting changes from "Deploy from a branch" to "GitHub Actions"), or be dropped so only https://santa-picasso.web.app is used?]
-- **FR-009**: The local start scripts (Windows, macOS, Linux) MUST keep working offline on a prepared laptop, keep printing English text, keep CRLF (`.bat`) and UTF-8 BOM (`.ps1`), and serve the build.
+- **FR-008**: GitHub Pages MUST keep serving the game, deployed by GitHub Actions from the same build as Firebase Hosting (the repository's Pages source changes from "Deploy from a branch" to "GitHub Actions", a one-time setting Quan changes). Existing github.io links keep working.
+- **FR-009**: The local start scripts (Windows, macOS, Linux) MUST keep working offline on a prepared laptop, keep printing English text, keep CRLF (`.bat`) and UTF-8 BOM (`.ps1`), and serve a ready-made build downloaded beforehand; they MUST NOT need the build tools or npm packages.
+- **FR-014**: Every deploy of `main` MUST also publish the same build as one downloadable package (for example a zip attached to a GitHub release), and the project MUST offer a simple way to download the latest one onto the laptop while online (Windows, macOS, Linux).
 - **FR-010**: The build MUST work with Node.js 20 or later on Windows, macOS and Linux, and a full build SHOULD take under one minute on Quan's laptop.
 - **FR-011**: No UI framework is added; the HTML structure, element ids and CSS stay as they are unless a later spec changes them.
 - **FR-012**: The move MUST happen in several PRs; each one keeps the game playable and deployable (Story 5).
@@ -123,7 +132,8 @@ The 4,600 lines of app code and the other files are moved to TypeScript in sever
 - **Source**: TypeScript (and, during the move, JavaScript) files, styles, HTML pages and assets in the repository.
 - **Build output**: the folder produced by the build; the only thing served to players, online and offline.
 - **PR check**: GitHub Actions job that type-checks and builds every pull request.
-- **Deploy**: GitHub Actions job on `main` that builds and deploys the output and the database rules.
+- **Deploy**: GitHub Actions job on `main` that builds once, deploys the output and the database rules to Firebase Hosting, deploys the same output to GitHub Pages, and publishes it as a downloadable package.
+- **Offline package**: the downloadable copy of a build, with its date and commit, that the laptop serves at the party.
 
 ## Success Criteria *(mandatory)*
 
@@ -134,11 +144,12 @@ The 4,600 lines of app code and the other files are moved to TypeScript in sever
 - **SC-003**: After a deploy, an iPad that opened the old site gets the new code on its next reload in 100% of tests, without clearing its cache.
 - **SC-004**: A PR with a type error cannot be merged (red check), in 100% of tests.
 - **SC-005**: Quan can start an offline game on the prepared laptop with no internet in under 2 minutes, as today.
+- **SC-007**: Firebase Hosting, GitHub Pages and the latest offline package always contain the same build after a deploy (same commit shown).
 - **SC-006**: No developer bumps a version stamp by hand after the first step is merged.
 
 ## Assumptions
 
-- Node.js 20+ is already required on the laptop for the Firebase emulator, so the same Node can run the build.
+- Node.js 20+ and Java are still required on the laptop for the Firebase emulator; the laptop does not need the build tools because it uses a ready-made build. Developers who change code need the build tools.
 - The build tool, TypeScript settings, folder names and how the Firebase SDK is bundled are plan decisions, not spec decisions.
 - Firebase Hosting keeps serving HTML pages with no-cache, as today.
 - The PR check needs a branch protection setting on GitHub that Quan turns on once (the plan will say where).

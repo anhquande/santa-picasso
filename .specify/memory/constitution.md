@@ -4,7 +4,7 @@ Sync Impact Report
 - I. "Plain static web app, no build step" -> "TypeScript source, one build step".
 - II. Works offline, no external CDN: now also covers the build output and offline builds.
 - V. Cache busting: manual ?v= stamps -> content-hashed file names from the build.
-- VI. Deploy through GitHub Actions: CI builds and type-checks; PR checks must pass before merge.
+- VI. Deploy through GitHub Actions: CI builds and type-checks; PR checks must pass before merge; one build goes to Firebase Hosting, GitHub Pages and an offline download package.
 - Transition: until specs/018-typescript-build is implemented, the old rules of I and V (no build, manual ?v=) still apply to the code on main.
 - Templates checked: plan-template.md, spec-template.md, tasks-template.md: no change needed.
 - Follow-up: when 018 lands, update CLAUDE.md, specs/000-baseline, specs/015, specs/016, README.md and docs/spec-kit-workflow.md.
@@ -22,7 +22,7 @@ The app is written in TypeScript. One build command type-checks the source, then
 *Transition*: until `specs/018-typescript-build` is implemented, the code on `main` is still plain JavaScript without a build, and changes to it follow the old rule (classic scripts that run from the repository as they are).
 
 ### II. Works offline, no external CDN
-Everything the page loads must come from this repository or its build output: libraries such as the Firebase JS SDK and the fonts are vendored or bundled. No external CDN, font service or remote script. The offline party setup (laptop running the Firebase emulator, a Wi-Fi router without internet, iPads) must keep working, including with a build made beforehand: starting the game at the party must not need internet.
+Everything the page loads must come from this repository or its build output: libraries such as the Firebase JS SDK and the fonts are vendored or bundled. No external CDN, font service or remote script. The offline party setup (laptop running the Firebase emulator, a Wi-Fi router without internet, iPads) must keep working, using a ready-made build downloaded beforehand: starting the game at the party must not need internet or the build tools.
 
 ### III. Firebase links the devices; online and offline stay in step
 Devices talk through Firebase Realtime Database: real Firebase online, the Firebase emulator offline, and `LocalNet` (localStorage) in test mode. `js/net.js` picks the mode from the page address. A feature that stores data must work in all three, and any new RTDB path must be covered in `database.rules.json` in the same change. Changing offline/mode logic must not change online behaviour. A new game mode must not change the behaviour of the existing ones unless the spec says so.
@@ -36,7 +36,7 @@ iPads that already opened the game must get the new code after a change. The bui
 *Transition*: until `specs/018-typescript-build` is implemented, bump the `?v=` stamp on the script and style tags in `index.html` (and any other page that loads the changed file) whenever a JS or CSS file changes.
 
 ### VI. Deploy through GitHub Actions
-Every pull request runs the type-check and the build in GitHub Actions; both must pass before merging. Pushing to `main` builds the app and deploys the build output to Firebase Hosting, together with `database.rules.json` (secret `FIREBASE_SERVICE_ACCOUNT`); every hosted copy of the game serves the same build. Nobody builds or runs `firebase deploy` by hand for production. A change is live when it is merged to `main`.
+Every pull request runs the type-check and the build in GitHub Actions; both must pass before merging. Pushing to `main` builds the app once and deploys that build to Firebase Hosting together with `database.rules.json` (secret `FIREBASE_SERVICE_ACCOUNT`), to GitHub Pages, and as a downloadable package for the offline laptop; all three carry the same build. Nobody builds or runs `firebase deploy` by hand for production. A change is live when it is merged to `main`.
 
 ### VII. Party-proof for kids and non-technical hosts
 The game is played at real parties, often by children, with one shared screen on a projector. Prefer big, clear controls; guard actions that are easy to hit by mistake; never lose a running game because one device drops (players can rejoin, another device can take over the referee role). Decisions Quan made after play-testing, marked "(Quan)" in the baseline, stand until a new spec changes them.
