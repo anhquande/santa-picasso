@@ -1795,3 +1795,8 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 .settings .ageOpt:hover { background:rgba(58,123,253,.1); }
 .settings .ageOpt input { flex:none; width:20px; height:20px; padding:0; margin:0; accent-color:var(--bg); }
 .ageAllOpt { font-weight:800; border-bottom:1px solid rgba(0,0,0,.1); border-radius:10px 10px 0 0; margin-bottom:2px; }
+
+/* FEAT-10: đếm ngược sang lượt sau */
+.actNextIn { margin-top: 6px; font-size: .85em; font-weight: 700; opacity: .8; }
+.actNextIn.soon { color: #e5484d; opacity: 1; }
+#actNext.counting { font-variant-numeric: tabular-nums; }
