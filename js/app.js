@@ -371,7 +371,10 @@
     const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
   }
-  async function wakeLock() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+  // Giữ màn hình sáng; trình duyệt tự nhả khoá khi tab ẩn đi, nên xin lại khi tab hiện lại
+  let wakeWant = false;
+  async function wakeLock() { wakeWant = true; try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (wakeWant && document.visibilityState === 'visible') wakeLock(); });
 
   /* ================= TRỌNG TÀI (Activity / Tam sao thất bản) =================
      Quan: máy host chỉ để tạo phòng, tắt đi thì game vẫn chạy. Đồng hồ, chia thẻ, chấm đáp án, gợi ý, chuyển lượt / bước và lưu album
@@ -681,6 +684,25 @@
       const champ = top > 0 ? game.ring.filter(id => (pos[id] || 0) === top) : null;
       beep(660, 0.3); return save({ phase: 'final', champ, ended: true, turn: t.state === 'done' ? t : { ...t, paused: null } });
     }
+    // Hết giờ (Quan: Lilly gõ đúng "tornado" mà không được tính). Máy trọng tài vừa thức dậy / vừa nhận quyền có thể thấy đồng hồ
+    // hết giờ trước khi lượt đoán (và lệnh "đoán đúng" của máy người vẽ) kịp về, nên lượt bị chấm "không ai đoán được".
+    // Vì vậy trước khi chấm hết giờ, đọc lại lượt đoán / lệnh từ máy chủ; ai gõ đúng trước khi hết giờ (+ACT_LATE) vẫn được tính.
+    const ACT_LATE = 2000;
+    let actUpN = null;
+    async function actTimeUp(n) {
+      if (actUpN === n || actFinishing === n) return; actUpN = n;
+      const wait = p => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), 5000))]).catch(() => undefined);
+      const [g, cmd, w] = await Promise.all([wait(net.get(room, `act/t${n}/g`)), wait(net.get(room, `act/t${n}/cmd`)), actWord ? null : wait(net.get(room, `act/t${n}/w`))]);
+      const t = game.turn || {};
+      if (!lead() || game.phase !== 'act' || t.n !== n || t.state !== 'draw' || t.paused || actFinishing === n) { actUpN = null; return; }
+      if (w && w.c && !actWord) actWord = w;
+      if (g) actGuesses = Object.entries(g).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const end = (t.endsAt || 0) + ACT_LATE, ok = id => id && id !== t.drawer && (game.ring || []).includes(id);
+      if (cmd && cmd.k === 'ok' && ok(cmd.by) && (cmd.at || 0) <= end) return actFinish(cmd.by);
+      if (cmd && cmd.k === 'skip' && (cmd.at || 0) <= end) return actFinish(null, true);
+      const cur = actCur(), hit = cur && actGuesses.find(m => ok(m.by) && (m.at || 0) <= end && actMatch(m.text, actForms(cur)));
+      actFinish(hit ? hit.by : null);
+    }
     // đồng hồ: hết giờ, gợi ý dần
     const tickTm = setInterval(() => {
       if (!lead()) return;
@@ -689,7 +711,7 @@
       const t = game.turn || {}; if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw' || t.paused) return;
       const left = t.endsAt - net.now();
       if (game.hints && left > 0) { const st = actHintStage(game, t, net.now()); if (st > (t.hint || 0)) actGiveHint(st); }
-      if (left <= 0) actFinish(null);
+      if (left <= 0) actTimeUp(t.n);
     }, 250);
     subs.push(net.on(room, 'judge', v => { judge = v; changed(); }));
     subs.push(net.on(room, 'actSeen', v => { seen = { p: (v && v.p) || [], u: (v && v.u) || [] }; }));
