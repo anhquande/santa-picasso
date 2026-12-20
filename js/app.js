@@ -710,12 +710,10 @@
       await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}), ...(hostPlayOff() ? { hostPlay: false } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
     }
     if (watch) {
-      if (!(await net.get(room, 'game'))) { alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
-      if (await isClosed(room)) { alert(t_('roomClosed', { room })); history.replaceState(null, '', location.pathname); return; }
+      if (await roomGone(room)) return deadLink(room);
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('watch') ? navSet : navPush)('host', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
     } else {
-      if (resume && !(await net.get(room, 'game'))) { forgetHost(room); alert(t_('roomNotFound', { room })); history.replaceState(null, '', location.pathname); return; }
-      if (resume && await isClosed(room)) { forgetHost(room); alert(t_('roomClosed', { room })); history.replaceState(null, '', location.pathname); return; }
+      if (resume && await roomGone(room)) { forgetHost(room); return deadLink(room); }
       rememberHost(room); // trang chủ hiện nút "Quay lại phòng" (Quan)
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('host') ? navSet : navPush)('host', '?host=' + room);
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
@@ -3022,6 +3020,45 @@
     return { refresh: n => { refresh(n); if (!busy && inp.value.trim()) mark(inp.value.trim()); } };
   }
 
+  /* ---- Link phòng đã đóng / không còn (Quan: người chơi lưu link vào bookmark, lần sau mở ra thì phòng đã đóng) ----
+     Thay cho dòng báo lỗi cụt: báo phòng đã đóng (hoặc không tìm thấy), ô nhập mã phòng mới, các phòng đã vào gần đây,
+     📸 album nếu phòng có ván đã lưu, và nút về trang chủ. Dùng cho ?join=, link đội ?room=&team=, ?host= và ?watch=. */
+  const roomGone = room => Promise.all([net.get(room, 'game'), isClosed(room)]).then(([g, c]) => !g || c, () => false);
+  function deadRoom(box, room, why, arch) {
+    const key = why + ':' + I18N.lang + ':' + (arch || '');
+    forgetRoom(room); forgetHost(room); $('welcome').classList.add('hidden'); $('autoJoin').classList.add('hidden');
+    if (box._dead === key && box.querySelector('.deadRoom')) return;
+    const typed = $('drCode') ? $('drCode').value : ''; box._dead = key;
+    box.innerHTML = `<div class="deadRoom ${why}"><div class="drIco" aria-hidden="true">${why === 'closed' ? '🚪' : '🔍'}</div>` +
+      `<h3>${esc(noEmoji(t_(why === 'closed' ? 'closedHead' : 'deadGoneHead')))}</h3>` +
+      `<p class="drMsg">${t_(why === 'closed' ? 'deadClosedMsg' : 'deadGoneMsg', { room: `<b>${esc(room)}</b>` })}</p>` +
+      (arch ? `<button type="button" class="drAlbum secondary">${esc(t_('closedAlbum'))}</button>` : '') +
+      `<div class="drJoin"><label for="drCode">${esc(t_('deadOther'))}</label>` +
+      `<div class="codeRow"><input id="drCode" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="${esc(t_('roomPh'))}"><button type="button" id="drGo" class="green">${esc(t_('homeJoinBtn'))}</button></div>` +
+      `<p id="drErr" class="err"></p></div><div id="drRecent" class="recentBox hidden"></div>` +
+      `<p class="drTip">${esc(t_('deadTip'))}</p><button type="button" class="linkBtn drHome">${esc(t_('closedHome'))}</button></div>`;
+    const inp = $('drCode'), err = $('drErr'); inp.value = typed;
+    const go = async code => {
+      code = cleanCode(code); err.textContent = '';
+      if (!/^[A-Z0-9]{4,6}$/.test(code)) { err.textContent = t_(code ? 'codeBad' : 'enterRoom'); inp.focus(); return; }
+      $('drGo').disabled = true; let g = null, c = false;
+      try { [g, c] = await Promise.all([net.get(code, 'game'), isClosed(code)]); } catch (e) {}
+      if ($('drGo')) $('drGo').disabled = false;
+      if (!g || c) { if (c) forgetRoom(code); err.textContent = t_(g ? 'roomClosed' : 'roomNotFound', { room: code }); inp.select(); return; }
+      try { sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+      location.assign(location.pathname + '?join=' + code); // tải lại trang: vào phòng mới như mở link mới
+    };
+    inp.oninput = () => { const v = cleanCode(inp.value); if (inp.value !== v) inp.value = v; err.textContent = ''; };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(inp.value); };
+    $('drGo').onclick = () => go(inp.value);
+    const al = box.querySelector('.drAlbum'); if (al) al.onclick = () => location.assign(location.pathname + `?album=${room}&s=${encodeURIComponent(arch)}`);
+    box.querySelector('.drHome').onclick = () => { try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} location.assign(location.pathname); };
+    paintRecent($('drRecent'), room, code => { inp.value = code; go(code); });
+    if (!isMobile()) setTimeout(() => inp.focus(), 60);
+  }
+  // Mở link của phòng đã đóng / không còn từ một màn hình khác (?room=&team=, ?host=, ?watch=): chuyển sang ?join= và hiện màn trên
+  function deadLink(room) { history.replaceState(null, '', location.pathname + '?join=' + room); show('home'); openChooser(room); }
+
   /* ---- Vào phòng (?join=MÃ, hoặc gõ mã ở trang chủ) ----
      Chưa biết tên thì hỏi tên + avatar (lưu lại); đã biết thì: Tam sao / Activity vào thẳng, các trò chia đội thì chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) */
   function openChooser(room) {
@@ -3054,8 +3091,8 @@
     const paint = () => {
       if (closed || busyBtn || curScreen() !== 'home') return;
       if (game === undefined) { box.innerHTML = '⏳'; return; }
-      if (!game) { box.innerHTML = `<p class="err">${esc(t_('roomNotFound', { room }))}</p>`; return; }
-      if (shut) { form = null; box.innerHTML = `<p class="err">${esc(t_('roomClosed', { room }))}</p>`; return; } // 🚪 phòng đã đóng: không cho vào
+      if (!game || shut) { form = null; return deadRoom(box, room, shut ? 'closed' : 'gone', game && game.archive); } // 🚪 phòng đã đóng / không còn: báo + ô nhập mã phòng khác
+      if (box.querySelector('.deadRoom')) box.innerHTML = '';
       if (isSolo(game)) return paintChain();
       if (editing) { // hỏi tên + avatar một lần, lần sau vào thẳng bước chọn đội
         if (!form || !$('chName')) form = profileUI(box, { head: t_('profHead', { room: esc(room) }), btn: t_('profNext'), name: (prof && prof.name) || '', av: prof && prof.av,
@@ -4180,7 +4217,8 @@
       $('joinCard').classList.add('fromLink'); $('welcome').classList.remove('hidden'); showWelcome();
       window.addEventListener('langchange', showWelcome);
     }
-    if (noAuto) {} // vừa bấm ⬅ trên bảng vẽ: không tự vào lại phòng
+    if (okT && await roomGone(params.get('room').toUpperCase())) deadLink(params.get('room').toUpperCase()); // link đội đã lưu của phòng đã đóng / không còn
+    else if (noAuto) {} // vừa bấm ⬅ trên bảng vẽ: không tự vào lại phòng
     else if (params.get('auto') && okT) $('btnJoin').click();
     else if (okT) { // vào bằng QR: tự vào phòng sau 10 giây, có đếm lùi
       let left = 10; const box = $('autoJoin'); box.classList.remove('hidden');
