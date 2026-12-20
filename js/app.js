@@ -94,7 +94,8 @@
   const actGsLive = list => (list || []).filter(x => !x.rec || net.now() - (x.at || 0) < 75000);
   // emoji mới của người vẽ bay lên to trên tranh (mỗi emoji một lần, chỉ khi vừa gửi)
   function actEmoPop(box, list) {
-    const seen = box._emoSeen || (box._emoSeen = new Set());
+    let seen = box._emoSeen || (box._emoSeen = new Set());
+    if (seen.size > 300) seen = box._emoSeen = new Set((list || []).filter(x => x.emo).map(x => x.k)); // không giữ mãi khoá của mọi lượt (emoji cũ không bay lại)
     (list || []).forEach(x => { if (!x.emo || seen.has(x.k)) return; seen.add(x.k); if (Math.abs(net.now() - (x.at || 0)) > 5000) return;
       const e = document.createElement('span'); e.className = 'emoPop'; e.textContent = x.emo;
       e.style.left = (15 + Math.random() * 70) + '%'; box.appendChild(e); setTimeout(() => e.remove(), 2600); });
@@ -169,7 +170,10 @@
   // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
   function actVoiceSync(room, g, who, auto, cb) {
     AVP.cbs[who] = cb; AVP.autos[who] = auto;
-    const t = (g && g.turn) || {}, key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
+    const t = (g && g.turn) || {}, tk = room + ':' + ((g && g.gameId) || '') + ':' + (t.n || '');
+    // lượt khác: bỏ các đoạn tả / câu trả lời bằng giọng nói của lượt cũ (data URL đến ~900 KB mỗi đoạn; trước đây giữ mãi cả buổi chơi)
+    if (tk !== AVP.tk) { AVP.tk = tk; for (const k of Object.keys(AVP.src)) if ((k.startsWith('v:') || k.startsWith('g:')) && k !== AVP.cur) delete AVP.src[k]; }
+    const key = isAct(g) && g.phase === 'act' && t.mode === 'voice' && t.n ? room + ':' + g.gameId + ':' + t.n : '';
     // 🙋 có người đang nói đáp án: tắt tiếng tả để cả phòng nghe rõ
     if (key && t.buzz && AVP.cur && AVP.cur.startsWith('v:')) avStop();
     if (key === AVP.key) return; AVP.key = key; AVP.offs.forEach(f => f()); AVP.offs = []; AVP.list = []; AVP.rec = null; AVP.q = []; AVP.seen = new Set();
@@ -1584,8 +1588,9 @@
     // ===== Hình dán: kéo từ khay thả vào bảng, kéo để di chuyển, kéo góc để đổi cỡ, ✖ để xoá; chạm ra ngoài là dán cố định =====
     const tray = $('stickerTray'), sel = $('stickerSel'); let stk = null, stkOrig = null; // stkOrig: trạng thái cũ khi chọn lại hình đã đặt (để Undo)
     const renderTray = () => {
-      tray.innerHTML = Board.STICKERS.map(k => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`).join('');
-      tray.querySelectorAll('.stk').forEach(b => Board.drawSticker(b.querySelector('canvas').getContext('2d'), { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color }));
+      // dựng các ô một lần rồi chỉ vẽ lại (Safari dọn canvas cũ rất chậm: không tạo 9 canvas mới mỗi lần mở khay)
+      if (!tray.querySelector('.stk')) tray.innerHTML = Board.STICKERS.map(k => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`).join('');
+      tray.querySelectorAll('.stk').forEach(b => { const x = b.querySelector('canvas').getContext('2d'); x.clearRect(0, 0, 96, 96); Board.drawSticker(x, { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color }); });
       const r = $('bSticker').getBoundingClientRect();
       tray.style.left = (r.right + 12) + 'px'; tray.style.top = Math.max(8, Math.min(innerHeight - 330, r.top - 140)) + 'px';
     };
@@ -1616,7 +1621,7 @@
       const up = ev => {
         removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         tray.classList.add('hidden'); let x = 600, y = 450;
-        if (ghost) { ghost.remove(); const r = $('board').getBoundingClientRect();
+        if (ghost) { ghost.remove(); ghost.width = ghost.height = 0; const r = $('board').getBoundingClientRect();
           if (ev.type === 'pointercancel' || ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
           [x, y] = board.toLogical(ev.clientX, ev.clientY); }
         if (!board.enabled) return;
@@ -1789,6 +1794,9 @@
           stop(); };
         btn.oncontextmenu = e => e.preventDefault(); }
   }
+  // Nét vẽ lưu tạm trong localStorage (để tải lại trang không mất tranh) của các phòng cũ: xoá khi vào phòng khác,
+  // nếu không sau vài buổi chơi localStorage (~5 MB) đầy và việc lưu tạm âm thầm hỏng
+  const purgeStale = (pre, keep) => { try { Object.keys(localStorage).filter(k => k.startsWith(pre) && !k.startsWith(keep)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   async function startPlayer(room, team, name, force) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
@@ -1824,7 +1832,8 @@
       return `<div class="pScores">${rows.join('')}</div>`; };
     const keyPrefix = () => `santa-strokes:${room}:${team}:`;
     const saveKey = () => `${keyPrefix()}${game.gameId || ''}:${game.round}`;
-    const purgeSaved = () => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix())).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+    const purgeSaved = keep => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix()) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+    purgeStale('santa-strokes:', `santa-strokes:${room}:`);
     board.onchange = () => { streamDirty = true; try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
       const r = game.round; if (kicked || !r || submitted[r]) return; submitted[r] = true;
@@ -1876,7 +1885,7 @@
         myRestart = rid;
       }
       if (p === 'drawing') {
-        if (myRound !== r) { myRound = r; const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); }
+        if (myRound !== r) { myRound = r; purgeSaved(saveKey()); const sv = localStorage.getItem(saveKey()); sv ? board.load(sv) : board.clear(); } // nét của lượt trước không cần nữa (bài đã nộp)
         if (!submitted[r]) {
           if (game.paused) { board.enabled = false; overlay(t_('pausedP')); $('pTimer').textContent = '⏸ ' + fmt(game.remain); return; }
           board.enabled = true; overlay(null); return; }
@@ -1923,8 +1932,14 @@
       P.classList.toggle('sending', !!sending); if (!on) P.classList.remove('paused');
       ['gRecSend', 'gRecCancel', 'gRecPause'].forEach(id => { $(id).disabled = !!sending; }); };
     const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    let starting = false;
     $('gMic').onclick = async () => {
-      if (rec) return;
+      // chạm 2 lần nhanh (hoặc 🙋 + 🎤) trong lúc chờ quyền micro: trước đây mở 2 bộ ghi, bộ thứ nhất mất nút điều khiển,
+      // giữ micro + AudioContext tới 60 giây rồi tự gửi thêm một tin trùng
+      if (rec || starting) return; starting = true;
+      try { await startRec(); } finally { starting = false; }
+    };
+    async function startRec() {
       micMsg('');
       // AudioContext tạo ngay trong lần bấm (iPad chỉ cho chạy âm thanh trong thao tác của người dùng)
       let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); } catch (e) {}
@@ -1992,7 +2007,7 @@
         try { done(await send({ voice: data, dur, ...(lv ? { sid: lv.sid } : {}) }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
       };
       mr.start(1000); recPanel(true); tick(); draw(); bgmMute('rec', true); if (onRec) onRec(true);
-    };
+    }
     return { get rec() { return rec; }, stop() { if (rec) rec.finish(); },
       // chờ tin thoại đang ghi được gửi xong (tối đa ~12 giây)
       async idle() { for (let i = 0; rec && i < 80; i++) await new Promise(r => setTimeout(r, 150)); } };
@@ -2337,7 +2352,8 @@
     const viewI = () => sp.st.i;
     const sp = storyPlayer(() => game, i => { if (i !== storyI) { sync(); return undefined; } return story; }, () => !!(curRef && curRef.hostAway()));
     const saveKey = P => `santa-chain:${room}:${P.key}`;
-    const purgeSaved = () => { try { Object.keys(localStorage).filter(k => k.startsWith(`santa-chain:${room}:`)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+    const purgeSaved = keep => { try { Object.keys(localStorage).filter(k => k.startsWith(`santa-chain:${room}:`) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+    purgeStale('santa-chain:', `santa-chain:${room}:`);
     board.onchange = () => { const P = pos(); if (P && P.kind === 'draw') try { localStorage.setItem(saveKey(P), board.serialize()); } catch (e) {} };
     // chỉ tải câu chuyện đang cần (không tải tranh / giọng nói của mọi người)
     function sync() {
@@ -2364,7 +2380,7 @@
     function drawView(P) {
       show('player');
       const fresh = myKey !== P.key;
-      if (fresh) { myKey = P.key; resetTools(); const sv = localStorage.getItem(saveKey(P)); sv ? board.load(sv) : board.clear(); listSig = ''; pc.open(); }
+      if (fresh) { myKey = P.key; resetTools(); purgeSaved(saveKey(P)); const sv = localStorage.getItem(saveKey(P)); sv ? board.load(sv) : board.clear(); listSig = ''; pc.open(); }
       setDraw(true);
       const inp = chInput(story, P.s);
       const list = !inp ? [{ k: 'none', text: t_('chDrawEmpty') }] : inp.e.img ? [{ k: 'img', img: inp.e.img }] : entMsgs(inp.e);
@@ -2880,9 +2896,11 @@
       setI18n($('gModelLbl'), voice ? 'actDescribing' : 'actDrawing', { name: dn });
       const img = $('gModel').dataset.img, fresh = actFresh(t);
       const model = fresh ? cardScene('reveal', t, cardPtsFace(t.pts || 1)) : voice ? actVoiceStage(game, t)
-        : img ? `<img src="${img}" alt="">` : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
+        : img ? '<img class="actLiveImg" alt="">' : `<div class="chPrompt">${esc(t_('liveEmpty'))}</div>`;
       if ($('gModel').dataset.h !== model) { const m = $('gModel'); m.dataset.h = model; m.innerHTML = model; if (fresh) setTimeout(render, 3300); paintPiles();
         cdFit(m, m.clientHeight - 16, m.clientWidth - 16); avMark(); }
+      // tranh trực tiếp (~1,5 ảnh mỗi giây): chỉ đổi src của cùng một thẻ <img>, không dựng lại khung mỗi lần
+      const li = img && $('gModel').querySelector('img.actLiveImg'); if (li && li.getAttribute('src') !== img) li.src = img;
       const mine = guesses.filter(g => !(g.by === me && g.rec)); // đang ghi của chính mình: panel ghi âm đã hiện
       const log = mine.length ? mine.map(g => g.by === me ? (g.voice ? `<div class="bub out">${avGuessClip(g)}</div>` : chatBubble(g, 'out')) : actGuessBub(game, g)).join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
