@@ -29,7 +29,7 @@ Santa Picasso is a browser-based party drawing game. A host runs a room on a sha
 
 ## Code and operations map
 
-- `index.html` contains the game screens; `js/app.js` coordinates rooms, game flows, host actions, administration, and archives.
+- `index.html` contains the game screens; `js/app/` (classic scripts loaded in order by `js/app/loader.js`) coordinates rooms, game flows, host actions, administration, and archives.
 - `js/board.js` contains the drawing board; `js/custom.js` manages custom reference pictures; `js/wordlist.js` reads Activity word decks.
 - `js/net.js` selects and synchronizes the connection mode; `js/i18n.js` provides the main game's translations; `js/feedback.js` powers the standalone ideas page.
 - `database.rules.json` contains database rules; `firebase.json` and the platform start scripts support local hosting; the deployment workflow publishes the hosted game.
