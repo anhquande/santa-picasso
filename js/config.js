@@ -21,3 +21,7 @@ window.EMULATOR = {
   // (để micro chạy được): link/QR cho iPad sẽ dùng IP này thay cho "localhost".
   lanHost: "192.168.50.10"
 };
+
+/* Mật khẩu quản trị (trang 🔐 và chế độ người kiểm duyệt trên feedback.html): SHA-256 của mật khẩu.
+   Chỉ là khoá nhẹ, kiểm tra trong trình duyệt. Đổi: echo -n 'matkhaumoi' | shasum -a 256 */
+window.ADMIN_HASH = '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a';
