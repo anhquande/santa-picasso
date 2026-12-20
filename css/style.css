@@ -1779,3 +1779,14 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 .deadRoom .drJoin .err { margin:0; min-height:0; }
 .deadRoom .drTip { margin:0; font-size:14px; opacity:.75; }
 .deadRoom .drHome { align-self:center; }
+
+/* 🔒 PIN người dẫn (FEAT-06) */
+.pinBox { display:flex; flex-direction:column; gap:12px; align-items:center; max-width:min(92vw, 440px); }
+.pinBox .pinMsg { font-size:16px; line-height:1.35; }
+.pinBox .pinMsg b { letter-spacing:2px; color:var(--purple); }
+.pinIn { font:inherit; font-size:40px; font-weight:800; letter-spacing:14px; text-align:center; width:min(60vw, 210px);
+  padding:6px 0 6px 14px; border:3px solid var(--purple); border-radius:16px; color:var(--ink); }
+.pinIn::placeholder { color:#cfc6ff; }
+.pinPlay { font-size:15px; }
+.pinChip { margin-left:8px; font:inherit; font-size:.55em; vertical-align:middle; padding:2px 10px; border-radius:999px; border:0;
+  background:rgba(255,255,255,.2); color:inherit; cursor:pointer; letter-spacing:2px; }

@@ -722,20 +722,24 @@
   }
 
   /* ================= MÁY DẪN (C) ================= */
-  async function startHost(room, resume, watch, play) {
+  async function startHost(room, resume, watch, play, pin) {
+    // pin = PIN 4 số người dẫn đặt khi tạo phòng (FEAT-06); mở lại phòng (resume) thì hostPinOk hỏi PIN nếu máy này chưa biết
     // watch = khán giả: chỉ xem như máy C, không điều khiển, không ghi dữ liệu, không dùng micro
     let game = {}, teams = {}, drawings = {}, streams = {}, beepCtx = null, archiving = false;
     const meter = new Applause();
     if (!resume) {
       const n = I18N.teamNameCount(), idx = [...Array(n).keys()].sort(() => Math.random() - 0.5);
       const tm = Object.fromEntries(ALL_TEAMS.map((t, i) => [t, { nameIdx: idx[i % n] }]));
-      await net.set(room, '', { created: net.now(), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}), ...(hostPlayOff() ? { hostPlay: false } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
+      const ph = pin ? pinHash(room, pin) : null;
+      await net.set(room, '', { created: net.now(), ...(ph ? { pin: ph } : {}), game: { phase: 'lobby', teamCount: 2, scores: zeroScores(2), ...(['online', 'chain', 'activity'].includes(play) ? { play } : {}), ...(hostPlayOff() ? { hostPlay: false } : {}) }, teams: tm, ...(REF ? { ref: REF } : {}) });
+      if (ph) savePin(room, ph, pin);
     }
     if (watch) {
       if (await roomGone(room)) return deadLink(room);
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('watch') ? navSet : navPush)('host', '?watch=' + room); document.body.classList.add('spectator'); $('watchBadge').classList.remove('hidden');
     } else {
       if (resume && await roomGone(room)) { forgetHost(room); return deadLink(room); }
+      if (resume && !(await hostPinOk(room))) return; // 🔒 chỉ ai biết PIN mới thành người dẫn (FEAT-06)
       rememberHost(room); // trang chủ hiện nút "Quay lại phòng" (Quan)
       (history.state && history.state.scr === 'host' || new URLSearchParams(location.search).get('host') ? navSet : navPush)('host', '?host=' + room);
       net.presence(room, 'host/online'); // để trang quản trị biết phòng đang có người
@@ -743,6 +747,10 @@
       if (!resume) setTimeout(() => cleanupRooms().catch(() => {}), 3000); // dọn phòng cũ hết hạn (không chặn ván mới)
     }
     $('roomCode').textContent = room;
+    { const mp = !watch && myPin(room), chip = $('pinChip'); let tm = 0; // 🔒 xem lại PIN (chỉ máy đã biết PIN; máy C hay chiếu lên màn lớn nên chỉ hiện 4 giây)
+      chip.classList.toggle('hidden', !(mp && mp.p)); chip.textContent = '🔒';
+      chip.onclick = () => { clearTimeout(tm); if (chip.textContent !== '🔒') { chip.textContent = '🔒'; return; }
+        chip.textContent = '🔒 ' + mp.p; tm = setTimeout(() => { chip.textContent = '🔒'; }, 4000); }; }
     // ⬅ Trang chủ: phòng vẫn mở (máy vẽ vẫn nối), tải lại trang để bỏ mọi listener; đang chơi thì hỏi trước
     leaveGuard = () => watch || !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveConfirm'));
     $('btnHome').onclick = () => { if (leaveGuard()) { leaveGuard = null; navBack(); } };
@@ -3457,7 +3465,11 @@
   $('admTable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('admNote')) e.target.blur(); });
   $('admTable').onchange = e => { const n = e.target.closest('.admNote'); if (n) return saveNote(n); const c = e.target.closest('.admChk'); if (!c) return; c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code); admRender(); };
   $('admAll').onchange = e => { admSel.clear(); if (e.target.checked) admRooms.forEach(r => admSel.add(r.code)); admRender(); };
-  $('admTable').onclick = e => { const b = e.target.closest('.admDel'); if (b) return admDelete([b.dataset.code]);
+  $('admTable').onclick = e => {
+    const hl = e.target.closest('a.jumpBtn[href^="?host="]'); // 🖥️ C: quản trị viên không cần PIN (FEAT-06): ghi PIN của phòng vào máy này rồi mới mở tab mới
+    if (hl) { e.preventDefault(); const href = hl.getAttribute('href'), code = href.slice(6), w = window.open('', '_blank');
+      net.get(code, 'pin').then(h => { if (typeof h === 'string' && h) savePin(code, h); }, () => {}).then(() => { if (w) w.location.href = href; else location.href = href; }); return; }
+    const b = e.target.closest('.admDel'); if (b) return admDelete([b.dataset.code]);
     const k = e.target.closest('.keepBtn'); if (k) return toggleKeep(k);
     const d = e.target.closest('.admDl');
     if (d) { const { code, id, kind } = d.dataset, r = admRooms.find(x => x.code === code), note = r && r.hist && r.hist[id] && r.hist[id].note;
@@ -4118,6 +4130,68 @@
     $('resumeBox').classList.remove('hidden');
   }
 
+  /* ================= 🔒 PIN người dẫn (Quan, FEAT-06) =================
+     Tạo phòng: người dẫn đặt PIN 4 số -> rooms/<room>/pin = pinHash(room, pin) (không lưu PIN thật trong phòng).
+     Mở ?host=<room> (hoặc nút "Quay lại phòng"): máy đã biết PIN (localStorage santa-host-pins, theo chế độ fb/emu/local)
+     hoặc đang đăng nhập trang quản trị thì vào luôn; máy khác phải nhập PIN, sai 5 lần thì chờ 30 giây.
+     Không biết PIN: "🎮 Mình chỉ vào chơi" mở ?join=<room>, hoặc Thôi về trang chủ. Người chơi / khán giả (?join=, ?room=, ?watch=) không cần PIN.
+     Phòng cũ chưa có PIN thì mở như trước. Chỉ là khoá ở phía trình duyệt (rules của Firebase vẫn cho ghi phòng), đủ để
+     người chơi không tự thành người dẫn chỉ bằng link. */
+  const HOST_PINS = 'santa-host-pins', PIN_TRIES = 5, PIN_LOCK = 30000;
+  function pinHash(room, pin) { // cyrb53: crypto.subtle không có trên http trong mạng LAN
+    const str = `santa-pin:${room}:${pin}`; let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 'c53:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  const readPins = () => { try { return JSON.parse(localStorage.getItem(HOST_PINS)) || {}; } catch (e) { return {}; } };
+  const myPin = room => readPins()[hostKind() + ':' + room] || null;
+  function savePin(room, h, pin) { try { const all = readPins(); all[hostKind() + ':' + room] = { h, ...(pin ? { p: pin } : {}), t: Date.now() };
+    localStorage.setItem(HOST_PINS, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 30)))); } catch (e) {} }
+  const pinFails = () => { try { return JSON.parse(sessionStorage.getItem('santa-pin-fail')) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+  const setPinFails = v => { try { sessionStorage.setItem('santa-pin-fail', JSON.stringify(v)); } catch (e) {} };
+  // mode 'set': trả về PIN mới (null = Thôi). mode 'enter': trả về PIN đúng, 'play' (vào chơi) hoặc null
+  function pinModal(o) {
+    return new Promise(res => {
+      const m = $('pinModal'), inp = $('pinIn'), err = $('pinErr'), set = o.mode === 'set';
+      $('pinHead').textContent = t_(set ? 'pinSetHead' : 'pinEnterHead');
+      $('pinMsg').innerHTML = set ? esc(t_('pinSetMsg')) : t_('pinEnterMsg', { room: esc(o.room) });
+      $('pinOk').textContent = t_(set ? 'pinCreate' : 'pinOpen'); $('pinPlay').classList.toggle('hidden', set);
+      inp.type = set ? 'text' : 'password'; inp.value = ''; err.textContent = '';
+      const done = v => { m.classList.add('hidden'); inp.oninput = inp.onkeydown = m.onclick = $('pinOk').onclick = $('pinNo').onclick = $('pinPlay').onclick = null; res(v); };
+      const ok = () => {
+        const v = inp.value;
+        if (!/^\d{4}$/.test(v)) { err.textContent = t_('pinBad'); inp.focus(); return; }
+        if (set) return done(v);
+        const f = pinFails(), wait = f.until - Date.now();
+        if (wait > 0) { err.textContent = t_('pinWait', { s: Math.ceil(wait / 1000) }); return; }
+        if (pinHash(o.room, v) !== o.hash) { const n = f.n + 1; setPinFails(n >= PIN_TRIES ? { n: 0, until: Date.now() + PIN_LOCK } : { n, until: 0 });
+          err.textContent = t_(n >= PIN_TRIES ? 'pinWait' : 'pinWrong', { s: PIN_LOCK / 1000 }); inp.value = ''; inp.focus(); return; }
+        setPinFails({ n: 0, until: 0 }); done(v);
+      };
+      inp.oninput = () => { const v = inp.value.replace(/\D/g, '').slice(0, 4); if (v !== inp.value) inp.value = v; err.textContent = ''; };
+      inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) ok(); else if (e.key === 'Escape') done(null); };
+      m.onclick = e => { if (e.target === m) done(null); };
+      $('pinOk').onclick = ok; $('pinNo').onclick = () => done(null); $('pinPlay').onclick = () => done('play');
+      m.classList.remove('hidden'); setTimeout(() => inp.focus(), 60);
+    });
+  }
+  // true = được mở màn hình người dẫn của phòng này. false = đã chuyển đi (vào chơi / trang chủ)
+  async function hostPinOk(room) {
+    let h, bad = false; try { h = await net.get(room, 'pin'); } catch (e) { bad = true; }
+    if (bad) { alert(t_('roomNotFound', { room })); location.replace(location.pathname); return false; } // không đọc được: không cho qua
+    if (typeof h !== 'string' || !h) return true; // phòng tạo trước khi có PIN
+    const mine = myPin(room); if (mine && mine.h === h) return true;
+    if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) { savePin(room, h); return true; } // quản trị viên
+    const v = await pinModal({ mode: 'enter', room, hash: h });
+    if (v && v !== 'play') { savePin(room, h, v); return true; }
+    if (v === 'play') deadLink(room); // vào phòng như người chơi (chọn đội / nhập tên)
+    else if (/[?&]host=/.test(location.search)) location.replace(location.pathname);
+    else $('resumeBox').classList.remove('hidden');
+    return false;
+  }
+
   /* ================= Điều hướng ================= */
   const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
   /* ================= Trang chủ (Quan): Tạo phòng / Vào phòng bằng mã ================= */
@@ -4179,7 +4253,7 @@
       try { localStorage.setItem('santa-liked', JSON.stringify(on ? [...liked, p] : liked.filter(x => x !== p))); } catch (er) {}
       gStats = gStats || {}; gStats[p] = { ...(gStats[p] || {}), likes: Math.max(0, ((gStats[p] || {}).likes || 0) + d) }; renderGames();
       net.bumpStat(p, 'likes', d).catch(() => {}); return; }
-    startHost(genCode(), false, false, p); // bấm vào ô trò chơi = tạo phòng với trò đó, rồi đến phần thiết lập phòng
+    pinModal({ mode: 'set' }).then(pin => { if (pin) startHost(genCode(), false, false, p, pin); }); // 🔒 đặt PIN trước (FEAT-06), rồi = tạo phòng với trò đó, rồi đến phần thiết lập phòng
   };
   $('gameGrid').onkeydown = e => { const tile = e.target.classList.contains('gTile') && e.target; if (tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tile.click(); } };
   window.addEventListener('langchange', () => { if (!$('gamesCard').classList.contains('hidden')) renderGames(); });
