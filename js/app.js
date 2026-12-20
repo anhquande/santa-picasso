@@ -243,6 +243,8 @@
       paint(); window.addEventListener('langchange', paint);
       $('closedAlbum').classList.toggle('hidden', !arch);
       $('closedAlbum').onclick = () => location.assign(location.pathname + `?album=${room}&s=${encodeURIComponent(arch)}`);
+      // 📊 Xem kết quả: mở link phòng (?join=) -> màn "phòng đã đóng" có bảng kết quả chỉ xem
+      $('closedRes').onclick = () => { try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} location.assign(location.pathname + '?join=' + room); };
       $('closedHome').onclick = () => { try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} location.assign(location.pathname); };
       document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'closedModal') m.classList.add('hidden'); });
       $('closedModal').classList.remove('hidden');
@@ -3101,6 +3103,7 @@
     box.innerHTML = `<div class="deadRoom ${why}"><div class="drIco" aria-hidden="true">${why === 'closed' ? '🚪' : '🔍'}</div>` +
       `<h3>${esc(noEmoji(t_(why === 'closed' ? 'closedHead' : 'deadGoneHead')))}</h3>` +
       `<p class="drMsg">${t_(why === 'closed' ? 'deadClosedMsg' : 'deadGoneMsg', { room: `<b>${esc(room)}</b>` })}</p>` +
+      (why === 'closed' ? `<section class="drRes"></section>` : '') +
       (arch ? `<button type="button" class="drAlbum secondary">${esc(t_('closedAlbum'))}</button>` : '') +
       `<div class="drJoin"><label for="drCode">${esc(t_('deadOther'))}</label>` +
       `<div class="codeRow"><input id="drCode" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="${esc(t_('roomPh'))}"><button type="button" id="drGo" class="green">${esc(t_('homeJoinBtn'))}</button></div>` +
@@ -3123,10 +3126,81 @@
     const al = box.querySelector('.drAlbum'); if (al) al.onclick = () => location.assign(location.pathname + `?album=${room}&s=${encodeURIComponent(arch)}`);
     box.querySelector('.drHome').onclick = () => { try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {} location.assign(location.pathname); };
     paintRecent($('drRecent'), room, code => { inp.value = code; go(code); });
+    if (why === 'closed') paintClosedResults(box.querySelector('.drRes'), room); // 📊 kết quả chỉ xem (Quan)
     if (!isMobile()) setTimeout(() => inp.focus(), 60);
   }
   // Mở link của phòng đã đóng / không còn từ một màn hình khác (?room=&team=, ?host=, ?watch=): chuyển sang ?join= và hiện màn trên
   function deadLink(room) { history.replaceState(null, '', location.pathname + '?join=' + room); show('home'); openChooser(room); }
+
+  /* ---- 🚪 Phòng đã đóng: khán giả vẫn xem được kết quả (Quan: "Closed Room – Spectator Access") ----
+     Chỉ đọc: bảng xếp hạng, điểm từng người / đội, người thắng và kết quả từng vòng (lượt). Lấy từ ván đang có trong phòng
+     (kể cả khi đóng giữa chừng: "kết quả lúc phòng đóng"); phòng đã "Chơi lại" về sảnh thì lấy ván đã lưu cuối (game.archive).
+     Ảnh và giọng nói không hiện ở đây (nút 📸 album có đủ). Hiện trong deadRoom(..., 'closed'), dưới thông báo. */
+  const crCache = {};
+  async function closedData(room) {
+    if (crCache[room]) return crCache[room];
+    const g = await net.get(room, 'game'); let d = null;
+    if (g && g.phase && g.phase !== 'lobby') {
+      if (isAct(g)) { // chỉ đọc res của từng lượt (không tải tranh / giọng nói)
+        const N = (g.turn && g.turn.n) || 0, rs = await Promise.all([...Array(N)].map((_, i) => net.get(room, `act/t${i + 1}/res`).catch(() => null)));
+        d = { kind: 'act', h: g, done: g.phase === 'final', turns: rs.map((r, i) => r && { n: i + 1, ...r }).filter(Boolean) };
+      } else if (isChain(g)) d = { kind: 'chain', h: g, done: g.phase === 'final' || g.phase === 'show' };
+      else {
+        const teams = (await net.get(room, 'teams')) || {}, res = g.results || {}, T = teamsOf(g), ord = g.order || [];
+        const rounds = Object.keys(res).map(Number).filter(r => r > 0 && res[r] && T.some(t => res[r][t])).sort((a, b) => a - b)
+          .map(r => ({ r, pose: ord.length ? ord[(r - 1) % ord.length] : null, res: res[r] }));
+        d = { kind: 'team', T, teams, scores: g.scores || {}, rounds, done: g.phase === 'final', online: isOnline(g) };
+      }
+    } else if (g && g.archive) { // về sảnh sau "Chơi lại": ván đã lưu cuối cùng
+      const h = await net.get(room, `history/${g.archive}`);
+      if (h && h.play === 'activity') d = { kind: 'act', h, done: true, turns: actTurns(h) };
+      else if (h && h.play === 'chain') d = { kind: 'chain', h, done: true };
+      else if (h) { const T = ALL_TEAMS.slice(0, h.teamCount || 2);
+        d = { kind: 'team', T, teams: h.teams || {}, scores: h.scores || {}, done: true,
+          rounds: [...Array(h.rounds || 0)].map((_, i) => { const it = (h.r || {})['r' + (i + 1)] || {}; return { r: i + 1, pose: it.pose, res: it.res || {} }; }).filter(x => T.some(t => x.res[t])) }; }
+    }
+    return (crCache[room] = d || { kind: 'none' });
+  }
+  // xếp hạng: cùng điểm thì cùng hạng; 🥇🥈🥉 rồi số
+  const crMedal = k => ['🥇', '🥈', '🥉'][k] || `${k + 1}.`;
+  function crRankHtml(rows) { // rows: [{name, cls, main, sub}] đã sắp xếp, key = giá trị để so hạng
+    let rank = 0;
+    return `<ol class="crRank">` + rows.map((x, i) => { if (i && x.key !== rows[i - 1].key) rank = i;
+      return `<li class="${rank === 0 ? 'top' : ''}"><span class="crMd">${crMedal(rank)}</span><span class="crNm ${x.cls || ''}">${esc(x.name)}</span><span class="crSc">${esc(x.main)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></li>`; }).join('') + '</ol>';
+  }
+  function closedResultsHtml(d) {
+    if (!d || d.kind === 'none') return `<p class="crNone">${esc(t_('crNone'))}</p>`;
+    const head = `<h4>${esc(t_(d.done ? 'crHead' : 'crHeadMid'))}</h4>` + (d.done ? '' : `<p class="crMid">${esc(t_('crMid'))}</p>`);
+    const win = (names, key) => names.length ? `<div class="crWin">${esc(t_(d.done ? key : 'crLead', { who: names.join(' & ') }))}</div>` : `<div class="crWin none">${esc(t_('crNoWin'))}</div>`;
+    let body = '';
+    if (d.kind === 'team') {
+      const { T, teams, scores, rounds } = d, sc = t => scores[t] || 0, tot = t => rounds.reduce((s, x) => s + ((x.res[t] && x.res[t].claps) || 0), 0);
+      const top = topTeams(T, sc), R = [...T].sort((a, b) => sc(b) - sc(a) || tot(b) - tot(a));
+      body = `<div class="crGame">${esc(t_(d.online ? 'playOnline' : 'playHall'))}</div>` + win(top.map(t => teamName(teams, t)), 'crWinTeam') +
+        `<h5>${esc(t_('crRank'))}</h5>` + crRankHtml(R.map(t => ({ key: sc(t), name: teamName(teams, t), cls: 'c' + t, main: t_('crWonN', { n: sc(t) }), sub: `${tot(t)} 👏` }))) +
+        (rounds.length ? `<h5>${esc(t_('crRounds'))}</h5><div class="crTblW"><table class="crTbl"><thead><tr><th>${esc(t_('crRoundCol'))}</th>${T.map(t => `<th class="c${t}">${esc(teamName(teams, t))}</th>`).join('')}</tr></thead><tbody>` +
+          rounds.map(x => { const w = x.res.winner && x.res.winner !== 'draw' ? String(x.res.winner).split('') : [];
+            return `<tr><td>${x.r}${x.res.winner === 'draw' ? ` · 🤝 ${esc(t_('crDraw'))}` : ''}${x.pose != null && window.Santa && Santa.name ? `<small>${esc(Santa.name(x.pose))}</small>` : ''}</td>` +
+              T.map(t => `<td class="${w.includes(t) ? 'win' : ''}">${(x.res[t] && x.res[t].claps) || 0} 👏${w.includes(t) ? ' 🏆' : ''}</td>`).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '');
+    } else if (d.kind === 'act') {
+      const h = d.h, pos = h.pos || {}, p = id => pos[id] || 0, ch = d.done ? (h.champ || []) : topTeams(h.ring || [], p);
+      body = `<div class="crGame">${esc(t_('playAct'))}${h.ended ? ` · ${esc(t_('actEnded'))}` : ''}</div>` + win(ch.map(id => chAvName(h, id)), 'crWin') +
+        `<h5>${esc(t_('crRank'))}</h5>` + crRankHtml([...(h.ring || [])].sort((a, b) => p(b) - p(a)).map(id => ({ key: p(id), name: chAvName(h, id), main: t_('crPos', { n: p(id), goal: h.goal || '?' }) }))) +
+        (d.turns.length ? `<h5>${esc(t_('crTurns'))}</h5><div class="crTurns">${actAnsHtml(h, d.turns.map(x => ({ ...x, voice: null })), false, null)}</div>` : '');
+    } else if (d.kind === 'chain') {
+      const h = d.h, N = chainN(h);
+      body = `<div class="crGame">${esc(t_('playChain'))}</div><h5>${esc(t_('crPlayers'))}</h5><ul class="crPl">${(h.ring || []).map(id => `<li>${esc(chAvName(h, id))}</li>`).join('')}</ul>` +
+        `<p class="crMid">${esc(t_('crStories', { n: N }))}</p>`;
+    }
+    return head + body + `<p class="crRO">${esc(t_('crRO'))}</p>`;
+  }
+  function paintClosedResults(el, room) {
+    if (!el) return;
+    const draw = d => { if (el.isConnected) el.innerHTML = closedResultsHtml(d); };
+    if (crCache[room]) return draw(crCache[room]);
+    el.innerHTML = `<p class="crLoad">${esc(t_('crLoad'))}</p>`;
+    closedData(room).then(draw, () => { if (el.isConnected) el.innerHTML = ''; });
+  }
 
   /* ---- Vào phòng (?join=MÃ, hoặc gõ mã ở trang chủ) ----
      Chưa biết tên thì hỏi tên + avatar (lưu lại); đã biết thì: Tam sao / Activity vào thẳng, các trò chia đội thì chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) */
