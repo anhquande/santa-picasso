@@ -1439,7 +1439,7 @@
     const paintPreviews = c => { $('brushCol').classList.toggle('lightC', c === '#ffffff');
       document.querySelectorAll('#brushCol .brush').forEach(b => Board.preview(b.querySelector('canvas'), b.dataset.brush || '', +b.dataset.w, c, 1.4)); };
     paintPreviews('#1d1d1d');
-    let lastW = document.querySelector('#brushCol [data-w].on');
+    let lastW = document.querySelector('#brushCol [data-w].on'); const defW = lastW;
     document.querySelectorAll('#brushCol [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
     $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; board.selectMode = false; };
     $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; board.selectMode = false; };
@@ -1478,6 +1478,13 @@
       sel.classList.remove('hidden');
     };
     function finishSticker() { if (stk) { stk = null; board.doneSticker(); } stkOrig = null; sel.classList.add('hidden'); }
+    // Lượt vẽ mới (Activity / Tam sao thất bản): công cụ về mặc định (bút dạ, màu đen). Trước đây tẩy / màu trắng / 👆 / xô sơn
+    // của lượt vẽ trước vẫn còn, nên chạm vào bảng không thấy nét nào và người chơi tưởng bị treo (playtest 20.12, chỉ tải lại trang mới hết)
+    function resetTools() {
+      finishSticker(); tray.classList.add('hidden'); if ($('bClear').dataset.arm) clearOff();
+      const sw = $('palette').querySelector('.swatch[data-c="#1d1d1d"]'); if (sw) sw.click();
+      if (defW) defW.click();
+    }
     $('bSticker').onclick = () => { finishSticker(); if (!board.enabled) return; renderTray(); tray.classList.toggle('hidden'); };
     tray.addEventListener('pointerdown', e => {
       const b = e.target.closest('.stk'); if (!b) return; e.preventDefault();
@@ -1557,7 +1564,7 @@
       else { $('bClear').dataset.arm = 1; $('bClear').classList.add('arm'); clearLb().textContent = t_('clearSure'); setTimeout(clearOff, 2500); } };
     $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
     $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
-    return { board, finishSticker, fit };
+    return { board, finishSticker, fit, resetTools };
   }
   // Khung chat bên phải bảng vẽ (lời gợi ý chữ / giọng nói). set(list, số tin mới), play(tin thoại), reset()
   function pChatUI(fit) {
@@ -2146,7 +2153,7 @@
     const stopP = net.presence(room, `players/${me}/online`); watchSlot(room, me, () => stopP);
     document.body.classList.add('chainP'); $('guide').classList.add('chain');
     show('player'); wakeLock(); setRoomChip(room);
-    const { board, finishSticker, fit } = setupBoardUI();
+    const { board, finishSticker, fit, resetTools } = setupBoardUI();
     const pc = pChatUI(fit);
     let game = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, played = null, modelSig = '', listSig = '';
     leaveGuard = () => { const ok = !game.phase || !['chain'].includes(game.phase) || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
@@ -2190,7 +2197,7 @@
     function drawView(P) {
       show('player');
       const fresh = myKey !== P.key;
-      if (fresh) { myKey = P.key; finishSticker(); const sv = localStorage.getItem(saveKey(P)); sv ? board.load(sv) : board.clear(); listSig = ''; pc.open(); }
+      if (fresh) { myKey = P.key; resetTools(); const sv = localStorage.getItem(saveKey(P)); sv ? board.load(sv) : board.clear(); listSig = ''; pc.open(); }
       setDraw(true);
       const inp = chInput(story, P.s);
       const list = !inp ? [{ k: 'none', text: t_('chDrawEmpty') }] : inp.e.img ? [{ k: 'img', img: inp.e.img }] : entMsgs(inp.e);
@@ -2513,9 +2520,9 @@
     const me = DEVICE_ID;
     $('guide').classList.add('act');
     wakeLock();
-    const { board, finishSticker, fit } = setupBoardUI();
+    const { board, finishSticker, fit, resetTools } = setupBoardUI();
     const pc = pChatUI(fit);
-    let game = {}, players = {}, turnN = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null, comp = null;
+    let game = {}, players = {}, turnN = null, turnK = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null, comp = null;
     if (!embed) {
       leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
         if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -2533,7 +2540,10 @@
     const iDraw = () => game.phase === 'act' && T().drawer === me;
     function sync() {
       const n = game.phase === 'act' && T().n ? T().n : null;
-      if (n === turnN) return; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = ''; streamV = null; $('gModel').dataset.img = '';
+      // khoá theo ván + lượt + vai (Quan, playtest 20.12): cùng số lượt ở ván khác, hoặc người vẽ của lượt đổi sau khi máy này đã theo dõi
+      // (hai trọng tài cùng mở lượt, máy ngủ rồi thức dậy), thì vẫn phải nghe lại thẻ; trước đây người vẽ kẹt ở '⏳' cho tới khi tải lại trang
+      const k = n ? `${game.gameId || ''}:${n}:${iDraw() ? 'd' : 'g'}` : null;
+      if (k === turnK) return; turnK = k; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = ''; streamV = null; $('gModel').dataset.img = '';
       if (!n) return;
       offs.push(net.on(room, `act/t${n}/g`, v => { guesses = actGsLive(Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0))); autoOk(); render(); avHear(); }));
       if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
@@ -2604,7 +2614,7 @@
     function drawerView(t) {
       show('player');
       const key = game.gameId + ':' + t.n;
-      if (myKey !== key) { myKey = key; finishSticker(); board.clear(); sentImg = null; pc.open(); pickMode = 'draw'; }
+      if (myKey !== key) { myKey = key; resetTools(); board.clear(); sentImg = null; pc.open(); pickMode = 'draw'; }
       if (t.state === 'card') { setDraw(false);
         const voiceOk = game.voice !== false, mOk = micOk();
         // Vẽ hay tả bằng lời (Quan): chọn trước, rồi chạm một từ. Nút đang chọn được tô bằng markMode() để thẻ không phải vẽ lại
