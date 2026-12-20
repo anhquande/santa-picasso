@@ -56,7 +56,7 @@
   const totalClaps = (results, t) => Object.values(results || {}).reduce((s, x) => s + ((x && x[t] && x[t].claps) || 0), 0);
   // Chế độ chơi: tại hội trường (mặc định, game.play trống) hoặc online (game.play = 'online'): mỗi đội 1 máy vẽ + máy gợi ý
   const isOnline = g => !!g && g.play === 'online';
-  const guideCount = tm => Object.values((tm && tm.guides) || {}).filter(v => v === true).length;
+  const guideCount = tm => Object.entries((tm && tm.guides) || {}).filter(([id, v]) => v === true && !isBlk(id)).length; // 🚫 máy gợi ý bị chặn không tính
   const teamName = (teams, t) => { const x = teams && teams[t]; return (x && x.name) || (x && x.nameIdx != null ? I18N.teamNameAt(x.nameIdx) : t_('team') + ' ' + t); };
   I18N.mount();
   const params = new URLSearchParams(location.search);
@@ -859,11 +859,15 @@
     };
     // 👥 Người chơi: trạng thái + chặn / bỏ chặn (Quan, FEAT-07). Chỉ máy chủ phòng (không phải khán giả); không chặn được chủ phòng.
     // Trạng thái: 🎮 người chơi · 🚫 bị chặn (xem như khán giả) · ⏳ vừa bỏ chặn, chơi từ lượt / bước sau · 👀 khán giả (vào sau khi ván đã bắt đầu)
+    // Vẽ mù (trò chia đội): người chơi = máy vẽ của đội (teams/<t>/device, tên teams/<t>/who) và máy gợi ý (teams/<t>/guides/<máy>, tên gwho)
+    const teamWho = id => { for (const t of teamsOf(game)) { const tm = teams[t] || {};
+      if (tm.device === id) return { ...(tm.who || {}), t, role: 'draw' };
+      if ((tm.guides || {})[id] != null || (tm.gwho || {})[id]) return { ...((tm.gwho || {})[id] || {}), t, role: 'guide' }; } return null; };
     const setBlock = (id, on) => {
       if (watch || !id || id === DEVICE_ID || (players[id] && players[id].host)) return;
-      const p = players[id] || {}, nm = (p.av ? p.av + ' ' : '') + (p.name || chName(game, id));
+      const w = !isSolo(game) && teamWho(id), p = players[id] || (w ? { name: w.name || teamName(teams, w.t), av: w.av } : (BLK[id] || {})), nm = (p.av ? p.av + ' ' : '') + (p.name || chName(game, id));
       if (on && !confirm(t_('plBlockQ', { name: nm }))) return;
-      net.set(room, `blocked/${id}`, on ? { at: net.now(), name: String(p.name || chName(game, id) || '').slice(0, 20) } : null).catch(e => alert(String(e && e.message || e)));
+      net.set(room, `blocked/${id}`, on ? { at: net.now(), name: String(p.name || chName(game, id) || '').slice(0, 20), ...(p.av ? { av: p.av } : {}) } : null).catch(e => alert(String(e && e.message || e)));
     };
     const plStatus = id => {
       const inGame = game.phase && game.phase !== 'lobby' && game.phase !== 'final', ring = game.ring || [];
@@ -874,11 +878,26 @@
     };
     function plPaint() {
       if ($('plModal').classList.contains('hidden')) return;
+      if (!isSolo(game)) return plPaintTeams();
       const L = plist().filter(p => !p.host && p.id !== DEVICE_ID);
       const rows = L.map(p => { const b = isBlk(p.id), st = plStatus(p.id);
         return `<div class="plRow${p.online ? ' on' : ''}${b ? ' blk' : ''}" style="--c:${chColor(game, p.id)}"><i></i><span class="rjAv">${esc(p.av || chAv(game, p.id))}</span>` +
           `<b>${esc(p.name || chName(game, p.id))}</b><small class="plSt ${st}">${esc(t_(st))}</small>` +
           `<button type="button" class="plBtn${b ? ' un' : ''}" data-blk="${esc(p.id)}">${esc(t_(b ? 'plUnblock' : 'plBlock'))}</button></div>`; });
+      const html = rows.length ? rows.join('') : `<p class="chEmpty">${esc(t_('plNone'))}</p>`;
+      if ($('plList').dataset.h !== html) { $('plList').dataset.h = html; $('plList').innerHTML = html; }
+    }
+    // Vẽ mù: mỗi đội có máy vẽ ✏️ và (chơi online) các máy gợi ý 🗣️; máy đã bị chặn mà không còn trong đội vẫn hiện để bỏ chặn
+    function plPaintTeams() {
+      const rows = [], seen = new Set(), who = x => x && x.name ? String(x.name).slice(0, 20) : '';
+      const row = (id, t, role, nm, av, on) => { seen.add(id); const b = isBlk(id), st = b ? 'plStBlocked' : 'plStPlayer';
+        rows.push(`<div class="plRow${on ? ' on' : ''}${b ? ' blk' : ''}" style="--c:${t ? `var(--${t})` : '#999'}"><i></i><span class="rjAv">${esc(av || (role === 'guide' ? '🗣️' : '✏️'))}</span>` +
+          `<b>${esc(nm)}${t ? ` <small class="plTeam">${role === 'guide' ? '🗣️' : '✏️'} ${esc(teamName(teams, t))}</small>` : ''}</b><small class="plSt ${st}">${esc(t_(st))}</small>` +
+          `<button type="button" class="plBtn${b ? ' un' : ''}" data-blk="${esc(id)}">${esc(t_(b ? 'plUnblock' : 'plBlock'))}</button></div>`); };
+      for (const t of teamsOf(game)) { const tm = teams[t] || {};
+        if (tm.device) row(tm.device, t, 'draw', who(tm.who) || teamName(teams, t), tm.who && tm.who.av, !!tm.online);
+        for (const [id, v] of Object.entries(tm.guides || {})) if (!seen.has(id) && (v === true || isBlk(id))) row(id, t, 'guide', who((tm.gwho || {})[id]) || t_('guideLbl'), ((tm.gwho || {})[id] || {}).av, v === true); }
+      for (const [id, b] of Object.entries(BLK)) if (!seen.has(id)) row(id, null, 'draw', who(b) || '?', b && b.av, false);
       const html = rows.length ? rows.join('') : `<p class="chEmpty">${esc(t_('plNone'))}</p>`;
       if ($('plList').dataset.h !== html) { $('plList').dataset.h = html; $('plList').innerHTML = html; }
     }
@@ -969,7 +988,7 @@
     $('actAge').addEventListener('change', () => { try { localStorage.setItem('santa-age', $('actAge').value); } catch (e) {} renderTeams(); });
     try { const a = localStorage.getItem('santa-age'); if (a && ACT_AGE_GROUPS.includes(+a)) $('actAge').value = a; } catch (e) {}
 
-    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); rjPaint(); });
+    net.on(room, 'teams', v => { teams = v || {}; renderTeams(); rjPaint(); plPaint(); });
     net.on(room, 'drawings', v => { drawings = v || {}; renderTeams(); maybeFinishCollect(); });
     let cfgIn = false; // tải lại trang máy C: các ô cài đặt lấy lại giá trị đã lưu
     const cfgLoad = c => { if (cfgIn || !c) return; cfgIn = true;
@@ -1261,7 +1280,9 @@
       // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
       const T = teamsOf(game), n = T.length;
       const online = isOnline(game);
-      const missing = T.filter(t => !(teams[t] && teams[t].online) || (online && !guideCount(teams[t])));
+      // 🚫 máy vẽ bị chặn = đội chưa có người vẽ (chủ phòng đưa chỗ cho máy khác bằng 📱 / QR của đội)
+      const drOk = t => !!(teams[t] && teams[t].online && !isBlk(teams[t].device));
+      const missing = T.filter(t => !drOk(t) || (online && !guideCount(teams[t])));
       $('btnStart').disabled = missing.length > 0;
       ['hostLobby', 'hostDraw'].forEach(id => $(id).classList.toggle('online', online));
       $('playSel').value = online ? 'online' : isSolo(game) ? game.play : 'hall'; $('playSel').disabled = !!watch || game.phase !== 'lobby';
@@ -1276,21 +1297,21 @@
       $('joinBox').dataset.n = n; $('lobbyMain').classList.toggle('many', n > 2); document.querySelector('.drawLayout').classList.toggle('many', n > 2);
       document.querySelectorAll('.joinCol[data-team], .stRow[data-team]').forEach(el => el.classList.toggle('hidden', !T.includes(el.dataset.team)));
       for (const t of T) {
-        const on = teams[t] && teams[t].online;
+        const on = drOk(t), bd = teams[t] && teams[t].online && !on; // bd: máy vẽ đang nối nhưng bị chặn
         $('st' + t).className = 'st' + (on ? ' on' : '');
         // Đội đã có máy vẽ: làm mờ QR + ẩn link ở phòng chờ để người khác không quét được nữa
         $('qr' + t).closest('.joinCol').classList.toggle('joined', !!on);
         // Tên người chơi trên thẻ đội (Quan): "✏️ 🐧 Minh", máy gợi ý "🗣️ Lan, Hùng"
         const who = p => p && p.name ? (AVATARS.includes(p.av) ? p.av + ' ' : '') + String(p.name).slice(0, 20) : '', wd = on && who(teams[t].who);
-        $('st' + t).textContent = on ? (wd ? '✏️ ' + wd : t_('connected')) : t_('notJoined');
-        const gn = guideCount(teams[t]), gw = Object.entries((teams[t] && teams[t].guides) || {}).filter(([, v]) => v === true).map(([id]) => who(((teams[t].gwho) || {})[id])).filter(Boolean);
+        $('st' + t).textContent = on ? (wd ? '✏️ ' + wd : t_('connected')) : bd ? (who(teams[t].who) ? who(teams[t].who) + ' · ' : '') + t_('plStBlocked') : t_('notJoined');
+        const gn = guideCount(teams[t]), gw = Object.entries((teams[t] && teams[t].guides) || {}).filter(([id, v]) => v === true && !isBlk(id)).map(([id]) => who(((teams[t].gwho) || {})[id])).filter(Boolean);
         $('gst' + t).className = 'st' + (gn ? ' on' : ''); $('gst' + t).textContent = gn ? (gw.length ? '🗣️ ' + gw.join(', ') + (gn > gw.length ? ` +${gn - gw.length}` : '') : t_('guidesOn', { n: gn })) : t_('notJoined');
         const lv = streams[t], img = online && game.phase === 'drawing' && lv && lv.r === game.round && lv.img;
         $('lv' + t).classList.toggle('hidden', !img); if (img && $('lv' + t).getAttribute('src') !== img) $('lv' + t).src = img;
         if (!$('nm' + t).querySelector('input')) showName(t);
         const done = drawings[game.round] && drawings[game.round][t];
         $('d' + t).className = 'st' + (done ? ' done' : on ? ' on' : '');
-        const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : t_('disconnected')}`
+        const html = done || !on ? `${esc(teamName(teams, t))}: ${done ? t_('submitted') : bd ? '🚫 ' + esc(t_('plStBlocked')) : t_('disconnected')}`
           : `<span>${esc(teamName(teams, t))}</span><span class="drawAnim" title="${t_('drawingNow')}"><svg viewBox="0 0 120 34"><path d="M4,24 C18,4 30,30 44,14 S70,4 80,22 S104,30 116,10"/></svg><span class="pencil">✏️</span></span>`;
         if ($('d' + t).dataset.h !== html) { $('d' + t).dataset.h = html; $('d' + t).innerHTML = html; }
       }
@@ -1901,6 +1922,16 @@
   // Nét vẽ lưu tạm trong localStorage (để tải lại trang không mất tranh) của các phòng cũ: xoá khi vào phòng khác,
   // nếu không sau vài buổi chơi localStorage (~5 MB) đầy và việc lưu tạm âm thầm hỏng
   const purgeStale = (pre, keep) => { try { Object.keys(localStorage).filter(k => k.startsWith(pre) && !k.startsWith(keep)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  // 🚫 Vẽ mù: máy vẽ / máy gợi ý bị chặn không vẽ, không gửi gợi ý trong lượt vẽ. Bỏ chặn giữa lượt thì chơi lại từ lượt sau:
+  // nhớ lượt (gameId:round) mà máy còn bị chặn (sessionStorage santa-blkr:<room>, giữ qua tải lại trang)
+  function teamBench(room, getGame) {
+    const key = 'santa-blkr:' + room; let r = ''; try { r = sessionStorage.getItem(key) || ''; } catch (e) {}
+    const rk = () => { const g = getGame(); return (g.gameId || '') + ':' + (g.round || 0); };
+    return { on() {
+      const g = getGame(), live = g.phase === 'drawing' || g.phase === 'collect';
+      if (isBlk(DEVICE_ID) && g.phase && g.phase !== 'lobby' && r !== rk()) { r = rk(); try { sessionStorage.setItem(key, r); } catch (e) {} }
+      return live && (isBlk(DEVICE_ID) || r === rk()); } };
+  }
   async function startPlayer(room, team, name, force) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
@@ -1910,7 +1941,10 @@
     await uniqueTabId();
     const tm0 = (await net.get(room, `teams/${team}`)) || {};
     const swap = force && tm0.swap && force === tm0.swap;
-    if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
+    // 🚫 máy bị chặn không lấy được chỗ vẽ của đội khác (tải lại trang ở đội của mình thì được, vẫn chỉ xem); máy vẽ cũ bị chặn thì đội coi như trống
+    const blkd = (await net.get(room, 'blocked').catch(() => null)) || {};
+    if (blkd[DEVICE_ID] && tm0.device !== DEVICE_ID) throw new Error(t_('blkJoin'));
+    if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID && !blkd[tm0.device]) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
     if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
     await net.set(room, `teams/${team}/device`, DEVICE_ID);
     { const pf = loadProfile(); net.set(room, `teams/${team}/who`, pf ? { name: pf.name, av: pf.av || null } : null).catch(() => {}); } // tên người vẽ hiện trên thẻ đội (Quan)
@@ -1920,6 +1954,7 @@
     show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
     let game = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
+    const bench = teamBench(room, () => game);
     // ⬅ trên bảng vẽ: về trang vào phòng; đang chơi thì hỏi trước. Trang trước không tự vào lại phòng (santa-noauto)
     leaveGuard = () => { const ok = kicked || game.phase === 'final' || confirm(t_('leaveBoard'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -1940,7 +1975,7 @@
     purgeStale('santa-strokes:', `santa-strokes:${room}:`);
     board.onchange = () => { streamDirty = true; try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
     async function submit() {
-      const r = game.round; if (kicked || !r || submitted[r]) return; submitted[r] = true;
+      const r = game.round; if (kicked || !r || submitted[r] || bench.on()) return; submitted[r] = true;
       // vào lại sau khi đã nộp: không ghi đè bài đã gửi
       if (board.isEmpty() && await net.get(room, `drawings/${r}/${team}`)) { render(); return; }
       finishSticker(); board.enabled = false; overlay(t_('sending'));
@@ -1953,7 +1988,7 @@
     let chatOff = null, chatR = null, heard = null, streamDirty = false;
     const pc = pChatUI(fit);
     function chatSync() {
-      const on = isOnline(game) && !kicked;
+      const on = isOnline(game) && !kicked && !bench.on();
       if ($('pChat').classList.contains('hidden') === on) { $('pChat').classList.toggle('hidden', !on); fit(); }
       const r = on && game.phase && game.phase !== 'lobby' ? game.round : null;
       if (r === chatR) return; chatR = r; if (chatOff) { chatOff(); chatOff = null; }
@@ -1969,7 +2004,7 @@
     $('board').addEventListener('pointermove', () => { if (board.enabled) streamDirty = true; });
     window.addEventListener('pointerup', () => { if (board.enabled) streamDirty = true; });
     setInterval(() => {
-      if (!streamDirty || kicked || !isOnline(game) || game.phase !== 'drawing' || submitted[game.round] || document.hidden) return;
+      if (!streamDirty || kicked || bench.on() || !isOnline(game) || game.phase !== 'drawing' || submitted[game.round] || document.hidden) return;
       streamDirty = false; net.set(room, `stream/${team}`, { img: board.snapshot(), r: game.round, at: net.now() }).catch(() => {});
     }, 700);
     // Máy khác đã thay chỗ máy này: dừng vẽ, không gửi bài, không báo online nữa; có nút lấy lại
@@ -1979,6 +2014,8 @@
     function render() {
       const p = game.phase, r = game.round, me = teamName(teams, team);
       if (kicked) { board.enabled = false; $('pTimer').textContent = ''; overlay(t_('replaced')); return; }
+      // 🚫 bị chặn trong lượt vẽ (hoặc vừa bỏ chặn giữa lượt): không vẽ, không nộp bài, chơi lại từ lượt sau
+      if (bench.on()) { finishSticker(); board.enabled = false; $('pTimer').textContent = ''; overlay(t_(isBlk(DEVICE_ID) ? 'blkSpect' : 'blkNext')); return; }
       // ván mới (về sảnh, hoặc máy ngủ lỡ mất sảnh rồi gặp gameId khác): xoá bảng vẽ và nét đã lưu
       const newGame = p !== 'lobby' && game.gameId && myGame && game.gameId !== myGame;
       if (p === 'lobby' || newGame) { submitted = {}; myRound = null; if (!board.isEmpty()) board.clear(); purgeSaved(); }
@@ -2008,9 +2045,10 @@
           scoreBox(t => sc[t] || 0, '⭐', t => totalClaps(game.results, t)) +
           (game.archive ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>` : '') + hostOwnLink()); }
     }
+    watchBlocked(room, () => { render(); chatSync(); });
     window.addEventListener('langchange', () => { pTeam.textContent = teamName(teams, team); render(); pc.render(); });
     setInterval(() => {
-      if (kicked || game.phase !== 'drawing' || game.paused) return;
+      if (kicked || bench.on() || game.phase !== 'drawing' || game.paused) return;
       const left = game.endsAt - net.now();
       $('pTimer').textContent = '⏱ ' + fmt(left);
       if (left <= 0) submit();
@@ -2127,6 +2165,7 @@
     { const pf = loadProfile(); if (pf) net.set(room, `teams/${team}/gwho/${DEVICE_ID}`, { name: pf.name, av: pf.av || null }).catch(() => {}); }
     show('guide'); wakeLock(); setRoomChip(room);
     let game = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, comp = null;
+    const bench = teamBench(room, () => game);
     leaveGuard = () => { const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
       return ok; };
@@ -2157,7 +2196,7 @@
       $('gLive').classList.toggle('hidden', !img); if (img && $('gLive').getAttribute('src') !== img) $('gLive').src = img;
       $('gLiveEmpty').classList.toggle('hidden', !!img); $('gLiveEmpty').textContent = t_(pose == null ? 'gModelLater' : 'liveEmpty');
       $('gLiveDot').classList.toggle('hidden', !(p === 'drawing' && img && !game.paused));
-      const can = online && p === 'drawing' && !game.paused;
+      const can = online && p === 'drawing' && !game.paused && !bench.on();
       $('gChat').classList.toggle('off', !can);
       const rec = comp && comp.rec;
       document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
@@ -2165,6 +2204,7 @@
       const res = game.results && game.results[r];
       if (!online) status(t_('gHallMode'));
       else if (!p || p === 'lobby') status(t_('gWaitStart', { team: esc(me), room: esc(room) }));
+      else if (p === 'drawing' && bench.on()) status(t_(isBlk(DEVICE_ID) ? 'blkSpect' : 'blkNext'));
       else if (p === 'drawing') status(game.paused ? t_('pausedP') : t_('gDescribe'));
       else if (p === 'collect') status(t_('timeUp'));
       else if (p === 'reveal') status(game.revealTeam === team ? t_('gJudgingYou') : t_('judgingOther'));
@@ -2180,7 +2220,7 @@
       $('gTimer').textContent = game.paused ? '⏸ ' + fmt(game.remain) : '⏱ ' + fmt(game.endsAt - net.now());
     }, 250);
     // ---- gửi lời gợi ý ----
-    const send = m => { if (!isOnline(game) || game.phase !== 'drawing' || !game.round) return Promise.resolve(false);
+    const send = m => { if (!isOnline(game) || game.phase !== 'drawing' || !game.round || bench.on()) return Promise.resolve(false);
       const at = net.now(), k = at.toString(36) + Math.random().toString(36).slice(2, 6);
       return net.set(room, `chat/${game.round}/${team}/${k}`, { ...m, at }).then(() => true); };
     comp = voiceComposer(send, () => render());
@@ -2193,6 +2233,7 @@
       log.scrollTop = log.scrollHeight;
     }
     $('gLog').onclick = e => { const b = e.target.closest('.vMsg'), m = b && chatList.find(x => x.k === b.dataset.k); if (m) { voice.src = m.voice; voice.play().catch(() => {}); } };
+    watchBlocked(room, () => render());
     window.addEventListener('langchange', () => { lastModel = null; quick(); renderLog(); });
   }
 
@@ -3179,7 +3220,7 @@
     closeChooser(); showJoin(); $('joinCard').classList.add('fromLink', 'choosing');
     const box = $('chooser'); box.classList.remove('hidden');
     let game, teams = {}, busyBtn = false, players, autoTried = false, av = null, form = null, closed = false, shut = false;
-    let prof = loadProfile(), editing = !prof; // trò chia đội: hỏi tên trước khi chọn đội
+    let prof = loadProfile(), editing = !prof, chBlk = {}; // trò chia đội: hỏi tên trước khi chọn đội
     // Tam sao thất bản / Activity: không chọn đội, chỉ cần tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
     const chainJoin = nm => { busyBtn = true; $('joinErr').textContent = '';
       (isAct(game) ? startAct : startChain)(room, nm, av).catch(err => { $('joinErr').textContent = err.message; busyBtn = false;
@@ -3217,14 +3258,14 @@
       const online = isOnline(game);
       box.innerHTML = `<div class="meHello">${esc(t_('chHello', { who: (prof.av ? prof.av + ' ' : '') + prof.name }))} <button type="button" class="linkBtn chMe">${esc(t_('meEdit'))}</button></div>` +
         `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` + teamsOf(game).map(t => {
-        const tm = teams[t] || {}, taken = tm.online && tm.device && tm.device !== DEVICE_ID, gn = guideCount(tm);
+        const tm = teams[t] || {}, taken = tm.online && tm.device && tm.device !== DEVICE_ID && !chBlk[tm.device], gn = guideCount(tm);
         return `<div class="chRow"><span class="chName t${t}">${esc(teamName(teams, t))}</span><span class="chBtns">` +
           `<button class="chBtn" data-t="${t}" data-r="draw"${taken ? ' disabled' : ''}>${esc(taken ? t_('chTaken') : t_('roleDraw'))}</button>` +
           (online ? `<button class="chBtn guide" data-t="${t}" data-r="guide">${esc(t_('roleGuide'))}${gn ? ` <small>(${gn})</small>` : ''}</button>` : '') + '</span></div>';
       }).join('');
     };
     paint();
-    const offs = [net.on(room, 'game', v => { game = v; paint(); }), net.on(room, 'teams', v => { teams = v || {}; paint(); }), net.on(room, 'players', v => { players = v || {}; paint(); }), net.on(room, 'closed', v => { shut = !!v; if (shut) forgetRoom(room); paint(); })];
+    const offs = [net.on(room, 'game', v => { game = v; paint(); }), net.on(room, 'teams', v => { teams = v || {}; paint(); }), net.on(room, 'players', v => { players = v || {}; paint(); }), net.on(room, 'closed', v => { shut = !!v; if (shut) forgetRoom(room); paint(); }), net.on(room, 'blocked', v => { chBlk = v || {}; paint(); })];
     box.onclick = async e => {
       if (e.target.closest('.chMe')) { editing = true; box.innerHTML = ''; return paint(); }
       const b = e.target.closest('.chBtn'); if (!b || b.disabled) return;

@@ -1782,7 +1782,8 @@ body[data-screen^="host"]:not(.spectator) .ntNavBtn { display:inline-block; }
 
 /* ===== 🚫 Chặn / bỏ chặn người chơi (Quan, FEAT-07) ===== */
 .plNavBtn { display:none; padding:2px 8px; font-size:18px; background:rgba(255,255,255,.35); box-shadow:none; border-radius:12px; }
-body.soloRoom[data-screen^="host"]:not(.spectator) .plNavBtn { display:inline-block; }
+body[data-screen^="host"]:not(.spectator) .plNavBtn { display:inline-block; }
+.plRow .plTeam { font-size:13px; font-weight:700; opacity:.7; margin-left:4px; }
 .plRow { display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink); text-shadow:none; border:3px solid var(--c, #ccc); border-radius:999px; padding:6px 8px; font-size:18px; }
 .plRow:not(.on) { border-style:dashed; }
 .plRow i { width:10px; height:10px; border-radius:50%; background:#bbb; flex:none; }
