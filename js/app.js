@@ -2071,9 +2071,11 @@
   // Tên người chơi không được trùng (Quan): so sánh không phân biệt hoa/thường và khoảng trắng thừa, giữ dấu (Lan ≠ Lân)
   const nameKey = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
   const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey(p.name) === nameKey(name));
-  const nameTakenMsg = (players, name, me) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
+  const nameTakenMsg = (players, name, me, noAsk) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
     const holder = Object.values(players || {}).find(p => p && nameKey(p.name) === nameKey(name));
-    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }) + (holder && !holder.online ? ' ' + t_('rjAsk') : ''); };
+    return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }) + (holder && !holder.online && !noAsk ? ' ' + t_('rjAsk') : ''); };
+  // Người giữ tên đó (để hiện nút "↩️ Đó là mình"): không tính máy C (chủ phòng)
+  const nameHolder = (players, name, me) => Object.entries(players || {}).find(([id, p]) => id !== me && p && !p.host && nameKey(p.name) === nameKey(name));
   // Kiểm tra lại trên dữ liệu mới nhất ngay trước khi ghi (máy đã vào với tên này rồi thì cho vào lại)
   async function checkName(room, me, name, old) {
     if (old.name && nameKey(old.name) === nameKey(name)) return;
@@ -2089,12 +2091,45 @@
     if (!p || !p.name || p.swap !== tok) return false;
     await net.update(room, `players/${pid}`, { swap: null, gen: tok });
     DEVICE_ID = pid; slotClaimed = true; try { sessionStorage.setItem('santa-device', pid); sessionStorage.setItem(genKey(room), tok); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    savePid(room, pid, tok);
     return true;
   }
+  // Nhớ mã người chơi theo phòng trong localStorage (BUG-02, playtest 20.12): đóng tab / trình duyệt xoá tab / mở lại link trong tab mới
+  // thì sessionStorage mất, máy có mã mới và không vào lại được chỗ cũ. Mở lại ?join=<phòng> trên cùng trình duyệt thì lấy lại mã cũ.
+  const PIDS = 'santa-pids', pidKey = room => netKind() + ':' + room;
+  const readPids = () => { try { const o = JSON.parse(localStorage.getItem(PIDS)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const savedPid = room => readPids()[pidKey(room)] || null;
+  function savePid(room, id, gen) { try { const o = readPids(); o[pidKey(room)] = { id, gen: gen || '', t: Date.now() };
+    const keep = Object.entries(o).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 12);
+    localStorage.setItem(PIDS, JSON.stringify(Object.fromEntries(keep))); } catch (e) {} }
+  function forgetPid(room, id) { try { const o = readPids(); if (o[pidKey(room)] && o[pidKey(room)].id === id) { delete o[pidKey(room)]; localStorage.setItem(PIDS, JSON.stringify(o)); } } catch (e) {} }
+  // Dùng mã người chơi đã lưu (chỉ khi máy hiện tại chưa có trong phòng mà mã cũ thì còn)
+  function adoptPid(room, sv) { DEVICE_ID = sv.id; try { sessionStorage.setItem('santa-device', sv.id); if (sv.gen) sessionStorage.setItem(genKey(room), sv.gen); else sessionStorage.removeItem(genKey(room)); } catch (e) {} }
+  // ↩️ "Đó là mình" (BUG-02): tên đã có người giữ nhưng máy đó không còn chạy (mất mạng, hết pin, tab bị đóng, máy khác…).
+  // Hỏi máy cũ: ghi players/<id>/ping = mã; máy còn chạy trả lời players/<id>/pong = mã ngay (answerPing). Không ai trả lời sau
+  // PING_MS thì nhận chỗ đó như mã 📱 của người dẫn (gen mới: máy cũ nếu sống lại sẽ tự rời phòng). Không cần chờ Firebase báo offline.
+  const PING_MS = 3500;
+  async function reclaimSlot(room, pid) {
+    const p = await net.get(room, `players/${pid}`);
+    if (!p || !p.name || p.host) throw new Error(t_('rjUsed'));
+    const tok = newId();
+    const alive = await new Promise(ok => { let off = null, done = false;
+      const end = v => { if (done) return; done = true; clearTimeout(tm); if (off) off(); ok(v); };
+      const tm = setTimeout(() => end(false), PING_MS);
+      off = net.on(room, `players/${pid}/pong`, v => { if (v === tok) end(true); });
+      net.set(room, `players/${pid}/ping`, { k: tok, at: net.now() }).catch(() => end(false)); });
+    if (alive) { net.set(room, `players/${pid}/ping`, null).catch(() => {}); throw new Error(t_('rjLive', { name: p.name })); }
+    await net.update(room, `players/${pid}`, { gen: tok, ping: null, pong: null, swap: null });
+    DEVICE_ID = pid; slotClaimed = true; try { sessionStorage.setItem('santa-device', pid); sessionStorage.setItem(genKey(room), tok); sessionStorage.removeItem('santa-noauto'); } catch (e) {}
+    savePid(room, pid, tok);
+    return p;
+  }
+  // Máy đang chơi: trả lời ngay khi một máy khác hỏi "máy này còn chạy không?"
+  const answerPing = (room, me) => net.on(room, `players/${me}/ping`, v => { if (v && v.k && DEVICE_ID === me) net.set(room, `players/${me}/pong`, v.k).catch(() => {}); });
   // Máy này đã được thay: lấy mã máy mới, quay về trang vào phòng và báo cho người dùng
   function replacedOut(room, stop) {
     if (stop) stop(); // bỏ onDisconnect, để máy mới không bị báo là offline
-    DEVICE_ID = newId();
+    forgetPid(room, DEVICE_ID); DEVICE_ID = newId();
     try { sessionStorage.setItem('santa-device', DEVICE_ID); sessionStorage.removeItem(genKey(room)); sessionStorage.setItem('santa-noauto', '1'); sessionStorage.setItem('santa-replaced', room); } catch (e) {}
     leaveGuard = null; location.replace(location.pathname + `?join=${room}` + location.search.replace(/^\?/, '&').split('&').filter(kv => /^(mode|lan)=/.test(kv)).map(kv => '&' + kv).join(''));
   }
@@ -2112,7 +2147,7 @@
   // Gọi khi vào phòng (Tam sao / Activity): đã bị thay thì không cho vào; trả về hàm theo dõi để máy cũ sống lại cũng tự rời đi
   async function guardSlot(room, me) {
     const g = await net.get(room, `players/${me}/gen`);
-    if (g && g !== myGen(room)) { DEVICE_ID = newId(); try { sessionStorage.setItem('santa-device', DEVICE_ID); } catch (e) {} throw new Error(t_('rjReplaced')); }
+    if (g && g !== myGen(room)) { forgetPid(room, DEVICE_ID); DEVICE_ID = newId(); try { sessionStorage.setItem('santa-device', DEVICE_ID); } catch (e) {} throw new Error(t_('rjReplaced')); }
   }
   const watchSlot = (room, me, stop) => net.on(room, `players/${me}/gen`, g => { if (g && g !== myGen(room)) replacedOut(room, stop()); });
   const chSecs = (v, d) => Math.max(15, Math.min(600, Math.round(parseFloat(v) || d)));
@@ -2240,7 +2275,7 @@
     await net.update(room, `players/${me}`, { name, at: old.at || net.now(), av });
     try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
     (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-    const stopP = net.presence(room, `players/${me}/online`); watchSlot(room, me, () => stopP);
+    const stopP = net.presence(room, `players/${me}/online`); watchSlot(room, me, () => stopP); answerPing(room, me); savePid(room, me, myGen(room));
     document.body.classList.add('chainP'); $('guide').classList.add('chain');
     show('player'); wakeLock(); setRoomChip(room);
     const { board, finishSticker, fit } = setupBoardUI();
@@ -2604,7 +2639,7 @@
       await net.update(room, `players/${DEVICE_ID}`, { name, at: old.at || net.now(), av });
       try { localStorage.setItem('santa-name', name); if (av) localStorage.setItem('santa-av', av); } catch (e) {}
       (history.state && history.state.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
-      const stopP = net.presence(room, `players/${DEVICE_ID}/online`); watchSlot(room, DEVICE_ID, () => stopP);
+      const stopP = net.presence(room, `players/${DEVICE_ID}/online`); watchSlot(room, DEVICE_ID, () => stopP); answerPing(room, DEVICE_ID); savePid(room, DEVICE_ID, myGen(room));
       document.body.classList.add('chainP', 'actP'); $('roomCode').textContent = room;
       show('player'); setRoomChip(room);
     } else document.body.classList.add('actHost');
@@ -2890,11 +2925,23 @@
       `<div class="chAvRow"><span>${esc(t_('chAvLbl'))}</span><div id="chAvs" class="chAvs"></div></div><div id="chNoteBox"></div><p class="err pfErr"></p><button id="chJoinBtn" class="big green">${esc(o.btn)}</button>` +
       (o.cancel ? `<button type="button" class="linkBtn pfCancel">${esc(t_('back'))}</button>` : '');
     const inp = box.querySelector('#chName'), errEl = box.querySelector('.pfErr'), err = m => { errEl.textContent = m; };
+    // Tên trùng với một người chơi (không phải chủ phòng): có thể chính là mình trên máy / tab mới -> nút "↩️ Đó là mình"
+    const meBtn = document.createElement('button'); meBtn.type = 'button'; meBtn.className = 'rjMe hidden';
+    box.querySelector('.chNameRow').after(errEl, meBtn); // ngay dưới ô tên, không bị khung avatar đẩy xuống khuất
+    let busy = false, fail = ''; // fail: máy cũ vẫn trả lời -> giữ lời báo cho đến khi người dùng sửa tên
+    const holderOf = v => o.reclaim && v ? nameHolder(P(), v, DEVICE_ID) : null;
+    const mark = (v, focus) => { const bad = taken(v), h = bad && holderOf(v);
+      inp.classList.toggle('bad', bad); err(bad ? fail || nameTakenMsg(P(), v, DEVICE_ID, !!h) : '');
+      meBtn.classList.toggle('hidden', !h); if (h && !busy) { meBtn.dataset.pid = h[0]; meBtn.textContent = t_('rjMe', { who: (h[1].av ? h[1].av + ' ' : '') + h[1].name }); }
+      if (bad && focus) inp.focus(); return bad; };
+    meBtn.onclick = async () => { const pid = meBtn.dataset.pid; if (busy || !pid) return;
+      busy = true; meBtn.disabled = true; meBtn.textContent = t_('rjChecking'); err('');
+      try { await o.reclaim(pid); } catch (e) { fail = e.message; } busy = false; meBtn.disabled = false; if (box.contains(inp)) mark(inp.value.trim()); };
     const go = () => { const v = inp.value.trim(); if (!v) { err(t_('chNeedName')); inp.focus(); return; }
-      if (taken(v)) { err(nameTakenMsg(P(), v, DEVICE_ID)); inp.classList.add('bad'); inp.focus(); return; }
+      if (mark(v, true)) return;
       err(''); o.submit(v, av); };
     // Báo ngay khi gõ trùng tên người đã vào phòng
-    inp.oninput = () => { const v = inp.value.trim(), bad = taken(v); inp.classList.toggle('bad', bad); err(bad ? nameTakenMsg(P(), v, DEVICE_ID) : ''); };
+    inp.oninput = () => { fail = ''; mark(inp.value.trim()); };
     box.querySelector('#chJoinBtn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
     if (o.cancel) box.querySelector('.pfCancel').onclick = o.cancel;
     const refresh = n => { if (n !== undefined) note = n; const pl = P();
@@ -2908,8 +2955,8 @@
       const g = box.querySelector('#chAvs'); if (g.dataset.h !== avs) { g.dataset.h = avs; g.innerHTML = avs; }
       box.querySelector('#chNoteBox').innerHTML = note; };
     box.querySelector('#chAvs').onclick = e => { const b = e.target.closest('.chAvB'); if (!b || b.disabled) return; av = b.dataset.av; refresh(); };
-    refresh(o.note || ''); if (!o.name) setTimeout(() => inp.focus(), 50);
-    return { refresh };
+    refresh(o.note || ''); if (!o.name) setTimeout(() => inp.focus(), 50); else if (o.players) mark(inp.value.trim());
+    return { refresh: n => { refresh(n); if (!busy && inp.value.trim()) mark(inp.value.trim()); } };
   }
 
   /* ---- Vào phòng (?join=MÃ, hoặc gõ mã ở trang chủ) ----
@@ -2927,6 +2974,9 @@
       return want && free.includes(want) ? want : free.length ? free[Math.floor(Math.random() * free.length)] : AVATARS[0]; };
     const paintChain = () => {
       if (players === undefined) { box.innerHTML = '⏳'; return; }
+      // Tab mới trên cùng trình duyệt (tab cũ đã đóng): lấy lại mã người chơi đã lưu cho phòng này
+      const sv = !(players && players[DEVICE_ID]) && savedPid(room);
+      if (sv && sv.id !== DEVICE_ID && players[sv.id] && players[sv.id].name && !players[sv.id].host) adoptPid(room, sv);
       const me = players && players[DEVICE_ID], known = me && me.name;
       if (known && !noAuto && !autoTried) { autoTried = true; av = me.av || null; return chainJoin(known); }
       // Đã lưu tên trên máy này và tên còn trống: vào thẳng, không hỏi lại (Quan)
@@ -2934,7 +2984,8 @@
       const note = game.phase && game.phase !== 'lobby' && !(game.ring || []).includes(DEVICE_ID) ? `<p class="chNote">${esc(t_('chRunning'))}</p>` : '';
       if (!form || !$('chName')) {
         form = profileUI(box, { head: t_(isAct(game) ? 'actJoinHead' : 'chJoinHead', { room: esc(room) }), btn: t_('chJoin'), name: known || (prof && prof.name) || '', av: (me && me.av) || av || (prof && prof.av),
-          players: () => players, known, note, submit: (v, a) => { av = a; chainJoin(v); } });
+          players: () => players, known, note, submit: (v, a) => { av = a; chainJoin(v); },
+          reclaim: async pid => { const p = await reclaimSlot(room, pid); av = p.av || null; autoTried = true; chainJoin(p.name); } });
       } else form.refresh(note);
     };
     const paint = () => {
