@@ -1,0 +1,21 @@
+{
+  "name": "santa-picasso",
+  "private": true,
+  "description": "Santa Picasso party drawing game: build and dev tools (the browser loads only the build output in dist/).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test:smoke": "node scripts/build.mjs && npx --yes firebase-tools@15 emulators:exec --project santa-picasso --only database,hosting \"npx playwright test\"",
+    "package:offline": "node scripts/package-offline.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

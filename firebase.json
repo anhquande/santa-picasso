@@ -3,17 +3,51 @@
     "rules": "database.rules.json"
   },
   "hosting": {
-    "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "emulator-data/**", "*.md", "LICENSE", "start-local.*", "CLAUDE.md", "specs/**"],
-    "rewrites": [{ "source": "/feedback", "destination": "/feedback.html" }],
+    "public": "dist",
+    "ignore": [
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "/feedback",
+        "destination": "/feedback.html"
+      }
+    ],
     "headers": [
-      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "regex": "^/(js|css)/.*-[0-9a-f]{8}\\.(js|css)$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
     ]
   },
   "emulators": {
-    "database": { "host": "0.0.0.0", "port": 9000 },
-    "hosting": { "host": "0.0.0.0", "port": 5000 },
-    "ui": { "enabled": true, "host": "0.0.0.0", "port": 4000 },
+    "database": {
+      "host": "0.0.0.0",
+      "port": 9000
+    },
+    "hosting": {
+      "host": "0.0.0.0",
+      "port": 5000
+    },
+    "ui": {
+      "enabled": true,
+      "host": "0.0.0.0",
+      "port": 4000
+    },
     "singleProjectMode": true
   }
 }

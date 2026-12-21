@@ -5,7 +5,7 @@
 Game party cho 2–4 đội (mỗi đội một iPad, chọn số đội ở phòng chờ): một người vẽ trên laptop/iPad nhưng không được nhìn hình mẫu, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả để người đó vẽ theo.
 Hết giờ, máy C trình chiếu từng bài, đo tiếng vỗ tay của cả phòng bằng micro, đội được vỗ tay to hơn thắng round.
 
-Chỉ dùng HTML/CSS/JavaScript thuần, host trên GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
+Mã nguồn là HTML/CSS/JavaScript (đang chuyển dần sang TypeScript, xem `specs/018-typescript-build/`). Một lệnh build tạo bản thu gọn trong `dist/`; GitHub Actions deploy bản build lên Firebase Hosting và GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
 
 ## Chơi thử ngay (không cần Firebase)
 Mở `index.html` trong Chrome/Edge (hoặc chạy `npx serve .`), rồi mở thêm 2 tab cùng trình duyệt:
@@ -41,45 +41,42 @@ Firebase SDK (`js/vendor/`) và font Baloo 2 (`fonts/`) đã nằm sẵn trong r
 1. **Node.js 20 trở lên** (khuyên dùng bản LTS): https://nodejs.org
 2. **Java JDK 21 trở lên** (Emulator viết bằng Java; firebase-tools sắp yêu cầu JDK 25, nên cài luôn 25 nếu được), vd. Temurin: https://adoptium.net. Kiểm tra: `java -version`.
 3. **Firebase CLI**: `npm install -g firebase-tools` (kiểm tra: `firebase --version`).
-4. Tải repo về laptop, mở terminal trong thư mục repo và chạy thử một lần:
-   ```
-   firebase emulators:start --project santa-picasso
-   ```
-   Lần chạy đầu, CLI **tải file Emulator (.jar) và Emulator UI từ internet** rồi lưu vào `~/.cache/firebase/emulators`. Các lần sau chạy được không cần mạng. Không cần `firebase login`.
+4. Tải repo về laptop (hoặc chỉ cần các file `start-local.*`), mở terminal trong thư mục đó và **tải bản build offline**:
+   - Windows: `start-local.bat update`
+   - macOS / Linux: `./start-local.sh update`
+
+   Lệnh này tải gói `santa-picasso-offline.zip` của lần deploy mới nhất (release `offline-latest` trên GitHub) vào thư mục `offline/`, rồi in ra phiên bản và commit. Laptop **không cần** cài công cụ build hay `npm install`. Muốn có bản mới hơn thì chạy lại `update` lúc có mạng.
+5. Chạy thử `start-local` một lần lúc còn mạng: lần đầu, CLI **tải file Emulator (.jar) và Emulator UI từ internet** rồi lưu vào `~/.cache/firebase/emulators`. Các lần sau chạy được không cần mạng. Không cần `firebase login`.
 
 ### Cách nhanh: script `start-local`
 Sau khi cài xong (phần trên), mỗi lần chơi chỉ cần:
 - **Windows**: bấm đúp `start-local.bat`
 - **macOS / Linux**: mở Terminal trong thư mục repo, chạy `./start-local.sh`
 
-Script sẽ kiểm tra Node, Java, firebase-tools, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này, không cần sửa `js/config.js`.
+Script sẽ kiểm tra Node, Java, firebase-tools và bản build trong `offline/` (chưa có thì báo cách chạy `update`), in ra phiên bản build đang dùng, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này, không cần sửa `js/config.js`.
 Dừng bằng **Ctrl+C**: dữ liệu phòng được lưu vào `emulator-data/` và nạp lại ở lần chạy sau.
 Vẫn cần làm bước IP tĩnh và mở cổng tường lửa bên dưới.
 
 ### Ngày chơi (không có internet)
-1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Nếu không dùng script `start-local`, mở `js/config.js` và sửa `EMULATOR.lanHost` thành đúng IP này.
+1. **IP tĩnh cho laptop**: trong trang quản lý router, đặt *DHCP reservation* cho laptop (hoặc đặt IP tĩnh trong cài đặt mạng của laptop), vd. `192.168.50.10`. Script `start-local` tự gắn IP này vào link (`?lan=`).
 2. **Mở cổng tường lửa** trên laptop cho mạng nội bộ: **5000** (trang web) và **9000** (Realtime Database). Cổng 4000 (Emulator UI) chỉ cần nếu muốn xem dữ liệu từ máy khác.
    - Windows (PowerShell chạy Admin):
      `New-NetFirewallRule -DisplayName "Santa Picasso" -Direction Inbound -Protocol TCP -LocalPort 5000,9000 -Action Allow -Profile Private`
      (và đặt mạng WLAN là *Private network*).
    - macOS: *System Settings → Network → Firewall*: khi được hỏi, bấm **Allow** cho `java` và `node`. Lưu ý trên macOS cổng 5000 có thể bị *AirPlay Receiver* chiếm: tắt nó trong *System Settings → General → AirDrop & Handoff*, hoặc đổi `hosting.port` trong `firebase.json`.
    - Linux (ufw): `sudo ufw allow 5000,9000/tcp`
-3. Chạy `start-local` (xem trên), hoặc tự chạy Emulator trong thư mục repo:
-   ```
-   firebase emulators:start --project santa-picasso
-   ```
-   Muốn giữ dữ liệu phòng sau khi tắt: thêm `--import ./emulator-data --export-on-exit`.
-4. **Máy C (laptop)**: mở **`http://localhost:5000`** trong Chrome/Edge. Phải dùng `localhost` thì trình duyệt mới cho dùng micro (micro chỉ chạy trên HTTPS hoặc localhost). Mã QR cho iPad tự dùng IP ở `EMULATOR.lanHost`.
+3. Chạy `start-local` (xem trên). Script chạy Emulator với bản build trong `offline/` và tự lưu dữ liệu phòng vào `emulator-data/`.
+4. **Máy C (laptop)**: mở **`http://localhost:5000/?lan=<IP>`** trong Chrome/Edge (script tự mở). Phải dùng `localhost` thì trình duyệt mới cho dùng micro (micro chỉ chạy trên HTTPS hoặc localhost). Mã QR cho iPad tự dùng IP trong `?lan=`.
 5. **iPad**: kết nối WLAN của router, quét QR (hoặc mở `http://192.168.50.10:5000` rồi nhập mã phòng).
 6. Xem/xoá dữ liệu: Emulator UI ở `http://localhost:4000`, hoặc trang quản trị 🔐 của game.
 
 > Kiểm tra nhanh từ iPad: mở `http://192.168.50.10:9000/.json?ns=santa-picasso-default-rtdb` phải thấy chữ `null` hoặc dữ liệu JSON. Nếu không tải được là do tường lửa hoặc sai IP.
-> Chạy `npx serve .` trên localhost giờ sẽ vào chế độ emulator; muốn dùng Firebase thật khi thử tại máy thì thêm `?mode=online`.
+> Trang chạy trên localhost sẽ vào chế độ emulator; muốn dùng Firebase thật khi thử tại máy thì thêm `?mode=online`.
 
 ## Ảnh của bạn: thêm hình mẫu riêng
 Trong **⚙️ Cài đặt** trên máy C có tab **⭐ Ảnh của bạn**. Người dẫn trò thêm ảnh để dùng thay (hoặc cùng) các hình có sẵn:
 - **🖼️ Chọn ảnh từ máy** (chọn nhiều ảnh một lúc được), **dán link ảnh** rồi bấm **🔗 Thêm từ link**, hoặc **kéo thả** ảnh vào khung.
-- Ảnh được lưu vào thư mục **`assets/custom/`** của game, kèm file `assets/custom/manifest.json`. Lần sau mở trang (khởi động lại server), các ảnh này tự được tải thành bộ **⭐ Ảnh của bạn**.
+- Ảnh được lưu vào thư mục **`assets/custom/`** của game, kèm file `assets/custom/manifest.json` (bản build trong `offline/` đọc thẳng thư mục này qua một liên kết do `start-local` tạo). Lần sau mở trang (khởi động lại server), các ảnh này tự được tải thành bộ **⭐ Ảnh của bạn**.
 - Lần đầu, Chrome/Edge hỏi thư mục lưu ảnh: chọn thư mục game (hoặc `assets/custom`) rồi bấm *Cho phép sửa*. Tính năng này cần **Chrome hoặc Edge** trên laptop.
 - Ảnh quá lớn (trên 1600 px) được thu nhỏ khi lưu. Ảnh từ trang không cho tải về thì chỉ lưu đường link (cần internet lúc chơi, có dấu 🔗).
 - Chép tay ảnh vào `assets/custom/` cũng được: mở lại ⚙️ Cài đặt trên máy C là ảnh được thêm vào danh sách. Đổi tên hiển thị bằng cách sửa `"name"` trong `manifest.json`.
@@ -100,23 +97,33 @@ Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf202
 
 `https://santa-picasso.web.app/feedback` (hoặc `feedback.html`): ai cũng gửi được báo lỗi, ý tưởng, cải tiến hay nhận xét mà không cần vào phòng; xem góp ý của mọi người, tìm, lọc, bình chọn (mỗi trình duyệt 1 phiếu) và xem lộ trình (Mới gửi → Đang xem xét → Đã lên kế hoạch → Đang phát triển → Đang kiểm thử → Đã hoàn thành, hoặc Không triển khai). Bấm 🔐 trên trang, nhập mật khẩu quản trị để đổi trạng thái, trả lời hoặc xoá. Mật khẩu này chỉ khoá trong trình duyệt (như trang quản trị), chưa phải bảo mật thật.
 
-## Deploy lên GitHub Pages
-1. Tạo repo mới trên GitHub, đẩy toàn bộ thư mục này lên nhánh `main`.
-2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / `/ (root)` → Save.
-3. Sau ~1 phút có link dạng `https://<tên-github>.github.io/<tên-repo>/`.
+## Phát triển: build và chạy thử
 
-Micro chỉ chạy trên HTTPS (GitHub Pages có sẵn) hoặc `localhost`.
+Cần Node.js 20+ và Java 21+ (cho Emulator).
+```
+npm install          # một lần: TypeScript, esbuild, Playwright (chỉ dùng lúc build, trình duyệt không tải gì từ npm)
+npm run dev          # build bản dev vào dist/, tự build lại và tải lại trang khi sửa file; Emulator ở http://localhost:5000
+npm run typecheck    # kiểm lỗi kiểu
+npm run build        # bản thật: thu gọn, tên file có mã hash (không cần sửa ?v= bằng tay nữa)
+npm run test:smoke   # build rồi chạy smoke test (4 trò, 4 ngôn ngữ) trên Emulator
+```
+Mỗi pull request được GitHub Actions kiểm tra (`.github/workflows/ci.yml`: type-check, build, smoke test). Nên đặt job **checks** là *required status check* cho `main` (Settings → Branches).
 
-## Tự động deploy lên Firebase Hosting (GitHub Action)
-Workflow `.github/workflows/firebase-deploy.yml` chạy mỗi khi có code mới trên `main`. Nó đưa trang lên https://santa-picasso.web.app và publish luôn `database.rules.json`, nên không cần chạy `firebase deploy` hay dán rules bằng tay nữa.
+## Tự động deploy (GitHub Action)
+Workflow `.github/workflows/deploy.yml` chạy mỗi khi có code mới trên `main`: build một lần rồi đưa **cùng bản build** lên ba nơi:
+- https://santa-picasso.web.app (Firebase Hosting) và publish luôn `database.rules.json`, nên không cần chạy `firebase deploy` hay dán rules bằng tay nữa;
+- GitHub Pages (`https://<tên-github>.github.io/<tên-repo>/`): repo → **Settings → Pages** → Source: **GitHub Actions** (làm một lần);
+- gói offline `santa-picasso-offline.zip` trên release **offline-latest** (laptop tải bằng `start-local update`).
+
+Build lỗi thì không nơi nào bị cập nhật. Micro chỉ chạy trên HTTPS (Firebase Hosting, GitHub Pages) hoặc `localhost`.
 
 Thiết lập một lần, bằng khoá service account (không hết hạn, khác với token `firebase login:ci` cũ):
 1. Firebase Console → ⚙️ **Project settings** → tab **Service accounts** → mục *Firebase Admin SDK* → nút **Generate new private key** ở cuối khung. Trình duyệt tải về một file `.json`.
 2. GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret**. Tên: `FIREBASE_SERVICE_ACCOUNT`, giá trị: toàn bộ nội dung file `.json`. Sau đó xoá file trên máy.
 
-Cuối cùng: tab **Actions** → *Deploy to Firebase* → **Run workflow** để deploy lần đầu và kiểm tra.
+Cuối cùng: tab **Actions** → *Deploy* → **Run workflow** để deploy lần đầu và kiểm tra.
 
-Khi chưa có secret `FIREBASE_SERVICE_ACCOUNT`, workflow chỉ báo cảnh báo và bỏ qua, không báo lỗi. Secret `FIREBASE_TOKEN` cũ không còn dùng nữa, có thể xoá.
+Khi chưa có secret `FIREBASE_SERVICE_ACCOUNT`, phần Firebase chỉ báo cảnh báo và bỏ qua, không báo lỗi (GitHub Pages và gói offline vẫn được deploy). Secret `FIREBASE_TOKEN` cũ không còn dùng nữa, có thể xoá.
 
 ## Cách chơi
 - **Máy C** (laptop nối TV/máy chiếu): mở link → trang chủ chọn **🎄 Chơi tại chỗ → 🙈 Vẽ mù** (tạo phòng mới) → chỉnh thời gian vẽ (mặc định 3 phút), số round, thời gian đo vỗ tay → *Bắt đầu*. Cho phép micro.
@@ -216,5 +223,7 @@ Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Sp
 - `js/applause.js`: đo âm lượng bằng Web Audio
 - `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
 - `js/vendor/`: Firebase SDK 13.4.0 (compat); `fonts/`: font Baloo 2; chép sẵn để chạy offline
-- `firebase.json`, `.firebaserc`: cấu hình Firebase Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
+- `firebase.json`, `.firebaserc`: cấu hình Firebase Hosting (phục vụ `dist/`) và Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
+- `package.json`, `tsconfig.json`, `scripts/build.mjs` (build), `scripts/dev.mjs` (`npm run dev`), `scripts/package-offline.mjs` (gói offline), `tests/smoke.spec.ts` (smoke test)
+- `dist/` (bản build) và `offline/` (bản build tải về laptop) không đưa lên git
 - `js/app/`: luồng trò chơi cho máy C và máy A/B, chia thành nhiều file nhỏ (`core.js`, `host.js`, `drawer.js`, `activity.js`, `album.js`, ...); `js/app/loader.js` nạp các file theo đúng thứ tự
