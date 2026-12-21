@@ -894,7 +894,6 @@ async function startChain(room: any, name: any, av: any) {
     if (!game.phase || game.phase === 'lobby') render();
   });
   watchBlocked(room, () => {
-    WV.sig = '';
     if (game.phase) render();
   });
   // máy này cũng có thể làm trọng tài khi máy chủ phòng tắt
@@ -902,7 +901,6 @@ async function startChain(room: any, name: any, av: any) {
   curRef = referee(room, {
     onLead: (L: any) => {
       document.body.classList.toggle('refLead', L);
-      WV.sig = '';
       render();
     },
   });

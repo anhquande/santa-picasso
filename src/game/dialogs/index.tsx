@@ -8,7 +8,10 @@ import { BlockedMessage, NoticeMessage } from './Messages';
 import { MicDialog, type Meter } from './MicDialog';
 import { NoticeDialog } from './NoticeDialog';
 import { PinDialog, type PinAnswer, type PinQuestion } from './PinDialog';
+import { ProfileDialog, type ProfileQuestion } from './ProfileDialog';
 import { QrDialog, type QrLink } from './QrDialog';
+import { RoomSwitchDialog } from './RoomSwitchDialog';
+import { type Profile } from '../ProfileForm';
 import { isAdmin } from '../../ui/admin';
 import { closeAllLayers, closeLayer, openLayer } from '../../ui/layers';
 
@@ -29,6 +32,12 @@ export const dialogs = {
     isAdmin() || !!(await openLayer<boolean>('adminLogin', (close) => <AdminLoginDialog onDone={close} />)),
   pin: (question: PinQuestion): Promise<PinAnswer> =>
     openLayer<string>('pin', (close) => <PinDialog question={question} onAnswer={close} />),
+
+  // The saved name and avatar, null when cancelled
+  profile: (question: ProfileQuestion) =>
+    openLayer<Profile>('profile', (close) => <ProfileDialog {...question} onDone={(saved) => close(saved || null)} />),
+  switchRoom: (room: string) =>
+    openLayer('switchRoom', (close) => <RoomSwitchDialog room={room} onClose={() => close(true)} />),
 
   feedback: () => openLayer('feedback', (close) => <FeedbackDialog onClose={() => close(true)} />),
   micTest: (meter: Meter) => openLayer('mic', (close) => <MicDialog meter={meter} onClose={() => close(true)} />),

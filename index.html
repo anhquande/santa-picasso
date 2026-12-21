@@ -17,54 +17,6 @@
 <div class="snow" aria-hidden="true"></div>
 <aside id="appSide" class="appSide"><button id="btnHome" class="homeNavBtn" data-i18n-title="homeTitle"><span class="arw">⬅</span> <span data-i18n="homeBtn"></span></button><button id="sideWatch" class="watchBtn sideWatch" data-i18n-title="watchBtn"><span class="eye">👀</span><span data-i18n="watchShort"></span></button><div class="sideTop"><div id="watchBadge" class="watchBadge hidden" data-i18n-title="watchBadge"><span class="eye">👀</span><span data-i18n="watchShort"></span></div><div id="drawActs" class="drawActs"><button id="bUndo" class="drawAct" data-i18n-title="undo"><span class="daIc" aria-hidden="true">↩️</span><span class="daLb" data-i18n="undoS"></span></button><button id="bClear" class="drawAct" data-i18n-title="clear"><span class="daIc" aria-hidden="true">🗑️</span><span class="daLb" data-i18n="clearS"></span></button></div><div id="palette" class="palette crayons"></div><button id="bSticker" class="stickerTool" data-i18n-title="stickers" aria-label="Stickers" style="color:#1d1d1d"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 L61 38 L94 39 L68 59 L77 91 L50 72 L23 91 L32 59 L6 39 L39 38 Z" fill="currentColor" stroke="#2a2350" stroke-width="5" stroke-linejoin="round"/><path d="M70 64 C62 52 82 48 80 62 C78 72 90 74 86 84 C82 94 64 92 66 80" fill="#ff6fb5" stroke="#2a2350" stroke-width="4" stroke-linejoin="round" opacity=".95"/></svg></button><button id="bSelect" class="selectTool" data-i18n-title="selectTool" aria-label="Select">👆</button><button id="bFill" class="fillTool" data-i18n-title="fill" aria-label="Fill" style="color:#1d1d1d"><svg viewBox="0 0 100 70" aria-hidden="true"><g stroke="rgba(42,35,80,.45)" stroke-width="2.5" stroke-linejoin="round"><path d="M14 22 L62 22 L56 64 Q38 69 20 64 Z" fill="#cfd8e3"/><ellipse cx="38" cy="22" rx="24" ry="7" fill="currentColor"/><path d="M60 22 Q80 24 84 40 Q86 52 80 60 Q74 52 76 42 Q74 32 60 30 Z" fill="currentColor"/></g><path d="M16 14 Q38 -6 60 14" fill="none" stroke="rgba(42,35,80,.55)" stroke-width="3" stroke-linecap="round"/><rect x="20" y="32" width="6" height="24" rx="3" fill="#fff" opacity=".6"/></svg></button><button id="bEraser" class="eraserTool" data-i18n-title="eraser" aria-label="Eraser"><svg viewBox="0 0 100 40" aria-hidden="true"><rect x="2" y="4" width="70" height="32" rx="6" fill="#ff8fb8" stroke="rgba(42,35,80,.35)" stroke-width="2"/><rect x="62" y="4" width="36" height="32" rx="6" fill="#4f7cff" stroke="rgba(42,35,80,.35)" stroke-width="2"/><rect x="10" y="10" width="40" height="5" rx="2.5" fill="#fff" opacity=".55"/></svg></button></div><div id="sideBottom" class="sideBottom"><button id="btnCloseRoom" class="closeNavBtn hostOnly" data-i18n-title="closeRoomTip" aria-label="Close room">🚪</button><button id="btnNotice" class="ntNavBtn hostOnly" data-i18n-title="ntNavTip" aria-label="Announce">📣</button><button id="btnPlayers" class="plNavBtn hostOnly" data-i18n-title="plNavTip" aria-label="Players">👥</button><button id="btnRejoin" class="rjNavBtn hostOnly" data-i18n-title="rjNavTip" aria-label="Rejoin">📱</button><button id="btnMic" class="micNavBtn hostOnly" data-i18n-title="micTest" aria-label="Microphone">🎤</button><button id="btnFeedback" class="gearBtn fbNavBtn" data-i18n-title="fbTitle" aria-label="Feedback">💬</button><button id="btnHelp" class="gearBtn helpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button><button id="btnSettings" class="gearBtn" data-i18n-title="settingsTitle" aria-label="Settings">⚙️</button><button id="btnAdmin" class="adminBtn" data-i18n-title="adminTitle" aria-label="Admin">🔐</button></div></aside>
 
-<!-- ===== Màn hình chính ===== -->
-<section id="home" class="screen">
-  <div class="logoRow"><div id="logoSvg" class="logoSvg"></div><h1 class="logoTitle" data-i18n="appTitle"></h1></div>
-  <p class="sub" data-i18n="tagline"></p>
-  <div class="cards">
-    <!-- Trang chủ (Quan): chỉ 2 việc. Tạo phòng (mở danh sách trò chơi) hoặc gõ mã phòng rồi Vào -->
-    <div class="card homeCard" id="hostCard">
-      <div id="resumeBox" class="resumeBox hidden"><button id="btnResume" class="big green"></button><div id="resumeInfo" class="resumeInfo"></div></div>
-      <button id="btnCreate" class="big createBtn"><span class="cbIco">🎨</span><span class="cbTxt"><b data-i18n="homeCreate"></b><small data-i18n="homeCreateSub"></small></span></button>
-      <div class="orLine"><span data-i18n="homeOr"></span></div>
-      <div class="codeJoin">
-        <label for="inCode" class="codeLbl" data-i18n="homeJoinLbl"></label>
-        <div class="codeRow"><input id="inCode" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="roomPh"><button id="btnCodeJoin" class="green" data-i18n="homeJoinBtn"></button></div>
-        <p id="codeErr" class="err"></p>
-        <div id="recentBox" class="recentBox hidden"></div>
-      </div>
-      <div id="meLine" class="meLine hidden"></div>
-      <a class="ideasLink" href="feedback.html" target="_blank" rel="noopener" data-i18n="ideasLink"></a>
-    </div>
-    <!-- Chọn trò chơi: mỗi trò một ô (biểu tượng, tên, mô tả, ❤️ lượt thích, 🎮 lượt chơi). Bấm ô = tạo phòng -->
-    <div class="card gamesCard hidden" id="gamesCard">
-      <h2 class="pickHead" data-i18n="pickGame"></h2>
-      <div id="gameGrid" class="gameGrid"></div>
-      <button id="btnGamesBack" class="linkBtn" data-i18n="back"></button>
-    </div>
-    <div class="card hidden" id="joinCard">
-      <div id="welcome" class="welcome hidden"></div>
-      <div id="autoJoin" class="autoJoin hidden"></div>
-      <div id="chooser" class="chooser hidden"></div>
-      <label class="manualJoin"><span data-i18n="roomCode"></span> <input id="inRoom" maxlength="6" autocomplete="off" data-i18n-ph="roomPh"></label>
-      <div class="teamPick manualJoin">
-        <label><input type="radio" name="team" value="A" checked> <span class="tA"><span data-i18n="team"></span> A</span></label>
-        <label><input type="radio" name="team" value="B"> <span class="tB"><span data-i18n="team"></span> B</span></label>
-        <label><input type="radio" name="team" value="C"> <span class="tC"><span data-i18n="team"></span> C</span></label>
-        <label><input type="radio" name="team" value="D"> <span class="tD"><span data-i18n="team"></span> D</span></label>
-      </div>
-      <div class="rolePick manualJoin">
-        <label><input type="radio" name="role" value="draw" checked> <span data-i18n="roleDraw"></span></label>
-        <label><input type="radio" name="role" value="guide"> <span data-i18n="roleGuide"></span></label>
-      </div>
-      <button id="btnJoin" class="big green" data-i18n="join"></button>
-      <p id="joinErr" class="err"></p>
-      <div id="teamBusy" class="teamBusy hidden"><p data-i18n="teamBusy"></p></div>
-      <button id="btnBackHome" class="linkBtn manualJoin" data-i18n="back"></button>
-    </div>
-  </div>
-</section>
-
 <!-- ===== Máy C: phòng chờ ===== -->
 <section id="hostLobby" class="screen hidden">
   <h1><span data-i18n="roomCodeLbl"></span> <span id="roomCode" class="code"></span><span class="modeIcon hidden"></span><button id="pinChip" type="button" class="pinChip hostOnly hidden" data-i18n-title="pinChipTip">🔒</button></h1>
@@ -214,9 +166,6 @@
 <!-- ===== Máy C: hộp QR vào lại phòng ===== -->
 
 <!-- ===== Hồ sơ người chơi: tên + avatar, lưu trên máy này (đổi từ trang chủ) ===== -->
-<div id="profileModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox profileBox"><div id="profileBody"></div></div></div>
-
-
 <!-- ===== Activity: chồng "Đã dùng" (chạm vào chồng bài bên phải): các thẻ đã đổi / đã vẽ, chỉ để xem ===== -->
 <div id="pileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pileTitle"><div class="modalBox pileBox">
   <h2 id="pileTitle" data-i18n="pileTitle"></h2><p class="pileNote" data-i18n="pileNote"></p><div id="pileList" class="pileList"></div>
@@ -236,54 +185,18 @@
 
 
 <!-- ===== Hướng dẫn từng bước ===== -->
-<section id="help" class="screen hidden"></section>
 
 <!-- ===== Cài đặt: chọn hình dùng trong trò chơi ===== -->
-<section id="settings" class="screen hidden"></section>
 
 <!-- ===== Trang quản trị: danh sách phòng ===== -->
-<section id="admin" class="screen hidden"></section>
 
 <!-- ===== Album: xem lại ván đã chơi, tải tranh ===== -->
-<section id="album" class="screen hidden"></section>
 
 
 
 <!-- ===== Đổi phòng (Quan): bấm mã phòng trên bảng vẽ / máy gợi ý / màn chờ, nhập mã phòng khác ===== -->
-<div id="roomModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rmTitle"><div class="modalBox roomSwBox">
-  <h2 id="rmTitle" data-i18n="roomSwHead"></h2><p id="rmNow" class="rmNow"></p>
-  <input id="rmCode" class="rmCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KQ7M" inputmode="text">
-  <p id="rmErr" class="err"></p>
-  <div id="rmRecent" class="recentBox hidden"></div>
-  <div class="hostBtns"><button id="rmGo" class="big" data-i18n="roomSwGo"></button><button id="rmNo" class="big secondary" data-i18n="cancel"></button></div>
-</div></div>
-
-
 <!-- ===== Máy A/B: bảng vẽ ===== -->
 <!-- Màn chờ (Activity / Tam sao): người chơi đã vào phòng, chủ phòng chưa bấm Bắt đầu (Quan: vui, buồn cười cho trẻ con) -->
-<section id="wait" class="screen hidden">
-  <div class="wSnow" aria-hidden="true"></div>
-  <div class="wTop"><button id="wBack" class="pBack" aria-label="Back">⬅</button><button type="button" id="wRoom" class="wRoom roomChip" data-i18n-title="roomSwTip"></button><button id="wHelp" class="gHelpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button></div>
-  <div class="wMain">
-    <div id="wHi" class="wHi"></div>
-    <div id="wBlk" class="wBlk hidden"></div>
-    <div id="wStage" class="wStage">
-      <div class="wGround" aria-hidden="true"></div>
-      <div class="wProp wDeer" aria-hidden="true"><span>🦌</span><i>💫</i></div>
-      <div class="wProp wMan" aria-hidden="true"><span>⛄</span><i>💧</i></div>
-      <div class="wProp wGift" aria-hidden="true"><span>🎁</span><i>💥</i></div>
-      <button id="wSanta" class="wSanta" aria-label="Santa"></button>
-      <div class="wProp wPuff" aria-hidden="true">💨</div>
-      <div class="wProp wNotes" aria-hidden="true"><b>🎵</b><b>🎶</b><b>🎵</b></div>
-      <div id="wSay" class="wSay"></div>
-    </div>
-    <div class="wWait"><span id="wWaitT"></span><i class="wDots"><b>.</b><b>.</b><b>.</b></i></div>
-    <div id="wCount" class="wCount"></div>
-    <button id="wStart" class="big green hidden" data-i18n="wStart"></button>
-    <div id="wPlayers" class="wPlayers"></div>
-    <div class="wTip" data-i18n="waitTap"></div>
-  </div>
-</section>
 <section id="player" class="screen hidden">
   <div class="pTop">
     <span class="pBackWrap"><button id="pBack" class="pBack" data-i18n-title="holdBack" aria-label="Back">⬅</button><span id="pBackHint" class="pBackHint hidden" data-i18n="holdBack"></span></span><div id="pTeam" class="pTeam"></div><span class="modeIcon hidden"></span><button type="button" class="roomChip" data-i18n-title="roomSwTip"></button>

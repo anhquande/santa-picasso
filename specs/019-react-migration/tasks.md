@@ -40,7 +40,7 @@
 
 - [x] T019 [US1] Help, settings, admin, new picture dialog
 - [x] T020 [US1] Album and saved games; exports compared with files from the old version
-- [ ] T021 [US1] Home, profile, team choice, room switch, waiting screen
+- [x] T021 [US1] Home, profile, team choice, room switch, waiting screen
 - [ ] T022 [US2] Drawing board, guide, chat, voice; Quan tests on the iPad before the merge
 - [ ] T023 [US1] Telephone and Activity on the player side, card pile
 - [ ] T024 [US1] Host lobby

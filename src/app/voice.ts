@@ -330,4 +330,3 @@ function actVoiceStage(g: any, t: any) {
   );
 }
 let net: any;
-$('logoSvg').innerHTML = Santa.logo();
