@@ -19,7 +19,7 @@ Santa Picasso is a Christmas party drawing game for 2 teams. One player per team
 - HTML/CSS/TypeScript sources (`src/`, TypeScript global scripts sharing one scope, shared globals typed in `types/globals.d.ts`), built by Vite (`vite.config.js`) into `dist/`: each script and stylesheet minified with a content-hashed name, tags rewritten, the loader gets a part -> file manifest (`const PARTS`), assets copied, `build-info.json` written. React for the ideas page, the game page follows (see specs/019-react-migration).
 - Online it is hosted on GitHub Pages and on Firebase Hosting (https://santa-picasso.web.app). Firebase Realtime Database links the devices.
 - `.github/workflows/deploy.yml` (was `firebase-deploy.yml`): on every push to `main` (or manual run) builds once and deploys `dist/` to Firebase Hosting + `database.rules.json`, to GitHub Pages and as `santa-picasso-offline.zip` on the release `offline-latest`; Firebase part with `firebase-tools@15`, using the repo secret `FIREBASE_SERVICE_ACCOUNT` (service account JSON key, does not expire; the old `FIREBASE_TOKEN` from `firebase login:ci` expired and is no longer used). Without a secret it only warns and skips. No manual `firebase deploy` needed any more.
-- UI languages: VI / EN / DE / FR (`js/i18n.js`). The language comes from `localStorage` `santa-lang`, else the browser language.
+- UI languages: VI / EN / DE / FR (`src/i18n/<language>.ts`). The language comes from `localStorage` `santa-lang`, else the browser language.
 
 ## Files
 - `index.html`: all screens (home, host lobby/draw/reveal/result, player board, help, settings, admin).

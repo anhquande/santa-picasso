@@ -22,7 +22,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 ## Rules for every change (details in the constitution)
 - One build (`npm run build` → `dist/`), React as the only UI framework (specs/019-react-migration), other browser libraries only with an approved plan, no external CDN assets: everything must load offline. React components are `.tsx` modules (`src/feedback/` is the ideas page, `src/ui/` the shared parts); the rest of `src/` is TypeScript global scripts (no import/export, one shared scope; shared globals in `types/globals.d.ts`) until it is moved; the HTML and the loader name the output files `js/...`. `src/qrcode.js` is third-party JavaScript.
 - New RTDB paths go into `database.rules.json`; online, emulator and test mode (LocalNet) must all work.
-- Every visible text in all 4 languages (`js/i18n.js`).
+- Every visible text in all 4 languages (`src/i18n/<language>.ts`).
 - No `?v=` stamps: `npm run build` gives JS/CSS content-hashed names. Run `npm run typecheck`, `npm run build` and `npm run test:smoke` before a PR (CI runs them too). The tests play all four games; `npm run test:compare -- <commit>` compares screenshots with an older commit.
 - Deploy = merge to `main` (`.github/workflows/deploy.yml`: Firebase Hosting, GitHub Pages, offline package); no manual `firebase deploy`. The offline laptop gets the build with `start-local update`.
 - README is in Vietnamese (setup for online and offline modes).

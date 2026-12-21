@@ -31,7 +31,7 @@ Everything the page loads must come from this repository or its build output: li
 Devices talk through Firebase Realtime Database: real Firebase online, the Firebase emulator offline, and `LocalNet` (localStorage) in test mode. `js/net.js` picks the mode from the page address. A feature that stores data must work in all three, and any new RTDB path must be covered in `database.rules.json` in the same change. Changing offline/mode logic must not change online behaviour. A new game mode must not change the behaviour of the existing ones unless the spec says so.
 
 ### IV. Four languages
-Every text the user sees exists in Vietnamese, English, German and French (`js/i18n.js`; the ideas page keeps its own texts in `src/feedback/texts.ts`). Word lists and presets stay index-aligned across the four languages. A feature is not done while a language is missing.
+Every text the user sees exists in Vietnamese, English, German and French (`src/i18n/`, one file per language; the ideas page keeps its own texts in `src/feedback/texts.ts`). Word lists and presets stay index-aligned across the four languages. A feature is not done while a language is missing.
 
 ### V. Cache busting
 iPads that already opened the game must get the new code after a change. The build gives every script and style file a name that contains a hash of its content; the HTML pages that point to them are always re-checked by the browser (no-cache). Nobody bumps a version stamp by hand.

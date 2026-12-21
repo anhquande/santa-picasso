@@ -27,13 +27,13 @@
 - [x] T013 [US5] Delete `src/feedback.ts` and the browser events
 - [x] T014 [US1] `tests/feedback.spec.ts`: send, vote, search, filter, moderate, reject, delete; run on the old version first
 
-## GATE: Quan says the last party of the season is over (FR-016)
+## GATE (passed): Quan said on 2026-12-21 that the party season is over (FR-016)
 
 ## Step 4: Game page base
 
 - [ ] T015 [US5] `src/ui/bridge.ts`, React root in `index.html`
 - [ ] T016 [US2] `src/ui/room-store.ts` and `src/types/room.ts`; unit check that listeners close with the last reader
-- [ ] T017 [US1] One language per download, preloaded switch, works offline
+- [x] T017 [US1] One language per download, preloaded switch, works offline
 - [ ] T018 [US1] Small dialogs in `src/game/dialogs/`; old code deleted
 
 ## Steps 5 to 10: Screens
