@@ -145,7 +145,7 @@
     const m = /(\d+)(?:\s*[-–—]\s*(\d+))?/.exec(String(v == null ? '' : v));
     const n = m ? parseInt(m[1], 10) : 0;
     if (!(n > 0)) return null;
-    const r = { a: grp(n) }, x = m[2] ? parseInt(m[2], 10) : 0;
+    const r: any = { a: grp(n) }, x = m[2] ? parseInt(m[2], 10) : 0;
     if (x >= n && grp(x) < AGES[AGES.length - 1]) r.b = grp(x);
     return r;
   }
@@ -153,7 +153,7 @@
     if (v == null || typeof v !== 'object' || Array.isArray(v)) v = { en: v };
     // Định dạng chuẩn (Quan): mỗi ngôn ngữ một nút giống hệt nhau, en / de / fr / vi: {word, desc, topic}.
     // Vẫn đọc định dạng cũ: topic chung ở ngoài, en: chuỗi = lời giải thích, ngôn ngữ khác: chuỗi = từ.
-    const w = {}, d = {}, lc = {};
+    const w: any = {}, d = {}, lc = {};
     for (const [k, val] of Object.entries(v)) {
       const l = lk(k); if (!l || val == null) continue;
       let ws = [], ds = '';
@@ -162,7 +162,7 @@
         ds = pick(val, ['desc', 'description', 'explanation', 'explain', 'meaning', 'definition', 'hint', 'clue', 'd']);
         const tp = pick(val, ['topic', 'category', 'cat', 'theme']);
         if (tp != null && typeof tp !== 'object' && clip(tp, 40)) lc[l] = clip(tp, 40);
-      } else if (l === 'en' && key != null) ds = val;   // cũ: en: chuỗi = lời giải thích (từ tiếng Anh là tên nút)
+      } else if (l === 'en' && key != null) ds = val as string;   // cũ: en: chuỗi = lời giải thích (từ tiếng Anh là tên nút)
       else ws = words(val);                            // cũ: ngôn ngữ khác: chuỗi = từ
       if (l === 'en' && key != null && !ws.length) ws = words(key); // en không có word: tên nút là từ tiếng Anh
       ws = [...new Set(ws)];
@@ -172,9 +172,9 @@
     if (!w.en && key != null && words(key).length) w.en = words(key).join('|');
     if (!Object.keys(w).length) return null;
     const lv = parseInt(pick(v, ['level', 'points', 'pts', 'p', 'difficulty']), 10);
-    const e = { p: lv >= 1 && lv <= 3 ? lv : 2, w };
+    const e: any = { p: lv >= 1 && lv <= 3 ? lv : 2, w };
     if (Object.keys(d).length) e.d = d;
-    const ag = age(pick(v, ['age', 'ages', 'minAge', 'min_age']));
+    const ag: any = age(pick(v, ['age', 'ages', 'minAge', 'min_age']));
     if (ag) { e.a = ag.a; if (ag.b) e.b = ag.b; }
     let cat = pick(v, ['topic', 'category', 'cat', 'theme']);
     if (cat && typeof cat === 'object') { const c = {}; for (const [k, x] of Object.entries(cat)) { const l = lk(k); if (l && clip(x, 40)) c[l] = clip(x, 40); } cat = Object.keys(c).length ? c : null; }
@@ -192,7 +192,7 @@
     const out = [], seen = new Set();
     for (const [k, v] of list) {
       const e = entry(k, v); if (!e) continue;
-      const id = (e.w.en || Object.values(e.w)[0]).split('|')[0].toLowerCase();
+      const id = ((e.w as any).en || Object.values(e.w)[0]).split('|')[0].toLowerCase();
       if (seen.has(id)) continue; seen.add(id); out.push(e);
       if (out.length >= 2000) break;
     }
@@ -217,10 +217,10 @@
   async function load(url) {
     const u = rawUrl(url); if (!/^https?:/i.test(u)) throw new Error('not an http(s) URL');
     let r;
-    try { r = await fetch(u, { cache: 'no-store' }); } catch (e) { const x = new Error('network'); x.code = 'net'; throw x; }
-    if (!r.ok) { const x = new Error('HTTP ' + r.status); x.code = 'http'; throw x; }
+    try { r = await fetch(u, { cache: 'no-store' }); } catch (e) { const x: any = new Error('network'); x.code = 'net'; throw x; }
+    if (!r.ok) { const x: any = new Error('HTTP ' + r.status); x.code = 'http'; throw x; }
     const text = await r.text(); if (text.length > 2e6) throw new Error('file too big');
-    const deck = fromText(text, decodeURIComponent(u.split(/[?#]/)[0].split('/').pop() || '').replace(/\.(ya?ml|json|txt)$/i, ''));
+    const deck: any = fromText(text, decodeURIComponent(u.split(/[?#]/)[0].split('/').pop() || '').replace(/\.(ya?ml|json|txt)$/i, ''));
     deck.url = url.trim();
     return deck;
   }

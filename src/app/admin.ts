@@ -12,15 +12,15 @@ const confirmBox = (title, text) => new Promise(ok => {
 let admRooms = [], admTimer = null; const admSel = new Set();
 // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
 const isJunk = r => !isActive(r) && (r.phase === 'lobby' || r.closed) && !r.keep && !Object.keys(r.hist || {}).length;
-const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)) || Object.values(r.players || {}).some(p => p && p.online));
+const isActive = r => !!((r.host && r.host.online) || (r.teams && ALL_TEAMS.some(t => r.teams[t] && r.teams[t].online)) || Object.values(r.players || {}).some((p: any) => p && p.online));
 // Lưu phòng theo đăng ký: admin bấm 📌 để giữ phòng (và các ván đã lưu của nó) mãi mãi.
 // Phòng không 📌 tự bị xoá KEEP_HOURS giờ sau lần dùng cuối (tạo phòng, máy C mở lại, ván lưu cuối), trừ khi đang có người online.
 // Không có máy chủ chạy định kỳ, nên việc dọn chạy khi mở trang quản trị và khi máy C tạo phòng mới.
 // Phòng tạo trước khi có tính năng này (LEGACY_BEFORE) được tự đánh dấu 📌 để không mất ảnh của các bữa tiệc cũ.
 const KEEP_HOURS = 24, LEGACY_BEFORE = Date.UTC(2026, 11, 15, 2);
-const lastUse = r => Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map(v => v.at || 0));
+const lastUse = r => Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map((v: any) => v.at || 0));
 const expiresAt = r => lastUse(r) + KEEP_HOURS * 3600e3;
-async function cleanupRooms(rooms) {
+async function cleanupRooms(rooms?) {
   rooms = rooms || await net.listRooms(); const gone = [];
   for (const r of rooms) {
     if (r.keep || isActive(r)) continue;
@@ -58,11 +58,11 @@ function openFb() {
   $('fbModal').classList.remove('hidden');
 }
 $('btnFeedback').onclick = openFb;
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.fbOpen')) openFb(); });
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.roomOther')) openRoomSw(); });
-document.querySelectorAll('#fbStars button').forEach(b => b.onclick = () => { fbState.stars = +b.dataset.v;
-  document.querySelectorAll('#fbStars button').forEach(x => x.classList.toggle('on', +x.dataset.v <= fbState.stars)); });
-document.querySelectorAll('#fbAgain button').forEach(b => b.onclick = () => { fbState.again = b.dataset.v;
+document.addEventListener('click', e => { if ((e.target as any).closest && (e.target as any).closest('.fbOpen')) openFb(); });
+document.addEventListener('click', e => { if ((e.target as any).closest && (e.target as any).closest('.roomOther')) openRoomSw(); });
+document.querySelectorAll('#fbStars button').forEach((b: any) => b.onclick = () => { fbState.stars = +b.dataset.v;
+  document.querySelectorAll('#fbStars button').forEach((x: any) => x.classList.toggle('on', +x.dataset.v <= fbState.stars)); });
+document.querySelectorAll('#fbAgain button').forEach((b: any) => b.onclick = () => { fbState.again = b.dataset.v;
   document.querySelectorAll('#fbAgain button').forEach(x => x.classList.toggle('on', x === b)); });
 $('fbClose').onclick = () => $('fbModal').classList.add('hidden');
 $('fbSend').onclick = async () => {
@@ -82,7 +82,7 @@ async function admFbLoad() {
   const rated = list.filter(f => f.stars), avg = rated.length ? (rated.reduce((n, f) => n + f.stars, 0) / rated.length).toFixed(1) : '–';
   const yes = list.filter(f => f.again).length ? Math.round(100 * list.filter(f => f.again === 'yes').length / list.filter(f => f.again).length) + '%' : '–';
   $('admFeedback').innerHTML = `<p class="admFbSum">${esc(t_('fbSummary', { n: list.length, avg, yes }))}</p>` + (list.length ? list.map(f => `<div class="admFbItem"><div class="admFbHead">${f.stars ? '★'.repeat(f.stars) + '☆'.repeat(5 - f.stars) : ''} ${again[f.again] || ''} <span class="admFbMeta">${esc(new Date(f.t || 0).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }))} · ${esc(f.lang || '')} · ${esc(f.scr || '')}${f.room ? ' · 🔑 ' + esc(f.room) : ''}${f.ref ? ' · ref=' + esc(f.ref) : ''}${f.mob ? ' · 📱' : ''}</span><button class="jumpBtn admFbDel" data-k="${esc(f.k)}" title="${esc(t_('fbDel'))}">🗑</button></div>${f.text ? `<div class="admFbText">${esc(f.text)}</div>` : ''}</div>`).join('') : '');
-  document.querySelectorAll('.admFbDel').forEach(b => b.onclick = async () => { if (!confirm(t_('fbDel') + '?')) return; await net.removeFeedback(b.dataset.k).catch(() => {}); admFbLoad(); });
+  document.querySelectorAll('.admFbDel').forEach((b: any) => b.onclick = async () => { if (!confirm(t_('fbDel') + '?')) return; await net.removeFeedback(b.dataset.k).catch(() => {}); admFbLoad(); });
 }
 
 async function openAdmin() {
@@ -98,11 +98,11 @@ async function admLoad() {
   try { const gone = await cleanupRooms(admRooms);
     if (gone.length) { admRooms = admRooms.filter(r => !gone.includes(r.code)); $('admCleaned').textContent = t_('admCleaned', { n: gone.length, rooms: gone.join(', ') }); } }
   catch (e) { $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')'; }
-  admRooms.sort((a, b) => (isActive(b) - isActive(a)) || ((b.created || 0) - (a.created || 0)));
+  admRooms.sort((a, b) => (+isActive(b) - +isActive(a)) || ((b.created || 0) - (a.created || 0)));
   admRender(); admFbLoad();
   // Nguồn người tổ chức (?ref= khi tạo phòng)
   const refs = {}; admRooms.forEach(r => { if (r.ref) refs[r.ref] = (refs[r.ref] || 0) + 1; });
-  $('admRefs').textContent = Object.keys(refs).length ? t_('admRefs') + ' ' + Object.entries(refs).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
+  $('admRefs').textContent = Object.keys(refs).length ? t_('admRefs') + ' ' + Object.entries(refs).sort((a: any, b: any) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
 }
 function admRender() {
   const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined;
@@ -112,7 +112,7 @@ function admRender() {
   const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
   $('admTable').tBodies[0].innerHTML = admRooms.length ? admRooms.map(r => {
     const on = isActive(r), tm = r.teams || {}, code = esc(r.code), RT = teamsOf(r);
-    const hv = Object.values(r.hist || {}), nH = hv.length, lastH = Math.max(0, ...hv.map(v => v.at || 0));
+    const hv = Object.values(r.hist || {}), nH = hv.length, lastH = Math.max(0, ...hv.map((v: any) => v.at || 0));
     const ph = r.closed ? t_('ph_closed') : r.phase ? t_('ph_' + r.phase) + (r.round && r.totalRounds && r.phase !== 'lobby' ? ` (${r.round}/${r.totalRounds})` : '') : '–';
     return `<tr class="${on ? 'active' : ''}"><td><input type="checkbox" class="admChk" data-code="${code}"${admSel.has(r.code) ? ' checked' : ''}></td>
         <td class="code">${code}</td><td><span class="badge ${on ? 'on' : 'off'}">${t_(on ? 'admActive' : 'admIdle')}</span></td>
@@ -156,7 +156,7 @@ async function admDelete(codes) {
 // Các ván đã lưu của một phòng (mở bằng nút 📸): ngày, kết quả, ghi chú của người quản trị, link album
 function histRows(r) {
   const code = esc(r.code), fmtD = ms => fmtWhen(ms);
-  const list = Object.entries(r.hist || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const list = Object.entries(r.hist || {}).map(([id, v]) => ({ id, ...(v as any) })).sort((a, b) => (b.at || 0) - (a.at || 0));
   return `<tr class="histRow"><td></td><td colspan="9"><div class="histList">${list.map(v => {
       const T = ALL_TEAMS.slice(0, v.teamCount || 2), sc = v.scores || {}, ch = !!v.play;
       return `<div class="histItem"><span class="hDate">${esc(fmtD(v.at))}</span>

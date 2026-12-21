@@ -38,6 +38,7 @@
 
   /* ---------- Firebase ---------- */
   class FirebaseNet {
+    [key: string]: any;
     constructor(db, emu) { this.db = db; this.offset = 0; this.mode = 'firebase'; this.emu = emu;
       db.ref('.info/serverTimeOffset').on('value', s => { this.offset = s.val() || 0; }); }
     static async create(cfg) {
@@ -80,7 +81,7 @@
     // Góp ý (beta): feedback/<key>, không gắn với phòng nào
     addFeedback(v) { return this.db.ref('feedback').push(v); }
     async listFeedback() { const v = (await this.db.ref('feedback').orderByChild('t').limitToLast(200).get()).val() || {};
-      return Object.entries(v).map(([k, x]) => ({ k, ...x })); }
+      return Object.entries(v).map(([k, x]) => ({ k, ...(x as any) })); }
     removeFeedback(k) { return this.db.ref('feedback/' + k).remove(); }
     // Trang góp ý cộng đồng (feedback.html): ideas/<key> = {type, title, body, name?, by, lang, t, status, sAt?, reply?, votes: {<voter>: true}, hist: {<k>: {s, at}}}
     onIdeas(cb) { const r = this.db.ref('ideas').orderByChild('t').limitToLast(1000), h = s => cb(s.val() || {});
@@ -88,7 +89,7 @@
     async addIdea(v) { const r = this.db.ref('ideas').push(); await r.set({ ...v, t: firebase.database.ServerValue.TIMESTAMP }); return r.key; }
     voteIdea(id, voter, on) { return this.db.ref(`ideas/${id}/votes/${voter}`).set(on ? true : null); }
     // patch: {status, reply}; trạng thái mới thì ghi thêm một dòng lịch sử hist/<key> = {s, at}
-    updateIdea(id, patch) { const r = this.db.ref('ideas/' + id), up = {}, ts = firebase.database.ServerValue.TIMESTAMP;
+    updateIdea(id, patch) { const r = this.db.ref('ideas/' + id), up: any = {}, ts = firebase.database.ServerValue.TIMESTAMP;
       if ('reply' in patch) up.reply = patch.reply || null;
       if (patch.status) { up.status = patch.status; up.sAt = ts; up['hist/' + r.child('hist').push().key] = { s: patch.status, at: ts }; }
       return r.update(up); }
@@ -110,6 +111,7 @@
 
   /* ---------- localStorage (chế độ thử) ---------- */
   class LocalNet {
+    [key: string]: any;
     constructor() { this.mode = 'local'; this.subs = [];
       window.addEventListener('storage', e => { if (e.key && e.key.startsWith('santaroom:')) this._emit(e.key.slice(10)); }); }
     _load(room) { try { return JSON.parse(localStorage.getItem('santaroom:' + room)) || {}; } catch (e) { return {}; } }
@@ -137,7 +139,7 @@
     }
     _fb() { try { return JSON.parse(localStorage.getItem('santafeedback')) || {}; } catch (e) { return {}; } }
     addFeedback(v) { const all = this._fb(); all[Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = v; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
-    async listFeedback() { return Object.entries(this._fb()).map(([k, x]) => ({ k, ...x })); }
+    async listFeedback() { return Object.entries(this._fb()).map(([k, x]) => ({ k, ...(x as any) })); }
     removeFeedback(k) { const all = this._fb(); delete all[k]; localStorage.setItem('santafeedback', JSON.stringify(all)); return Promise.resolve(); }
     _ideas() { try { return JSON.parse(localStorage.getItem('santaideas')) || {}; } catch (e) { return {}; } }
     _saveIdeas(all) { localStorage.setItem('santaideas', JSON.stringify(all)); (this.ideaSubs || []).forEach(f => f()); return Promise.resolve(); }

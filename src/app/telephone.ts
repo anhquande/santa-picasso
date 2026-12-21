@@ -15,7 +15,7 @@ const chainN = g => ((g && g.ring) || []).length;
 const chStory = (g, j, s) => { const N = chainN(g); return ((j - s) % N + N) % N; }; // câu chuyện người j làm ở bước s
 const chWho = (g, i, s) => g.ring[(i + s) % chainN(g)]; // người làm bước s của câu chuyện i
 const chKind = s => s % 2 ? 'draw' : 'desc';
-const entMsgs = e => Object.entries((e && e.msgs) || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+const entMsgs = e => Object.entries((e && e.msgs) || {}).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0));
 const entHas = e => !!e && (!!e.img || entMsgs(e).length > 0);
 // Đầu vào của bước s: bài của bước trước; nếu người đó không gửi gì thì lấy bài gần nhất có nội dung
 const chInput = (story, s) => { for (let k = s - 1; k >= 0; k--) { const e = story && story['e' + k]; if (entHas(e)) return { k, e }; } return null; };
@@ -29,16 +29,16 @@ const chAv = (g, pid) => (g && g.avs && g.avs[pid]) || [...chName(g, pid)][0] ||
 const hostTagT = (g, pid) => g && g.host && g.host === pid ? ` (${t_('hostTag')})` : '';
 const hostTagH = (g, pid) => g && g.host && g.host === pid ? ` <small class="hostTag">(${esc(t_('hostTag'))})</small>` : '';
 const chAvName = (g, pid) => (g && g.avs && g.avs[pid] ? g.avs[pid] + ' ' : '') + chName(g, pid) + hostTagT(g, pid);
-const avTaken = (players, av, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && p.name && p.av === av);
+const avTaken = (players, av, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && (p as any).name && (p as any).av === av);
 const avsOf = (ring, players) => Object.fromEntries(ring.filter(id => players[id] && AVATARS.includes(players[id].av)).map(id => [id, players[id].av]));
 // Tên người chơi không được trùng (Quan): so sánh không phân biệt hoa/thường và khoảng trắng thừa, giữ dấu (Lan ≠ Lân)
 const nameKey = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
-const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey(p.name) === nameKey(name));
-const nameTakenMsg = (players, name, me, noAsk) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
-  const holder = Object.values(players || {}).find(p => p && nameKey(p.name) === nameKey(name));
+const nameTaken = (players, name, me) => Object.entries(players || {}).some(([id, p]) => id !== me && p && nameKey((p as any).name) === nameKey(name));
+const nameTakenMsg = (players, name, me, noAsk?) => { const base = String(name).trim().slice(0, 17); let n = 2; while (nameTaken(players, `${base} ${n}`, me)) n++;
+  const holder: any = Object.values(players || {}).find((p: any) => p && nameKey(p.name) === nameKey(name));
   return t_('chNameTaken', { name: String(name).trim(), alt: `${base} ${n}` }) + (holder && !holder.online && !noAsk ? ' ' + t_('rjAsk') : ''); };
 // Người giữ tên đó (để hiện nút "↩️ Đó là mình"): không tính máy C (chủ phòng)
-const nameHolder = (players, name, me) => Object.entries(players || {}).find(([id, p]) => id !== me && p && !p.host && nameKey(p.name) === nameKey(name));
+const nameHolder = (players, name, me) => Object.entries(players || {}).find(([id, p]) => id !== me && p && !(p as any).host && nameKey((p as any).name) === nameKey(name));
 // Kiểm tra lại trên dữ liệu mới nhất ngay trước khi ghi (máy đã vào với tên này rồi thì cho vào lại)
 async function checkName(room, me, name, old) {
   if (old.name && nameKey(old.name) === nameKey(name)) return;
@@ -63,7 +63,7 @@ const PIDS = 'santa-pids', pidKey = room => netKind() + ':' + room;
 const readPids = () => { try { const o = JSON.parse(localStorage.getItem(PIDS)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
 const savedPid = room => readPids()[pidKey(room)] || null;
 function savePid(room, id, gen) { try { const o = readPids(); o[pidKey(room)] = { id, gen: gen || '', t: Date.now() };
-  const keep = Object.entries(o).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 12);
+  const keep = Object.entries(o).sort((a, b) => ((b[1] as any).t || 0) - ((a[1] as any).t || 0)).slice(0, 12);
   localStorage.setItem(PIDS, JSON.stringify(Object.fromEntries(keep))); } catch (e) {} }
 function forgetPid(room, id) { try { const o = readPids(); if (o[pidKey(room)] && o[pidKey(room)].id === id) { delete o[pidKey(room)]; localStorage.setItem(PIDS, JSON.stringify(o)); } } catch (e) {} }
 // Dùng mã người chơi đã lưu (chỉ khi máy hiện tại chưa có trong phòng mà mã cũ thì còn)
@@ -125,7 +125,7 @@ const stDwell = e => { if (!entHas(e)) return 2200; if (e.img) return 6000;
 // "… đang gõ / đang vẽ / đang ghi âm" hiện bao lâu trước khi bước s xuất hiện
 const stTypeMs = (e, s) => s % 2 ? 2600 : 1400 + Math.min(entChars(e) * 25, 2000);
 // Một câu chuyện dạng chat: mỗi bước là một bong bóng (người tả bên trái, người vẽ bên phải). dl = nút tải tranh (album)
-function storyHtml(g, story, i, n, dl, ty) {
+function storyHtml(g, story, i, n, dl, ty?) {
   let h = '';
   for (let s = 0; s < Math.min(n, g.steps || chainN(g)); s++) {
     const e = (story && story['e' + s]) || {}, pid = e.by || chWho(g, i, s), nm = chName(g, pid), msgs = entMsgs(e);
@@ -243,7 +243,7 @@ async function startChain(room, name, av) {
   show('player'); wakeLock(); setRoomChip(room);
   const { board, finishSticker, fit, resetTools } = setupBoardUI();
   const pc = pChatUI(fit);
-  let game = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, played = null, modelSig = '', listSig = '';
+  let game: any = {}, players = {}, story, storyI = null, storyOff = null, myKey = null, finishing = null, myDone = null, comp = null, played = null, modelSig = '', listSig = '';
   leaveGuard = () => { const ok = !game.phase || !['chain'].includes(game.phase) || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
     if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
     return ok; };
@@ -260,7 +260,7 @@ async function startChain(room, name, av) {
   const viewI = () => sp.st.i;
   const sp = storyPlayer(() => game, i => { if (i !== storyI) { sync(); return undefined; } return story; }, () => !!(curRef && curRef.hostAway()));
   const saveKey = P => `santa-chain:${room}:${P.key}`;
-  const purgeSaved = keep => { try { Object.keys(localStorage).filter(k => k.startsWith(`santa-chain:${room}:`) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  const purgeSaved = (keep?) => { try { Object.keys(localStorage).filter(k => k.startsWith(`santa-chain:${room}:`) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   purgeStale('santa-chain:', `santa-chain:${room}:`);
   board.onchange = () => { const P = pos(); if (P && P.kind === 'draw') try { localStorage.setItem(saveKey(P), board.serialize()); } catch (e) {} };
   // chỉ tải câu chuyện đang cần (không tải tranh / giọng nói của mọi người)
@@ -316,7 +316,7 @@ async function startChain(room, name, av) {
     if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
     const can = !game.paused && finishing !== P.key, rec = comp && comp.rec;
     $('gChat').classList.toggle('off', !can);
-    document.querySelectorAll('.gSend input, .gSend button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
+    document.querySelectorAll('.gSend input, .gSend button').forEach((b: any) => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
     $('gDone').classList.remove('hidden'); $('gDone').disabled = !can;
   }
   $('gModel').onclick = e => { const b = e.target.closest('.vMsg'), P = pos(), inp = P && chInput(story, P.s); if (b && inp) stPlay(entMsgs(inp.e).filter(m => m.k === b.dataset.k)); };

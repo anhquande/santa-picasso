@@ -10,7 +10,7 @@
   /* ---- nhớ thư mục đã chọn (IndexedDB) để lần sau không phải chọn lại ---- */
   const idb = () => new Promise((ok, no) => { const r = indexedDB.open('santa-custom', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-  const kv = async (mode, fn) => { const db = await idb(); return new Promise((ok, no) => {
+  const kv = async (mode, fn) => { const db: any = await idb(); return new Promise((ok, no) => {
     const tx = db.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }); };
   const saveHandle = h => kv('readwrite', s => s.put(h, 'dir')).catch(() => {});
   const loadHandle = () => kv('readonly', s => s.get('dir')).catch(() => null);
@@ -23,7 +23,7 @@
 
   // Người dùng có thể chọn thư mục game, thư mục assets hoặc assets/custom: tự đi tới assets/custom.
   async function normalize(h) {
-    const has = async (name, kind) => { try { return kind === 'dir' ? await h.getDirectoryHandle(name) : await h.getFileHandle(name); } catch (e) { return null; } };
+    const has = async (name, kind?) => { try { return kind === 'dir' ? await h.getDirectoryHandle(name) : await h.getFileHandle(name); } catch (e) { return null; } };
     if (await has('index.html')) { const a = await h.getDirectoryHandle('assets', { create: true }); return a.getDirectoryHandle('custom', { create: true }); }
     if (h.name === 'assets') return h.getDirectoryHandle('custom', { create: true });
     return h;
@@ -107,7 +107,7 @@
       try { return { id: await saveBlob(blob, name), linked: false }; } catch (e) { if (e.message !== 'notImage') throw e; }
     }
     // thử xem link có đúng là ảnh không
-    await new Promise((ok, no) => { const im = new Image(), t = setTimeout(() => no(new Error('urlBad')), 15000);
+    await new Promise<void>((ok, no) => { const im = new Image(), t = setTimeout(() => no(new Error('urlBad')), 15000);
       im.onload = () => { clearTimeout(t); ok(); }; im.onerror = () => { clearTimeout(t); no(new Error('urlBad')); }; im.src = url; });
     const d = await folder({ ask: true }); if (!d) throw new Error('noFolder');
     const images = await readManifest(d);
@@ -154,7 +154,7 @@
   // Thu nhỏ để vừa giới hạn của Realtime Database; thử giảm chất lượng / kích thước tới khi đủ nhỏ
   async function shrink(blob) {
     const type = (blob.type || '').toLowerCase();
-    if (type === 'image/svg+xml' || type === 'image/gif') { const d = await toDataUrl(blob); if (d.length <= CLOUD_MAX_CHARS) return d; }
+    if (type === 'image/svg+xml' || type === 'image/gif') { const d: any = await toDataUrl(blob); if (d.length <= CLOUD_MAX_CHARS) return d; }
     let bmp; try { bmp = await createImageBitmap(blob); } catch (e) { throw new Error('notImage'); }
     const alpha = type === 'image/png' || type === 'image/webp' || type === 'image/gif' || type === 'image/svg+xml';
     for (const [side, q] of [[CLOUD_MAX_SIDE, 0.85], [CLOUD_MAX_SIDE, 0.7], [1000, 0.7], [800, 0.6], [640, 0.55]]) {
@@ -183,7 +183,7 @@
       if (blob && (/^image\//.test(blob.type) || !blob.type || blob.type === 'application/octet-stream')) {
         try { return { id: await cloudPut({ name: name || '', data: await shrink(blob) }), linked: false }; } catch (e) { if (e.message !== 'notImage') throw e; }
       }
-      await new Promise((ok, no) => { const im = new Image(), t = setTimeout(() => no(new Error('urlBad')), 15000);
+      await new Promise<void>((ok, no) => { const im = new Image(), t = setTimeout(() => no(new Error('urlBad')), 15000);
         im.onload = () => { clearTimeout(t); ok(); }; im.onerror = () => { clearTimeout(t); no(new Error('urlBad')); }; im.src = url; });
       return { id: await cloudPut({ name: name || '', url }), linked: true };
     },

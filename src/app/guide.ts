@@ -6,14 +6,14 @@ const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp qu
 // Ô gõ chữ + ghi âm kiểu WhatsApp (máy gợi ý, và lượt "tả" của Tam sao thất bản).
 // send(m) gửi {text} hoặc {voice, dur} và trả về Promise<true nếu đã gửi>; after() chạy khi ghi âm xong / huỷ.
 // live (tuỳ chọn, Activity tả bằng lời): {begin() -> {sid, path} | null, push(L, i, mẩu), end(L, số mẩu)} = gửi tiếng nói trực tiếp trong lúc ghi
-function voiceComposer(send, after, onRec, live) {
+function voiceComposer(send, after, onRec?, live?) {
   let rec = null;
   $('gSendBtn').onclick = () => { const v = $('gText').value.trim().slice(0, 200); if (!v) return; $('gText').value = ''; send({ text: v }); $('gText').focus(); };
   $('gText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click(); };
-  const micMsg = (txt, bad) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
+  const micMsg = (txt, bad?) => { $('gMicMsg').textContent = txt || ''; $('gMicMsg').classList.toggle('bad', !!bad); };
   // Bấm 🎤: panel ghi âm kiểu WhatsApp che ô gõ chữ + nút Gửi (Quan): chấm đỏ + thời gian + sóng âm trực tiếp,
   // 🗑 xoá (không gửi), ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. Tự gửi khi đủ VOICE_MAX giây (không tính lúc tạm dừng; 5 giây cuối thời gian đỏ lên).
-  const recPanel = (on, sending) => { const P = $('gRecPanel'); P.classList.toggle('hidden', !on); P.parentNode.classList.toggle('recording', !!on);
+  const recPanel = (on, sending?) => { const P = $('gRecPanel'); P.classList.toggle('hidden', !on); P.parentNode.classList.toggle('recording', !!on);
     P.classList.toggle('sending', !!sending); if (!on) P.classList.remove('paused');
     ['gRecSend', 'gRecCancel', 'gRecPause'].forEach(id => { $(id).disabled = !!sending; }); };
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -83,11 +83,11 @@ function voiceComposer(send, after, onRec, live) {
       const dur = Math.round(Math.min(elapsed(), VOICE_MAX) * 10) / 10;
       clearInterval(iv); clearInterval(iw); if (lv) lv.end(); ms.getTracks().forEach(x => x.stop()); if (ac) ac.close().catch(() => {});
       const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
-      const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); bgmMute('rec', false); if (onRec) onRec(false); after(); if (msg !== undefined) micMsg(...[].concat(msg)); };
+      const done = msg => { rec = null; $('gRecTime').classList.remove('ending'); recPanel(false); bgmMute('rec', false); if (onRec) onRec(false); after(); if (msg !== undefined) (micMsg as any)(...[].concat(msg)); };
       if (cancelled) return done('');
       if (dur < 0.6 || !blob.size) return done(t_('voiceShort'));
       recPanel(true, true); $('gRecTime').textContent = t_('voiceSending');
-      const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
+      const data: any = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
       if (!data || data.length > 900000) return done([t_('voiceBig'), true]);
       try { done(await send({ voice: data, dur, ...(lv ? { sid: lv.sid } : {}) }) ? t_('voiceSent') : ''); } catch (e) { done([e.message, true]); }
     };
@@ -107,7 +107,7 @@ async function startGuide(room, team) {
   net.presence(room, `teams/${team}/guides/${DEVICE_ID}`);
   { const pf = loadProfile(); if (pf) net.set(room, `teams/${team}/gwho/${DEVICE_ID}`, { name: pf.name, av: pf.av || null }).catch(() => {}); }
   show('guide'); wakeLock(); setRoomChip(room);
-  let game = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, comp = null;
+  let game: any = {}, teams = {}, stream = null, drawing = null, chatList = [], subR = null, offs = [], lastModel = null, comp = null;
   const bench = teamBench(room, () => game);
   leaveGuard = () => { const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
     if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -119,7 +119,7 @@ async function startGuide(room, team) {
     const r = game.phase && game.phase !== 'lobby' ? game.round : null;
     if (r === subR) return; subR = r; offs.forEach(f => f()); offs = []; chatList = []; drawing = null; renderLog();
     if (!r) return;
-    offs.push(net.on(room, `chat/${r}/${team}`, v => { chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); renderLog(); }));
+    offs.push(net.on(room, `chat/${r}/${team}`, v => { chatList = Object.entries(v || {}).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0)); renderLog(); }));
     offs.push(net.on(room, `drawings/${r}/${team}`, v => { drawing = v; render(); }));
   };
   net.on(room, 'teams', v => { teams = v || {}; render(); });
@@ -142,7 +142,7 @@ async function startGuide(room, team) {
     const can = online && p === 'drawing' && !game.paused && !bench.on();
     $('gChat').classList.toggle('off', !can);
     const rec = comp && comp.rec;
-    document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach(b => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
+    document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach((b: any) => { if (!rec || !b.closest('.gRecPanel')) b.disabled = !can; });
     if (!can && rec) rec.finish();
     const res = game.results && game.results[r];
     if (!online) status(t_('gHallMode'));

@@ -2,13 +2,13 @@
 async function archiveAct(room, game) {
   await new Promise(r => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
   const act = (await net.get(room, 'act')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now();
-  const turns = {}; for (const [k, v] of Object.entries(act)) if (v && v.res) turns[k] = { ...v.res, img: imgSrc(v.img) || null, voice: v.v ? avList(v.v) : null };
+  const turns = {}; for (const [k, v] of Object.entries(act)) if (v && (v as any).res) turns[k] = { ...(v as any).res, img: imgSrc((v as any).img) || null, voice: (v as any).v ? avList((v as any).v) : null };
   await net.set(room, `history/${id}`, { at, play: 'activity', ring: game.ring, names: game.names, avs: game.avs || null, host: game.host || null, goal: game.goal, pos: game.pos || {}, champ: game.champ || null, ended: game.ended || null, turns });
   await net.set(room, `historyIdx/${id}`, { at, play: 'activity', players: chainN(game), rounds: Object.keys(turns).length });
   await pruneHist(room);
   return id;
 }
-const actTurns = h => Object.entries(h.turns || {}).map(([k, v]) => ({ n: +k.slice(1), ...v })).sort((a, b) => a.n - b.n);
+const actTurns = h => Object.entries(h.turns || {}).map(([k, v]) => ({ n: +k.slice(1), ...(v as any) })).sort((a, b) => a.n - b.n);
 const dateLoc = () => ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined);
 const fmtWhen = ms => ms ? new Date(ms).toLocaleString(dateLoc(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
 const safeName = s => String(s).replace(/\p{Extended_Pictographic}|️|‍/gu, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -105,7 +105,7 @@ async function modelFile(pose) {
     if (src.startsWith('data:')) return dataUrlToBlob(src);
     try { const r = await fetch(src); if (r.ok) { const b = await r.blob(); if (/^image\//.test(b.type)) return b; } } catch (e) {}
   }
-  const im = await modelImg(pose); if (!im) return null;
+  const im: any = await modelImg(pose); if (!im) return null;
   const k = typeof pose === 'number' ? 2 : 1, c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
   return new Promise(ok => c.toBlob(ok, 'image/png'));
@@ -159,7 +159,7 @@ async function buildZip(room, h, note) {
   for (let r = 1; r <= (h.rounds || 0); r++) {
     const it = (h.r || {})['r' + r] || {}, res = it.res || {};
     lines.push(`${t_('round')} ${r}: ${Santa.name(it.pose)}`);
-    try { const m = await modelFile(it.pose);
+    try { const m: any = await modelFile(it.pose);
       if (m) files.push({ name: `r${r}-0-model-${safeName(Santa.name(it.pose)) || 'picture'}.${extOfAny(m.type)}`, data: new Uint8Array(await m.arrayBuffer()) }); } catch (e) {}
     for (const t of T) { const img = it.img && it.img[t], nm = teamName(h.teams, t);
       lines.push(`  ${nm}: ${res[t] ? res[t].claps : 0} 👏${res.winner && res.winner !== 'draw' && res.winner.includes(t) ? ' 🏆' : ''}`);
@@ -197,60 +197,60 @@ async function buildPdf(room, h, note) {
   // chữ to nhất (từ px xuống min) mà vừa chỗ; nếu vẫn dài thì cắt bớt
   const fitFont = (x, s, max, px, min, w = 800) => { for (; px > min; px -= 2) { x.font = `${w} ${px}px ${F}`; if (x.measureText(s).width <= max) return s; } return fitText(x, s, max); };
   const finish = async c => { const x = c.getContext('2d'); x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.85)'; x.textAlign = 'right'; x.font = `600 24px ${F}`; x.fillText('🎨 ' + SITE, PW - 70, PH - 16);
-    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) }); };
+    const b: any = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) }); };
   const val = t => sc[t] || 0, wins = topTeams(T, val), MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'], rankOf = t => 1 + T.filter(y => val(y) > val(t)).length;
   // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
-  { const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'center';
-    x.font = `800 96px ${F}`; x.fillText('🎅 Santa Picasso 🎨', PW / 2, 140);
-    x.font = `600 40px ${F}`; x.fillText(fitText(x, (h.rounds === 1 ? `🔑 ${room} · ${fmtWhen(h.at)} · 1 ${I18N.lang === 'de' ? t_('round') : t_('round').toLowerCase()}` : t_('albumOpt', { date: `🔑 ${room} · ${fmtWhen(h.at)}`, n: h.rounds || 0 })), PW - 160), PW / 2, 205);
-    let y = 250; if (note) { x.font = `700 38px ${F}`; x.fillText(fitText(x, '📝 ' + note, PW - 160), PW / 2, y + 20); y += 60; }
-    x.fillText(fitFont(x, wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW - 160, 44, 28, 600), PW / 2, y + 60);
+  { const [c, x] = page(); (x as any).fillStyle = '#fff'; (x as any).textAlign = 'center';
+    (x as any).font = `800 96px ${F}`; (x as any).fillText('🎅 Santa Picasso 🎨', PW / 2, 140);
+    (x as any).font = `600 40px ${F}`; (x as any).fillText(fitText(x, (h.rounds === 1 ? `🔑 ${room} · ${fmtWhen(h.at)} · 1 ${I18N.lang === 'de' ? t_('round') : t_('round').toLowerCase()}` : t_('albumOpt', { date: `🔑 ${room} · ${fmtWhen(h.at)}`, n: h.rounds || 0 })), PW - 160), PW / 2, 205);
+    let y = 250; if (note) { (x as any).font = `700 38px ${F}`; (x as any).fillText(fitText(x, '📝 ' + note, PW - 160), PW / 2, y + 20); y += 60; }
+    (x as any).fillText(fitFont(x, wins.length === 1 ? t_('champion', { team: teamName(h.teams, wins[0]) }) : wins.length ? t_('champions', { team: wins.map(t => teamName(h.teams, t)).join(' & ') }) : t_('drawAll'), PW - 160, 44, 28, 600), PW / 2, y + 60);
     // Bảng: hàng tiêu đề (tên đội), mỗi lượt một hàng, rồi 2 hàng tổng (lượt thắng ⭐, tổng 👏). Khung vừa nội dung, căn giữa
     y += 120; const avail = PH - y - 50, rows = h.rounds || 0, headH = 100, sumH = 70, pad = 30;
     const rowH = Math.max(34, Math.min(80, (avail - headH - 2 * sumH - 3 * pad) / Math.max(1, rows)));
     const boxH = Math.min(avail, headH + rows * rowH + 2 * sumH + 3 * pad), by0 = y + (avail - boxH) / 2;
-    x.fillStyle = '#fff'; roundRect(x, 80, by0, PW - 160, boxH, 30); x.fill();
+    (x as any).fillStyle = '#fff'; roundRect(x, 80, by0, PW - 160, boxH, 30); (x as any).fill();
     const sorted = [...T].sort((a, b) => val(b) - val(a) || T.indexOf(a) - T.indexOf(b)), labW = 340, colW = (PW - 160 - 40 - labW) / T.length;
-    const colX = i => 80 + 20 + labW + i * colW + colW / 2, rule = yy => { x.fillStyle = '#e4e0f5'; x.fillRect(110, yy, PW - 220, 3); };
-    x.textBaseline = 'middle';
-    sorted.forEach((t, i) => { x.fillStyle = TEAM_COL[t]; x.textAlign = 'center';
-      x.fillText(fitFont(x, `${MEDAL[rankOf(t)]} ${teamName(h.teams, t)}`, colW - 16, 36, 16), colX(i), by0 + headH / 2 + 10); });
+    const colX = i => 80 + 20 + labW + i * colW + colW / 2, rule = yy => { (x as any).fillStyle = '#e4e0f5'; (x as any).fillRect(110, yy, PW - 220, 3); };
+    (x as any).textBaseline = 'middle';
+    sorted.forEach((t, i) => { (x as any).fillStyle = TEAM_COL[t]; (x as any).textAlign = 'center';
+      (x as any).fillText(fitFont(x, `${MEDAL[rankOf(t)]} ${teamName(h.teams, t)}`, colW - 16, 36, 16), colX(i), by0 + headH / 2 + 10); });
     let ry = by0 + headH + pad / 2; rule(ry - 8);
     const fs = Math.round(Math.min(34, rowH * 0.6));
     for (let r = 1; r <= rows; r++) { const it = (h.r || {})['r' + r] || {}, res = it.res || {}, cy = ry + rowH / 2;
-      x.font = `600 ${fs}px ${F}`; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.fillText(fitText(x, `${t_('round')} ${r}`, labW - 50), 120, cy);
+      (x as any).font = `600 ${fs}px ${F}`; (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'left'; (x as any).fillText(fitText(x, `${t_('round')} ${r}`, labW - 50), 120, cy);
       sorted.forEach((t, i) => { const win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
-        x.textAlign = 'center'; x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, colX(i), cy); });
+        (x as any).textAlign = 'center'; (x as any).fillText(`${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, colX(i), cy); });
       ry += rowH; }
     ry += pad / 2; rule(ry); ry += pad / 2;
-    const sumRow = (label, txt, w) => { const cy = ry + sumH / 2; x.fillStyle = '#2a2350'; x.textAlign = 'left'; x.font = `${w} 32px ${F}`; x.fillText(label, 120, cy);
-      sorted.forEach((t, i) => { const v = txt(t); if (!v) return; x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.fillText(fitFont(x, v, colW - 24, 32, 18, w), colX(i), cy); }); ry += sumH; };
+    const sumRow = (label, txt, w) => { const cy = ry + sumH / 2; (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'left'; (x as any).font = `${w} 32px ${F}`; (x as any).fillText(label, 120, cy);
+      sorted.forEach((t, i) => { const v = txt(t); if (!v) return; (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'center'; (x as any).fillText(fitFont(x, v, colW - 24, 32, 18, w), colX(i), cy); }); ry += sumH; };
     // chỉ ghi "N lượt thắng" cho đội có thắng; đội không thắng để trống (Quan)
     sumRow('⭐', t => val(t) ? t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }) : '', 500);
-    sumRow('👏', t => t_('clapsTotal', { n: Object.values(h.r || {}).reduce((n, it) => n + ((it && it.res && it.res[t] && it.res[t].claps) || 0), 0) }), 600);
-    x.textBaseline = 'alphabetic';
+    sumRow('👏', t => t_('clapsTotal', { n: Object.values(h.r || {}).reduce((n, it: any) => n + ((it && it.res && it.res[t] && it.res[t].claps) || 0), 0) }), 600);
+    (x as any).textBaseline = 'alphabetic';
     await finish(c); }
   // Mỗi lượt một trang: hình mẫu bên trái, tranh các đội bên phải
   for (let r = 1; r <= (h.rounds || 0); r++) {
     const it = (h.r || {})['r' + r] || {}, res = it.res || {}, w = res.winner && res.winner !== 'draw' ? res.winner.split('') : [];
-    const [c, x] = page(); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = `800 56px ${F}`; x.fillText(`${t_('round')} ${r}`, 70, 90);
-    x.font = `600 34px ${F}`; x.fillText(fitText(x, Santa.name(it.pose), PW - 420), 330, 88);
-    x.textAlign = 'right'; x.font = `800 36px ${F}`;
-    x.fillText(res.winner === 'draw' ? t_('roundDraw', { r }) : w.length ? t_(w.length > 1 ? 'roundWinN' : 'roundWin', { r, team: w.map(t => teamName(h.teams, t)).join(' & ') }) : '', PW - 70, 150);
+    const [c, x] = page(); (x as any).fillStyle = '#fff'; (x as any).textAlign = 'left'; (x as any).font = `800 56px ${F}`; (x as any).fillText(`${t_('round')} ${r}`, 70, 90);
+    (x as any).font = `600 34px ${F}`; (x as any).fillText(fitText(x, Santa.name(it.pose), PW - 420), 330, 88);
+    (x as any).textAlign = 'right'; (x as any).font = `800 36px ${F}`;
+    (x as any).fillText(res.winner === 'draw' ? t_('roundDraw', { r }) : w.length ? t_(w.length > 1 ? 'roundWinN' : 'roundWin', { r, team: w.map(t => teamName(h.teams, t)).join(' & ') }) : '', PW - 70, 150);
     const top = 180, mW = 520, gx = 70 + mW + 30, gw = PW - gx - 70, gh = PH - top - 50;
-    x.fillStyle = '#fff'; roundRect(x, 70, top, mW, gh, 26); x.fill();
-    x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.font = `800 34px ${F}`; x.fillText(t_('model'), 70 + mW / 2, top + 50);
+    (x as any).fillStyle = '#fff'; roundRect(x, 70, top, mW, gh, 26); (x as any).fill();
+    (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'center'; (x as any).font = `800 34px ${F}`; (x as any).fillText(t_('model'), 70 + mW / 2, top + 50);
     try { const m = await modelImg(it.pose); if (m) fitDraw(x, m, 90, top + 70, mW - 40, gh - 100); } catch (e) {}
     const cols = T.length > 2 ? 2 : T.length, rowsN = Math.ceil(T.length / cols), cw = (gw - (cols - 1) * 24) / cols, ch = (gh - (rowsN - 1) * 24) / rowsN;
     for (let i = 0; i < T.length; i++) { const t = T[i], cx = gx + (i % cols) * (cw + 24), cy = top + Math.floor(i / cols) * (ch + 24), win = w.includes(t), img = it.img && it.img[t];
-      x.fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, cy, cw, ch, 26); x.fill();
-      if (win) { x.strokeStyle = '#ffc83d'; x.lineWidth = 8; roundRect(x, cx, cy, cw, ch, 26); x.stroke(); }
-      const cl = `${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`; x.font = `800 32px ${F}`; const clW = x.measureText(cl).width;
-      x.fillStyle = '#2a2350'; x.textAlign = 'right'; x.fillText(cl, cx + cw - 24, cy + 48);
-      x.fillStyle = TEAM_COL[t]; x.textAlign = 'left'; x.fillText(fitFont(x, teamName(h.teams, t), cw - 72 - clW, 32, 20), cx + 24, cy + 48);
+      (x as any).fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, cy, cw, ch, 26); (x as any).fill();
+      if (win) { (x as any).strokeStyle = '#ffc83d'; (x as any).lineWidth = 8; roundRect(x, cx, cy, cw, ch, 26); (x as any).stroke(); }
+      const cl = `${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`; (x as any).font = `800 32px ${F}`; const clW = (x as any).measureText(cl).width;
+      (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'right'; (x as any).fillText(cl, cx + cw - 24, cy + 48);
+      (x as any).fillStyle = TEAM_COL[t]; (x as any).textAlign = 'left'; (x as any).fillText(fitFont(x, teamName(h.teams, t), cw - 72 - clW, 32, 20), cx + 24, cy + 48);
       const bx = cx + 20, by = cy + 66, bw = cw - 40, bh = ch - 86;
       if (img) { try { fitDraw(x, await loadImg(img), bx, by, bw, bh); } catch (e) {} }
-      else { x.fillStyle = '#999'; x.textAlign = 'center'; x.font = `600 30px ${F}`; x.fillText(t_('noImg'), cx + cw / 2, by + bh / 2); } }
+      else { (x as any).fillStyle = '#999'; (x as any).textAlign = 'center'; (x as any).font = `600 30px ${F}`; (x as any).fillText(t_('noImg'), cx + cw / 2, by + bh / 2); } }
     await finish(c);
   }
   // Poster từng người vẽ: tranh to chiếm cả trang, hình mẫu nhỏ ở góc dưới bên phải (Quan)
@@ -258,17 +258,17 @@ async function buildPdf(room, h, note) {
     const it = (h.r || {})['r' + r] || {}, res = it.res || {}, img = it.img && it.img[t]; if (!img) continue;
     const win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
     const [c, x] = page(), top = 130, cx = 70, cw = PW - 140, ch = PH - top - 50;
-    x.textAlign = 'left'; x.fillStyle = '#fff'; const head = `${teamName(h.teams, t)}`;
-    x.fillText(fitFont(x, head, PW - 700, 56, 30), 70, 90);
-    x.textAlign = 'right'; x.font = `600 38px ${F}`; x.fillText(`${t_('round')} ${r} · ${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, PW - 70, 88);
-    x.fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, top, cw, ch, 30); x.fill();
-    if (win) { x.strokeStyle = '#ffc83d'; x.lineWidth = 10; roundRect(x, cx, top, cw, ch, 30); x.stroke(); }
+    (x as any).textAlign = 'left'; (x as any).fillStyle = '#fff'; const head = `${teamName(h.teams, t)}`;
+    (x as any).fillText(fitFont(x, head, PW - 700, 56, 30), 70, 90);
+    (x as any).textAlign = 'right'; (x as any).font = `600 38px ${F}`; (x as any).fillText(`${t_('round')} ${r} · ${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}`, PW - 70, 88);
+    (x as any).fillStyle = win ? '#fff8df' : '#fff'; roundRect(x, cx, top, cw, ch, 30); (x as any).fill();
+    if (win) { (x as any).strokeStyle = '#ffc83d'; (x as any).lineWidth = 10; roundRect(x, cx, top, cw, ch, 30); (x as any).stroke(); }
     try { fitDraw(x, await loadImg(img), cx + 30, top + 30, cw - 60, ch - 60); } catch (e) {}
     try { const m = await modelImg(it.pose); if (m) {
       const mw = 340, mh = 260, mx = cx + cw - mw - 24, my = top + ch - mh - 24;
-      x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 18; x.fillStyle = '#fff'; roundRect(x, mx, my, mw, mh, 18); x.fill(); x.restore();
-      x.strokeStyle = TEAM_COL[t]; x.lineWidth = 4; roundRect(x, mx, my, mw, mh, 18); x.stroke();
-      x.fillStyle = '#2a2350'; x.textAlign = 'center'; x.font = `700 22px ${F}`; x.fillText(t_('model'), mx + mw / 2, my + 28);
+      (x as any).save(); (x as any).shadowColor = 'rgba(0,0,0,.25)'; (x as any).shadowBlur = 18; (x as any).fillStyle = '#fff'; roundRect(x, mx, my, mw, mh, 18); (x as any).fill(); (x as any).restore();
+      (x as any).strokeStyle = TEAM_COL[t]; (x as any).lineWidth = 4; roundRect(x, mx, my, mw, mh, 18); (x as any).stroke();
+      (x as any).fillStyle = '#2a2350'; (x as any).textAlign = 'center'; (x as any).font = `700 22px ${F}`; (x as any).fillText(t_('model'), mx + mw / 2, my + 28);
       fitDraw(x, m, mx + 12, my + 38, mw - 24, mh - 50); } } catch (e) {}
     await finish(c);
   }
@@ -291,7 +291,7 @@ async function openAlbum(room, sel) {
   let idx;
   try { idx = (await net.get(room, 'historyIdx')) || {}; }
   catch (e) { $('albInfo').textContent = ''; $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')'; return; }
-  album.list = Object.entries(idx).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  album.list = Object.entries(idx).map(([id, v]) => ({ id, ...(v as any) })).sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!album.list.length) { $('albSel').classList.add('hidden'); $('albInfo').textContent = t_('albumEmpty', { room }); return; }
   const id = album.list.some(v => v.id === sel) ? sel : album.list[0].id;
   await albumLoad(id);

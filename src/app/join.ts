@@ -18,9 +18,9 @@ function profileUI(box, o) {
   box.querySelector('.chNameRow').after(errEl, meBtn); // ngay dưới ô tên, không bị khung avatar đẩy xuống khuất
   let busy = false, fail = ''; // fail: máy cũ vẫn trả lời -> giữ lời báo cho đến khi người dùng sửa tên
   const holderOf = v => o.reclaim && v ? nameHolder(P(), v, DEVICE_ID) : null;
-  const mark = (v, focus) => { const bad = taken(v), h = bad && holderOf(v);
+  const mark = (v, focus?) => { const bad = taken(v), h = bad && holderOf(v);
     inp.classList.toggle('bad', bad); err(bad ? fail || nameTakenMsg(P(), v, DEVICE_ID, !!h) : '');
-    meBtn.classList.toggle('hidden', !h); if (h && !busy) { meBtn.dataset.pid = h[0]; meBtn.textContent = t_('rjMe', { who: (h[1].av ? h[1].av + ' ' : '') + h[1].name }); }
+    meBtn.classList.toggle('hidden', !h); if (h && !busy) { meBtn.dataset.pid = h[0]; meBtn.textContent = t_('rjMe', { who: ((h[1] as any).av ? (h[1] as any).av + ' ' : '') + (h[1] as any).name }); }
     if (bad && focus) inp.focus(); return bad; };
   meBtn.onclick = async () => { const pid = meBtn.dataset.pid; if (busy || !pid) return;
     busy = true; meBtn.disabled = true; meBtn.textContent = t_('rjChecking'); err('');
@@ -32,7 +32,7 @@ function profileUI(box, o) {
   inp.oninput = () => { fail = ''; mark(inp.value.trim()); };
   box.querySelector('#chJoinBtn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
   if (o.cancel) box.querySelector('.pfCancel').onclick = o.cancel;
-  const refresh = n => { if (n !== undefined) note = n; const pl = P();
+  const refresh = (n?) => { if (n !== undefined) note = n; const pl = P();
     // Avatar: giữ cái đã chọn; mặc định là avatar lần trước (nếu còn trống), không thì một cái ngẫu nhiên chưa ai lấy
     if (!av || avTaken(pl, av, DEVICE_ID)) { let last = null; try { last = localStorage.getItem('santa-av'); } catch (e) {}
       const free = AVATARS.filter(a => !avTaken(pl, a, DEVICE_ID));

@@ -7,7 +7,7 @@ let DEVICE_ID = sessionStorage.getItem('santa-device') || newId(); sessionStorag
 const PAGE = newId(), tabCh = window.BroadcastChannel ? new BroadcastChannel('santa-tabs') : null;
 if (tabCh) tabCh.onmessage = e => { if (e.data && e.data.q === DEVICE_ID && e.data.from !== PAGE) tabCh.postMessage({ dup: DEVICE_ID }); };
 let slotClaimed = false; // vừa nhận lại chỗ bằng QR 📱: giữ mã máy cũ dù tab cũ (cùng trình duyệt) vẫn đang mở
-const uniqueTabId = () => new Promise(ok => { if (!tabCh || slotClaimed) return ok();
+const uniqueTabId = () => new Promise<void>(ok => { if (!tabCh || slotClaimed) return ok();
   const ch = new BroadcastChannel('santa-tabs'), my = DEVICE_ID;
   ch.onmessage = e => { if (e.data && e.data.dup === my && DEVICE_ID === my) { DEVICE_ID = newId(); sessionStorage.setItem('santa-device', DEVICE_ID); } };
   ch.postMessage({ q: my, from: PAGE }); setTimeout(() => { ch.close(); ok(); }, 250); });
@@ -23,13 +23,13 @@ function setupBoardUI() {
   if (window.ResizeObserver) new ResizeObserver(fit).observe($('board').parentElement);
 
   const toolBtns = () => document.querySelectorAll('#brushCol [data-w], #bEraser, #bFill, #bSelect');
-  document.querySelectorAll('#brushCol [data-w]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#brushCol [data-w]').forEach((b: any) => b.onclick = () => {
     toolBtns().forEach(x => x.classList.remove('on')); b.classList.add('on'); board.width = +b.dataset.w; board.brush = b.dataset.brush || ''; board.eraser = false; board.fillMode = false; board.selectMode = false; });
   // Ô xem trước của từng cọ: nét mẫu đúng loại cọ, độ dày và màu đang chọn
   const paintPreviews = c => { $('brushCol').classList.toggle('lightC', c === '#ffffff');
-    document.querySelectorAll('#brushCol .brush').forEach(b => Board.preview(b.querySelector('canvas'), b.dataset.brush || '', +b.dataset.w, c, 1.4)); };
+    document.querySelectorAll('#brushCol .brush').forEach((b: any) => Board.preview(b.querySelector('canvas'), b.dataset.brush || '', +b.dataset.w, c, 1.4)); };
   paintPreviews('#1d1d1d');
-  let lastW = document.querySelector('#brushCol [data-w].on'); const defW = lastW;
+  let lastW = document.querySelector('#brushCol [data-w].on'); const defW: any = lastW;
   document.querySelectorAll('#brushCol [data-w]').forEach(b => b.addEventListener('click', () => lastW = b));
   $('bEraser').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bEraser').classList.add('on'); board.eraser = true; board.fillMode = false; board.selectMode = false; };
   $('bFill').onclick = () => { toolBtns().forEach(x => x.classList.remove('on')); $('bFill').classList.add('on'); board.fillMode = true; board.eraser = false; board.selectMode = false; };
@@ -49,7 +49,7 @@ function setupBoardUI() {
     // Chọn bút sáp khi đang dùng tẩy hoặc xô sơn: quay về cọ vẽ đã chọn trước đó (xô sơn chỉ đổi màu theo)
     // Đang chọn hình dán: đổi màu hình rồi dán cố định, để chạm tiếp lên bảng là vẽ được ngay
     if (stk) finishSticker();
-    if (board.eraser || board.fillMode || board.selectMode) (lastW || document.querySelector('#brushCol [data-w]')).click(); };
+    if (board.eraser || board.fillMode || board.selectMode) ((lastW || document.querySelector('#brushCol [data-w]') as any)).click(); };
   // Chỉ hiện tuỳ chọn "bỏ qua chạm tay" khi máy thật sự dùng bút cảm ứng
   board.onpen = () => $('penOpt').classList.remove('hidden');
   board.width = 8;
@@ -141,7 +141,7 @@ function setupBoardUI() {
       addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); }
     startGesture();
   }, true);
-  document.addEventListener('pointerdown', e => { if (!tray.classList.contains('hidden') && !tray.contains(e.target) && !e.target.closest('#bSticker')) tray.classList.add('hidden'); }, true);
+  document.addEventListener('pointerdown', e => { if (!tray.classList.contains('hidden') && !tray.contains(e.target) && !(e.target as any).closest('#bSticker')) tray.classList.add('hidden'); }, true);
   // chọn công cụ khác cũng là xong hình đang chỉnh
   document.querySelectorAll('#brushCol [data-w], #bFill, #bEraser, #bClear').forEach(b => b.addEventListener('pointerdown', finishSticker));
   window.addEventListener('resize', placeSel);
@@ -154,7 +154,7 @@ function setupBoardUI() {
   $('bClear').onclick = () => { if (board.isEmpty()) return; if ($('bClear').dataset.arm) { board.clear(); clearOff(); }
     else { $('bClear').dataset.arm = 1; $('bClear').classList.add('arm'); clearLb().textContent = t_('clearSure'); setTimeout(clearOff, 2500); } };
   $('bPenOnly').onchange = e => board.penOnly = e.target.checked;
-  $('bFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
+  $('bFull').onclick = () => { const d: any = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); setTimeout(fit, 300); };
   return { board, finishSticker, fit, resetTools };
 }
 // Khung chat bên phải bảng vẽ (lời gợi ý chữ / giọng nói). set(list, số tin mới), play(tin thoại), reset()
@@ -179,7 +179,7 @@ function pChatUI(fit) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       vCtx = vCtx || new AC();
       const buf = await (await fetch(m.voice)).arrayBuffer();
-      const ab = await new Promise((ok, no) => { const p = vCtx.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); });
+      const ab: any = await new Promise((ok, no) => { const p = vCtx.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); });
       const d = ab.getChannelData(0), n = Math.floor(d.length / VBARS); if (!n) return;
       const rms = Array.from({ length: VBARS }, (_, i) => { let q = 0; for (let j = i * n; j < (i + 1) * n; j += 4) q += d[j] * d[j]; return Math.sqrt(q / (n / 4)); });
       const mx = Math.max(...rms) || 1; vPeaks[m.k] = rms.map(v => Math.max(.12, v / mx));
@@ -221,7 +221,7 @@ function pChatUI(fit) {
     try { localStorage.setItem('santa-chat-min', v ? '1' : ''); } catch (e) {} fit(); if (!v) { const l = $('pChatLog'); l.scrollTop = l.scrollHeight; } };
   const badge = () => { $('pChatBadge').textContent = unread > 9 ? '9+' : unread; $('pChatBadge').classList.toggle('hidden', !chatMin || !unread); };
   $('pChatHead').onclick = () => setMin(!chatMin);
-  function renderPChat(ping) {
+  function renderPChat(ping?) {
     const log = $('pChatLog');
     log.innerHTML = chatList.length ? chatList.map((m, i) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''), voiceHtml)).join('')
       : `<div class="chatEmpty">${esc(t_('pChatEmpty'))}</div>`;
@@ -275,7 +275,7 @@ function teamBench(room, getGame) {
     if (isBlk(DEVICE_ID) && g.phase && g.phase !== 'lobby' && r !== rk()) { r = rk(); try { sessionStorage.setItem(key, r); } catch (e) {} }
     return live && (isBlk(DEVICE_ID) || r === rk()); } };
 }
-async function startPlayer(room, team, name, force) {
+async function startPlayer(room, team, name?, force?) {
   const game0 = await net.get(room, 'game');
   if (!game0) throw new Error(t_('roomNotFound', { room }));
   if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
@@ -287,7 +287,7 @@ async function startPlayer(room, team, name, force) {
   // 🚫 máy bị chặn không lấy được chỗ vẽ của đội khác (tải lại trang ở đội của mình thì được, vẫn chỉ xem); máy vẽ cũ bị chặn thì đội coi như trống
   const blkd = (await net.get(room, 'blocked').catch(() => null)) || {};
   if (blkd[DEVICE_ID] && tm0.device !== DEVICE_ID) throw new Error(t_('blkJoin'));
-  if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID && !blkd[tm0.device]) { const e = new Error(t_('teamBusy')); e.busy = true; throw e; }
+  if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID && !blkd[tm0.device]) { const e: any = new Error(t_('teamBusy')); e.busy = true; throw e; }
   if (swap) await net.set(room, `teams/${team}/swap`, null); // mã chỉ dùng được một lần
   await net.set(room, `teams/${team}/device`, DEVICE_ID);
   { const pf = loadProfile(); net.set(room, `teams/${team}/who`, pf ? { name: pf.name, av: pf.av || null } : null).catch(() => {}); } // tên người vẽ hiện trên thẻ đội (Quan)
@@ -296,7 +296,7 @@ async function startPlayer(room, team, name, force) {
   let stopPresence = net.presence(room, `teams/${team}/online`), kicked = false;
   show('player'); wakeLock(); setRoomChip(room);
   const { board, finishSticker, fit } = setupBoardUI();
-  let game = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
+  let game: any = {}, teams = {}, myRound = null, submitted = {}, myRestart, myGame;
   const bench = teamBench(room, () => game);
   // ⬅ trên bảng vẽ: về trang vào phòng; đang chơi thì hỏi trước. Trang trước không tự vào lại phòng (santa-noauto)
   leaveGuard = () => { const ok = kicked || game.phase === 'final' || confirm(t_('leaveBoard'));
@@ -308,13 +308,13 @@ async function startPlayer(room, team, name, force) {
 
   const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html) { delete $('pMsg').dataset.h; $('pMsg').innerHTML = html; } };
   // Bảng điểm nhỏ trên máy vẽ: đội mình in đậm, để thấy rõ khi các đội bằng điểm
-  const scoreBox = (val, ico, sub) => { const T = teamsOf(game);
+  const scoreBox = (val, ico, sub?) => { const T = teamsOf(game);
     const rows = [...T].sort((x, y) => val(y) - val(x) || (sub ? sub(y) - sub(x) : 0) || T.indexOf(x) - T.indexOf(y))
       .map(t => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}${sub ? ` (${sub(t)} 👏)` : ''}</span>`);
     return `<div class="pScores">${rows.join('')}</div>`; };
   const keyPrefix = () => `santa-strokes:${room}:${team}:`;
   const saveKey = () => `${keyPrefix()}${game.gameId || ''}:${game.round}`;
-  const purgeSaved = keep => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix()) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  const purgeSaved = (keep?) => { try { Object.keys(localStorage).filter(k => k.startsWith(keyPrefix()) && k !== keep).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   purgeStale('santa-strokes:', `santa-strokes:${room}:`);
   board.onchange = () => { streamDirty = true; try { localStorage.setItem(saveKey(), board.serialize()); } catch (e) {} };
   async function submit() {
@@ -337,7 +337,7 @@ async function startPlayer(room, team, name, force) {
     if (r === chatR) return; chatR = r; if (chatOff) { chatOff(); chatOff = null; }
     heard = null; pc.reset();
     if (r) chatOff = net.on(room, `chat/${r}/${team}`, v => {
-      const list = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const list = Object.entries(v || {}).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0));
       const fresh = heard ? list.filter(m => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
       heard = new Set(list.map(m => m.k)); pc.set(list, fresh.length);
       const v1 = fresh.filter(m => m.voice).pop(); if (v1 && game.phase === 'drawing') pc.play(v1);

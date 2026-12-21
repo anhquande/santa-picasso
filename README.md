@@ -8,8 +8,8 @@ Hết giờ, máy C trình chiếu từng bài, đo tiếng vỗ tay của cả 
 Mã nguồn là HTML/CSS/JavaScript (đang chuyển dần sang TypeScript, xem `specs/018-typescript-build/`). Một lệnh build tạo bản thu gọn trong `dist/`; GitHub Actions deploy bản build lên Firebase Hosting và GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
 
 ## Chơi thử ngay (không cần Firebase)
-Mở `index.html` trong Chrome/Edge (hoặc chạy `npx serve .`), rồi mở thêm 2 tab cùng trình duyệt:
-tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội A / Đội B. Chế độ này chỉ chạy trong một trình duyệt.
+Mở https://santa-picasso.web.app, hoặc trên máy mình chạy `npm install` một lần rồi `npm run dev` (xem phần *Phát triển* bên dưới) và mở `http://localhost:5000`. Mã nguồn trong `src/` phải build mới chạy được, không mở thẳng `index.html` của repo được nữa.
+Mở thêm 2 tab: tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội A / Đội B.
 
 ## Chơi thật qua mạng: cấu hình Firebase (miễn phí, gói Spark)
 1. Vào https://console.firebase.google.com → **Add project** (có thể tắt Google Analytics).
@@ -215,6 +215,7 @@ Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Sp
 
 ## Cấu trúc
 - `index.html`, `css/style.css`
+- Mã nguồn nằm trong `src/` (TypeScript, `src/app/` cho luồng trò chơi); khi build, mỗi file thành `js/<tên>-<hash>.js` trong `dist/`. Các dòng dưới đây ghi tên cũ `js/...`, tương ứng với `src/...ts`.
 - `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
 - `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
 - `js/words.js`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)

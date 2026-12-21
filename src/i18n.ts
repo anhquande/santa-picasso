@@ -258,25 +258,25 @@
   let lang = localStorage.getItem('santa-lang') || 'en'; // Tiếng Anh là mặc định
   if (!D[lang]) lang = 'en';
 
-  function t(key, p) {
+  function t(key, p?) {
     let s = (D[lang][key] ?? D.en[key] ?? key);
     if (p) for (const k in p) s = s.split('{' + k + '}').join(p[k]);
     return s;
   }
   function apply() {
     document.documentElement.lang = lang; document.title = t('title');
-    document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n, e.dataset.i18nN && { n: e.dataset.i18nN }));
-    document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
-    document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
-    document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = t(e.dataset.i18nTitle));
-    document.querySelectorAll('[data-i18n-label]').forEach(e => e.label = t(e.dataset.i18nLabel));
-    document.querySelectorAll('#langSwitch button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    document.querySelectorAll('[data-i18n]').forEach((e: any) => e.textContent = t(e.dataset.i18n, e.dataset.i18nN && { n: e.dataset.i18nN }));
+    document.querySelectorAll('[data-i18n-html]').forEach((e: any) => e.innerHTML = t(e.dataset.i18nHtml));
+    document.querySelectorAll('[data-i18n-ph]').forEach((e: any) => e.placeholder = t(e.dataset.i18nPh));
+    document.querySelectorAll('[data-i18n-title]').forEach((e: any) => e.title = t(e.dataset.i18nTitle));
+    document.querySelectorAll('[data-i18n-label]').forEach((e: any) => e.label = t(e.dataset.i18nLabel));
+    document.querySelectorAll('#langSwitch button').forEach((b: any) => b.classList.toggle('on', b.dataset.lang === lang));
   }
   function set(l) { if (!D[l]) return; lang = l; localStorage.setItem('santa-lang', l); apply(); window.dispatchEvent(new Event('langchange')); }
   function mount() {
     const box = document.createElement('div'); box.id = 'langSwitch';
     box.innerHTML = LANGS.map(([k, lbl]) => `<button data-lang="${k}">${lbl}</button>`).join('');
-    box.onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.lang); };
+    box.onclick = e => { const b = (e.target as any).closest('button'); if (b) set(b.dataset.lang); };
     (document.getElementById('sideBottom') || document.body).appendChild(box); apply();
   }
   window.I18N = { t, set, apply, mount, get lang() { return lang; }, pose: i => D[lang].poses[i], teamNameAt: i => D[lang].teamNames[i % D[lang].teamNames.length], teamNameCount: () => D[lang].teamNames.length, pick: k => { const a = D[lang][k]; return a[Math.floor(Math.random() * a.length)]; } };

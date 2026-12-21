@@ -6,8 +6,8 @@
    file name, listed in PARTS below; run straight from the sources, PARTS is empty and the plain names are used. */
 (async function () {
   const PARTS = {}; // filled by scripts/build.mjs: part name -> hashed file name
-  const v = (document.currentScript.src.match(/[?&]v=([^&#]*)/) || [])[1];
-  const base = document.currentScript.src.replace(/[^/]*$/, '');
+  const v = ((document.currentScript as any).src.match(/[?&]v=([^&#]*)/) || [])[1];
+  const base = (document.currentScript as any).src.replace(/[^/]*$/, '');
   // Insert the scripts in order (async = false keeps the order) and wait until the last one has run
   const load = names => new Promise((resolve, reject) => {
     names.forEach((n, i) => {

@@ -5,10 +5,10 @@
    thì một máy người chơi đang online nhận thay. Máy giữ quyền tự coi là hết quyền sớm hơn 2 giây để hai máy không cùng làm. */
 const JUDGE_BEAT = 2500, JUDGE_STALE = 8000;
 let curRef = null; // trọng tài của trang này (người chơi: nút Bắt đầu / Chơi lại khi không có máy C)
-function referee(room, o = {}) {
+function referee(room, o: any = {}) {
   const me = DEVICE_ID, isHost = !!o.host, fx = o.fx || {};
   const beep = (...a) => { if (fx.beep) fx.beep(...a); };
-  let game = {}, players = {}, deck = null, judge = null, okAt = 0, wasLead = false, archiving = false, stopped = false;
+  let game: any = {}, players = {}, deck = null, judge = null, okAt = 0, wasLead = false, archiving = false, stopped = false;
   let chSig = '', chOffs = [], chDone = [], chAdv = '';
   let actV0 = null, actTurn = null, actOffs = [], actWord = null, actGuesses = [], actFinishing = null, actAutoTm = null, actAutoN = null, actPickTm = null, actMoreK = 0, actHintAt = '', pickV = null, moreV = null, cmdV = null, bzV = null;
   const subs = [], save = patch => net.update(room, 'game', patch);
@@ -42,7 +42,7 @@ function referee(room, o = {}) {
     if (o.onLead) o.onLead(L);
   }
   function stop() { stopped = true; subs.forEach(f => f()); blkUn(); actOffs.forEach(f => f()); chOffs.forEach(f => f()); clearInterval(beatTm); clearInterval(tickTm); changed(); }
-  const plist = () => Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const plist = () => Object.entries(players).filter(([, p]) => p && (p as any).name).map(([id, p]) => ({ id, ...(p as any) })).sort((a, b) => (a.at || 0) - (b.at || 0));
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   // Ván xong: lưu vào album (một lần)
   function archive() {
@@ -121,7 +121,7 @@ function referee(room, o = {}) {
   // kho từ đang dùng: bank[1|2|3] = các từ hiển thị; by = từ -> mục của bộ từ riêng (game.wl); full = kho có sẵn chưa lọc (để tìm chỉ số)
   // Lọc theo nhóm tuổi (Quan): game.age = các nhóm đã chọn -> chỉ giữ từ hợp với ít nhất một nhóm (từ không ghi tuổi luôn được giữ)
   function actBank() {
-    const fits = (a, b) => actAgeOk(game.age, a, b);
+    const fits = (a, b?) => actAgeOk(game.age, a, b);
     if (game.wl && deckOk()) {
       const L = game.lang, mk = f => { const bank = { 1: [], 2: [], 3: [] }, by = new Map();
         for (const e of deck.words) { if (!f(e.a, e.b)) continue; const w = e.w[L] || e.w.en || Object.values(e.w)[0]; if (w && !by.has(w)) { by.set(w, e); (bank[e.p] || bank[2]).push(w); } }
@@ -134,7 +134,7 @@ function referee(room, o = {}) {
   }
   function actNewCard() {
     // Bộ từ riêng (game.wl, từ file YAML): mỗi mục có từ + lời giải thích ở từng ngôn ngữ; h = chủ đề + lời giải thích cho gợi ý dần
-    const { bank, by, full } = actBank();
+    const { bank, by, full }: any = actBank();
     if (by) {
       return actDeal(bank, actOff(), actShown()).map(c => {
         const e = by.get(c.w); return { ...c, x: { ...e.w }, h: { cat: e.cat || null, tip: e.d || null }, ...(e.a ? { a: e.a } : {}), ...(e.b ? { b: e.b } : {}) }; });
@@ -200,13 +200,13 @@ function referee(room, o = {}) {
     // lượt tả bằng lời: lúc người tả gửi đoạn đầu tiên (đồng hồ điểm của người đoán chạy từ đây, Quan)
     // đồng hồ điểm lượt nói: từ lúc người đoán nghe được tiếng đầu tiên = đoạn đầu tiên gửi xong, hoặc sớm hơn khi tiếng đi trực tiếp (sc)
     let v0c = null, v0s = null; const v0 = () => { const a = [v0c, v0s].filter(Boolean); actV0 = a.length ? Math.min(...a) : null; };
-    actOffs.push(net.on(room, `act/t${n}/v`, v => { const a = Object.values(v || {}).map(m => m && m.at).filter(Boolean); v0c = a.length ? Math.min(...a) : null; v0(); }));
-    actOffs.push(net.on(room, `act/t${n}/sc`, v => { const a = Object.values(v || {}).map(m => m && m.at).filter(Boolean); v0s = a.length ? Math.min(...a) : null; v0(); }));
+    actOffs.push(net.on(room, `act/t${n}/v`, v => { const a = Object.values(v || {}).map((m: any) => m && m.at).filter(Boolean); v0c = a.length ? Math.min(...a) : null; v0(); }));
+    actOffs.push(net.on(room, `act/t${n}/sc`, v => { const a = Object.values(v || {}).map((m: any) => m && m.at).filter(Boolean); v0s = a.length ? Math.min(...a) : null; v0(); }));
     actOffs.push(net.on(room, `act/t${n}/pick`, v => { pickV = v; if (v != null) onPick(); }));
     actOffs.push(net.on(room, `act/t${n}/more`, v => { moreV = v; if (v) onMore(); }));
     actOffs.push(net.on(room, `act/t${n}/cmd`, v => { cmdV = v; onCmd(); }));
     actOffs.push(net.on(room, `act/t${n}/bz`, v => { bzV = v; actBuzzCheck(); }));
-    actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); if (o.onGuesses) o.onGuesses(); }));
+    actOffs.push(net.on(room, `act/t${n}/g`, v => { actGuesses = Object.entries(v || {}).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0)); actCheck(); if (o.onGuesses) o.onGuesses(); }));
     actPickTimer();
   }
   const actCur = () => { const t = game.turn || {}; return actWord && t.pick != null && actWord.c[t.pick]; };
@@ -221,8 +221,8 @@ function referee(room, o = {}) {
   function actBuzzCheck() {
     const t = game.turn || {}; if (!lead() || game.say !== true || game.phase !== 'act' || t.state !== 'draw' || t.paused || t.buzz || actFinishing === t.n) return;
     const since = t.bzLast || t.pickAt || 0, ban = t.bzBan || {}, now = net.now();
-    const b = Object.values(bzV || {}).filter(x => x && x.at > since && x.by !== t.drawer && canPlay(x.by) && !((ban[x.by] || 0) > x.at))
-      .sort((a, c) => a.at - c.at)[0];
+    const b: any = Object.values(bzV || {}).filter((x: any) => x && x.at > since && x.by !== t.drawer && canPlay(x.by) && !((ban[x.by] || 0) > x.at))
+      .sort((a: any, c: any) => a.at - c.at)[0];
     if (!b) return;
     beep(990, 0.25);
     save({ turn: { ...t, buzz: { by: b.by, at: b.at }, paused: true, remain: Math.max(0, t.endsAt - now) } });
@@ -256,7 +256,7 @@ function referee(room, o = {}) {
     save({ turn: { ...t, hint: st, cat: h.cat || null, tip, tips: tip ? h.tips || null : null, pts: actHintPts(cur.p, given) } });
   }
   // Máy C bấm tay (chấm người đoán / bỏ qua / kết thúc) cũng đi qua đây, kể cả khi lúc đó máy C chưa lấy lại quyền trọng tài
-  function actFinish(winner, skip, cheat, blk) {
+  function actFinish(winner, skip?, cheat?, blk?) {
     const t = game.turn || {}; if (game.phase !== 'act' || t.state !== 'draw' || actFinishing === t.n) return; actFinishing = t.n;
     if (t.mode === 'voice') setTimeout(() => net.set(room, `act/t${t.n}/sc`, null).catch(() => {}), 8000); // mẩu nghe trực tiếp không cần giữ
     const cur = actCur(), card = (cur && cur.p) || t.pts || 0, pos = { ...(game.pos || {}) }, moved = {};
@@ -282,7 +282,7 @@ function referee(room, o = {}) {
     if (t.state === 'draw') return actFinish(null, false, true);
     if (t.state !== 'done' || !t.winner) return;
     const pos = { ...(game.pos || {}) };
-    for (const [id, d] of Object.entries(t.moved || {})) pos[id] = t.from && t.from[id] != null ? t.from[id] : Math.max(0, (pos[id] || 0) - d);
+    for (const [id, d] of Object.entries(t.moved || {})) pos[id] = t.from && t.from[id] != null ? t.from[id] : Math.max(0, (pos[id] || 0) - (d as number));
     const champ = Object.keys(pos).filter(id => pos[id] >= game.goal);
     clearTimeout(actAutoTm); actAutoTm = null; beep(300, 0.6);
     net.update(room, `act/t${t.n}/res`, { winner: null, cheat: true, cheatW: t.winner, pts: 0, dp: null, got: null }).catch(() => {});
@@ -328,7 +328,7 @@ function referee(room, o = {}) {
     const t = game.turn || {};
     if (!lead() || game.phase !== 'act' || t.n !== n || t.state !== 'draw' || t.paused || actFinishing === n) { actUpN = null; return; }
     if (w && w.c && !actWord) actWord = w;
-    if (g) actGuesses = Object.entries(g).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+    if (g) actGuesses = Object.entries(g).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0));
     const end = (t.endsAt || 0) + ACT_LATE, ok = id => id && id !== t.drawer && canPlay(id);
     if (cmd && cmd.k === 'ok' && ok(cmd.by) && (cmd.at || 0) <= end) return actFinish(cmd.by);
     if (cmd && cmd.k === 'skip' && (cmd.at || 0) <= end) return actFinish(null, true);

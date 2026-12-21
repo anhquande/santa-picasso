@@ -7,8 +7,10 @@
 //   node scripts/build.mjs --dev     dev build: plain names, not minified, live-reload snippet
 //   node scripts/build.mjs --watch   dev build, rebuilt whenever a source file changes
 //
-// The scripts stay classic scripts that share one global scope (no bundling, no modules), so the global
-// names and the load order are exactly the same as when the sources are opened directly.
+// The sources are TypeScript "global scripts" in src/ (no import/export). The HTML pages name the output
+// files (js/<name>.js, js/app/<part>.js); the build finds their source as src/<name>.ts (or .js) and
+// src/app/<part>.ts. esbuild strips the types and minifies each file on its own as a classic script, so the
+// scripts still share one global scope and keep the same load order (no bundling, no modules).
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -33,10 +35,18 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const hash8 = s => createHash('sha256').update(s).digest('hex').slice(0, 8);
 const hashed = (file, code) => dev ? file : file.replace(/(\.[a-z]+)$/, `-${hash8(code)}$1`);
 
+// Output path (as named in the HTML / loader) -> source file in src/.
+function sourceOf(out) {
+  if (out.startsWith('css/')) return out;
+  const base = out.replace(/^js\//, 'src/').replace(/\.js$/, '');
+  for (const ext of ['.ts', '.js']) if (fs.existsSync(path.join(ROOT, base + ext))) return base + ext;
+  throw new Error(`no source for ${out} (looked for ${base}.ts / .js)`);
+}
+
 async function minify(code, loader, file) {
-  if (dev) return code;
+  if (dev && loader !== 'ts') return code;
   // No "format": esbuild then keeps top-level names, which are globals shared between the scripts.
-  const r = await esbuild.transform(code, { loader, minify: true, charset: 'utf8', legalComments: 'none', sourcefile: file });
+  const r = await esbuild.transform(code, { loader, minify: !dev, charset: 'utf8', legalComments: dev ? 'inline' : 'none', sourcefile: file });
   for (const w of r.warnings) console.warn(`warning: ${file}: ${w.text}`);
   return r.code;
 }
@@ -56,9 +66,11 @@ async function build(outDir) {
   const write = (file, data) => { const p = path.join(outDir, file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); };
   const done = new Map(); // source file -> built file name
 
-  async function emit(file, loader, transformSource = s => s) {
+  // file = output path (js/..., css/...); its source is looked up in src/
+  async function emit(file, transformSource = s => s) {
     if (done.has(file)) return done.get(file);
-    const code = await minify(transformSource(read(file)), loader, file);
+    const src = sourceOf(file), loader = src.endsWith('.ts') ? 'ts' : src.endsWith('.css') ? 'css' : 'js';
+    const code = await minify(transformSource(read(src)), loader, src);
     const name = hashed(file, code);
     write(name, code);
     done.set(file, name);
@@ -66,11 +78,11 @@ async function build(outDir) {
   }
 
   // App parts loaded by js/app/loader.js: build each one, then give the loader the name -> file manifest.
-  const loaderSrc = read(LOADER);
+  const loaderSrc = read(sourceOf(LOADER));
   const parts = [...loaderSrc.matchAll(/load\(\[([^\]]*)\]\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]));
   if (!parts.length) throw new Error(`${LOADER}: no parts found in load([...])`);
   const manifest = {};
-  for (const n of parts) manifest[n] = path.posix.basename(await emit(`js/app/${n}.js`, 'js'));
+  for (const n of parts) manifest[n] = path.posix.basename(await emit(`js/app/${n}.js`));
   if (!loaderSrc.includes('const PARTS = {};')) throw new Error(`${LOADER}: "const PARTS = {};" not found`);
   const withManifest = s => dev ? s : s.replace('const PARTS = {};', `const PARTS = ${JSON.stringify(manifest)};`);
 
@@ -79,7 +91,7 @@ async function build(outDir) {
     const tags = [...html.matchAll(/<script src="(js\/[^"?#]+\.js)(?:\?v=[^"]*)?"><\/script>|<link rel="stylesheet" href="(css\/[^"?#]+\.css)(?:\?v=[^"]*)?">/g)];
     for (const m of tags) {
       const file = m[1] || m[2];
-      const name = file === LOADER ? await emit(file, 'js', withManifest) : await emit(file, m[1] ? 'js' : 'css');
+      const name = file === LOADER ? await emit(file, withManifest) : await emit(file);
       html = html.replace(m[0], m[0].replace(/(src|href)="[^"]*"/, `$1="${name}"`));
     }
     if (/\?v=/.test(html)) throw new Error(`${page}: a ?v= stamp is left on a tag the build does not handle`);
@@ -110,7 +122,7 @@ async function once() {
 try { await once(); } catch (e) { console.error(`Build failed: ${e.message}`); if (!watch) process.exit(1); }
 
 if (watch) {
-  const watched = ['index.html', 'feedback.html', 'js', 'css', 'fonts', 'img', 'words', 'assets'];
+  const watched = ['index.html', 'feedback.html', 'src', 'js', 'css', 'fonts', 'img', 'words', 'assets'];
   let timer = null;
   const again = () => { clearTimeout(timer); timer = setTimeout(() => once().catch(e => console.error(`Build failed: ${e.message}`)), 150); };
   for (const w of watched) {

@@ -1,4 +1,4 @@
-const $ = id => document.getElementById(id);
+const $ = (id: string): any => document.getElementById(id);
 const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
   document.body.dataset.screen = id; setTitle(); placeLang(id); };
 // Chọn ngôn ngữ: bảng vẽ đặt ở thanh trên (cạnh ⛶), các màn hình khác ở thanh menu (Quan)
@@ -31,7 +31,7 @@ function renderGameInfo() { if (!giCur) return; const play = GAME_INFO[giCur.pla
   const you = (t_('howToYou_') || {})[youKey(play, giCur.role)] || [];
   $('giYouBox').classList.toggle('hidden', !you.length); $('giYou').innerHTML = you.map(x => `<li>${x}</li>`).join('');
   $('giSteps').innerHTML = (t_('howTo')[play] || []).map(x => `<li>${x}</li>`).join(''); }
-function openGameInfo(play, role, fromRoom) { giCur = { play, role }; giRoom = !!fromRoom; renderGameInfo(); $('gameInfoModal').classList.remove('hidden'); $('giClose').focus({ preventScroll: true }); document.querySelector('.gameInfoBox').scrollTop = 0; }
+function openGameInfo(play, role, fromRoom?) { giCur = { play, role }; giRoom = !!fromRoom; renderGameInfo(); $('gameInfoModal').classList.remove('hidden'); $('giClose').focus({ preventScroll: true }); document.querySelector('.gameInfoBox').scrollTop = 0; }
 const closeGameInfo = () => $('gameInfoModal').classList.add('hidden');
 $('giClose').onclick = closeGameInfo;
 $('gameInfoModal').onclick = e => { if (e.target === $('gameInfoModal')) closeGameInfo(); };
@@ -71,7 +71,7 @@ const SILENT_WAV = (() => { const n = 400, b = new Uint8Array(44 + n), v = new D
   return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); })();
 // Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
 const imgSrc = u => typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; // chỉ nhận ảnh data URL (dữ liệu do máy khác ghi)
-const chatBubble = (m, cls, vHtml) => `<div class="bub ${cls}">` + (m.who ? `<b class="gName">${esc(m.who)}</b>` : '') + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
+const chatBubble = (m, cls, vHtml?) => `<div class="bub ${cls}">` + (m.who ? `<b class="gName">${esc(m.who)}</b>` : '') + (m.img ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">` : m.voice ? vHtml ? vHtml(m) : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>` : `<span>${esc(m.text || '')}</span>`) +
   (m.at ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>` : '') + '</div>';
 // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
 // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
