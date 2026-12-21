@@ -1,26 +1,33 @@
 import { useState } from 'react';
+import { saveFile, type SavedFile } from './album/files';
+
+const made = new Map<string, SavedFile>(); // by cacheKey: the same file is made only once
+export function forgetFiles(prefix: string) {
+  for (const key of made.keys()) if (key.startsWith(prefix)) made.delete(key);
+}
 
 type Props = {
-  cacheKey: string; // the same file is made only once
+  cacheKey: string; // everything the file depends on, also the language
   label: string;
-  make: () => Promise<{ blob: Blob; name: string }>;
+  readyLabel?: string;
+  make: () => Promise<SavedFile>;
   onError: (error: Error) => void;
   className?: string;
 };
 
-// Makes a PDF or ZIP and saves it. iPads and phones need a second tap: Safari opens the share sheet only right
-// after a tap, not after the waiting time.
-export function ExportButton({ cacheKey, label, make, onError, className = '' }: Props) {
+// Makes a file (PDF, ZIP, poster) and saves it. iPads and phones need a second tap: Safari opens the share sheet
+// only right after a tap, not after the waiting time.
+export function ExportButton({ cacheKey, label, readyLabel = `✅ ${label}`, make, onError, className = '' }: Props) {
   const [busy, setBusy] = useState(false);
-  const ready = isMobile() && built.has(cacheKey);
+  const ready = isMobile() && made.has(cacheKey);
 
   const save = async () => {
-    let file = built.get(cacheKey);
+    let file = made.get(cacheKey);
     if (!file) {
       setBusy(true);
       try {
         file = await make();
-        built.set(cacheKey, file);
+        made.set(cacheKey, file);
         if (isMobile()) return;
       } catch (error) {
         return onError(error as Error);
@@ -28,7 +35,7 @@ export function ExportButton({ cacheKey, label, make, onError, className = '' }:
         setBusy(false);
       }
     }
-    saveBlob(file.blob, file.name);
+    void saveFile(file);
   };
 
   return (
@@ -38,8 +45,7 @@ export function ExportButton({ cacheKey, label, make, onError, className = '' }:
       disabled={busy}
       onClick={() => void save()}
     >
-      {busy ? '⏳ ' : ready ? '✅ ' : ''}
-      {label}
+      {busy ? `⏳ ${label}` : ready ? readyLabel : label}
     </button>
   );
 }

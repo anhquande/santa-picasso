@@ -363,10 +363,6 @@ const joinWith: any = async (force: any) => {
   }
 };
 $('btnJoin').onclick = () => joinWith(SWAP || false);
-// Rời trang quản trị / album: dừng tự tải lại, bỏ album đang xem
-navLeft = (cur) => {
-  if (cur === 'album') album = null;
-};
 // Back / Forward của trình duyệt (và nút ⬅ trong app): hiện lại màn hình của mục lịch sử
 window.addEventListener('popstate', (e) => {
   if (navUndo) {
@@ -388,7 +384,6 @@ window.addEventListener('popstate', (e) => {
     location.reload();
     return;
   }
-  navLeft(cur);
   if (st.scr === 'settings' || st.scr === 'help') {
     show(st.scr);
   } else if (st.scr === 'admin') {
@@ -419,14 +414,7 @@ try {
 // Mở đúng màn hình theo link (async vì cần chờ roomGone)
 (async () => {
   if (params.get('admin')) askAdmin();
-  else if (params.get('album'))
-    openAlbum(
-      params
-        .get('album')!
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, ''),
-      params.get('s'),
-    );
+  else if (params.get('album')) show('album');
   else if (params.get('join')) {
     const room = params
         .get('join')!

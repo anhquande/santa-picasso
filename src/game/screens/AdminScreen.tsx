@@ -2,42 +2,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCALE, useLang } from '../../ui/useLang';
 import { dialogs } from '../dialogs';
-import { ExportButton } from '../ExportButton';
+import { buildPdf } from '../album/export-pdf';
+import { buildZip } from '../album/export-zip';
+import { loadGame, when, type SavedGame, type Team as SavedTeam } from '../album/saved-games';
+import { ExportButton, forgetFiles } from '../ExportButton';
 import { useT, type TextKey } from '../texts';
 
-type Team = { name?: string; nameIdx?: number; online?: boolean };
-type SavedGame = {
-  at?: number;
-  play?: 'chain' | 'activity';
-  players?: number;
-  rounds?: number;
-  teamCount?: number;
-  teams?: Record<string, Team>;
-  scores?: Record<string, number>;
-  note?: string;
+type Team = SavedTeam & { online?: boolean };
+// As net.listRooms() returns it: null for every part that is missing or could not be read
+type Parts = {
+  created: number;
+  seen: number;
+  phase: string;
+  round: number;
+  totalRounds: number;
+  teamCount: number;
+  teams: Record<string, Team>;
+  host: { online?: boolean };
+  hist: Record<string, SavedGame>;
+  keep: boolean;
+  closed: unknown;
+  ref: string;
 };
-type Room = {
-  code: string;
-  created?: number;
-  seen?: number | null;
-  phase?: string;
-  round?: number;
-  totalRounds?: number;
-  teamCount?: number;
-  teams?: Record<string, Team>;
-  host?: { online?: boolean };
-  hist?: Record<string, SavedGame>;
-  keep?: boolean | null;
-  closed?: unknown;
-  ref?: string;
-};
+type Room = { code: string } & { [Part in keyof Parts]?: Parts[Part] | null };
 
 const REFRESH = 10_000; // ms
 const lastSaved = (room: Room) => Math.max(0, ...Object.values(room.hist || {}).map(({ at }) => at || 0));
 
 function useDate() {
   const locale = LOCALE[useLang()];
-  return (time?: number) =>
+  return (time?: number | null) =>
     time ? new Date(time).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) : '–';
 }
 
@@ -265,7 +259,8 @@ function RoomRows({ room, selected, open, onSelect, onOpen, onKeep, onRemove, on
   const t = useT();
   const date = useDate();
   const [keeping, setKeeping] = useState(false);
-  const { code, teams = {}, phase, keep } = room;
+  const { code, phase, keep } = room;
+  const teams = room.teams || {};
   const active = isActive(room);
   const names: string[] = teamsOf(room);
   const saved = Object.keys(room.hist || {}).length;
@@ -401,7 +396,7 @@ function SavedGameLine({ code, id, game, onError }: SavedProps) {
       await net.set(code, `historyIdx/${id}/note`, text || null);
       stored.current = text;
       // The note is printed in the files
-      for (const key of [...built.keys()]) if (key.startsWith(`${code}/${id}/`)) built.delete(key);
+      forgetFiles(`${code}/${id}/`);
       setNoteState('saved');
     } catch (problem) {
       setNoteState('fail');
@@ -415,10 +410,11 @@ function SavedGameLine({ code, id, game, onError }: SavedProps) {
       label={label}
       onError={onError('albumErr')}
       make={async () => {
-        const data = await net.get(code, `history/${id}`);
+        const data = await loadGame(code, id);
         if (!data) throw new Error('404');
-        Santa.learn(data.custom);
-        return (kind === 'pdf' ? buildPdf : buildZip)(code, data, stored.current || undefined);
+        const text = stored.current || undefined;
+        // Only Blind Draw has a PDF button.
+        return kind === 'pdf' && !data.play ? buildPdf(code, data, text) : buildZip(code, data, text);
       }}
     />
   );
@@ -429,7 +425,7 @@ function SavedGameLine({ code, id, game, onError }: SavedProps) {
   const names: string[] = ALL_TEAMS.slice(0, game.teamCount || 2);
   return (
     <div className="histItem">
-      <span className="hDate">{fmtWhen(game.at)}</span>
+      <span className="hDate">{when(game.at)}</span>
       <span className="hInfo">
         {play
           ? plain(t(play === 'activity' ? 'albumOptAct' : 'albumOptChain', { date: '', n: game.players || 0 }))

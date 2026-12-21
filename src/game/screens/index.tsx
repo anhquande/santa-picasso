@@ -4,11 +4,13 @@ import { useSyncExternalStore, type ComponentType } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { ErrorBoundary } from '../../ui/ErrorMessage';
 import { AdminScreen } from './AdminScreen';
+import { AlbumScreen } from './AlbumScreen';
 import { HelpScreen } from './HelpScreen';
 import { resetSettings, SettingsScreen } from './SettingsScreen';
 
 const SCREENS: Record<string, ComponentType> = {
   admin: AdminScreen,
+  album: AlbumScreen,
   help: HelpScreen,
   settings: SettingsScreen,
 };

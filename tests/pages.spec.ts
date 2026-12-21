@@ -110,6 +110,7 @@ test('admin: rooms, keep, saved games, notes, delete', async ({ browser }) => {
     await net.set(code, 'history/g1', { ...game, r: { r1: { pose: 0, res: { A: { claps: 5 } } } } });
     await net.set(code, 'historyIdx/g1', game);
   }, room);
+  await host.evaluate(() => (0, eval)('net').set('ODDS', 'game', { phase: 'lobby' })); // a room with nothing in it
   await openAdmin(admin);
   const row = (code: string) => admin.locator('#admTable tbody tr', { hasText: code });
   await expect(row(room).first()).toHaveClass(/\bactive\b/);
