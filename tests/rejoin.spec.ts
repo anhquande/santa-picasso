@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { createRoom, draw, inkOf, joinSolo, Party } from './helpers';
 
-test('Blind Draw: the drawing is still there after a reload', async ({ browser }) => {
+test('Blind Draw: the drawing is still there after a reload', { tag: ['@014-FR-003'] }, async ({ browser }) => {
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'hall');
@@ -22,7 +22,7 @@ test('Blind Draw: the drawing is still there after a reload', async ({ browser }
   await party.close();
 });
 
-test('Telephone: a player who reloads is still the same player', async ({ browser }) => {
+test('Telephone: a player who reloads is still the same player', { tag: ['@014-FR-003'] }, async ({ browser }) => {
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');

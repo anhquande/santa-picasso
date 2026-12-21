@@ -137,6 +137,21 @@ Khi spec, plan và tasks đã review:
 
 Claude thực hiện tasks trong `tasks.md`. Developer theo dõi các thay đổi, xem code diff và xử lý câu hỏi hoặc task bị chặn. Nếu task tạo ra thay đổi yêu cầu, quay lại cập nhật artifact có liên quan trước khi tiếp tục.
 
+#### Nối test với yêu cầu
+
+Một test có thể cover nhiều yêu cầu của nhiều spec. Ghi mã yêu cầu (số spec và số FR) vào tag của test:
+
+```ts
+test('Activity: ...', { tag: ['@005-FR-001', '@014-FR-007'] }, async ({ browser }) => { ... });
+```
+
+- Chỉ gắn tag khi test sẽ đỏ nếu yêu cầu đó bị làm sai. CI không tự biết điều này, người review phải xem.
+- Yêu cầu mới hoặc bị sửa phải có test, hoặc có một dòng lý do trong `specs/checked-by-hand.md`. Thiếu cả hai thì CI đỏ. Yêu cầu cũ chưa có test chỉ được liệt kê.
+- Nếu chỉ sửa câu chữ, ghi lý do `wording only (PR 130)`. Dòng này chỉ có tác dụng trong PR đó.
+- Spec từ 017 trở đi được tính là dự kiến cho đến khi dòng Status bắt đầu bằng `Implemented`. Hãy đổi Status khi làm xong.
+- Không đánh số lại và không dùng lại số FR đã xóa.
+- `npm run requirements` in bảng đối chiếu, `npm run requirements -- 005` chỉ in spec 005, `npm run test:spec -- 005` chỉ chạy test của spec 005. Trên pull request, bảng nằm ở trang summary của job **checks**.
+
 ### 7. Đối chiếu bằng `/speckit-converge`
 
 Sau implementation:

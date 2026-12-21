@@ -62,7 +62,7 @@ A maintainer pushes a change to the main branch or manually starts the deploymen
 - **FR-008**: The deployment workflow MUST use the FIREBASE_SERVICE_ACCOUNT repository secret and MUST skip with a warning when the secret is not present.
 - **FR-009**: The local start scripts MUST print their console messages in English.
 - **FR-010**: The local start scripts MUST serve a ready-made build downloaded beforehand with `start-local update` (into `offline/`), print its version and commit, and never need the build tools (see specs/018-typescript-build).
-- **FR-011**: Every pull request MUST run the type-check, the build and the smoke test in GitHub Actions.
+- **FR-011**: Every pull request MUST run the type-check, the build, the smoke test and the requirement check (specs/020-requirement-test-map) in GitHub Actions.
 
 ### Key Entities *(include if feature involves data)*
 

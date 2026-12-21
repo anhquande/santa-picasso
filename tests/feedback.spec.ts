@@ -26,76 +26,80 @@ async function send(page: Page, type: string, title: string, body = '') {
   await expect(detail(page).locator('h2')).toHaveText(title.trim().replace(/\s+/g, ' '), { timeout: 10_000 });
 }
 
-test('ideas page: send, find, vote and open an idea', async ({ browser }) => {
-  const party = new Party(browser);
-  const { page: anna } = await party.device('Anna');
-  const { page: ben } = await party.device('Ben');
-  await openIdeas(anna);
-  await openIdeas(ben);
-  const w = word();
+test(
+  'ideas page: send, find, vote and open an idea',
+  { tag: ['@012-FR-001', '@012-FR-004', '@012-FR-007', '@012-FR-008'] },
+  async ({ browser }) => {
+    const party = new Party(browser);
+    const { page: anna } = await party.device('Anna');
+    const { page: ben } = await party.device('Ben');
+    await openIdeas(anna);
+    await openIdeas(ben);
+    const w = word();
 
-  await send(anna, 'feature', `  Đàn   tuần lộc ${w}`, 'More reindeer please');
-  const title = `Đàn tuần lộc ${w}`;
-  await expect(anna).toHaveURL(/[?&]id=/);
-  await expect(detail(anna)).toContainText('by Anna');
-  await expect(detail(anna).locator('.dBody')).toHaveText('More reindeer please');
-  await expect(detail(anna).locator('.steps li.now')).toContainText('Submitted');
-  const link = anna.url();
-  await shot(anna, 'ideas-detail');
-  await anna.keyboard.press('Escape');
-  await expect(detail(anna)).toHaveCount(0);
-  await expect(anna).not.toHaveURL(/[?&]id=/);
+    await send(anna, 'feature', `  Đàn   tuần lộc ${w}`, 'More reindeer please');
+    const title = `Đàn tuần lộc ${w}`;
+    await expect(anna).toHaveURL(/[?&]id=/);
+    await expect(detail(anna)).toContainText('by Anna');
+    await expect(detail(anna).locator('.dBody')).toHaveText('More reindeer please');
+    await expect(detail(anna).locator('.steps li.now')).toContainText('Submitted');
+    const link = anna.url();
+    await shot(anna, 'ideas-detail');
+    await anna.keyboard.press('Escape');
+    await expect(detail(anna)).toHaveCount(0);
+    await expect(anna).not.toHaveURL(/[?&]id=/);
 
-  // The other device sees it without a reload and votes; the vote button does not open the idea.
-  await expect(card(ben, title)).toBeVisible();
-  await card(ben, title).locator('.vote').click();
-  await expect(card(ben, title).locator('.vote')).toHaveAttribute('aria-pressed', 'true');
-  await expect(detail(ben)).toHaveCount(0);
-  await expect(card(anna, title).locator('.vote b')).toHaveText('1');
-  await expect(card(anna, title).locator('.vote')).toHaveAttribute('aria-pressed', 'false');
-  await ben.reload();
-  await expect(card(ben, title).locator('.vote')).toHaveAttribute('aria-pressed', 'true');
+    // The other device sees it without a reload and votes; the vote button does not open the idea.
+    await expect(card(ben, title)).toBeVisible();
+    await card(ben, title).locator('.vote').click();
+    await expect(card(ben, title).locator('.vote')).toHaveAttribute('aria-pressed', 'true');
+    await expect(detail(ben)).toHaveCount(0);
+    await expect(card(anna, title).locator('.vote b')).toHaveText('1');
+    await expect(card(anna, title).locator('.vote')).toHaveAttribute('aria-pressed', 'false');
+    await ben.reload();
+    await expect(card(ben, title).locator('.vote')).toHaveAttribute('aria-pressed', 'true');
 
-  // Search ignores accents and needs every word.
-  await ben.locator('#q').fill(`TUAN loc ${w}`);
-  await expect(ben.locator('#tabList .item')).toHaveCount(1);
-  await expect(ben.locator('#count')).toHaveText('1 idea');
-  await shot(ben, 'ideas-search');
-  await ben.locator('#q').fill(`${w} nothing`);
-  await expect(ben.locator('#tabList .empty')).toHaveText('Nothing found. Try other words or filters.');
-  await ben.locator('#q').fill(w);
+    // Search ignores accents and needs every word.
+    await ben.locator('#q').fill(`TUAN loc ${w}`);
+    await expect(ben.locator('#tabList .item')).toHaveCount(1);
+    await expect(ben.locator('#count')).toHaveText('1 idea');
+    await shot(ben, 'ideas-search');
+    await ben.locator('#q').fill(`${w} nothing`);
+    await expect(ben.locator('#tabList .empty')).toHaveText('Nothing found. Try other words or filters.');
+    await ben.locator('#q').fill(w);
 
-  // Filters: type, mine (sent or voted), status.
-  const chip = (name: string) => ben.locator('.chip', { hasText: name });
-  await chip('Bug').click();
-  await expect(card(ben, title)).toHaveCount(0);
-  await chip('Mine').click();
-  await expect(card(ben, title)).toBeVisible();
-  await ben.locator('#stSel').selectOption('done');
-  await expect(card(ben, title)).toHaveCount(0);
-  await ben.locator('#stSel').selectOption('submitted');
-  await expect(card(ben, title)).toBeVisible();
+    // Filters: type, mine (sent or voted), status.
+    const chip = (name: string) => ben.locator('.chip', { hasText: name });
+    await chip('Bug').click();
+    await expect(card(ben, title)).toHaveCount(0);
+    await chip('Mine').click();
+    await expect(card(ben, title)).toBeVisible();
+    await ben.locator('#stSel').selectOption('done');
+    await expect(card(ben, title)).toHaveCount(0);
+    await ben.locator('#stSel').selectOption('submitted');
+    await expect(card(ben, title)).toBeVisible();
 
-  // Taking the vote back in the detail view; it was also the reason the idea was "mine".
-  await card(ben, title).focus();
-  await ben.keyboard.press('Enter');
-  await expect(detail(ben)).toContainText('1 vote');
-  await detail(ben).locator('.vote').click();
-  await expect(detail(ben)).toContainText('0 votes');
-  await detail(ben).locator('.xBtn').click();
-  await expect(card(ben, title)).toHaveCount(0);
-  await expect(card(anna, title).locator('.vote b')).toHaveText('0');
+    // Taking the vote back in the detail view; it was also the reason the idea was "mine".
+    await card(ben, title).focus();
+    await ben.keyboard.press('Enter');
+    await expect(detail(ben)).toContainText('1 vote');
+    await detail(ben).locator('.vote').click();
+    await expect(detail(ben)).toContainText('0 votes');
+    await detail(ben).locator('.xBtn').click();
+    await expect(card(ben, title)).toHaveCount(0);
+    await expect(card(anna, title).locator('.vote b')).toHaveText('0');
 
-  // The link opens the idea; an unknown id opens nothing.
-  await ben.goto(link);
-  await expect(detail(ben).locator('h2')).toHaveText(title, { timeout: 20_000 });
-  await openIdeas(ben, '?id=unknown');
-  await expect(detail(ben)).toHaveCount(0);
-  await expect(ben).not.toHaveURL(/[?&]id=/);
-  await party.close();
-});
+    // The link opens the idea; an unknown id opens nothing.
+    await ben.goto(link);
+    await expect(detail(ben).locator('h2')).toHaveText(title, { timeout: 20_000 });
+    await openIdeas(ben, '?id=unknown');
+    await expect(detail(ben)).toHaveCount(0);
+    await expect(ben).not.toHaveURL(/[?&]id=/);
+    await party.close();
+  },
+);
 
-test('ideas page: sorting by votes', async ({ browser }) => {
+test('ideas page: sorting by votes', { tag: ['@012-FR-004'] }, async ({ browser }) => {
   const party = new Party(browser);
   const { page: anna } = await party.device('Anna');
   const { page: ben } = await party.device('Ben');
@@ -114,7 +118,7 @@ test('ideas page: sorting by votes', async ({ browser }) => {
   await party.close();
 });
 
-test('ideas page: form checks and similar ideas', async ({ browser }) => {
+test('ideas page: form checks and similar ideas', { tag: ['@012-FR-002', '@012-FR-003'] }, async ({ browser }) => {
   const party = new Party(browser);
   const { page } = await party.device('Anna');
   const w = word();
@@ -152,72 +156,76 @@ test('ideas page: form checks and similar ideas', async ({ browser }) => {
   await party.close();
 });
 
-test('ideas page: moderator answers, rejects and deletes', async ({ browser }) => {
-  const party = new Party(browser);
-  const { page: mod } = await party.device('Mod');
-  const { page: anna } = await party.device('Anna');
-  // The real admin password is not in the sources: this page gets the hash of a test password.
-  const hash = createHash('sha256').update(PASSWORD).digest('hex');
-  await mod.route(/\/js\/config[^/]*\.js/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: `${await response.text()}\n;window.ADMIN_HASH = '${hash}';` });
-  });
-  const w = word();
-  const title = `Moderated ${w}`;
-  await openIdeas(anna);
-  await send(anna, 'feature', title);
-  await expect(anna.locator('.modBox')).toHaveCount(0);
+test(
+  'ideas page: moderator answers, rejects and deletes',
+  { tag: ['@012-FR-005', '@012-FR-006', '@012-FR-007', '@012-FR-009', '@012-FR-012'] },
+  async ({ browser }) => {
+    const party = new Party(browser);
+    const { page: mod } = await party.device('Mod');
+    const { page: anna } = await party.device('Anna');
+    // The real admin password is not in the sources: this page gets the hash of a test password.
+    const hash = createHash('sha256').update(PASSWORD).digest('hex');
+    await mod.route(/\/js\/config[^/]*\.js/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: `${await response.text()}\n;window.ADMIN_HASH = '${hash}';` });
+    });
+    const w = word();
+    const title = `Moderated ${w}`;
+    await openIdeas(anna);
+    await send(anna, 'feature', title);
+    await expect(anna.locator('.modBox')).toHaveCount(0);
 
-  await openIdeas(mod);
-  await expect(mod.locator('#modBar')).toBeHidden();
-  await mod.locator('.modBtn').click();
-  await mod.locator('.modal input').fill('wrong');
-  await mod.locator('.modal button[type="submit"]').click();
-  await expect(mod.locator('.modal .msg')).toHaveText('Wrong password');
-  await mod.locator('.modal input').fill(PASSWORD);
-  await mod.locator('.modal button[type="submit"]').click();
-  await expect(mod.locator('.modal')).toHaveCount(0);
-  await expect(mod.locator('#modBar')).toBeVisible();
+    await openIdeas(mod);
+    await expect(mod.locator('#modBar')).toBeHidden();
+    await mod.locator('.modBtn').click();
+    await mod.locator('.modal input').fill('wrong');
+    await mod.locator('.modal button[type="submit"]').click();
+    await expect(mod.locator('.modal .msg')).toHaveText('Wrong password');
+    await mod.locator('.modal input').fill(PASSWORD);
+    await mod.locator('.modal button[type="submit"]').click();
+    await expect(mod.locator('.modal')).toHaveCount(0);
+    await expect(mod.locator('#modBar')).toBeVisible();
 
-  // Status and reply reach the open detail view of the other device.
-  const save = async (status: string, reply: string) => {
-    await mod.locator('#mStatus').selectOption(status);
-    await mod.locator('#mReply').fill(reply);
-    await mod.locator('.modBox button').first().click();
-    await expect(mod.locator('.modBox .msg')).toHaveText('Saved ✓');
-  };
-  await card(mod, title).click();
-  await save('done', 'It is in the game now');
-  await expect(detail(anna).locator('.reply p')).toHaveText('It is in the game now');
-  await expect(detail(anna).locator('.steps li.now')).toContainText('Done');
-  await expect(detail(anna).locator('.hist li')).toHaveCount(2);
-  await shot(mod, 'ideas-moderator');
-  await anna.keyboard.press('Escape');
-  await expect(anna.locator('#shipped .ship', { hasText: title })).toBeVisible();
-  await anna.locator('[data-tab="map"]').click();
-  await expect(anna.locator('#board .st-done .item', { hasText: title })).toBeVisible();
-  await shot(anna, 'ideas-roadmap');
+    // Status and reply reach the open detail view of the other device.
+    const save = async (status: string, reply: string) => {
+      await mod.locator('#mStatus').selectOption(status);
+      await mod.locator('#mReply').fill(reply);
+      await mod.locator('.modBox button').first().click();
+      await expect(mod.locator('.modBox .msg')).toHaveText('Saved ✓');
+    };
+    await card(mod, title).click();
+    await save('done', 'It is in the game now');
+    await expect(detail(anna).locator('.reply p')).toHaveText('It is in the game now');
+    await expect(detail(anna).locator('.steps li.now')).toContainText('Done');
+    await expect(detail(anna).locator('.hist li')).toHaveCount(2);
+    await shot(mod, 'ideas-moderator');
+    await anna.keyboard.press('Escape');
+    await expect(anna.locator('#shipped .ship', { hasText: title })).toBeVisible();
+    await anna.locator('[data-tab="map"]').click();
+    await expect(anna.locator('#board .st-done .item', { hasText: title })).toBeVisible();
+    await shot(anna, 'ideas-roadmap');
 
-  // Rejected ideas are behind a button on the roadmap.
-  await save('rejected', '');
-  await expect(anna.locator('#board .item', { hasText: title })).toHaveCount(0);
-  await expect(anna.locator('#rejList')).toBeHidden();
-  await anna.locator('#rejToggle').click();
-  await anna.locator('#rejList .item', { hasText: title }).click();
-  await expect(detail(anna).locator('.rejNote')).toBeVisible();
-  await expect(detail(anna).locator('.reply')).toHaveCount(0);
+    // Rejected ideas are behind a button on the roadmap.
+    await save('rejected', '');
+    await expect(anna.locator('#board .item', { hasText: title })).toHaveCount(0);
+    await expect(anna.locator('#rejList')).toBeHidden();
+    await anna.locator('#rejToggle').click();
+    await anna.locator('#rejList .item', { hasText: title }).click();
+    await expect(detail(anna).locator('.rejNote')).toBeVisible();
+    await expect(detail(anna).locator('.reply')).toHaveCount(0);
 
-  // Deleting closes the idea on every device.
-  await mod.locator('.modBox .danger').click(); // the confirm dialog is accepted
-  await expect(detail(mod)).toHaveCount(0);
-  await expect(detail(anna)).toHaveCount(0);
-  await expect(card(mod, title)).toHaveCount(0);
-  await mod.locator('#modOut').click();
-  await expect(mod.locator('#modBar')).toBeHidden();
-  await party.close();
-});
+    // Deleting closes the idea on every device.
+    await mod.locator('.modBox .danger').click(); // the confirm dialog is accepted
+    await expect(detail(mod)).toHaveCount(0);
+    await expect(detail(anna)).toHaveCount(0);
+    await expect(card(mod, title)).toHaveCount(0);
+    await mod.locator('#modOut').click();
+    await expect(mod.locator('#modBar')).toBeHidden();
+    await party.close();
+  },
+);
 
-test('ideas page: four languages', async ({ browser }) => {
+test('ideas page: four languages', { tag: ['@012-FR-011'] }, async ({ browser }) => {
   const party = new Party(browser);
   const { page } = await party.device('Anna');
   await openIdeas(page, '?tab=new&type=feature');

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft, waiting for Quan's approval
+**Status**: Implemented (approved by Quan in the project chat, 2026-12-21)
 
 **Input**: Quan: "trong best practice thì người ta làm thế nào để tổ chức test, có khi 1 test chạy thôi là cover mấy cái spec" (what is the best practice for organizing tests, when a single test run can cover several specs).
 

@@ -1,5 +1,5 @@
-# Checks every pull request (specs/018-typescript-build): type-check, production build and the smoke test
-# on the Firebase emulator. Make the "checks" job a required status check for main (Settings > Branches).
+# Checks every pull request (specs/018-typescript-build): type-check, production build, the smoke test
+# on the Firebase emulator and the requirement check (specs/020-requirement-test-map). Make the "checks" job a required status check for main (Settings > Branches).
 name: CI
 
 on:
@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the pull request and the main it is merged into
 
       - uses: actions/setup-node@v4
         with:
@@ -66,6 +68,12 @@ jobs:
 
       - name: Smoke test on the Firebase emulator
         run: npm run test:smoke
+
+      # Which test covers which requirement (specs/020-requirement-test-map); the report is on the summary page.
+      # Also when a test failed. HEAD^1 = main, the first parent of the merge commit of the pull request.
+      - name: Requirements without a test
+        if: ${{ !cancelled() }}
+        run: npm run requirements ${{ github.event_name == 'pull_request' && '-- --base HEAD^1' || '' }}
 
       - name: Upload test results
         if: failure()

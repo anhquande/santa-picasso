@@ -7,7 +7,7 @@ const GAMES = ['hall', 'online', 'chain', 'activity'] as const;
 const LANGS = ['vi', 'en', 'de', 'fr'] as const;
 
 for (const lang of LANGS) {
-  test(`home screen in ${lang}`, async ({ browser }) => {
+  test(`home screen in ${lang}`, { tag: ['@014-FR-001'] }, async ({ browser }) => {
     const ctx = await newContext(browser, lang);
     const errors = watchErrors(ctx);
     const page = await ctx.newPage();
@@ -25,47 +25,55 @@ for (const lang of LANGS) {
 }
 
 for (const game of GAMES) {
-  test(`create a ${game} room and join it`, async ({ browser }) => {
-    const host = await newContext(browser, 'en');
-    const player = await newContext(browser, 'en', `Smoke ${game}`);
-    const errors = [...watchErrors(host), ...watchErrors(player)];
-    const errs = () => [...errors];
-    const hp = await host.newPage();
-    const code = await createRoom(hp, game);
-    const pp = await player.newPage();
-    if (game === 'hall' || game === 'online') {
-      await pp.goto(`/?room=${code}&team=A&auto=1`);
-      await expect(pp.locator('#player')).toBeVisible({ timeout: 20_000 });
-    } else {
-      await pp.goto(`/?join=${code}`);
-      await expect(pp.locator('#wait')).toBeVisible({ timeout: 20_000 });
-    }
-    await expect(hp.locator('#hostLobby')).toBeVisible();
-    expect(errs()).toEqual([]);
-    await host.close();
-    await player.close();
-  });
+  test(
+    `create a ${game} room and join it`,
+    { tag: ['@001-FR-001', '@001-FR-003', '@001-FR-014', '@014-FR-001'] },
+    async ({ browser }) => {
+      const host = await newContext(browser, 'en');
+      const player = await newContext(browser, 'en', `Smoke ${game}`);
+      const errors = [...watchErrors(host), ...watchErrors(player)];
+      const errs = () => [...errors];
+      const hp = await host.newPage();
+      const code = await createRoom(hp, game);
+      const pp = await player.newPage();
+      if (game === 'hall' || game === 'online') {
+        await pp.goto(`/?room=${code}&team=A&auto=1`);
+        await expect(pp.locator('#player')).toBeVisible({ timeout: 20_000 });
+      } else {
+        await pp.goto(`/?join=${code}`);
+        await expect(pp.locator('#wait')).toBeVisible({ timeout: 20_000 });
+      }
+      await expect(hp.locator('#hostLobby')).toBeVisible();
+      expect(errs()).toEqual([]);
+      await host.close();
+      await player.close();
+    },
+  );
 }
 
-test('language: one download at the start, all four without a connection', async ({ browser }) => {
-  const ctx = await newContext(browser, 'de');
-  const page = await ctx.newPage();
-  const texts: string[] = [];
-  page.on('response', (r) => {
-    const name = /\/i18n\/(\w\w)\b/.exec(r.url());
-    if (name) texts.push(name[1]);
-  });
-  await page.goto('/');
-  await expect(page.locator('#btnCreate')).toContainText('Raum erstellen');
-  expect(texts).toEqual(['de']);
-  await page.locator('#langSwitch [data-lang="fr"]').click(); // not there yet: loaded now
-  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect.poll(() => [...texts].sort(), { timeout: 10_000 }).toEqual(['de', 'en', 'fr', 'vi']);
-  await ctx.setOffline(true);
-  await page.locator('#langSwitch [data-lang="vi"]').click();
-  await expect(page.locator('#btnCreate')).toContainText('Tạo phòng mới');
-  await ctx.close();
-});
+test(
+  'language: one download at the start, all four without a connection',
+  { tag: ['@014-FR-009'] },
+  async ({ browser }) => {
+    const ctx = await newContext(browser, 'de');
+    const page = await ctx.newPage();
+    const texts: string[] = [];
+    page.on('response', (r) => {
+      const name = /\/i18n\/(\w\w)\b/.exec(r.url());
+      if (name) texts.push(name[1]);
+    });
+    await page.goto('/');
+    await expect(page.locator('#btnCreate')).toContainText('Raum erstellen');
+    expect(texts).toEqual(['de']);
+    await page.locator('#langSwitch [data-lang="fr"]').click(); // not there yet: loaded now
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect.poll(() => [...texts].sort(), { timeout: 10_000 }).toEqual(['de', 'en', 'fr', 'vi']);
+    await ctx.setOffline(true);
+    await page.locator('#langSwitch [data-lang="vi"]').click();
+    await expect(page.locator('#btnCreate')).toContainText('Tạo phòng mới');
+    await ctx.close();
+  },
+);
 
 test('ideas page opens', async ({ browser }) => {
   const ctx = await newContext(browser, 'en');
