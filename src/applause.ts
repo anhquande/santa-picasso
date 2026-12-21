@@ -3,6 +3,7 @@
    Ví dụ cả phòng vỗ tay to hơn nền ~20 dB trong 5 giây ≈ 100 "tiếng vỗ tay". */
 (function () {
   class Applause {
+    [key: string]: any;
     async init() {
       if (this.an) return;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -19,7 +20,7 @@
     async calibrate(ms = 1500) { // đo tiếng ồn nền khi mọi người im lặng
       if (this.ac.state === 'suspended') await this.ac.resume();
       const vals = []; const t0 = performance.now();
-      await new Promise(r => { const iv = setInterval(() => { vals.push(this.level()); if (performance.now() - t0 > ms) { clearInterval(iv); r(); } }, 40); });
+      await new Promise<void>(r => { const iv = setInterval(() => { vals.push(this.level()); if (performance.now() - t0 > ms) { clearInterval(iv); r(); } }, 40); });
       vals.sort((a, b) => a - b); this.floor = Math.max(-80, vals[Math.floor(vals.length / 2)]); return this.floor;
     }
     measure(ms, onTick) { // trả về {claps, peak}

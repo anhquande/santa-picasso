@@ -3,18 +3,18 @@
    nên nút ⬅ trong app, nút Back của trình duyệt và vuốt lùi trên iPad/điện thoại đều về đúng trang trước.
    Mở thẳng từ link (không có trang trước trong app) thì Back về trang chủ. */
 const navDepth = () => (history.state && history.state.d) || 0;
-const navPush = (scr, url) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
+const navPush = (scr, url?) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
 const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
 /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
 let curRoom = '';
 function setRoomChip(room) { curRoom = room; rememberRoom(room); watchClosed(room); watchNotice(room); watchBlockedMe(room);
-  document.querySelectorAll('.roomChip').forEach(b => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
+  document.querySelectorAll('.roomChip').forEach((b: any) => { b.onclick = openRoomSw; if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`; }); }
 /* ---- 🚪 Đóng phòng (Quan): máy C ghi rooms/<room>/closed = {at}. Không ai vào được nữa; ai đang ở trong phòng thấy #closedModal ----
    roomShut: dừng trọng tài trên máy này (không ghi gì vào phòng đã đóng nữa) */
 let roomShut = false, closedWatch = '';
 const isClosed = room => net.get(room, 'closed').then(v => !!v, () => false);
 async function assertOpen(room) { if (await isClosed(room)) throw new Error(t_('roomClosed', { room })); }
-function watchClosed(room, host) {
+function watchClosed(room, host?) {
   if (!room || closedWatch === room) return; closedWatch = room;
   net.on(room, 'closed', async v => {
     if (!v || roomShut) return; roomShut = true; leaveGuard = null; forgetRoom(room); forgetHost(room);
@@ -39,7 +39,7 @@ const NT_MAX = 200, NT_FRESH = 10 * 60 * 1000;
 let hostingRoom = '', ntRoom = '', ntOff = null, ntCur = null;
 function ntDing() {
   try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
-  try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ac = ntDing.ac = ntDing.ac || new C(); if (ac.state === 'suspended') ac.resume();
+  try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ac = (ntDing as any).ac = (ntDing as any).ac || new C(); if (ac.state === 'suspended') ac.resume();
     [880, 1320].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * 0.16;
       o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
       o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.4); }); } catch (e) {}
@@ -63,7 +63,7 @@ function watchNotice(room) {
    Trọng tài bỏ qua họ (không vẽ / tả, không đoán, không ghi điểm). Bỏ chặn: chơi lại từ lượt / bước sau (turn.out / game.out = ai đang bị chặn
    lúc lượt / bước bắt đầu). BLK = bản sao trên máy này; watchBlocked(room, cb) báo mọi thay đổi (cb(mới, cũ)). */
 let BLK = {}, blkRoom = '', blkOff = null;
-const blkCbs = new Set(), isBlk = id => !!(id && BLK[id]);
+const blkCbs = new Set<any>(), isBlk = id => !!(id && BLK[id]);
 function watchBlocked(room, cb) {
   if (cb) blkCbs.add(cb);
   if (blkRoom === room) { if (cb) cb(BLK, BLK); return () => blkCbs.delete(cb); }
@@ -157,6 +157,6 @@ function navBack() {
   navLeft(cur); if (cur === 'home') return hideJoin();
   history.replaceState(null, '', location.pathname); hideJoin(); show('home');
 }
-let navLeft = () => {}; // dọn dẹp khi rời trang quản trị / album (gán ở dưới)
+let navLeft: (cur?: any) => void = () => {}; // dọn dẹp khi rời trang quản trị / album (gán ở dưới)
 $('btnBackHome').onclick = navBack;
 if (params.get('room')) showJoin();

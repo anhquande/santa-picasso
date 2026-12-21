@@ -11,19 +11,19 @@ function bgmMute(why, on) {
   const now = BGM_WHY.size > 0; if (now !== was) window.dispatchEvent(new CustomEvent('santa-bgm', { detail: { mute: now, why: [...BGM_WHY] } }));
 }
 window.santaBgmMuted = () => BGM_WHY.size > 0;
-const AVP = { key: '', offs: [], list: [], rec: null, seen: new Set(), since: 0, cbs: {}, autos: {}, src: {}, q: [], cur: null, audio: new Audio() };
+const AVP: any = { key: '', offs: [], list: [], rec: null, seen: new Set(), since: 0, cbs: {}, autos: {}, src: {}, q: [], cur: null, audio: new Audio() };
 // iPad chỉ cho phát tiếng sau một lần chạm: lần chạm đầu phát một tiếng im lặng để "mở khoá"
 document.addEventListener('pointerdown', () => { if (!AVP.cur) { AVP.audio.src = SILENT_WAV; AVP.audio.play().catch(() => {}); } }, { capture: true, once: true });
 // đang phát: đoạn đó hiện ⏸, nút ⏹ Dừng nghe hiện ra (Quan: nghe nửa chừng đã đoán ra thì dừng được ngay)
 const avMark = () => { const on = !!AVP.cur && !AVP.audio.paused;
-  document.querySelectorAll('.avClip').forEach(b => { const me = on && b.dataset.k === AVP.cur; b.classList.toggle('on', me); const i = b.querySelector('.avPl'); if (i) i.textContent = me ? '⏸' : '▶'; });
+  document.querySelectorAll('.avClip').forEach((b: any) => { const me = on && b.dataset.k === AVP.cur; b.classList.toggle('on', me); const i = b.querySelector('.avPl'); if (i) i.textContent = me ? '⏸' : '▶'; });
   document.querySelectorAll('.avStop').forEach(b => b.classList.toggle('hidden', !on)); };
 function avStop() { AVP.q = []; if (AVP.cur) { AVP.audio.pause(); AVP.cur = null; } avMark(); }
 function avPlay(k) { const s = AVP.src[k]; if (!s) return; AVP.cur = k; AVP.audio.src = s; AVP.audio.play().catch(() => { AVP.cur = null; avMark(); }); avMark(); }
 function avQueue(ks) { AVP.q.push(...ks); if (!AVP.cur || AVP.audio.paused) avPlay(AVP.q.shift()); }
 AVP.audio.addEventListener('ended', () => { AVP.cur = null; const nx = AVP.q.shift(); if (nx) avPlay(nx); else avMark(); });
 ['play', 'pause'].forEach(ev => AVP.audio.addEventListener(ev, avMark));
-document.addEventListener('click', e => { if (e.target.closest('.avStop')) { e.preventDefault(); return avStop(); } const b = e.target.closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
+document.addEventListener('click', e => { if ((e.target as any).closest('.avStop')) { e.preventDefault(); return avStop(); } const b = (e.target as any).closest('.avClip'); if (!b) return; e.preventDefault(); AVP.q = [];
   if (AVP.cur === b.dataset.k && !AVP.audio.paused) AVP.audio.pause(); else avPlay(b.dataset.k); });
 /* ---- Activity: nghe trực tiếp khi người tả đang nói (Quan) ----
    Trong lúc ghi âm, người tả gửi tiếng nói từng mẩu LIVE_MS: PCM LIVE_SR Hz nén μ-law (1 byte / mẫu), base64,
@@ -61,7 +61,7 @@ function liveStop() { LIVE.srcs.forEach(s => { try { s.stop(); } catch (e) {} })
 function liveFeed(v, play) {
   for (const [sid, s] of Object.entries(v || {})) {
     if (!s || typeof s !== 'object') continue;
-    if (!(sid in LIVE.next)) { const ok = play && liveOn() && (s.at || 0) > AVP.since; LIVE.next[sid] = ok ? 0 : Infinity; if (ok) LIVE.heard.add(sid); }
+    if (!(sid in LIVE.next)) { const ok = play && liveOn() && ((s as any).at || 0) > AVP.since; LIVE.next[sid] = ok ? 0 : Infinity; if (ok) LIVE.heard.add(sid); }
     while (s['p' + LIVE.next[sid]] != null) { if (play && liveOn()) livePlay(s['p' + LIVE.next[sid]]); LIVE.next[sid]++; }
   }
 }
@@ -78,20 +78,20 @@ function actVoiceSync(room, g, who, auto, cb) {
   AVP.since = net.now() - 4000; if (AVP.cur && AVP.cur.startsWith('v:')) { AVP.audio.pause(); AVP.cur = null; } liveStop();
   bgmMute('actVoice', !!key); // lượt tả bằng lời: tắt nhạc nền trên mọi máy
   if (!key) return;
-  const fire = () => Object.values(AVP.cbs).forEach(f => { try { f(); } catch (e) { console.warn('voice', e); } });
+  const fire = () => Object.values(AVP.cbs as Record<string, any>).forEach(f => { try { f(); } catch (e) { console.warn('voice', e); } });
   AVP.offs.push(net.on(room, `act/t${t.n}/v`, v => {
-    AVP.list = Object.entries(v || {}).filter(([, m]) => m && m.voice).map(([k, m]) => ({ k: 'v:' + k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
-    const fresh = [], play = Object.values(AVP.autos).some(f => f && f());
+    AVP.list = Object.entries(v || {}).filter(([, m]) => m && (m as any).voice).map(([k, m]) => ({ k: 'v:' + k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const fresh = [], play = Object.values(AVP.autos as Record<string, any>).some(f => f && f());
     AVP.list.forEach(m => { AVP.src[m.k] = m.voice; if (!AVP.seen.has(m.k)) { AVP.seen.add(m.k); if (play && (m.at || 0) > AVP.since && !(m.sid && LIVE.heard.has(m.sid))) fresh.push(m.k); } });
     if (fresh.length) avQueue(fresh);
     fire(); }));
   AVP.offs.push(net.on(room, `act/t${t.n}/rec`, v => { AVP.rec = v || null; fire(); }));
-  AVP.offs.push(net.on(room, `act/t${t.n}/sc`, v => liveFeed(v, Object.values(AVP.autos).some(f => f && f()))));
+  AVP.offs.push(net.on(room, `act/t${t.n}/sc`, v => liveFeed(v, Object.values(AVP.autos as Record<string, any>).some(f => f && f()))));
 }
 const avClipHtml = (m, i) => `<button type="button" class="avClip" data-k="${esc(m.k)}"><i class="avPl">▶</i> ${i + 1} · ${Math.max(1, Math.round(m.dur || 1))}s</button>`;
 // các đoạn tả của một lượt đã xong (đáp án, album): đăng ký vào AVP.src theo khoá pre:i
 const avClipsOf = (pre, list) => (list || []).filter(m => m && m.voice).map((m, i) => { const k = pre + ':' + i; AVP.src[k] = m.voice; return avClipHtml({ ...m, k }, i); }).join('');
-const avList = v => Object.values(v || {}).filter(m => m && m.voice).sort((a, b) => (a.at || 0) - (b.at || 0)).map(m => ({ voice: m.voice, dur: m.dur || null, at: m.at || null }));
+const avList = v => Object.values(v || {}).filter((m: any) => m && m.voice).sort((a: any, b: any) => (a.at || 0) - (b.at || 0)).map((m: any) => ({ voice: m.voice, dur: m.dur || null, at: m.at || null }));
 // được / không được khi tả bằng lời (Quan): thay cho bảng vẽ, người tả cần biết luật
 const actDoDont = () => `<div class="avRules"><div class="avDo"><b>${esc(t_('actDoT'))}</b><ul>${(t_('actDoL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
   `<div class="avDont"><b>${esc(t_('actDontT'))}</b><ul>${(t_('actDontL') || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;

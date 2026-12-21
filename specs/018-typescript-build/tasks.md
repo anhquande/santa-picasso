@@ -50,10 +50,10 @@
 
 ## Step 2: Rename to TypeScript, loose (PR 2)
 
-- [ ] T023 Move `js/*.js` → `src/*.ts`, `js/app/*.js` → `src/app/*.ts` (global scripts), update the build, HTML source tags and loader paths
-- [ ] T024 [P] `types/globals.d.ts`: shared globals, `window` fields, Firebase compat namespace (types from `firebase@13.4.0`)
-- [ ] T025 `tsconfig.json`: TS sources, `noImplicitAny: false`; fix type errors without behaviour changes
-- [ ] T026 Smoke test green; update docs that name `js/` paths (baseline implementation notes, 017 spec references)
+- [x] T023 Move `js/*.js` → `src/*.ts`, `js/app/*.js` → `src/app/*.ts` (global scripts; `src/qrcode.js` stays JavaScript, third-party), update the build (HTML and loader keep naming the output files `js/...`)
+- [x] T024 [P] `types/globals.d.ts`: shared globals, `window` fields, Firebase compat namespace (types from `firebase@13.4.0`)
+- [x] T025 `tsconfig.json`: TS sources, `noImplicitAny: false`; fix type errors without behaviour changes
+- [x] T026 Smoke test green; `scripts/compare-output.mjs` shows the type-stripped sources equal the old JavaScript (28/30 files identical, 2 with deliberate equivalent edits); docs updated
 
 ## Step 3: Strict, part 1 (PR 3)
 

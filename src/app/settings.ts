@@ -50,7 +50,7 @@ $('setBack').onclick = navBack;
 window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'settings') renderSettings(); });
 
 /* ---- Ảnh của bạn: thêm ảnh từ máy tính hoặc từ URL, lưu vào thư mục assets/custom ---- */
-const cuMsg = (key, p, cls) => { $('cuMsg').textContent = key ? t_(key, p) : ''; $('cuMsg').className = 'cuMsg ' + (cls || ''); };
+const cuMsg = (key, p?, cls?) => { $('cuMsg').textContent = key ? t_(key, p) : ''; $('cuMsg').className = 'cuMsg ' + (cls || ''); };
 async function renderCuFolder() {
   if (!CustomPics.supported) { $('cuFolder').textContent = t_('cuNoFs'); $('cuFolderBtn').classList.add('hidden'); $('cuPick').disabled = $('cuUrlAdd').disabled = true; return; }
   if (CustomPics.cloud) { $('cuFolder').textContent = t_('cuCloud'); $('cuFolderBtn').classList.add('hidden'); return; }
@@ -127,7 +127,7 @@ $('helpPrev').onclick = () => helpGo(-1); $('helpNext').onclick = () => helpGo(1
 $('helpDots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { helpI = +b.dataset.i; renderHelp(); } };
 window.addEventListener('keydown', e => { if (document.body.dataset.screen !== 'help') return; if (e.key === 'ArrowRight') helpGo(1); if (e.key === 'ArrowLeft') helpGo(-1); });
 { let sx = null; const card = document.querySelector('.helpCard'); // vuốt trái/phải trên iPad
-  card.addEventListener('pointerdown', e => { sx = e.clientX; });
-  card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) helpGo(e.clientX < sx ? 1 : -1); sx = null; }); }
+  card.addEventListener('pointerdown', (e: any) => { sx = e.clientX; });
+  card.addEventListener('pointerup', (e: any) => { if (sx !== null && Math.abs(e.clientX - sx) > 60) helpGo(e.clientX < sx ? 1 : -1); sx = null; }); }
 window.addEventListener('langchange', () => { if (document.body.dataset.screen === 'help') renderHelp(); });
 

@@ -8,6 +8,7 @@ Why it is kept: the as-built specs in `specs/NNN-*/spec.md` describe *what* the 
 
 Rules:
 - The as-built specs win when they differ from this file.
+- Paths (changed, see specs/018-typescript-build): the sources moved from `js/*.js` / `js/app/*.js` to `src/*.ts` / `src/app/*.ts` (`src/qrcode.js` stays JavaScript, third-party); `js/vendor/` stays. The HTML pages and the loader still name the output files `js/...`. Read `js/<x>.js` below as `src/<x>.ts`.
 - It is not updated for every change; when a change makes a paragraph here wrong, either fix that paragraph or add `(changed, see specs/NNN-...)` after it.
 
 ---
@@ -15,7 +16,7 @@ Rules:
 ## Project
 Santa Picasso is a Christmas party drawing game for 2 teams. One player per team draws on an iPad without seeing the picture. Their teammates look at the model on the host screen ("device C", a laptop on a projector) and describe it in words. The room claps for each drawing, and the host measures the applause with the microphone.
 
-- HTML/CSS/JavaScript sources, built by `scripts/build.mjs` (esbuild) into `dist/`: each script and stylesheet minified with a content-hashed name, tags rewritten, the loader gets a part -> file manifest (`const PARTS`), assets copied, `build-info.json` written. No framework; npm only for build tools (see specs/018-typescript-build).
+- HTML/CSS/TypeScript sources (`src/`, TypeScript global scripts sharing one scope, shared globals typed in `types/globals.d.ts`), built by `scripts/build.mjs` (esbuild) into `dist/`: each script and stylesheet minified with a content-hashed name, tags rewritten, the loader gets a part -> file manifest (`const PARTS`), assets copied, `build-info.json` written. No framework; npm only for build tools (see specs/018-typescript-build).
 - Online it is hosted on GitHub Pages and on Firebase Hosting (https://santa-picasso.web.app). Firebase Realtime Database links the devices.
 - `.github/workflows/deploy.yml` (was `firebase-deploy.yml`): on every push to `main` (or manual run) builds once and deploys `dist/` to Firebase Hosting + `database.rules.json`, to GitHub Pages and as `santa-picasso-offline.zip` on the release `offline-latest`; Firebase part with `firebase-tools@15`, using the repo secret `FIREBASE_SERVICE_ACCOUNT` (service account JSON key, does not expire; the old `FIREBASE_TOKEN` from `firebase login:ci` expired and is no longer used). Without a secret it only warns and skips. No manual `firebase deploy` needed any more.
 - UI languages: VI / EN / DE / FR (`js/i18n.js`). The language comes from `localStorage` `santa-lang`, else the browser language.

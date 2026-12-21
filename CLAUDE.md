@@ -20,7 +20,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 - When a change alters behavior already described by an as-built spec, update that spec in the same PR. Update the baseline when shared project context changes.
 
 ## Rules for every change (details in the constitution)
-- One build (`npm run build` → `dist/`), no framework, npm only for build tools, no external CDN assets: everything must load offline. Sources are still plain JavaScript classic scripts sharing one global scope until step 2 of 018.
+- One build (`npm run build` → `dist/`), no framework, npm only for build tools, no external CDN assets: everything must load offline. Sources are TypeScript global scripts in `src/` (no import/export, one shared scope; shared globals in `types/globals.d.ts`); the HTML and the loader name the output files `js/...`. `src/qrcode.js` is third-party JavaScript.
 - New RTDB paths go into `database.rules.json`; online, emulator and test mode (LocalNet) must all work.
 - Every visible text in all 4 languages (`js/i18n.js`).
 - No `?v=` stamps: `npm run build` gives JS/CSS content-hashed names. Run `npm run typecheck`, `npm run build` and `npm run test:smoke` before a PR (CI runs them too).

@@ -7,7 +7,7 @@ const ACT_NEXT_MS = 15000;
 const actNextLeft = t => Math.max(0, Math.ceil(((t.doneAt || net.now()) + ACT_NEXT_MS - net.now()) / 1000));
 function actView(beep) {
   if (actViewOne) return actViewOne;
-  let vg = {}; // ván đang hiện: bước đi của quân tự vẽ lại bàn cờ theo ván này
+  let vg: any = {}; // ván đang hiện: bước đi của quân tự vẽ lại bàn cờ theo ván này
 // Bản đồ: mỗi người một quân (avatar to, màu riêng)
 // Quân đi từng ô một (Quan): máy C và khán giả giữ vị trí đang hiện (actDisp), mỗi 0,45 s tiến 1 ô tới g.pos
 let actDisp = null, actDispId = null, actStepTm = null, actHopIds = new Set();
@@ -21,7 +21,7 @@ function actDispPos(g) {
   if (!actStepTm && (actHopIds.size || (g.ring || []).some(id => actDisp[id] !== (pos[id] || 0)))) actStepTm = setTimeout(() => {
     actStepTm = null; const p = vg.pos || {}; actHopIds = new Set();
     for (const id of vg.ring || []) { const d = Math.sign((p[id] || 0) - actDisp[id]); if (d) { actDisp[id] += d; actHopIds.add(id); } }
-    if (actHopIds.size) beep(600 + 40 * Math.max(...[...actHopIds].map(id => actDisp[id])), 0.06);
+    if (actHopIds.size) beep(600 + 40 * Math.max(...[...actHopIds].map((id: any) => actDisp[id])), 0.06);
     actMap(vg);
   }, actHopIds.size ? 450 : 700);
   return actDisp;
@@ -30,7 +30,7 @@ function actDispPos(g) {
 // cánh đồng tuyết nhìn từ trên xuống, con đường uốn lượn từ 🚩 (dưới trái) lên lâu đài (trên giữa), mỗi điểm một viên đá.
 // Quân = avatar to trong vòng màu + tên; người dẫn đầu có 👑 và phát sáng; bên dưới là bảng xếp hạng có huy chương.
 // Bản đồ chỉ dựng lại khi đổi ván / số ô / người chơi; mỗi lần render chỉ dời quân (giữ được animation).
-const RM = { W: 600, H: 660, key: '', pts: [], home: [300, 186], reduce: matchMedia('(prefers-reduced-motion: reduce)'), at: {} };
+const RM: any = { W: 600, H: 660, key: '', pts: [], home: [300, 186], reduce: matchMedia('(prefers-reduced-motion: reduce)'), at: {} };
 // đường đi: các đoạn Bézier bậc 3 (toạ độ trong viewBox 600 x 660)
 const RM_ROAD = [[[70, 612], [220, 582], [370, 642], [520, 612]], [[520, 612], [604, 612], [604, 487], [520, 487]], [[520, 487], [370, 457], [220, 517], [80, 487]],
   [[80, 487], [-4, 487], [-4, 362], [80, 362]], [[80, 362], [220, 332], [370, 392], [520, 362]], [[520, 362], [604, 362], [604, 237], [520, 237]], [[520, 237], [420, 227], [300, 262], [300, 182]]];
@@ -150,7 +150,7 @@ function actMap(g) {
     if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('hidden', !txt); el.classList.toggle('soon', s != null && s <= 3);
   }
   setInterval(nextTick, 250);
-  function render(g, guesses, stream, o = {}) {
+  function render(g, guesses, stream, o: any = {}) {
     vg = g; vArgs = [guesses, stream, o];
     const t = g.turn || {}, final = g.phase === 'final', dn = chName(g, t.drawer) + hostTagT(g, t.drawer), voice = t.mode === 'voice' && t.state === 'draw';
     actMap(g);
@@ -203,7 +203,7 @@ function actFinalHtml(g) {
     `<div class="actPosL">${rank}</div>`;
 }
 // Activity kết thúc: đáp án từng lượt (Quan: phải nêu đáp án ra cho thuyết phục). act = nút `act` của phòng, chỉ các lượt đã xong (có res)
-const actAnsList = act => Object.entries(act || {}).filter(([, v]) => v && v.res).map(([k, v]) => ({ n: +k.slice(1), ...v.res, img: imgSrc(v.img) || null, voice: v.v ? avList(v.v) : null })).sort((a, b) => a.n - b.n);
+const actAnsList = act => Object.entries(act || {}).filter(([, v]) => v && (v as any).res).map(([k, v]) => ({ n: +k.slice(1), ...(v as any).res, img: imgSrc((v as any).img) || null, voice: (v as any).v ? avList((v as any).v) : null })).sort((a, b) => a.n - b.n);
 // đáp án: từ bằng ngôn ngữ của máy này to và đậm, các ngôn ngữ khác nhỏ bên dưới (lượt cũ không có wx: chỉ từ của ván)
 function actAnsWord(x, lang, cls) {
   const w = actWordParts(x.wx || {}, x.wx && x.wx[I18N.lang] ? '' : x.word, lang);

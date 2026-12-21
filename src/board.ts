@@ -59,6 +59,8 @@
   const scratch = (w, h) => { const k = w + 'x' + h; let o = SCRATCH[k];
     if (!o) { o = SCRATCH[k] = document.createElement('canvas'); o.width = w; o.height = h; } return o; };
   class Board {
+    [key: string]: any;
+    static [key: string]: any;
     constructor(canvas) {
       this.c = canvas; this.ctx = canvas.getContext('2d');
       canvas.width = W; canvas.height = H;

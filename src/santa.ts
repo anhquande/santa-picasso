@@ -242,7 +242,7 @@
   function fetchPic(c) {
     if (!api.picLoader || pending.has(c.id)) return;
     pending.set(c.id, api.picLoader(c.ref).then(v => { const src = v && (v.data || v.url); if (!src) return;
-      c.src = src; document.querySelectorAll('img[data-pic]').forEach(im => { if (im.dataset.pic === c.id) im.src = src; }); })
+      c.src = src; document.querySelectorAll('img[data-pic]').forEach((im: any) => { if (im.dataset.pic === c.id) im.src = src; }); })
       .catch(() => {}).finally(() => pending.delete(c.id)));
   }
   // Đọc manifest khi tải trang. Không có file (404) = chưa có ảnh nào.

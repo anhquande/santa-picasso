@@ -39,8 +39,8 @@ function pinHash(room, pin) { // cyrb53: crypto.subtle không có trên http tro
 }
 const readPins = () => { try { return JSON.parse(localStorage.getItem(HOST_PINS)) || {}; } catch (e) { return {}; } };
 const myPin = room => readPins()[hostKind() + ':' + room] || null;
-function savePin(room, h, pin) { try { const all = readPins(); all[hostKind() + ':' + room] = { h, ...(pin ? { p: pin } : {}), t: Date.now() };
-  localStorage.setItem(HOST_PINS, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 30)))); } catch (e) {} }
+function savePin(room, h, pin?) { try { const all = readPins(); all[hostKind() + ':' + room] = { h, ...(pin ? { p: pin } : {}), t: Date.now() };
+  localStorage.setItem(HOST_PINS, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => ((b[1] as any).t || 0) - ((a[1] as any).t || 0)).slice(0, 30)))); } catch (e) {} }
 const pinFails = () => { try { return JSON.parse(sessionStorage.getItem('santa-pin-fail')) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
 const setPinFails = v => { try { sessionStorage.setItem('santa-pin-fail', JSON.stringify(v)); } catch (e) {} };
 // mode 'set': trả về PIN mới (null = Thôi). mode 'enter': trả về PIN đúng, 'play' (vào chơi) hoặc null
@@ -108,7 +108,7 @@ $('inCode').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) joinByCo
 function paintMe() { const p = loadProfile(), el = $('meLine'); el.classList.toggle('hidden', !p); if (!p) return;
   el.innerHTML = `<span>${esc(t_('meIs', { who: (p.av ? p.av + ' ' : '') + p.name }))}</span> <button type="button" class="linkBtn" id="btnMe">${esc(t_('meEdit'))}</button>`;
   $('btnMe').onclick = openProfile; }
-function openProfile() { const p = loadProfile() || {}, m = $('profileModal'), close = () => { m.classList.add('hidden'); $('profileBody').innerHTML = ''; };
+function openProfile() { const p: any = loadProfile() || {}, m = $('profileModal'), close = () => { m.classList.add('hidden'); $('profileBody').innerHTML = ''; };
   profileUI($('profileBody'), { head: t_('profTitle'), btn: t_('save'), name: p.name, av: p.av, cancel: close, submit: (v, a) => { saveProfile(v, a); close(); paintMe(); } });
   m.classList.remove('hidden'); }
 paintMe(); window.addEventListener('langchange', paintMe);
@@ -152,10 +152,10 @@ window.addEventListener('langchange', () => { if (!$('gamesCard').classList.cont
 
 const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
 const joinWith = async force => {
-  const room = $('inRoom').value.trim().toUpperCase(), team = document.querySelector('input[name=team]:checked').value;
+  const room = $('inRoom').value.trim().toUpperCase(), team = (document.querySelector('input[name=team]:checked') as any).value;
   if (!room) return $('joinErr').textContent = t_('enterRoom');
   $('teamBusy').classList.add('hidden');
-  const guide = (document.querySelector('input[name=role]:checked') || {}).value === 'guide';
+  const guide = ((document.querySelector('input[name=role]:checked') || {} as any)).value === 'guide';
   try { if (isSolo(await net.get(room, 'game'))) { history.replaceState(history.state, '', `?join=${room}`); return openChooser(room); } } catch (e) {} // Tam sao thất bản: nhập tên
   try { $('joinErr').textContent = ''; await (guide ? startGuide(room, team) : startPlayer(room, team, undefined, force)); }
   catch (e) { if (e.busy) $('teamBusy').classList.remove('hidden'); else $('joinErr').textContent = e.message; }
@@ -197,8 +197,8 @@ let noAuto = false; try { noAuto = !!sessionStorage.getItem('santa-noauto'); ses
   else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
   else if (params.get('room')) {
     $('inRoom').value = params.get('room').toUpperCase();
-    const t = params.get('team'), okT = ALL_TEAMS.includes(t); if (okT) document.querySelector(`input[name=team][value=${t}]`).checked = true;
-    const asGuide = params.get('role') === 'guide'; if (asGuide) document.querySelector('input[name=role][value=guide]').checked = true;
+    const t = params.get('team'), okT = ALL_TEAMS.includes(t); if (okT) (document.querySelector(`input[name=team][value=${t}]`) as any).checked = true;
+    const asGuide = params.get('role') === 'guide'; if (asGuide) (document.querySelector('input[name=role][value=guide]') as any).checked = true;
     if (okT) { // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
       const room = params.get('room').toUpperCase();
       let tms = null;

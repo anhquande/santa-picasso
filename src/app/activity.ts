@@ -129,7 +129,7 @@ let actPile = [], actPileRoom = null, actPileOff = null, actPileG = {}, actPileG
 function watchPile(net, room, getGame) {
   if (getGame) actPileGet = getGame; if (actPileRoom === room) return;
   if (actPileOff) actPileOff(); actPileRoom = room;
-  actPileOff = net.on(room, 'act/pile', v => { actPile = Object.values(v || {}).filter(e => e && Array.isArray(e.c)).sort((a, b) => (a.at || 0) - (b.at || 0)); paintPiles(); if (!$('pileModal').classList.contains('hidden')) renderPile(); });
+  actPileOff = net.on(room, 'act/pile', v => { actPile = Object.values(v || {}).filter((e: any) => e && Array.isArray(e.c)).sort((a: any, b: any) => (a.at || 0) - (b.at || 0)); paintPiles(); if (!$('pileModal').classList.contains('hidden')) renderPile(); });
 }
 // mặt ngửa nhỏ của một thẻ đã dùng: 3 vạch màu theo cấp (chữ quá nhỏ để đọc; xem chi tiết trong danh sách)
 const pileFace = (e, i) => `<i class="cdPf${e.st === 'play' ? ' play' : ''}" style="--i:${i}"><em>🎄</em>${[1, 2, 3].map(p => `<u class="lv${p}${e.c && e.pick != null && e.c[e.pick] && e.c[e.pick].p === p ? ' on' : ''}"></u>`).join('')}</i>`;
@@ -137,18 +137,18 @@ const pileFaces = () => { const l = actPile.slice(-3); return l.length ? l.map((
 // vẽ chồng "Đã dùng" vào mọi cảnh rút thẻ đang hiện; gọi sau khi chèn cảnh và khi act/pile đổi
 function paintPiles() {
   const sig = actPile.length + ':' + actPile.slice(-3).map(e => e.n + '.' + e.k + e.st).join(',');
-  document.querySelectorAll('.cdUsed').forEach(u => { if (u.dataset.sig === sig) return; u.dataset.sig = sig;
+  document.querySelectorAll('.cdUsed').forEach((u: any) => { if (u.dataset.sig === sig) return; u.dataset.sig = sig;
     u.querySelector('.cdUsedIn').innerHTML = pileFaces(); u.querySelector('.cdLbl b').textContent = actPile.length; u.classList.toggle('empty', !actPile.length); });
 }
 // danh sách thẻ đã dùng: mới nhất trước; từ đã vẽ được tô đậm (lượt đang vẽ chưa có trong chồng nên không lộ đáp án)
 function renderPile() {
-  const g = actPileG, l = actPile.slice().reverse();
+  const g: any = actPileG, l = actPile.slice().reverse();
   $('pileList').innerHTML = l.length ? l.map(e => `<div class="pileRow ${e.st}"><div class="pileH"><b>${esc(t_('pileTurn', { n: e.n }))}</b>${e.by && g.names ? ` · ${esc(chAvName(g, e.by))}` : ''}<span>${esc(t_(e.st === 'play' ? (e.mode === 'voice' ? (e.miss ? 'pileVoiceMiss' : 'pileVoice') : e.miss ? 'pileMiss' : 'pilePlay') : 'pileSkip'))}</span></div>` +
     `<div class="pileW">${e.c.map((x, i) => `<span class="lv${x.p}${e.st === 'play' && i === e.pick ? ' on' : ''}"><em>${'⭐'.repeat(x.p)}</em>${esc(String(x.w).split('|')[0])}${ageTag(x.a, x.b)}</span>`).join('')}</div></div>`).join('')
     : `<p class="pileEmpty">${esc(t_('pileEmpty'))}</p>`;
 }
 function openPile(g) { actPileG = g || {}; renderPile(); $('pileModal').classList.remove('hidden'); $('pileList').scrollTop = 0; }
-document.addEventListener('click', e => { if (e.target.closest('.cdUsed')) { e.stopPropagation(); openPile(actPileGet()); } }, true);
+document.addEventListener('click', e => { if ((e.target as any).closest('.cdUsed')) { e.stopPropagation(); openPile(actPileGet()); } }, true);
 $('pileClose').onclick = () => $('pileModal').classList.add('hidden');
 $('pileModal').onclick = e => { if (e.target === $('pileModal')) $('pileModal').classList.add('hidden'); };
 window.addEventListener('langchange', () => { if (!$('pileModal').classList.contains('hidden')) renderPile(); });
@@ -168,8 +168,8 @@ const cardPtsFace = p => `<div class="cdPtsFace lv${p}"><div class="cdStars">${'
    Quan: trước đây người chơi chỉ thấy bảng vẽ trống và không hiểu chuyện gì. Màn này vui cho trẻ con: tuyết rơi, ông già Noel nhảy,
    mỗi vài giây một trò hề (tuần lộc trượt ngã, người tuyết tan chảy, Noel "pủm" 💨…), avatar mọi người nhảy nhót, chạm vào là làm trò */
 const WAIT_GAGS = ['dance', 'slip', 'melt', 'toot', 'gift', 'sneeze'];
-const WV = { built: false, gag: -1, timer: null, sig: '', say: null };
-function waitGag(k) {
+const WV: any = { built: false, gag: -1, timer: null, sig: '', say: null };
+function waitGag(k?) {
   const st = $('wStage'); if (!st) return;
   st.classList.remove(...WAIT_GAGS.map(g => 'g-' + g)); void st.offsetWidth; // chạy lại hoạt ảnh từ đầu
   if (k === undefined) { const bag = WAIT_GAGS.filter((g, i) => i !== WV.gag); k = bag[Math.floor(Math.random() * bag.length)]; }
@@ -178,7 +178,7 @@ function waitGag(k) {
   say.textContent = txt; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
 }
 // một avatar ngẫu nhiên (hoặc avatar được chạm) làm trò: xoay, nhảy, bẹp, lắc, kèm câu nói ngớ ngẩn
-function waitPoke(el) {
+function waitPoke(el?) {
   const all = [...document.querySelectorAll('#wPlayers .wP')]; el = el || all[Math.floor(Math.random() * all.length)]; if (!el) return;
   const moves = ['spin', 'jump', 'squash', 'shake', 'flip'], words = t_('waitSilly') || [];
   el.classList.remove(...moves.map(m => 'm-' + m)); void el.offsetWidth; el.classList.add('m-' + moves[Math.floor(Math.random() * moves.length)]);
@@ -197,22 +197,22 @@ function waitBuild() {
   $('wPlayers').addEventListener('click', e => { const p = e.target.closest('.wP'); if (p) waitPoke(p); });
   $('wBack').onclick = () => $('gBack').onclick && $('gBack').onclick();
   $('wHelp').onclick = roomHelp;
-  window.addEventListener('langchange', () => { WV.sig = ''; if (curScreen() !== 'wait' || !WV.last) return; waitView(...WV.last); waitGag(WAIT_GAGS[WV.gag] || 'dance'); });
+  window.addEventListener('langchange', () => { WV.sig = ''; if (curScreen() !== 'wait' || !WV.last) return; (waitView as any)(...WV.last); waitGag(WAIT_GAGS[WV.gag] || 'dance'); });
 }
 function waitView(room, game, players, me, name, av, min) {
   waitBuild(); WV.last = [room, game, players, me, name, av, min];
   if (curScreen() !== 'wait') { show('wait'); setTimeout(() => waitGag('dance'), 300); }
   // người đã vào phòng, theo thứ tự vào; chủ phòng cũng chơi thì có "(chủ phòng)"
-  const list = Object.entries(players || {}).filter(([id, x]) => x && x.name && (x.online || id === me)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  const list = Object.entries(players || {}).filter(([id, x]) => x && (x as any).name && ((x as any).online || id === me)).sort((a, b) => ((a[1] as any).at || 0) - ((b[1] as any).at || 0));
   const n = list.filter(([id]) => !isBlk(id)).length; // 🚫 người bị chặn không tính
-  const html = list.map(([id, x], i) => `<button class="wP${id === me ? ' me' : ''}${isBlk(id) ? ' blk' : ''}" style="--c:${CH_COLORS[i % CH_COLORS.length]};--d:${(i * 0.23 % 1.4).toFixed(2)}s"><span class="wPSay"></span><span class="wPAv">${esc(x.av || [...x.name][0] || '?')}</span><b>${esc(x.name)}${isBlk(id) ? ' 🚫' : ''}</b>${x.host || id === me ? `<i class="wTag">${esc([x.host && t_('hostTag'), id === me && t_('waitMe')].filter(Boolean).join(' · '))}</i>` : ''}</button>`).join('');
+  const html = list.map(([id, x], i) => `<button class="wP${id === me ? ' me' : ''}${isBlk(id) ? ' blk' : ''}" style="--c:${CH_COLORS[i % CH_COLORS.length]};--d:${(i * 0.23 % 1.4).toFixed(2)}s"><span class="wPSay"></span><span class="wPAv">${esc((x as any).av || [...(x as any).name][0] || '?')}</span><b>${esc((x as any).name)}${isBlk(id) ? ' 🚫' : ''}</b>${(x as any).host || id === me ? `<i class="wTag">${esc([(x as any).host && t_('hostTag'), id === me && t_('waitMe')].filter(Boolean).join(' · '))}</i>` : ''}</button>`).join('');
   const sig = html + '|' + I18N.lang + '|' + room + name + av + n + (curRef && curRef.hostAway() ? '|lead' : '') + (isBlk(me) ? '|blk' : '');
   if (sig === WV.sig) return; WV.sig = sig;
   setRoomChip(room); $('wRoom').innerHTML = t_('waitRoom', { room: esc(room) }) + ' <i class="rcSw">🔁</i>';
   $('wHi').innerHTML = t_('waitHi', { name: `${av ? esc(av) + ' ' : ''}${esc(name)}` });
   $('wBlk').textContent = t_('blkWait'); $('wBlk').classList.toggle('hidden', !isBlk(me));
   // Máy chủ phòng không có mặt và máy này đang làm trọng tài: người chơi tự bấm Bắt đầu (Quan: máy host chỉ để tạo phòng)
-  const lead = !!(curRef && curRef.hostAway()), on = list.filter(([id, x]) => x.online && !isBlk(id)).length;
+  const lead = !!(curRef && curRef.hostAway()), on = list.filter(([id, x]) => (x as any).online && !isBlk(id)).length;
   $('wWaitT').textContent = t_(lead ? 'waitNoHost' : 'waitHost');
   $('wStart').classList.toggle('hidden', !lead); $('wStart').disabled = on < min || (isAct(game) && !actCardsOk(game.cfg));
   $('wStart').onclick = () => { if (!curRef || !curRef.hostAway()) return; $('wStart').disabled = true;
@@ -227,7 +227,7 @@ function waitView(room, game, players, me, name, av, min) {
     WV.tick = (WV.tick || 0) + 1; if (WV.tick % 2) waitGag(); else waitPoke(); }, 2600);
 }
 
-async function startAct(room, name, av, embed) {
+async function startAct(room, name, av, embed?) {
   if (!embed) {
     const game0 = await net.get(room, 'game');
     if (!game0) throw new Error(t_('roomNotFound', { room }));
@@ -250,7 +250,7 @@ async function startAct(room, name, av, embed) {
   wakeLock();
   const { board, finishSticker, fit, resetTools } = setupBoardUI();
   const pc = pChatUI(fit);
-  let game = {}, players = {}, turnN = null, turnK = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null, comp = null;
+  let game: any = {}, players = {}, turnN = null, turnK = null, offs = [], card = null, guesses = [], myKey = null, streamDirty = false, sentImg = null, listSig = '', ask = null, streamV = null, ansAct = null, ansOff = null, comp = null;
   if (!embed) {
     leaveGuard = () => { const ok = game.phase !== 'act' || !(game.ring || []).includes(me) || confirm(t_('leaveChain'));
       if (ok) try { sessionStorage.setItem('santa-noauto', '1'); } catch (e) {}
@@ -261,7 +261,7 @@ async function startAct(room, name, av, embed) {
   }
   // chỉ vẽ lại khi nội dung đổi, để hoạt ảnh rút thẻ không bị chạy lại ở mỗi lần cập nhật
   const overlay = html => { $('pOverlay').classList.toggle('hidden', !html); if (html && $('pMsg').dataset.h !== html) { $('pMsg').dataset.h = html; $('pMsg').innerHTML = html; } };
-  const setI18n = (el, key, p) => { el.dataset.i18n = key; el.textContent = t_(key, p); };
+  const setI18n = (el, key, p?) => { el.dataset.i18n = key; el.textContent = t_(key, p); };
   setI18n($('pChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gChat').querySelector('.chatTitle'), 'actGuesses'); setI18n($('gRole'), 'actRoleGuess');
   $('gText').dataset.i18nPh = 'actGuessPh'; $('gText').placeholder = t_('actGuessPh');
   const T = () => game.turn || {};
@@ -275,7 +275,7 @@ async function startAct(room, name, av, embed) {
     const k = n ? `${game.gameId || ''}:${n}:${iDraw() ? 'd' : 'g'}` : null;
     if (k === turnK) return; turnK = k; turnN = n; offs.forEach(f => f()); offs = []; card = null; guesses = []; listSig = ''; streamV = null; $('gModel').dataset.img = '';
     if (!n) return;
-    offs.push(net.on(room, `act/t${n}/g`, v => { guesses = actGsLive(Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0))); autoOk(); render(); avHear(); }));
+    offs.push(net.on(room, `act/t${n}/g`, v => { guesses = actGsLive(Object.entries(v || {}).map(([k, m]) => ({ k, ...(m as any) })).sort((a, b) => (a.at || 0) - (b.at || 0))); autoOk(); render(); avHear(); }));
     if (iDraw()) offs.push(net.on(room, `act/t${n}/w`, v => { card = v; autoOk(); render(); }));
     else offs.push(net.on(room, 'stream/act', v => { if (v && v.n === turnN) { streamV = v; $('gModel').dataset.img = imgSrc(v.img); render(); } }));
   }
@@ -377,14 +377,14 @@ async function startAct(room, name, av, embed) {
   const bzAskHtml = t => `<div class="actAskT">🙋 ${esc(t_('bzAnswering', { name: chAvName(game, t.buzz.by) }))}</div><div class="bzQ">${esc(t_('bzJudgeQ'))}</div>`
     + `<div class="actAsk bzBtns"><button class="big green" data-bzk="bzOk">${esc(t_('bzOk'))}</button><button class="big bzNo" data-bzk="bzNo">${esc(t_('bzNo'))}</button></div>`;
   $('pMsg').addEventListener('click', e => { const b = e.target.closest('[data-bzk]'), t = T(); if (!b || !iDraw() || t.state !== 'draw' || !t.buzz) return;
-    document.querySelectorAll('[data-bzk]').forEach(x => { x.disabled = true; });
+    document.querySelectorAll('[data-bzk]').forEach((x: any) => { x.disabled = true; });
     net.set(room, `act/t${t.n}/cmd`, { k: b.dataset.bzk, at: net.now() }).catch(() => {}); });
   const openAsk = k => { const t = T(); if (!iDraw() || t.state !== 'draw') return; finishSticker(); ask = k; render(); };
   $('bActOk').onclick = () => openAsk('ok');
   $('bActSkip').onclick = () => openAsk('skip');
   const askClick = e => { if (!ask) return; const b = e.target.closest('button'); if (!b) return;
     const t = T(), k = b.dataset.k; ask = null;
-    if (k && iDraw() && t.state === 'draw') { document.querySelectorAll('.actAsk button').forEach(x => x.disabled = true);
+    if (k && iDraw() && t.state === 'draw') { document.querySelectorAll('.actAsk button').forEach((x: any) => x.disabled = true);
       net.set(room, `act/t${t.n}/cmd`, k === 'ok' ? { k, by: b.dataset.by, at: net.now() } : { k, at: net.now() }).catch(() => {}); return; }
     render(); };
   $('pMsg').addEventListener('click', askClick);
@@ -394,16 +394,16 @@ async function startAct(room, name, av, embed) {
     if (e.target.closest('.avOk')) openAsk('ok'); else if (e.target.closest('.avSkip')) openAsk('skip'); });
   // chọn ✏️ Vẽ / 🎤 Tả bằng lời trên thẻ
   let pickMode = 'draw';
-  const markMode = () => document.querySelectorAll('.actModes button').forEach(b => { b.classList.toggle('on', b.dataset.m === pickMode); b.setAttribute('aria-pressed', b.dataset.m === pickMode); });
+  const markMode = () => document.querySelectorAll('.actModes button').forEach((b: any) => { b.classList.toggle('on', b.dataset.m === pickMode); b.setAttribute('aria-pressed', b.dataset.m === pickMode); });
   $('pMsg').addEventListener('click', e => { const b = e.target.closest('.actModes button'); if (!b || b.disabled) return; pickMode = b.dataset.m; markMode(); });
   // chạm vào chồng bài: rút thẻ khác (máy C chia thẻ mới); trong lúc chờ thẻ mới thì không chọn được từ trên thẻ cũ
   $('pMsg').addEventListener('click', e => { const d = e.target.closest('.cd-deal:not(.chosen):not(.more) .cdDeck'); const t = T(); if (!d || !iDraw() || t.state !== 'card' || !card) return;
-    const cd = d.closest('.cd'); cd.classList.add('more'); d.classList.add('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = true; });
+    const cd = d.closest('.cd'); cd.classList.add('more'); d.classList.add('tapped'); document.querySelectorAll('.actPick').forEach((x: any) => { x.disabled = true; });
     net.set(room, `act/t${t.n}/more`, { k: (card.k || 0) + 1, side: d.dataset.side, at: net.now() }).catch(() => {});
     // máy C không trả lời (mất mạng): cho chạm lại sau 6 giây
-    setTimeout(() => { if (cd.isConnected) { cd.classList.remove('more'); d.classList.remove('tapped'); document.querySelectorAll('.actPick').forEach(x => { x.disabled = false; }); } }, 6000); });
+    setTimeout(() => { if (cd.isConnected) { cd.classList.remove('more'); d.classList.remove('tapped'); document.querySelectorAll('.actPick').forEach((x: any) => { x.disabled = false; }); } }, 6000); });
   $('pMsg').addEventListener('click', e => { const b = e.target.closest('button.actPick'); const t = T(); if (!b || b.disabled || !iDraw() || t.state !== 'card') return;
-    document.querySelectorAll('button.actPick').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
+    document.querySelectorAll('button.actPick').forEach((x: any) => { x.disabled = true; x.classList.toggle('picked', x === b); x.classList.toggle('faded', x !== b); });
     b.closest('.cd').classList.add('chosen');
     const v = actDescOnly(game) || (pickMode === 'voice' && game.voice !== false && micOk()) ? { i: +b.dataset.i, m: 'voice' } : +b.dataset.i;
     setTimeout(() => net.set(room, `act/t${t.n}/pick`, v), 700); });
@@ -432,7 +432,7 @@ async function startAct(room, name, av, embed) {
     const st = '';
     if ($('gStatus').dataset.h !== st) { $('gStatus').dataset.h = st; $('gStatus').innerHTML = st; }
     $('gChat').classList.remove('off');
-    document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = false; });
+    document.querySelectorAll('.gSend input, .gSend button').forEach((b: any) => { b.disabled = false; });
   }
   // ---- người đoán ----
   function guessView(t) {
@@ -460,7 +460,7 @@ async function startAct(room, name, av, embed) {
     $('gChat').classList.toggle('off', !can);
     bzPaint();
     $('gTypeGo').classList.toggle('hidden', !voice); $('gTypeGo').disabled = !can || !!t.buzz;
-    document.querySelectorAll('.gSend input, .gSend button').forEach(b => { b.disabled = !can; });
+    document.querySelectorAll('.gSend input, .gSend button').forEach((b: any) => { b.disabled = !can; });
   }
   // 🙋 nút giành quyền nói đáp án (Quan: bé chưa biết gõ). Bấm sai bị cấm ACT_BZ_BAN; đang có người trả lời / tạm dừng thì không bấm được
   let bzSent = 0;

@@ -113,8 +113,8 @@
   const LANGS = [['en', 'EN'], ['de', 'DE'], ['fr', 'FR'], ['vi', 'VI']];
   let lang = localStorage.getItem('santa-lang') || ((navigator.language || 'en').slice(0, 2));
   if (!D[lang]) lang = 'en';
-  const t = (k, p) => { let s = D[lang][k] ?? D.en[k] ?? k; if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
-  const $ = id => document.getElementById(id);
+  const t = (k, p?) => { let s = D[lang][k] ?? D.en[k] ?? k; if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
+  const $ = (id: string): any => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   const fmtDate = ts => ts ? new Date(ts).toLocaleDateString({ vi: 'vi-VN', de: 'de-DE', fr: 'fr-FR' }[lang] || 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -140,8 +140,8 @@
   /* ---------- Chữ tĩnh ---------- */
   function applyLang() {
     document.documentElement.lang = lang; document.title = 'Santa Picasso · ' + t('title').replace(/^\S+\s/, '');
-    document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
-    document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
+    document.querySelectorAll('[data-t]').forEach((e: any) => e.textContent = t(e.dataset.t));
+    document.querySelectorAll('[data-ph]').forEach((e: any) => e.placeholder = t(e.dataset.ph));
     $('langs').innerHTML = LANGS.map(([k, l]) => `<button data-lang="${k}" class="${k === lang ? 'on' : ''}">${l}</button>`).join('');
     $('typeChips').innerHTML = [['', t('allTypes')], ...TYPES.map(ty => [ty, typeLbl(ty)]), ['mine', t('mine')]]
       .map(([v, l]) => `<button data-v="${v}" class="chip${S.type === v ? ' on' : ''}">${esc(l)}</button>`).join('');
@@ -158,14 +158,14 @@
   $('langs').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.lang; localStorage.setItem('santa-lang', lang); applyLang(); };
 
   /* ---------- Thẻ tab ---------- */
-  function setTab(tab, push) {
+  function setTab(tab, push?) {
     S.tab = tab;
-    document.querySelectorAll('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
+    document.querySelectorAll('.tabs button').forEach((b: any) => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
     $('tabList').classList.toggle('hidden', tab !== 'list'); $('tabMap').classList.toggle('hidden', tab !== 'map'); $('tabNew').classList.toggle('hidden', tab !== 'new');
     if (push) { const u = new URL(location.href); u.searchParams.delete('id'); if (tab === 'list') u.searchParams.delete('tab'); else u.searchParams.set('tab', tab); history.replaceState(null, '', u); }
     if (tab === 'new' && !S.newType) setTimeout(() => $('typePick').querySelector('button')?.focus(), 30);
   }
-  document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab, true); };
+  (document.querySelector('.tabs') as any).onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab, true); };
 
   /* ---------- Thẻ một góp ý ---------- */
   function voteBtn(x) {
@@ -173,7 +173,7 @@
     return `<button class="vote${mine ? ' on' : ''}" data-vote="${esc(x.id)}" title="${esc(t(mine ? 'voted' : 'vote'))}" aria-pressed="${mine}"><span class="vI">👍</span><b>${n}</b></button>`;
   }
   const badge = s => `<span class="badge st-${s}">${esc(stLbl(s))}</span>`;
-  function card(x, compact) {
+  function card(x, compact?) {
     const body = (x.body || '').trim();
     return `<article class="item ty-${x.type}${compact ? ' compact' : ''}" data-open="${esc(x.id)}" tabindex="0">
       ${voteBtn(x)}
@@ -230,15 +230,15 @@
     try { await net.voteIdea(id, VOTER, on); } catch (e) { $('netErr').textContent = t('fErr'); }
   }
   document.addEventListener('click', e => {
-    const v = e.target.closest('[data-vote]'); if (v) { e.stopPropagation(); toggleVote(v.dataset.vote); return; }
-    const o = e.target.closest('[data-open]'); if (o) openItem(o.dataset.open);
+    const v = (e.target as any).closest('[data-vote]'); if (v) { e.stopPropagation(); toggleVote(v.dataset.vote); return; }
+    const o = (e.target as any).closest('[data-open]'); if (o) openItem(o.dataset.open);
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeItem(); $('pwDlg').classList.add('hidden'); }
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('article[data-open]')) openItem(e.target.dataset.open);
+    if (e.key === 'Enter' && (e.target as any).matches && (e.target as any).matches('article[data-open]')) openItem((e.target as any).dataset.open);
   });
 
-  function openItem(id, refresh) {
+  function openItem(id, refresh?) {
     const x = ideas.find(i => i.id === id);
     if (!x) { if (S.loaded) closeItem(); return; }
     // người kiểm duyệt đang sửa trạng thái / trả lời: chỉ cập nhật nút bình chọn, không vẽ lại kẻo mất chữ
@@ -250,7 +250,7 @@
     const steps = rej ? `<p class="rejNote">🚫 ${esc(t('rejected'))}</p>` :
       `<ol class="steps">${FLOW.map((s, i) => `<li class="${i < idx ? 'past' : i === idx ? 'now' : ''}"><span class="sI">${ICON[s]}</span><span class="sL">${esc(t('s_' + s))}</span></li>`).join('')}</ol>
        <p class="stDesc">${esc(t('d_' + x.status))}</p>`;
-    const hist = Object.values(x.hist || {}).sort((a, b) => a.at - b.at);
+    const hist = Object.values(x.hist || {}).sort((a: any, b: any) => a.at - b.at);
     const mod = isMod() ? `<div class="modBox"><label class="lbl" for="mStatus">${esc(t('modStatus'))}</label>
         <select id="mStatus">${STATUSES.map(s => `<option value="${s}"${s === x.status ? ' selected' : ''}>${esc(stLbl(s))}</option>`).join('')}</select>
         <label class="lbl" for="mReply">${esc(t('modReply'))}</label><textarea id="mReply" maxlength="1000" rows="3">${esc(x.reply || '')}</textarea>
@@ -261,7 +261,7 @@
       ${x.body ? `<div class="dBody">${esc(x.body)}</div>` : ''}
       <h3>${esc(t('progress'))}</h3>${steps}
       ${x.reply ? `<div class="reply"><b>${esc(t('reply'))}</b><p>${esc(x.reply)}</p></div>` : ''}
-      ${hist.length ? `<details class="hist"><summary>${esc(t('hist'))}</summary><ul><li>${esc(fmtDate(x.t))} · ${esc(stLbl('submitted'))}</li>${hist.map(h => `<li>${esc(fmtDate(h.at))} · ${esc(stLbl(h.s))}</li>`).join('')}</ul></details>` : ''}
+      ${hist.length ? `<details class="hist"><summary>${esc(t('hist'))}</summary><ul><li>${esc(fmtDate(x.t))} · ${esc(stLbl('submitted'))}</li>${hist.map((h: any) => `<li>${esc(fmtDate(h.at))} · ${esc(stLbl(h.s))}</li>`).join('')}</ul></details>` : ''}
       ${mod}
       <div class="btnRow"><button id="dShare" class="big ghost">${esc(t('share'))}</button><button id="dClose" class="big">${esc(t('close'))}</button></div>`;
     $('dlg').classList.remove('hidden');
@@ -270,7 +270,7 @@
       try { await navigator.clipboard.writeText(link); } catch (e) { const ta = document.createElement('textarea'); ta.value = link; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
       $('dShare').textContent = t('copied'); };
     if (isMod()) {
-      $('mSave').onclick = async () => { const st = $('mStatus').value, patch = { reply: $('mReply').value.trim() };
+      $('mSave').onclick = async () => { const st = $('mStatus').value, patch: any = { reply: $('mReply').value.trim() };
         if (st !== x.status) patch.status = st;
         try { await net.updateIdea(id, patch); $('mMsg').className = 'msg ok'; $('mMsg').textContent = t('modSaved'); $('mReply').blur(); }
         catch (e) { $('mMsg').className = 'msg err'; $('mMsg').textContent = e.message; } };
@@ -299,18 +299,18 @@
   $('fTitle').oninput = similar;
   $('form').onsubmit = async e => {
     e.preventDefault();
-    const msg = (k, ok) => { $('fMsg').className = 'msg ' + (ok ? 'ok' : 'err'); $('fMsg').textContent = t(k); };
+    const msg = (k, ok?) => { $('fMsg').className = 'msg ' + (ok ? 'ok' : 'err'); $('fMsg').textContent = t(k); };
     const title = $('fTitle').value.trim().replace(/\s+/g, ' '), body = $('fBody').value.trim(), name = $('fName').value.trim();
     if (!S.newType) return msg('fNeedType');
     if (title.length < 3) { $('fTitle').focus(); return msg('fNeedTitle'); }
     if (!isMod() && Date.now() - (+localStorage.getItem('santa-idea-at') || 0) < SEND_GAP) return msg('fWait');
     $('fSend').disabled = true;
     try {
-      const v = { type: S.newType, title, by: VOTER, lang, status: 'submitted' };
+      const v: any = { type: S.newType, title, by: VOTER, lang, status: 'submitted' };
       if (body) v.body = body; if (name) v.name = name;
       const id = await net.addIdea(v);
       if (isMod() && $('fStatus').value !== 'submitted') await net.updateIdea(id, { status: $('fStatus').value });
-      localStorage.setItem('santa-idea-at', Date.now());
+      localStorage.setItem('santa-idea-at', String(Date.now()));
       $('fTitle').value = ''; $('fBody').value = ''; S.newType = ''; $('typePick').querySelectorAll('button').forEach(x => x.classList.remove('on'));
       msg('fSent', true); similar();
       S.type = ''; S.status = ''; S.q = ''; S.sort = 'new'; $('q').value = ''; applyLang();
@@ -338,8 +338,8 @@
     net.onIdeas((v, err) => {
       if (err) { $('netErr').textContent = t('loadErr', { e: err.message }); return; }
       $('netErr').textContent = '';
-      ideas = Object.entries(v || {}).filter(([, x]) => x && x.title && TYPES.includes(x.type))
-        .map(([id, x]) => ({ ...x, id, status: STATUSES.includes(x.status) ? x.status : 'submitted', t: x.t || 0 }));
+      ideas = Object.entries(v || {}).filter(([, x]) => x && (x as any).title && TYPES.includes((x as any).type))
+        .map(([id, x]) => ({ ...(x as any), id, status: STATUSES.includes((x as any).status) ? (x as any).status : 'submitted', t: (x as any).t || 0 }));
       S.loaded = true; render();
     });
   })();

@@ -1,14 +1,16 @@
 {
-  // Step 1 of specs/018-typescript-build: the sources are still JavaScript.
-  // tsc only parses them (checkJs off); later steps rename them to .ts and turn on strict.
+  // specs/018-typescript-build step 2: the sources are TypeScript "global scripts" (no import/export),
+  // checked together as one shared scope, exactly like the browser runs them. Loose for now; steps 3-4 turn on strict.
   "compilerOptions": {
     "target": "ES2020",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "noEmit": true,
     "allowJs": true,
     "checkJs": false,
-    "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "types": []
   },
-  "include": ["js/**/*.js"],
-  "exclude": ["js/vendor/**", "node_modules", "dist", "offline"]
+  "include": ["src/**/*.ts", "types/**/*.d.ts"]
 }
