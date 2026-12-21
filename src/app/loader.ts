@@ -9,22 +9,48 @@
   const v = ((document.currentScript as any).src.match(/[?&]v=([^&#]*)/) || [])[1];
   const base = (document.currentScript as any).src.replace(/[^/]*$/, '');
   // Insert the scripts in order (async = false keeps the order) and wait until the last one has run
-  const load = names => new Promise((resolve, reject) => {
-    names.forEach((n, i) => {
-      const s = document.createElement('script');
-      s.src = base + (PARTS[n] || n + '.js' + (v ? '?v=' + v : '')); s.async = false;
-      if (i === names.length - 1) s.onload = resolve;
-      s.onerror = () => reject(new Error('Cannot load ' + s.src));
-      document.head.appendChild(s);
+  const load = (names) =>
+    new Promise((resolve, reject) => {
+      names.forEach((n, i) => {
+        const s = document.createElement('script');
+        s.src = base + (PARTS[n] || n + '.js' + (v ? '?v=' + v : ''));
+        s.async = false;
+        if (i === names.length - 1) s.onload = resolve;
+        s.onerror = () => reject(new Error('Cannot load ' + s.src));
+        document.head.appendChild(s);
+      });
     });
-  });
   await load(['core', 'voice']);
   await Santa.loadCustom(); // bộ "Ảnh của bạn" từ assets/custom/manifest.json
   await load(['room']);
-  try { net = await Net.create(); } catch (e) { alert(t_('fbError') + e.message); return; }
+  try {
+    net = await Net.create();
+  } catch (e) {
+    alert(t_('fbError') + e.message);
+    return;
+  }
   // Bản online: ảnh tự thêm lưu trên Firebase (pics/...), máy khác tải ảnh theo đường dẫn
-  if (net.mode === 'firebase') Santa.picLoader = ref => net.db.ref(ref).get().then(s => s.val());
+  if (net.mode === 'firebase')
+    Santa.picLoader = (ref) =>
+      net.db
+        .ref(ref)
+        .get()
+        .then((s) => s.val());
   await CustomPics.useCloud(net);
-  await load(['net-ui', 'referee', 'host', 'drawer', 'guide', 'telephone', 'activity', 'join',
-    'settings', 'admin', 'archive', 'activity-board', 'album', 'main']);
+  await load([
+    'net-ui',
+    'referee',
+    'host',
+    'drawer',
+    'guide',
+    'telephone',
+    'activity',
+    'join',
+    'settings',
+    'admin',
+    'archive',
+    'activity-board',
+    'album',
+    'main',
+  ]);
 })();

@@ -6,7 +6,8 @@
 <title>Santa Picasso · Ideas &amp; Roadmap</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/feedback.css">
+<link rel="stylesheet" href="/css/feedback.scss">
+<script type="module" src="/src/feedback-entry.tsx"></script>
 </head>
 <body>
 <!-- Trang góp ý cộng đồng + lộ trình (FEAT-08). Độc lập với trò chơi: không cần vào phòng.
@@ -14,33 +15,22 @@
 <div class="snow" aria-hidden="true"></div>
 <header class="top">
   <a class="backGame" href="./" data-t="backGame"></a>
-  <div class="topR"><div id="langs" class="langs"></div><button id="modBtn" class="modBtn" aria-label="Moderator">🔐</button></div>
+  <div id="feedback-header-controls-root" class="topR"></div>
 </header>
 <main class="wrap">
   <h1 data-t="title"></h1>
   <p class="sub" data-t="sub"></p>
   <div id="modBar" class="modBar hidden"><span data-t="modOn"></span><button id="modOut" class="linkBtn" data-t="modOff"></button></div>
 
-  <section id="shipped" class="shipped hidden"><h2 data-t="shipped"></h2><div id="shipList" class="shipList"></div></section>
+  <section id="shipped" class="shipped hidden"><div id="shipList" class="shipList"></div></section>
 
-  <nav class="tabs" role="tablist">
-    <button data-tab="list" role="tab" data-t="tabList"></button>
-    <button data-tab="map" role="tab" data-t="tabMap"></button>
-    <button data-tab="new" role="tab" class="tabNew" data-t="tabNew"></button>
-  </nav>
+  <nav id="feedback-tabs-root" class="tabs" role="tablist"></nav>
 
   <!-- Danh sách góp ý -->
   <section id="tabList" class="pane">
-    <div class="filters">
-      <input id="q" type="search" autocomplete="off" data-ph="searchPh">
-      <div id="typeChips" class="chips"></div>
-      <div class="selRow">
-        <select id="stSel" aria-label="Status"></select>
-        <select id="sortSel" aria-label="Sort"></select>
-      </div>
-    </div>
+    <div id="feedback-filters-root" class="filters"></div>
     <p id="count" class="count"></p>
-    <div id="list" class="list"></div>
+    <div id="feedback-list-root" class="list"></div>
   </section>
 
   <!-- Lộ trình: mỗi trạng thái một cột -->
@@ -52,36 +42,16 @@
 
   <!-- Gửi góp ý -->
   <section id="tabNew" class="pane hidden">
-    <form id="form" class="form" autocomplete="off">
-      <p class="lbl" data-t="fType"></p>
-      <div id="typePick" class="typePick"></div>
-      <label class="lbl" for="fTitle" data-t="fTitle"></label>
-      <input id="fTitle" maxlength="120" data-ph="fTitlePh">
-      <div id="similar" class="similar hidden"></div>
-      <label class="lbl" for="fBody" data-t="fBody"></label>
-      <textarea id="fBody" maxlength="3000" rows="6"></textarea>
-      <label class="lbl" for="fName" data-t="fName"></label>
-      <input id="fName" maxlength="40" data-ph="fNamePh">
-      <div id="fModSt" class="hidden"><label class="lbl" for="fStatus" data-t="modStatus"></label><select id="fStatus"></select></div>
-      <p id="fMsg" class="msg"></p>
-      <button id="fSend" type="submit" class="big" data-t="fSend"></button>
-    </form>
+    <div id="feedback-form-root"></div>
   </section>
   <p id="netErr" class="msg err"></p>
 </main>
 
-<!-- Chi tiết một góp ý -->
-<div id="dlg" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox"><div id="dlgBody"></div></div></div>
+<!-- Chi tiết một góp ý (React portal) -->
+<div id="feedback-detail-portal"></div>
 <!-- Đăng nhập người kiểm duyệt (dùng chung mật khẩu trang quản trị) -->
-<div id="pwDlg" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox small">
-  <h2 data-t="modLogin"></h2>
-  <input id="pwIn" type="password" data-ph="modPw">
-  <p id="pwErr" class="msg err"></p>
-  <div class="btnRow"><button id="pwOk" class="big" data-t="modOk"></button><button id="pwNo" class="big ghost" data-t="close"></button></div>
-</div></div>
+<div id="feedback-moderator-portal"></div>
+<div id="feedback-views-root" hidden></div>
 
-<script src="js/config.js"></script>
-<script src="js/net.js"></script>
-<script src="js/feedback.js"></script>
 </body>
 </html>

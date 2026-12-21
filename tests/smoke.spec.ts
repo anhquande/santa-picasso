@@ -12,13 +12,15 @@ const MAY_BE_MISSING = [/\/assets\/custom\/manifest\.json$/, /\/build-info\.json
 function watchErrors(ctx: BrowserContext) {
   const errors: string[] = [];
   const hook = (p: Page) => {
-    p.on('pageerror', e => errors.push(`pageerror ${p.url()}: ${e.message}`));
-    p.on('console', m => {
+    p.on('pageerror', (e) => errors.push(`pageerror ${p.url()}: ${e.message}`));
+    p.on('console', (m) => {
       // "Failed to load resource" names no file; failed requests are checked below with their URL.
-      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(`console ${p.url()}: ${m.text()}`);
+      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
+        errors.push(`console ${p.url()}: ${m.text()}`);
     });
-    p.on('response', r => {
-      if (r.status() >= 400 && !MAY_BE_MISSING.some(x => x.test(new URL(r.url()).pathname))) errors.push(`HTTP ${r.status()} ${r.url()}`);
+    p.on('response', (r) => {
+      if (r.status() >= 400 && !MAY_BE_MISSING.some((x) => x.test(new URL(r.url()).pathname)))
+        errors.push(`HTTP ${r.status()} ${r.url()}`);
     });
   };
   ctx.pages().forEach(hook);
@@ -28,17 +30,27 @@ function watchErrors(ctx: BrowserContext) {
 
 async function newContext(browser: import('@playwright/test').Browser, lang: string, name?: string) {
   const ctx = await browser.newContext();
-  await ctx.addInitScript(([l, n]) => {
-    try { // about:blank has no localStorage
-      localStorage.setItem('santa-lang', l);
-      if (n) { localStorage.setItem('santa-name', n); localStorage.setItem('santa-av', '🐧'); }
-    } catch (e) { /* ignore */ }
-  }, [lang, name || ''] as const);
+  await ctx.addInitScript(
+    ([l, n]) => {
+      try {
+        // about:blank has no localStorage
+        localStorage.setItem('santa-lang', l);
+        if (n) {
+          localStorage.setItem('santa-name', n);
+          localStorage.setItem('santa-av', '🐧');
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    },
+    [lang, name || ''] as const,
+  );
   return ctx;
 }
 
 // The app parts load after the page (js/app/loader.js); wait until the last one has run.
-const appReady = (page: Page) => page.waitForFunction(() => typeof (window as any).renderGames === 'function', null, { timeout: 20_000 });
+const appReady = (page: Page) =>
+  page.waitForFunction(() => typeof (window as any).renderGames === 'function', null, { timeout: 20_000 });
 
 async function createRoom(page: Page, game: string): Promise<string> {
   await page.goto('/');
@@ -87,7 +99,8 @@ for (const game of GAMES) {
     }
     await expect(hp.locator('#hostLobby')).toBeVisible();
     expect(errs()).toEqual([]);
-    await host.close(); await player.close();
+    await host.close();
+    await player.close();
   });
 }
 

@@ -17,3 +17,5 @@ santa-picasso-offline.zip
 test-results/
 playwright-report/
 offline-pkg.tmp/
+*-debug.log
+.idea
