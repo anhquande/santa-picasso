@@ -87,7 +87,8 @@ export async function createRoom(page: Page, game: Game): Promise<string> {
 
 // Screenshot for scripts/compare.mjs; does nothing in a normal test run. Moving decoration is hidden (not masked:
 // the snow covers the whole screen, a mask would hide everything), clocks and dates are masked.
-const HIDE = '.snow, .wSnow, #wStage, #wSay, #clapRain, canvas:not(#board):not(.brush canvas) { visibility: hidden !important; }';
+const HIDE =
+  '.snow, .wSnow, #wStage, #wSay, #clapRain, canvas:not(#board):not(.brush canvas) { visibility: hidden !important; }';
 
 export async function shot(page: Page, name: string) {
   if (!COMPARE) return;
