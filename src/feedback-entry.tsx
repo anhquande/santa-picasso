@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import files from 'virtual:classic-files';
 import { FeedbackTabs } from './feedback/FeedbackTabs';
 import { FeedbackHeaderControls } from './feedback/FeedbackHeaderControls';
 import { FeedbackIdeaList } from './feedback/FeedbackIdeaList';
@@ -34,7 +35,7 @@ const controlsReady = new Promise<void>((resolve) => {
 async function loadClassicScript(file: string) {
   await new Promise<void>((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = `js/${file}.js`; // relative: GitHub Pages serves the game under /santa-picasso/
+    script.src = `js/${files[file]}`; // relative: GitHub Pages serves the game under /santa-picasso/
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Unable to load ${script.src}`));
     document.body.appendChild(script);
