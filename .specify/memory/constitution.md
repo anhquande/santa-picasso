@@ -1,6 +1,9 @@
 <!--
 Sync Impact Report
-- Version: 1.1.0 -> 2.0.0 (MAJOR: principle I reversed, V replaced, II and VI widened) -> 2.0.1 (V transition note removed)
+- Version: 2.0.1 -> 2.1.0 (MINOR: principle I widened, React is the UI framework, specs/019-react-migration)
+- Transition: until specs/019-react-migration is implemented, screens that are not moved yet stay global scripts that fill in the HTML by hand.
+- Follow-up: when 019 lands, remove the transition note of I and update CLAUDE.md, specs/000-baseline, README.md and docs/spec-kit-workflow.md.
+- Earlier: 1.1.0 -> 2.0.0 (MAJOR: principle I reversed, V replaced, II and VI widened) -> 2.0.1 (V transition note removed)
 - I. "Plain static web app, no build step" -> "TypeScript source, one build step".
 - II. Works offline, no external CDN: now also covers the build output and offline builds.
 - V. Cache busting: manual ?v= stamps -> content-hashed file names from the build.
@@ -17,9 +20,9 @@ Santa Picasso is a party drawing game (Blind Draw, Blind Draw Online, Telephone,
 ## Core Principles
 
 ### I. TypeScript source, one build step
-The app is written in TypeScript. One build command type-checks the source, then compiles, bundles and minifies it into an output folder; browsers only load that output. npm packages may be used at build time and may be bundled into the output, but the page never fetches code from npm or a CDN while it runs. No UI framework unless an approved spec adds one. The build must run with one command on Windows, macOS and Linux with the same Node.js version the local start scripts already need.
+The app is written in TypeScript. One build command type-checks the source, then compiles, bundles and minifies it into an output folder; browsers only load that output. npm packages may be used at build time and may be bundled into the output, but the page never fetches code from npm or a CDN while it runs. React is the UI framework: every page, screen and dialog is made of React components. Another UI framework, or another library that runs in the browser, needs an approved spec or plan. Code that draws on a canvas or in 3D, game rules, the database connection, sound and exports may be plain TypeScript without React. The build must run with one command on Windows, macOS and Linux with the same Node.js version the local start scripts already need.
 
-*Transition*: until `specs/018-typescript-build` is implemented, the code on `main` is still plain JavaScript (classic scripts that also run unbuilt from the repository), built by the step-1 pipeline.
+*Transition*: until `specs/019-react-migration` is implemented, screens that are not moved yet stay TypeScript global scripts that share one scope. New screens and dialogs are written in React where the surrounding code allows it; small fixes to old screens stay in the old style.
 
 ### II. Works offline, no external CDN
 Everything the page loads must come from this repository or its build output: libraries such as the Firebase JS SDK and the fonts are vendored or bundled. No external CDN, font service or remote script. The offline party setup (laptop running the Firebase emulator, a Wi-Fi router without internet, iPads) must keep working, using a ready-made build downloaded beforehand: starting the game at the party must not need internet or the build tools.
@@ -61,4 +64,4 @@ Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip t
 
 This constitution overrides other habits in the repository. `CLAUDE.md` is a short guide that points here and to `specs/`. Amendments are made with `/speckit-constitution`, need Quan's approval, and bump the version: MAJOR when a principle is removed or reversed, MINOR when one is added or widened, PATCH for wording. Each plan's "Constitution Check" lists any principle the plan breaks and why; a plan that breaks one needs Quan's approval.
 
-**Version**: 2.0.1 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 2.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-21
