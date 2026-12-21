@@ -8,14 +8,16 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "build": "node scripts/build.mjs",
-    "dev": "node scripts/dev.mjs",
-    "test:smoke": "node scripts/build.mjs && npx --yes firebase-tools@15 emulators:exec --project santa-picasso --only database,hosting \"npx playwright test\"",
+    "build": "vite build",
+    "dev": "vite",
+    "test:smoke": "npm run build && npx --yes firebase-tools@15 emulators:exec --project santa-picasso --only database,hosting \"npx playwright test\"",
     "package:offline": "node scripts/package-offline.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
-    "esbuild": "0.28.2",
-    "typescript": "^7.1.2"
+    "esbuild": "^0.28.2",
+    "sass": "^1.86.0",
+    "typescript": "^7.1.2",
+    "vite": "^6.3.5"
   }
 }
