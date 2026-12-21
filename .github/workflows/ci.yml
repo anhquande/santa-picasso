@@ -4,6 +4,10 @@ name: CI
 
 on:
   pull_request:
+  # Pull requests can only read caches made on main, so a new browser version is cached there after the merge.
+  push:
+    branches: [main]
+    paths: [package-lock.json, .github/workflows/ci.yml]
   workflow_dispatch:
 
 permissions:
@@ -44,8 +48,21 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The tests need the headless browser only. The runner already has its system libraries.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browser
+        id: browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-headless-${{ steps.playwright.outputs.version }}
+
       - name: Install the Playwright browser
-        run: npx playwright install --with-deps chromium
+        if: steps.browser.outputs.cache-hit != 'true'
+        run: npx playwright install --only-shell chromium
 
       - name: Smoke test on the Firebase emulator
         run: npm run test:smoke
