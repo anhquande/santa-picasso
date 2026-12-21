@@ -3,11 +3,13 @@
    nên nút ⬅ trong app, nút Back của trình duyệt và vuốt lùi trên iPad/điện thoại đều về đúng trang trước.
    Mở thẳng từ link (không có trang trước trong app) thì Back về trang chủ. */
 const navDepth = () => (history.state && history.state.d) || 0;
-const navPush = (scr, url?) => history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
-const navSet = (scr, url) => history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
+const navPush = (scr: any, url?: any) =>
+  history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
+const navSet = (scr: any, url: any) =>
+  history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
 /* Mã phòng luôn hiện trên bảng vẽ / máy gợi ý / màn chờ; bấm vào mở #roomModal để nhập mã phòng khác (Quan) */
 let curRoom = '';
-function setRoomChip(room) {
+function setRoomChip(room: any) {
   curRoom = room;
   rememberRoom(room);
   watchClosed(room);
@@ -22,18 +24,18 @@ function setRoomChip(room) {
    roomShut: dừng trọng tài trên máy này (không ghi gì vào phòng đã đóng nữa) */
 let roomShut = false,
   closedWatch = '';
-const isClosed = (room) =>
+const isClosed: any = (room: any) =>
   net.get(room, 'closed').then(
-    (v) => !!v,
+    (v: any) => !!v,
     () => false,
   );
-async function assertOpen(room) {
+async function assertOpen(room: any) {
   if (await isClosed(room)) throw new Error(t_('roomClosed', { room }));
 }
-function watchClosed(room, host?) {
+function watchClosed(room: any, host?: any) {
   if (!room || closedWatch === room) return;
   closedWatch = room;
-  net.on(room, 'closed', async (v) => {
+  net.on(room, 'closed', async (v: any) => {
     if (!v || roomShut) return;
     roomShut = true;
     leaveGuard = null;
@@ -79,8 +81,8 @@ const NT_MAX = 200,
   NT_FRESH = 10 * 60 * 1000;
 let hostingRoom = '',
   ntRoom = '',
-  ntOff = null,
-  ntCur = null;
+  ntOff: any = null,
+  ntCur: any = null;
 function ntDing() {
   try {
     navigator.vibrate && navigator.vibrate([120, 80, 120]);
@@ -104,7 +106,7 @@ function ntDing() {
     });
   } catch (e) {}
 }
-function watchNotice(room) {
+function watchNotice(room: any) {
   if (!net || !room || room === ntRoom || room === hostingRoom) return;
   if (ntOff) ntOff();
   ntRoom = room;
@@ -119,7 +121,7 @@ function watchNotice(room) {
       ntCur = null;
     }
   };
-  ntOff = net.on(room, 'notice', (v) => {
+  ntOff = net.on(room, 'notice', (v: any) => {
     if (!v || !v.id || !v.text) {
       ntCur = null;
       $('ntShow').classList.add('hidden');
@@ -142,12 +144,12 @@ function watchNotice(room) {
    tải lại trang, mất mạng / vào lại và "Chơi lại". Người bị chặn vẫn ở trong phòng và xem như khán giả; điểm và lịch sử giữ nguyên.
    Trọng tài bỏ qua họ (không vẽ / tả, không đoán, không ghi điểm). Bỏ chặn: chơi lại từ lượt / bước sau (turn.out / game.out = ai đang bị chặn
    lúc lượt / bước bắt đầu). BLK = bản sao trên máy này; watchBlocked(room, cb) báo mọi thay đổi (cb(mới, cũ)). */
-let BLK = {},
+let BLK: any = {},
   blkRoom = '',
-  blkOff = null;
+  blkOff: any = null;
 const blkCbs = new Set<any>(),
-  isBlk = (id) => !!(id && BLK[id]);
-function watchBlocked(room, cb) {
+  isBlk = (id: any) => !!(id && BLK[id]);
+function watchBlocked(room: any, cb: any) {
   if (cb) blkCbs.add(cb);
   if (blkRoom === room) {
     if (cb) cb(BLK, BLK);
@@ -156,7 +158,7 @@ function watchBlocked(room, cb) {
   if (blkOff) blkOff();
   blkRoom = room;
   BLK = {};
-  blkOff = net.on(room, 'blocked', (v) => {
+  blkOff = net.on(room, 'blocked', (v: any) => {
     const old = BLK;
     BLK = v || {};
     blkCbs.forEach((f) => {
@@ -171,7 +173,7 @@ function watchBlocked(room, cb) {
 }
 // Máy người chơi: báo "bạn đã thành khán giả" / "bạn được chơi lại" (mỗi lần đổi một lần; tải lại trang khi vẫn bị chặn thì nhắc lại một lần)
 let blkMeRoom = '';
-function watchBlockedMe(room) {
+function watchBlockedMe(room: any) {
   if (!room || blkMeRoom === room || room === hostingRoom) return;
   blkMeRoom = room;
   const key = 'santa-blk:' + room,
@@ -182,12 +184,12 @@ function watchBlockedMe(room) {
         return '';
       }
     };
-  const put = (v) => {
+  const put = (v: any) => {
     try {
       v ? sessionStorage.setItem(key, v) : sessionStorage.removeItem(key);
     } catch (e) {}
   };
-  const pop = (on) => {
+  const pop = (on: any) => {
     $('blkTitle').textContent = t_(on ? 'blkTitle' : 'unblkTitle');
     $('blkMsg').textContent = t_(on ? 'blkMsg' : 'unblkMsg');
     $('blkShow').classList.toggle('on', !!on);
@@ -218,7 +220,7 @@ function openRoomSw() {
   $('rmErr').textContent = '';
   $('rmCode').value = '';
   $('roomModal').classList.remove('hidden');
-  paintRecent($('rmRecent'), curRoom, (code) => {
+  paintRecent($('rmRecent'), curRoom, (code: any) => {
     $('rmCode').value = code;
     roomSwGo();
   });
@@ -229,38 +231,38 @@ function openRoomSw() {
    Trang chủ và hộp "Đổi phòng" hiện chúng thành nút bấm một chạm; phòng đã bị xoá thì tự quên. */
 const RECENT = 'santa-rooms',
   RECENT_MAX = 6,
-  netKind = () => (!net ? '' : net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb');
+  netKind: any = () => (!net ? '' : net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb');
 const readRecent = () => {
   try {
-    const a = JSON.parse(localStorage.getItem(RECENT));
+    const a = JSON.parse(localStorage.getItem(RECENT)!);
     return Array.isArray(a) ? a.filter((v) => v && v.room && v.k === netKind()) : [];
   } catch (e) {
     return [];
   }
 };
-function writeRecent(fn) {
+function writeRecent(fn: any) {
   try {
-    let all = JSON.parse(localStorage.getItem(RECENT));
+    let all = JSON.parse(localStorage.getItem(RECENT)!);
     if (!Array.isArray(all)) all = [];
-    localStorage.setItem(RECENT, JSON.stringify(fn(all.filter((v) => v && v.room))));
+    localStorage.setItem(RECENT, JSON.stringify(fn(all.filter((v: any) => v && v.room))));
   } catch (e) {}
 }
-function rememberRoom(room) {
+function rememberRoom(room: any) {
   const k = netKind();
   if (!room || !k || document.body.classList.contains('actHost')) return;
-  writeRecent((all) => {
+  writeRecent((all: any) => {
     const mine = [{ room, k, t: Date.now() }]
-      .concat(all.filter((v) => v.k === k && v.room !== room))
+      .concat(all.filter((v: any) => v.k === k && v.room !== room))
       .slice(0, RECENT_MAX);
-    return mine.concat(all.filter((v) => v.k !== k));
+    return mine.concat(all.filter((v: any) => v.k !== k));
   });
 }
-const forgetRoom = (room) => {
+const forgetRoom = (room: any) => {
   const k = netKind();
-  writeRecent((all) => all.filter((v) => !(v.k === k && v.room === room)));
+  writeRecent((all: any) => all.filter((v: any) => !(v.k === k && v.room === room)));
 };
 // Vẽ danh sách vào box: nút "🔑 ABCD · tên trò · đang chờ/đang chơi/đã xong" + ✖ quên. skip = phòng đang ở (không hiện)
-async function paintRecent(box, skip, go) {
+async function paintRecent(box: any, skip: any, go: any) {
   const list = readRecent().filter((v) => v.room !== skip),
     tok = (box._tok = (box._tok || 0) + 1);
   if (!list.length) {
@@ -268,7 +270,7 @@ async function paintRecent(box, skip, go) {
     box.innerHTML = '';
     return;
   }
-  const info = await Promise.all(
+  const info: any = await Promise.all(
     list.map((v) =>
       Promise.all([net.get(v.room, 'game'), net.get(v.room, 'closed')]).then(
         ([g, c]) => (c ? null : g),
@@ -302,7 +304,7 @@ async function paintRecent(box, skip, go) {
   };
   paint();
   window.addEventListener('langchange', paint);
-  box.onclick = (e) => {
+  box.onclick = (e: any) => {
     const d = e.target.closest('.rcDel'),
       b = e.target.closest('.rcGo');
     if (d) {
@@ -356,7 +358,7 @@ async function roomSwGo() {
 }
 $('rmGo').onclick = roomSwGo;
 $('rmNo').onclick = () => $('roomModal').classList.add('hidden');
-$('roomModal').onclick = (e) => {
+$('roomModal').onclick = (e: any) => {
   if (e.target === $('roomModal')) $('roomModal').classList.add('hidden');
 };
 $('rmCode').oninput = () => {
@@ -368,16 +370,16 @@ $('rmCode').oninput = () => {
   if (el.value !== v) el.value = v;
   $('rmErr').textContent = '';
 };
-$('rmCode').onkeydown = (e) => {
+$('rmCode').onkeydown = (e: any) => {
   if (e.key === 'Enter' && !e.isComposing) roomSwGo();
   else if (e.key === 'Escape') $('roomModal').classList.add('hidden');
 };
-let leaveGuard = null,
+let leaveGuard: any = null,
   navLeaving = false,
   navUndo = false; // leaveGuard(): máy C / bảng vẽ hỏi trước khi rời ván đang chơi
 // Trang chủ có 3 khung: main (Tạo phòng / nhập mã), games (chọn trò chơi), join (vào phòng: tên, đội)
 let closeChooser = () => {}; // dừng màn hình "vào phòng" đang mở (gán trong openChooser)
-function homeView(v) {
+function homeView(v: any) {
   $('hostCard').classList.toggle('hidden', v !== 'main');
   $('gamesCard').classList.toggle('hidden', v !== 'games');
   $('joinCard').classList.toggle('hidden', v !== 'join');
@@ -390,7 +392,7 @@ function homeView(v) {
   if (v === 'games') renderGames();
 }
 const showJoin = () => homeView('join');
-const hideJoin = () => {
+const hideJoin: any = () => {
   homeView('main');
   if (net) showRecent();
 };

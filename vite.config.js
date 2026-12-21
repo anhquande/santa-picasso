@@ -82,8 +82,9 @@ function classicScriptsPlugin() {
         parts.map((part) => [part, path.posix.basename(built.get(`app/${part}`).file)]),
       );
       await add(LOADER, (code) => {
-        if (!code.includes('const PARTS = {};')) throw new Error(`${LOADER}: "const PARTS = {};" not found`);
-        return code.replace('const PARTS = {};', `const PARTS = ${JSON.stringify(manifest)};`);
+        const empty = /const PARTS(: [^=]+)? = \{\};/; // the type annotation is optional
+        if (!empty.test(code)) throw new Error(`${LOADER}: "const PARTS = {};" not found`);
+        return code.replace(empty, `const PARTS$1 = ${JSON.stringify(manifest)};`);
       });
     },
     resolveId(id) {

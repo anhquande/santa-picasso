@@ -1,10 +1,10 @@
 // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
-async function archiveAct(room, game) {
+async function archiveAct(room: any, game: any) {
   await new Promise((r) => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
-  const act = (await net.get(room, 'act')) || {},
+  const act: any = (await net.get(room, 'act')) || {},
     id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    at = net.now();
-  const turns = {};
+    at: any = net.now();
+  const turns: any = {};
   for (const [k, v] of Object.entries(act))
     if (v && (v as any).res)
       turns[k] = {
@@ -34,14 +34,14 @@ async function archiveAct(room, game) {
   await pruneHist(room);
   return id;
 }
-const actTurns = (h) =>
+const actTurns = (h: any) =>
   Object.entries(h.turns || {})
     .map(([k, v]) => ({ n: +k.slice(1), ...(v as any) }))
     .sort((a, b) => a.n - b.n);
-const dateLoc = () => ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' })[I18N.lang] || undefined;
-const fmtWhen = (ms) =>
+const dateLoc = () => (({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }) as any)[I18N.lang] || undefined;
+const fmtWhen = (ms: any) =>
   ms ? new Date(ms).toLocaleString(dateLoc(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
-const safeName = (s) =>
+const safeName = (s: any) =>
   String(s)
     .replace(/\p{Extended_Pictographic}|️|‍/gu, '')
     .normalize('NFD')
@@ -50,7 +50,7 @@ const safeName = (s) =>
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'team';
-function dataUrlToBlob(u) {
+function dataUrlToBlob(u: any) {
   const [head, b64] = u.split(','),
     mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/png';
   const bin = atob(b64),
@@ -58,19 +58,20 @@ function dataUrlToBlob(u) {
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return new Blob([a], { type: mime });
 }
-const extOf = (type) => ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' })[type] || 'png';
+const extOf = (type: any) =>
+  (({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }) as any)[type] || 'png';
 const isMobile = () =>
   /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 // iPad/điện thoại: mở bảng Chia sẻ (có "Lưu hình ảnh"); máy tính: tải file về như bình thường
-async function saveBlob(blob, name) {
+async function saveBlob(blob: any, name: any) {
   const file = new File([blob], name, { type: blob.type });
   if (isMobile() && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
       return;
     } catch (e) {
-      if (e.name === 'AbortError') return;
+      if ((e as any).name === 'AbortError') return;
     }
   }
   const a = document.createElement('a');
@@ -93,12 +94,12 @@ const CRC = (() => {
   }
   return t;
 })();
-const crc32 = (d) => {
+const crc32 = (d: any) => {
   let c = 0xffffffff;
   for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 };
-function makeZip(files) {
+function makeZip(files: any) {
   const parts = [],
     central = [];
   let off = 0;
@@ -166,7 +167,7 @@ function makeZip(files) {
   ].forEach(([o, v, s]) => (s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true)));
   return new Blob([...parts, ...central, end], { type: 'application/zip' });
 }
-const loadImg = (src) =>
+const loadImg = (src: any) =>
   new Promise((ok, fail) => {
     const im = new Image();
     if (/^https?:/.test(src) && !src.startsWith(location.origin)) im.crossOrigin = 'anonymous';
@@ -175,7 +176,7 @@ const loadImg = (src) =>
     im.src = src;
   });
 // Ảnh hình mẫu để vẽ lên poster: hình có sẵn là SVG (thêm width/height để trình duyệt biết kích thước)
-async function modelImg(pose) {
+async function modelImg(pose: any) {
   if (typeof pose === 'number') {
     let svg = Santa.render(pose);
     const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 800 600',
@@ -196,13 +197,13 @@ async function modelImg(pose) {
   }
   return src ? loadImg(src) : null;
 }
-function fitDraw(x, im, bx, by, bw, bh) {
+function fitDraw(x: any, im: any, bx: any, by: any, bw: any, bh: any) {
   const k = Math.min(bw / im.width, bh / im.height),
     w = im.width * k,
     h = im.height * k;
   x.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h);
 }
-function roundRect(x, X, Y, W, H, r) {
+function roundRect(x: any, X: any, Y: any, W: any, H: any, r: any) {
   x.beginPath();
   x.moveTo(X + r, Y);
   x.arcTo(X + W, Y, X + W, Y + H, r);
@@ -212,7 +213,7 @@ function roundRect(x, X, Y, W, H, r) {
   x.closePath();
 }
 // Poster của một đội: mỗi lượt một hàng (hình mẫu | tranh của đội), kèm số tiếng vỗ tay
-async function buildPoster(room, h, t) {
+async function buildPoster(room: any, h: any, t: any) {
   const R = h.rounds,
     W = 1600,
     head = 170,
@@ -224,17 +225,17 @@ async function buildPoster(room, h, t) {
   c.width = W;
   c.height = H;
   const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, H);
+  const g = x!.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#3a7bfd');
   g.addColorStop(1, '#8b5cf6');
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-  x.fillStyle = '#fff';
-  x.textAlign = 'center';
-  x.font = `800 64px ${F}`;
-  x.fillText(teamName(h.teams, t), W / 2, 80);
-  x.font = `600 32px ${F}`;
-  x.fillText(
+  x!.fillStyle = g;
+  x!.fillRect(0, 0, W, H);
+  x!.fillStyle = '#fff';
+  x!.textAlign = 'center';
+  x!.font = `800 64px ${F}`;
+  x!.fillText(teamName(h.teams, t), W / 2, 80);
+  x!.font = `600 32px ${F}`;
+  x!.fillText(
     `Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('roundsWon', { n: (h.scores || {})[t] || 0 })}`,
     W / 2,
     132,
@@ -244,19 +245,19 @@ async function buildPoster(room, h, t) {
       y = head + (r - 1) * rowH,
       res = it.res || {},
       win = res.winner && res.winner !== 'draw' && res.winner.includes(t);
-    x.fillStyle = '#fff';
+    x!.fillStyle = '#fff';
     roundRect(x, 40, y, W - 80, rowH - 30, 28);
-    x.fill();
-    x.fillStyle = '#2a2350';
-    x.textAlign = 'left';
-    x.font = `800 34px ${F}`;
-    x.fillText(
+    x!.fill();
+    x!.fillStyle = '#2a2350';
+    x!.textAlign = 'left';
+    x!.font = `800 34px ${F}`;
+    x!.fillText(
       `${t_('round')} ${r}${typeof it.pose === 'number' || it.pose ? ' · ' + Santa.name(it.pose) : ''}`.slice(0, 80),
       70,
       y + 50,
     );
-    x.textAlign = 'right';
-    x.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? '  🏆' : ''}`, W - 70, y + 50);
+    x!.textAlign = 'right';
+    x!.fillText(`${res[t] ? res[t].claps : 0} 👏${win ? '  🏆' : ''}`, W - 70, y + 50);
     const bw = 700,
       bh = 440,
       by = y + 70;
@@ -264,33 +265,33 @@ async function buildPoster(room, h, t) {
       const m = await modelImg(it.pose);
       if (m) fitDraw(x, m, 70, by, bw, bh);
     } catch (e) {}
-    x.strokeStyle = '#ffc83d';
-    x.lineWidth = 6;
-    x.strokeRect(W - 70 - bw, by, bw, bh);
+    x!.strokeStyle = '#ffc83d';
+    x!.lineWidth = 6;
+    x!.strokeRect(W - 70 - bw, by, bw, bh);
     const img = it.img && it.img[t];
     if (img) {
       try {
         fitDraw(x, await loadImg(img), W - 70 - bw, by, bw, bh);
       } catch (e) {}
     } else {
-      x.textAlign = 'center';
-      x.font = `600 30px ${F}`;
-      x.fillText(t_('noImg'), W - 70 - bw / 2, by + bh / 2);
+      x!.textAlign = 'center';
+      x!.font = `600 30px ${F}`;
+      x!.fillText(t_('noImg'), W - 70 - bw / 2, by + bh / 2);
     }
   }
   // Chân poster: link + QR của trang game (ai xem poster cũng biết chơi ở đâu)
   const fy = H - foot;
   drawQr(x, SITE_URL + '?ref=poster', W - 70 - 110, fy + 10, 110);
-  x.fillStyle = '#fff';
-  x.textAlign = 'right';
-  x.font = `800 40px ${F}`;
-  x.fillText('🎨 ' + SITE, W - 70 - 130, fy + 60);
-  x.font = `600 28px ${F}`;
-  x.fillText(t_('wmLine'), W - 70 - 130, fy + 102);
+  x!.fillStyle = '#fff';
+  x!.textAlign = 'right';
+  x!.font = `800 40px ${F}`;
+  x!.fillText('🎨 ' + SITE, W - 70 - 130, fy + 60);
+  x!.font = `600 28px ${F}`;
+  x!.fillText(t_('wmLine'), W - 70 - 130, fy + 102);
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('toBlob'))), 'image/jpeg', 0.9));
 }
 // File hình mẫu cho .zip: hình có sẵn (SVG) đổi sang PNG để máy nào cũng mở được; ảnh riêng giữ nguyên file gốc
-async function modelFile(pose) {
+async function modelFile(pose: any) {
   if (pose == null || pose === '') return null;
   if (typeof pose !== 'number') {
     const inf = Santa.info(pose);
@@ -316,16 +317,16 @@ async function modelFile(pose) {
   c.width = im.width * k;
   c.height = im.height * k;
   const x = c.getContext('2d');
-  x.fillStyle = '#fff';
-  x.fillRect(0, 0, c.width, c.height);
-  x.drawImage(im, 0, 0, c.width, c.height);
+  x!.fillStyle = '#fff';
+  x!.fillRect(0, 0, c.width, c.height);
+  x!.drawImage(im, 0, 0, c.width, c.height);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
-const extOfAny = (type) => ({ 'image/gif': 'gif', 'image/svg+xml': 'svg' })[type] || extOf(type);
+const extOfAny = (type: any) => (({ 'image/gif': 'gif', 'image/svg+xml': 'svg' }) as any)[type] || extOf(type);
 // Tất cả tranh của một ván + hình mẫu từng lượt + kết quả trong một file .zip
-const fileDate = (h) => new Date(h.at || Date.now()).toISOString().slice(0, 10);
+const fileDate = (h: any) => new Date(h.at || Date.now()).toISOString().slice(0, 10);
 // Tam sao thất bản: mọi tranh, mọi tin thoại và stories.txt (ai tả gì, ai vẽ gì)
-async function buildChainZip(room, h, note) {
+async function buildChainZip(room: any, h: any, note: any) {
   const files = [],
     N = chainN(h),
     steps = h.steps || N,
@@ -366,8 +367,8 @@ async function buildChainZip(room, h, note) {
   files.push({ name: 'stories.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
   return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
 }
-const aExt = (t) => (/mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm');
-async function buildActZip(room, h, note) {
+const aExt = (t: any) => (/mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm');
+async function buildActZip(room: any, h: any, note: any) {
   const files = [],
     lines = [`Santa Picasso · ${room} · ${fmtWhen(h.at)} · ${t_('playAct')}`, ''];
   if (note) lines.splice(1, 0, '📝 ' + note);
@@ -393,7 +394,7 @@ async function buildActZip(room, h, note) {
   files.push({ name: 'results.txt', data: new TextEncoder().encode(lines.join('\r\n')) });
   return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
 }
-async function buildZip(room, h, note) {
+async function buildZip(room: any, h: any, note: any) {
   if (h.play === 'chain') return buildChainZip(room, h, note);
   if (h.play === 'activity') return buildActZip(room, h, note);
   const files = [],
@@ -433,17 +434,17 @@ async function buildZip(room, h, note) {
   return { blob: makeZip(files), name: `santa-picasso-${room}-${fileDate(h)}.zip` };
 }
 // PDF tối giản: mỗi trang là một ảnh JPEG khổ A4 ngang (chữ tiếng Việt, emoji đều vẽ sẵn trên canvas)
-function makePdf(jpegs) {
+function makePdf(jpegs: any) {
   const enc = new TextEncoder(),
-    parts = [],
-    offs = [];
+    parts: any = [],
+    offs: any = [];
   let len = 0;
-  const add = (x) => {
+  const add = (x: any) => {
     const b = typeof x === 'string' ? enc.encode(x) : x;
     parts.push(b);
     len += b.length;
   };
-  const obj = (n, body) => {
+  const obj = (n: any, body: any) => {
     offs[n] = len;
     add(`${n} 0 obj\n`);
     body();
@@ -454,8 +455,10 @@ function makePdf(jpegs) {
     N = jpegs.length;
   add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2, () => add(`<< /Type /Pages /Count ${N} /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
-  jpegs.forEach((j, i) => {
+  obj(2, () =>
+    add(`<< /Type /Pages /Count ${N} /Kids [${jpegs.map((_: any, i: any) => `${3 + i * 3} 0 R`).join(' ')}] >>`),
+  );
+  jpegs.forEach((j: any, i: any) => {
     const p = 3 + i * 3,
       c = p + 1,
       im = p + 2,
@@ -480,45 +483,45 @@ function makePdf(jpegs) {
     `xref\n0 ${n}\n0000000000 65535 f \n` +
       offs
         .slice(1)
-        .map((o) => String(o).padStart(10, '0') + ' 00000 n \n')
+        .map((o: any) => String(o).padStart(10, '0') + ' 00000 n \n')
         .join(''),
   );
   add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-const TEAM_COL = { A: '#2f80ff', B: '#ff7a1a', C: '#22c55e', D: '#8b5cf6' };
-async function buildPdf(room, h, note) {
+const TEAM_COL: any = { A: '#2f80ff', B: '#ff7a1a', C: '#22c55e', D: '#8b5cf6' };
+async function buildPdf(room: any, h: any, note: any) {
   const PW = 1684,
     PH = 1191,
     F = '"Baloo 2", system-ui, sans-serif',
     T = ALL_TEAMS.slice(0, h.teamCount || 2),
     sc = h.scores || {},
-    pages = [];
+    pages: any = [];
   const page = () => {
     const c = document.createElement('canvas');
     c.width = PW;
     c.height = PH;
     const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, PH);
+    const g = x!.createLinearGradient(0, 0, 0, PH);
     g.addColorStop(0, '#3a7bfd');
     g.addColorStop(1, '#8b5cf6');
-    x.fillStyle = g;
-    x.fillRect(0, 0, PW, PH);
+    x!.fillStyle = g;
+    x!.fillRect(0, 0, PW, PH);
     return [c, x];
   };
-  const fitText = (x, s, max) => {
+  const fitText = (x: any, s: any, max: any) => {
     while (s.length > 3 && x.measureText(s).width > max) s = s.slice(0, -2);
     return s;
   };
   // chữ to nhất (từ px xuống min) mà vừa chỗ; nếu vẫn dài thì cắt bớt
-  const fitFont = (x, s, max, px, min, w = 800) => {
+  const fitFont = (x: any, s: any, max: any, px: any, min: any, w = 800) => {
     for (; px > min; px -= 2) {
       x.font = `${w} ${px}px ${F}`;
       if (x.measureText(s).width <= max) return s;
     }
     return fitText(x, s, max);
   };
-  const finish = async (c) => {
+  const finish = async (c: any) => {
     const x = c.getContext('2d');
     x.textBaseline = 'alphabetic';
     x.fillStyle = 'rgba(255,255,255,.85)';
@@ -528,10 +531,10 @@ async function buildPdf(room, h, note) {
     const b: any = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
     pages.push({ w: PW, h: PH, data: new Uint8Array(await b.arrayBuffer()) });
   };
-  const val = (t) => sc[t] || 0,
+  const val = (t: any) => sc[t] || 0,
     wins = topTeams(T, val),
     MEDAL = ['', '🥇', '🥈', '🥉', '4️⃣'],
-    rankOf = (t) => 1 + T.filter((y) => val(y) > val(t)).length;
+    rankOf = (t: any) => 1 + T.filter((y) => val(y) > val(t)).length;
   // Trang bìa: tên phòng, ngày, ghi chú, xếp hạng chung cuộc, bảng số tiếng vỗ tay mỗi lượt
   {
     const [c, x] = page();
@@ -563,7 +566,7 @@ async function buildPdf(room, h, note) {
         wins.length === 1
           ? t_('champion', { team: teamName(h.teams, wins[0]) })
           : wins.length
-            ? t_('champions', { team: wins.map((t) => teamName(h.teams, t)).join(' & ') })
+            ? t_('champions', { team: wins.map((t: any) => teamName(h.teams, t)).join(' & ') })
             : t_('drawAll'),
         PW - 160,
         44,
@@ -589,8 +592,8 @@ async function buildPdf(room, h, note) {
     const sorted = [...T].sort((a, b) => val(b) - val(a) || T.indexOf(a) - T.indexOf(b)),
       labW = 340,
       colW = (PW - 160 - 40 - labW) / T.length;
-    const colX = (i) => 80 + 20 + labW + i * colW + colW / 2,
-      rule = (yy) => {
+    const colX = (i: any) => 80 + 20 + labW + i * colW + colW / 2,
+      rule = (yy: any) => {
         (x as any).fillStyle = '#e4e0f5';
         (x as any).fillRect(110, yy, PW - 220, 3);
       };
@@ -625,7 +628,7 @@ async function buildPdf(room, h, note) {
     ry += pad / 2;
     rule(ry);
     ry += pad / 2;
-    const sumRow = (label, txt, w) => {
+    const sumRow = (label: any, txt: any, w: any) => {
       const cy = ry + sumH / 2;
       (x as any).fillStyle = '#2a2350';
       (x as any).textAlign = 'left';
@@ -641,10 +644,10 @@ async function buildPdf(room, h, note) {
       ry += sumH;
     };
     // chỉ ghi "N lượt thắng" cho đội có thắng; đội không thắng để trống (Quan)
-    sumRow('⭐', (t) => (val(t) ? t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }) : ''), 500);
+    sumRow('⭐', (t: any) => (val(t) ? t_(val(t) === 1 ? 'roundWon1' : 'roundsWon', { n: val(t) }) : ''), 500);
     sumRow(
       '👏',
-      (t) =>
+      (t: any) =>
         t_('clapsTotal', {
           n: Object.values(h.r || {}).reduce(
             (n, it: any) => n + ((it && it.res && it.res[t] && it.res[t].claps) || 0),
@@ -674,7 +677,10 @@ async function buildPdf(room, h, note) {
       res.winner === 'draw'
         ? t_('roundDraw', { r })
         : w.length
-          ? t_(w.length > 1 ? 'roundWinN' : 'roundWin', { r, team: w.map((t) => teamName(h.teams, t)).join(' & ') })
+          ? t_(w.length > 1 ? 'roundWinN' : 'roundWin', {
+              r,
+              team: w.map((t: any) => teamName(h.teams, t)).join(' & '),
+            })
           : '',
       PW - 70,
       150,
@@ -803,7 +809,7 @@ async function buildPdf(room, h, note) {
 }
 // Nút tạo file (PDF / zip): hiện ⏳ khi đang tạo; iPad cần bấm lần nữa để mở bảng Chia sẻ (Safari chặn share sau khi chờ lâu)
 const built = new Map();
-async function buildAndSave(btn, key, make) {
+async function buildAndSave(btn: any, key: any, make: any) {
   if (built.has(key)) {
     const f = built.get(key);
     return saveBlob(f.blob, f.name);
@@ -828,8 +834,8 @@ async function buildAndSave(btn, key, make) {
     btn.disabled = false;
   }
 }
-let album = null; // { room, list, id, h, posters }
-async function openAlbum(room, sel) {
+let album: any = null; // { room, list, id, h, posters }
+async function openAlbum(room: any, sel: any) {
   show('album');
   $('albErr').textContent = '';
   $('albBody').innerHTML = '';
@@ -840,7 +846,7 @@ async function openAlbum(room, sel) {
     idx = (await net.get(room, 'historyIdx')) || {};
   } catch (e) {
     $('albInfo').textContent = '';
-    $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')';
+    $('albErr').textContent = t_('albumErr') + ' (' + (e as any).message + ')';
     return;
   }
   album.list = Object.entries(idx)
@@ -851,11 +857,11 @@ async function openAlbum(room, sel) {
     $('albInfo').textContent = t_('albumEmpty', { room });
     return;
   }
-  const id = album.list.some((v) => v.id === sel) ? sel : album.list[0].id;
+  const id = album.list.some((v: any) => v.id === sel) ? sel : (album.list[0] as any).id;
   await albumLoad(id);
 }
-async function albumLoad(id) {
-  const { room } = album;
+async function albumLoad(id: any) {
+  const { room }: any = album;
   album.id = id;
   album.h = null;
   album.posters = {};
@@ -865,7 +871,7 @@ async function albumLoad(id) {
   try {
     album.h = await net.get(room, `history/${id}`);
   } catch (e) {
-    $('albErr').textContent = t_('albumErr') + ' (' + e.message + ')';
+    $('albErr').textContent = t_('albumErr') + ' (' + (e as any).message + ')';
     return;
   }
   if (!album.h) {
@@ -881,11 +887,11 @@ function albumRender() {
   $('albSel').classList.toggle('hidden', !list.length);
   $('albSel').innerHTML = list
     .map(
-      (v) =>
+      (v: any) =>
         `<option value="${esc(v.id)}"${v.id === album.id ? ' selected' : ''}>${esc((v.play === 'chain' ? t_('albumOptChain', { date: fmtWhen(v.at), n: v.players || 0 }) : v.play === 'activity' ? t_('albumOptAct', { date: fmtWhen(v.at), n: v.players || 0 }) : t_('albumOpt', { date: fmtWhen(v.at), n: v.rounds || 0 })) + (v.note ? ' · ' + v.note.slice(0, 40) : ''))}</option>`,
     )
     .join('');
-  const note = (list.find((v) => v.id === album.id) || {}).note;
+  const note: any = (list.find((v: any) => v.id === album.id) || {}).note;
   $('albNote').textContent = note ? '📝 ' + note : '';
   $('albNote').classList.toggle('hidden', !note);
   if (!h) return;
@@ -945,18 +951,18 @@ function albumRender() {
           ${img ? `<img src="${img}" alt="">` : `<div class="albNo">${esc(t_('noImg'))}</div>`}
           <div class="albMeta"><span>${res[t] ? res[t].claps : 0} 👏${win ? ' 🏆' : ''}</span>${img ? `<button class="small albDl" data-r="${r}" data-team="${t}">${esc(t_('download'))}</button>` : ''}</div></figure>`;
     }).join('');
-    rows += `<section class="albRound"><h2>${esc(t_('round'))} ${r}<span class="albPose">${esc(Santa.name(it.pose))}</span><span class="albRes">${esc(res.winner === 'draw' ? t_('roundDraw', { r }) : wins.length ? t_(wins.length > 1 ? 'roundWinN' : 'roundWin', { r, team: wins.map((w) => teamName(h.teams, w)).join(' & ') }) : '')}</span></h2>
+    rows += `<section class="albRound"><h2>${esc(t_('round'))} ${r}<span class="albPose">${esc(Santa.name(it.pose))}</span><span class="albRes">${esc(res.winner === 'draw' ? t_('roundDraw', { r }) : wins.length ? t_(wins.length > 1 ? 'roundWinN' : 'roundWin', { r, team: wins.map((w: any) => teamName(h.teams, w)).join(' & ') }) : '')}</span></h2>
         <div class="albGrid"><figure class="albCell model"><figcaption>${esc(t_('model'))}</figcaption><div class="albModel">${it.pose != null ? Santa.render(it.pose) : ''}</div></figure>${cells}</div></section>`;
   }
   $('albBody').innerHTML = posters + rows;
 }
-$('albSel').onchange = (e) => albumLoad(e.target.value);
+$('albSel').onchange = (e: any) => albumLoad(e.target.value);
 $('albBack').onclick = navBack;
-$('albBody').onclick = async (e) => {
-  const h = album && album.h;
+$('albBody').onclick = async (e: any) => {
+  const h: any = album && album.h;
   if (!h) return;
   const v = e.target.closest('.stV');
-  if (v) return stVoice(v, (i) => (h.chain || {})['s' + i]);
+  if (v) return stVoice(v, (i: any) => (h.chain || {})['s' + i]);
   const ad = e.target.closest('.actDl');
   if (ad) {
     const x = actTurns(h).find((y) => y.n === +ad.dataset.n),
@@ -995,21 +1001,21 @@ $('albBody').onclick = async (e) => {
   }
   const z = e.target.closest('.albZip, .albPdf');
   if (z) {
-    const note = (album.list.find((v) => v.id === album.id) || {}).note,
+    const note: any = (album.list.find((v: any) => v.id === album.id) || {}).note,
       pdf = z.classList.contains('albPdf');
     try {
       await buildAndSave(z, `${album.room}/${album.id}/${pdf ? 'pdf' : 'zip'}/${I18N.lang}`, () =>
         (pdf ? buildPdf : buildZip)(album.room, h, note),
       );
     } catch (err) {
-      $('albErr').textContent = t_('albumErr') + ' (' + err.message + ')';
+      $('albErr').textContent = t_('albumErr') + ' (' + (err as any).message + ')';
     }
     return;
   }
   const p = e.target.closest('.albPoster');
   if (!p) return;
   const t = p.dataset.team,
-    name = `santa-picasso-${album.room}-poster-${safeName(teamName(h.teams, t))}.jpg`;
+    name: any = `santa-picasso-${album.room}-poster-${safeName(teamName(h.teams, t))}.jpg`;
   if (album.posters[t] instanceof Blob) return saveBlob(album.posters[t], name);
   // Lần đầu: vẽ poster rồi mới lưu. iPad cần bấm lần nữa để mở bảng Chia sẻ (Safari chặn share sau khi chờ lâu)
   p.disabled = true;
@@ -1026,7 +1032,7 @@ $('albBody').onclick = async (e) => {
     }
   } catch (err) {
     p.textContent = lbl;
-    $('albErr').textContent = t_('albumErr') + ' (' + err.message + ')';
+    $('albErr').textContent = t_('albumErr') + ' (' + (err as any).message + ')';
   } finally {
     p.disabled = false;
   }

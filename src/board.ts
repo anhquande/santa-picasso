@@ -3,12 +3,12 @@
   const W = 1200,
     H = 900; // độ phân giải logic của bức vẽ (4:3)
   // Số ngẫu nhiên "cố định" theo hạt giống: vẽ lại (undo, khôi phục) ra đúng y như cũ
-  const rnd = (n) => {
+  const rnd = (n: any) => {
     const x = Math.sin(n * 12.9898) * 43758.5453;
     return x - Math.floor(x);
   };
   // Vẽ một đoạn nét (từ điểm i-1 đến i) theo loại cọ: thường, bút chì (sần), phấn (hạt, đứt quãng)
-  function segment(ctx, s, i) {
+  function segment(ctx: any, s: any, i: any) {
     const p = s.pts,
       a = p[i - 1],
       b = p[i],
@@ -72,7 +72,7 @@
     }
     return d + 'Z';
   })();
-  const STICKERS = {
+  const STICKERS: any = {
     star: { fill: [star] },
     heart: {
       fill: [
@@ -115,9 +115,9 @@
     cane: { line: ['M60 96 V34 C60 14 34 14 34 34'], thick: 18 },
     moon: { fill: ['M64 6 C38 10 20 30 20 54 C20 78 40 96 64 94 C46 86 36 70 36 50 C36 30 46 14 64 6 Z'] },
   };
-  const P2 = {};
-  const path = (d) => P2[d] || (P2[d] = new Path2D(d));
-  function drawSticker(ctx, s) {
+  const P2: any = {};
+  const path = (d: any) => P2[d] || (P2[d] = new Path2D(d));
+  function drawSticker(ctx: any, s: any) {
     const def = STICKERS[s.sticker];
     if (!def) return;
     ctx.save();
@@ -154,8 +154,8 @@
   }
   // Canvas tạm dùng lại cho snapshot / exportImage. Trước đây mỗi lần gọi (0,7 giây một lần khi đang vẽ) tạo một canvas mới;
   // Safari trên iPad dọn canvas cũ rất chậm, bộ nhớ canvas đầy dần (giới hạn vài trăm MB) rồi getContext trả về null => bảng vẽ "đứng".
-  const SCRATCH = {};
-  const scratch = (w, h) => {
+  const SCRATCH: any = {};
+  const scratch = (w: any, h: any) => {
     const k = w + 'x' + h;
     let o = SCRATCH[k];
     if (!o) {
@@ -168,7 +168,7 @@
   class Board {
     [key: string]: any;
     static [key: string]: any;
-    constructor(canvas) {
+    constructor(canvas: any) {
       this.c = canvas;
       this.ctx = canvas.getContext('2d');
       canvas.width = W;
@@ -182,11 +182,11 @@
       this.eraser = false;
       this.fillMode = false;
       this.redraw();
-      const pos = (e) => {
+      const pos = (e: any) => {
         const r = canvas.getBoundingClientRect();
         return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height, e.pressure || 0.5];
       };
-      canvas.addEventListener('pointerdown', (e) => {
+      canvas.addEventListener('pointerdown', (e: any) => {
         if (e.pointerType === 'pen' && this.onpen) this.onpen();
         if (!this.enabled || (this.penOnly && e.pointerType === 'touch')) return;
         e.preventDefault();
@@ -212,14 +212,14 @@
         this.strokes.push(this.cur);
         this.drawLast();
       });
-      canvas.addEventListener('pointermove', (e) => {
+      canvas.addEventListener('pointermove', (e: any) => {
         if (!this.cur || e.pointerId !== this.cur.id) return;
         e.preventDefault();
         const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
         for (const ev of evs) this.cur.pts.push(pos(ev));
         this.drawLast();
       });
-      const end = (e) => {
+      const end = (e: any) => {
         if (this.cur && e.pointerId === this.cur.id) {
           this.cur = null;
           this.onchange && this.onchange();
@@ -228,10 +228,10 @@
       canvas.addEventListener('pointerup', end);
       canvas.addEventListener('pointercancel', end);
       ['touchstart', 'touchmove'].forEach((t) =>
-        canvas.addEventListener(t, (e) => e.preventDefault(), { passive: false }),
+        canvas.addEventListener(t, (e: any) => e.preventDefault(), { passive: false }),
       );
     }
-    floodFill(f) {
+    floodFill(f: any) {
       const x0 = Math.max(0, Math.min(W - 1, f.x)),
         y0 = Math.max(0, Math.min(H - 1, f.y));
       const img = this.ctx.getImageData(0, 0, W, H),
@@ -246,13 +246,13 @@
         tb = d[i0 + 2];
       if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 10) return false; // đã cùng màu
       const TOL = 120; // chấp nhận viền mờ (anti-alias) của nét vẽ
-      const same = (i) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= TOL;
+      const same = (i: any) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= TOL;
       const seen = new Uint8Array(W * H),
         stack = [x0, y0],
         filled = [];
       while (stack.length) {
-        const y = stack.pop();
-        let x = stack.pop();
+        const y = stack.pop()!;
+        let x = stack.pop()!;
         while (x >= 0 && !seen[y * W + x] && same((y * W + x) * 4)) x--;
         x++;
         let up = false,
@@ -265,7 +265,7 @@
             const u = k - W;
             if (!seen[u] && same(u * 4)) {
               if (!up) {
-                stack.push(x, y - 1);
+                stack.push(x!, y! - 1);
                 up = true;
               }
             } else up = false;
@@ -274,7 +274,7 @@
             const v = k + W;
             if (!seen[v] && same(v * 4)) {
               if (!dn) {
-                stack.push(x, y + 1);
+                stack.push(x!, y! + 1);
                 dn = true;
               }
             } else dn = false;
@@ -292,7 +292,7 @@
       this.ctx.putImageData(img, 0, 0);
       return true;
     }
-    seg(s, from) {
+    seg(s: any, from: any) {
       if (s.fill) {
         this.floodFill(s);
         return;
@@ -331,7 +331,7 @@
       for (const s of this.strokes) this.seg(s, 0);
     }
     // Hình dán: thêm vào danh sách nét; khi đang chỉnh (di chuyển/đổi cỡ) chỉ vẽ lại hình trên ảnh nền đã chụp
-    addSticker(kind, x, y, size, color) {
+    addSticker(kind: any, x: any, y: any, size: any, color: any) {
       this._under = this.ctx.getImageData(0, 0, W, H);
       this._after = [];
       const s = { sticker: kind, x: Math.round(x), y: Math.round(y), size: Math.round(size), color };
@@ -339,7 +339,7 @@
       drawSticker(this.ctx, s);
       return s;
     }
-    moveSticker(s, x, y, size, rot) {
+    moveSticker(s: any, x: any, y: any, size: any, rot: any) {
       if (rot != null) {
         const r = Math.atan2(Math.sin(rot), Math.cos(rot));
         s.rot = Math.round(r * 1000) / 1000;
@@ -350,7 +350,7 @@
       this.paintSticker(s);
     }
     // Vẽ lại khi đang chỉnh: nền đã chụp (các nét nằm dưới hình) + hình + các nét nằm trên hình (giữ nguyên thứ tự lớp)
-    paintSticker(s) {
+    paintSticker(s: any) {
       if (!this._under) {
         this.redraw();
         return;
@@ -360,7 +360,7 @@
       for (const t of this._after || []) this.seg(t, 0);
     }
     // Chạm vào hình dán đã đặt: tìm hình trên cùng tại điểm (x, y) theo đúng hình dạng (kể cả khi đã xoay)
-    hitSticker(x, y) {
+    hitSticker(x: any, y: any) {
       const ctx = this.ctx;
       for (let i = this.strokes.length - 1; i >= 0; i--) {
         const s = this.strokes[i];
@@ -376,7 +376,7 @@
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.lineCap = ctx.lineJoin = 'round';
-        let hit = (def.fill || []).some((d) => ctx.isPointInPath(path(d), lx, ly));
+        let hit = (def.fill || []).some((d: any) => ctx.isPointInPath(path(d), lx, ly));
         if (!hit) {
           ctx.lineWidth = (def.thick || 3) + 14;
           hit = [...(def.line || []), ...(def.fill || [])].some((d) => ctx.isPointInStroke(path(d), lx, ly));
@@ -387,7 +387,7 @@
       return null;
     }
     // Chọn lại hình đã đặt để chỉnh: đưa lên trên cùng, chụp nền (không có hình này) để kéo/xoay mượt
-    editSticker(s) {
+    editSticker(s: any) {
       const i = this.strokes.indexOf(s);
       if (i < 0) return null;
       const ctx = this.ctx;
@@ -400,15 +400,15 @@
       return s;
     }
     // Đổi lớp: dir = +1 lên trên, -1 xuống dưới; bỏ qua các nét không chạm vào hình để mỗi lần bấm đều thấy thay đổi
-    layerSticker(s, dir) {
+    layerSticker(s: any, dir: any) {
       const i = this.strokes.indexOf(s);
       if (i < 0) return false;
       const R = s.size * 0.72,
-        near = (t) => {
+        near = (t: any) => {
           if (t.sticker) return Math.hypot(t.x - s.x, t.y - s.y) < R + t.size * 0.72;
           if (t.fill) return true;
           const w = (t.width || 6) / 2 + R;
-          return (t.pts || []).some((p) => Math.abs(p[0] - s.x) < w && Math.abs(p[1] - s.y) < w);
+          return (t.pts || []).some((p: any) => Math.abs(p[0] - s.x) < w && Math.abs(p[1] - s.y) < w);
         };
       let j = i + dir;
       while (j >= 0 && j < this.strokes.length && !near(this.strokes[j])) j += dir;
@@ -423,18 +423,18 @@
       this._after = null;
       this.onchange && this.onchange();
     }
-    removeSticker(s) {
+    removeSticker(s: any) {
       const i = this.strokes.indexOf(s);
       if (i >= 0) this.strokes.splice(i, 1);
       this._under = null;
       this.redraw();
       this.onchange && this.onchange();
     }
-    toLogical(clientX, clientY) {
+    toLogical(clientX: any, clientY: any) {
       const r = this.c.getBoundingClientRect();
       return [((clientX - r.left) * W) / r.width, ((clientY - r.top) * H) / r.height, W / r.width];
     }
-    toClient(x, y) {
+    toClient(x: any, y: any) {
       const r = this.c.getBoundingClientRect();
       return [r.left + (x * r.width) / W, r.top + (y * r.height) / H, r.width / W];
     }
@@ -452,19 +452,19 @@
     }
     serialize() {
       return JSON.stringify(
-        this.strokes.map((s) =>
+        this.strokes.map((s: any) =>
           s.fill || s.sticker
             ? s
             : {
                 color: s.color,
                 width: s.width,
                 ...(s.brush ? { brush: s.brush } : {}),
-                pts: s.pts.map((p) => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]),
+                pts: s.pts.map((p: any) => [Math.round(p[0]), Math.round(p[1]), Math.round((p[2] || 0) * 100) / 100]),
               },
         ),
       );
     }
-    load(json) {
+    load(json: any) {
       try {
         this.strokes = JSON.parse(json) || [];
       } catch (e) {
@@ -497,7 +497,7 @@
     }
   }
   // Ô xem trước của cọ: vẽ một nét lượn đúng loại cọ và màu lên canvas nhỏ (k = tỉ lệ độ dày)
-  Board.preview = (canvas, brush, width, color, k) => {
+  Board.preview = (canvas: any, brush: any, width: any, color: any, k: any) => {
     const ctx = canvas.getContext('2d'),
       cw = canvas.width,
       ch = canvas.height;
@@ -512,4 +512,4 @@
   Board.STICKERS = Object.keys(STICKERS);
   Board.drawSticker = drawSticker;
   window.Board = Board;
-})();
+})!!!!!!!!!!!!!!!();

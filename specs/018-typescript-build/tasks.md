@@ -57,11 +57,11 @@
 
 ## Step 3: Strict, part 1 (PR 3)
 
-- [ ] T027 `strict` for `src/{i18n,config,net,santa,custom,board,applause,fireworks,words,wordlist,qrcode,feedback}.ts` and `src/app/{core,voice,room}.ts`; smoke test green
+- [x] T027 `strict` for `src/{i18n,config,net,santa,custom,board,applause,fireworks,words,wordlist,qrcode,feedback}.ts` and `src/app/{core,voice,room}.ts`; smoke test green
 
 ## Step 4: Strict, part 2 (PR 4)
 
-- [ ] T028 `strict` for the remaining `src/app/*.ts`; `strict: true` project-wide; smoke test green
+- [x] T028 `strict` for the remaining `src/app/*.ts`; `strict: true` project-wide; smoke test green (done together with T027 in one PR, redone on the Vite/TS 7 build after PR 119; codemod adds explicit `any`, type-stripped output identical for all 39 files)
 
 ## Step 5: One language per download (PR 5)
 

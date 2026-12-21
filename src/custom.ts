@@ -6,7 +6,7 @@
   const supported = 'showDirectoryPicker' in window;
   const MAX_SIDE = 1600,
     MAX_BYTES = 1.5e6;
-  let dir = null; // thư mục assets/custom đang dùng
+  let dir: any = null; // thư mục assets/custom đang dùng
 
   /* ---- nhớ thư mục đã chọn (IndexedDB) để lần sau không phải chọn lại ---- */
   const idb = () =>
@@ -16,7 +16,7 @@
       r.onsuccess = () => ok(r.result);
       r.onerror = () => no(r.error);
     });
-  const kv = async (mode, fn) => {
+  const kv = async (mode: any, fn: any) => {
     const db: any = await idb();
     return new Promise((ok, no) => {
       const tx = db.transaction('kv', mode),
@@ -25,18 +25,18 @@
       tx.onerror = () => no(tx.error);
     });
   };
-  const saveHandle = (h) => kv('readwrite', (s) => s.put(h, 'dir')).catch(() => {});
-  const loadHandle = () => kv('readonly', (s) => s.get('dir')).catch(() => null);
+  const saveHandle = (h: any) => kv('readwrite', (s: any) => s.put(h, 'dir')).catch(() => {});
+  const loadHandle = () => kv('readonly', (s: any) => s.get('dir')).catch(() => null);
 
-  async function granted(h, ask) {
+  async function granted(h: any, ask: any) {
     const o = { mode: 'readwrite' };
     if ((await h.queryPermission(o)) === 'granted') return true;
     return ask ? (await h.requestPermission(o)) === 'granted' : false;
   }
 
   // Người dùng có thể chọn thư mục game, thư mục assets hoặc assets/custom: tự đi tới assets/custom.
-  async function normalize(h) {
-    const has = async (name, kind?) => {
+  async function normalize(h: any) {
+    const has = async (name: any, kind?: any) => {
       try {
         return kind === 'dir' ? await h.getDirectoryHandle(name) : await h.getFileHandle(name);
       } catch (e) {
@@ -68,10 +68,10 @@
     await saveHandle(dir);
     return dir;
   }
-  const folderName = () => (dir ? dir.name : '');
+  const folderName: any = () => (dir ? dir.name : '');
 
   /* ---- manifest.json ---- */
-  async function readManifest(d) {
+  async function readManifest(d: any) {
     try {
       const f = await (await d.getFileHandle('manifest.json')).getFile();
       const j = JSON.parse(await f.text());
@@ -80,12 +80,12 @@
       return [];
     }
   }
-  async function writeFile(d, name, data) {
+  async function writeFile(d: any, name: any, data: any) {
     const w = await (await d.getFileHandle(name, { create: true })).createWritable();
     await w.write(data);
     await w.close();
   }
-  async function writeManifest(d, images) {
+  async function writeManifest(d: any, images: any) {
     await writeFile(
       d,
       'manifest.json',
@@ -100,12 +100,12 @@
 
   // Đồng bộ manifest với các file ảnh đang có trong thư mục (ảnh chép tay vào cũng được nhận, file đã xoá thì bỏ ra)
   const IMG_EXT = /\.(jpe?g|png|webp|gif|svg|avif|bmp)$/i;
-  async function sync(d) {
+  async function sync(d: any) {
     const files = new Set();
     for await (const [n, h] of d.entries()) if (h.kind === 'file' && IMG_EXT.test(n)) files.add(n);
     const old = await readManifest(d);
-    const images = old.filter((e) => e.url || files.has(e.file));
-    const known = new Set(images.map((e) => e.file).filter(Boolean));
+    const images = old.filter((e: any) => e.url || files.has(e.file));
+    const known = new Set(images.map((e: any) => e.file).filter(Boolean));
     for (const n of [...files].sort()) if (!known.has(n)) images.push({ file: n });
     if (JSON.stringify(images) !== JSON.stringify(old)) await writeManifest(d, images);
     else Santa.setCustom(images);
@@ -113,7 +113,7 @@
   }
 
   /* ---- xử lý ảnh: thu nhỏ ảnh quá lớn để máy chiếu và khán giả tải nhanh ---- */
-  const slug = (s) =>
+  const slug = (s: any) =>
     (s || 'anh')
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
@@ -123,7 +123,7 @@
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 40) || 'anh';
-  const EXT = {
+  const EXT: any = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
     'image/webp': 'webp',
@@ -131,7 +131,7 @@
     'image/svg+xml': 'svg',
     'image/avif': 'avif',
   };
-  async function prepare(blob) {
+  async function prepare(blob: any) {
     const type = (blob.type || '').toLowerCase();
     if (type === 'image/svg+xml' || type === 'image/gif') return { blob, ext: EXT[type] }; // giữ nguyên (ảnh động / vector)
     let bmp;
@@ -151,16 +151,16 @@
     const g = c.getContext('2d'),
       png = type === 'image/png' || type === 'image/webp';
     if (!png) {
-      g.fillStyle = '#fff';
-      g.fillRect(0, 0, c.width, c.height);
+      g!.fillStyle = '#fff';
+      g!.fillRect(0, 0, c.width, c.height);
     }
-    g.drawImage(bmp, 0, 0, c.width, c.height);
+    g!.drawImage(bmp, 0, 0, c.width, c.height);
     bmp.close && bmp.close();
     const out = await new Promise((ok) => c.toBlob(ok, png ? 'image/webp' : 'image/jpeg', 0.9));
     return { blob: out, ext: png ? 'webp' : 'jpg' };
   }
 
-  async function saveBlob(blob, name) {
+  async function saveBlob(blob: any, name: any) {
     const d = await folder({ ask: true });
     if (!d) throw new Error('noFolder');
     const { blob: b, ext } = await prepare(blob);
@@ -171,16 +171,16 @@
     await writeManifest(d, images);
     return 'c:' + file;
   }
-  const baseName = (s) =>
+  const baseName = (s: any) =>
     decodeURIComponent((s || '').split(/[?#]/)[0].split('/').pop() || '')
       .replace(/\.[a-z0-9]+$/i, '')
       .replace(/[-_]+/g, ' ')
       .trim();
 
-  const addFile = (file, name) => saveBlob(file, (name || '').trim() || baseName(file.name));
+  const addFile = (file: any, name: any) => saveBlob(file, (name || '').trim() || baseName(file.name));
 
   // Ảnh từ URL: tải về thư mục nếu trang kia cho phép (CORS). Nếu bị chặn thì chỉ lưu đường link (cần internet lúc chơi).
-  async function addUrl(url, name) {
+  async function addUrl(url: any, name: any) {
     url = (url || '').trim();
     if (!/^(https?:|data:image\/)/i.test(url)) throw new Error('urlBad');
     name = (name || '').trim() || (url.startsWith('data:') ? '' : baseName(url));
@@ -195,7 +195,7 @@
       try {
         return { id: await saveBlob(blob, name), linked: false };
       } catch (e) {
-        if (e.message !== 'notImage') throw e;
+        if ((e as any).message !== 'notImage') throw e;
       }
     }
     // thử xem link có đúng là ảnh không
@@ -215,15 +215,15 @@
     const d = await folder({ ask: true });
     if (!d) throw new Error('noFolder');
     const images = await readManifest(d);
-    if (!images.some((e) => e.url === url)) images.push({ url, name: name || undefined });
+    if (!images.some((e: any) => e.url === url)) images.push({ url, name: name || undefined });
     await writeManifest(d, images);
     return { id: 'u:' + url, linked: true };
   }
 
-  async function remove(id) {
+  async function remove(id: any) {
     const d = await folder({ ask: true });
     if (!d) throw new Error('noFolder');
-    const images = (await readManifest(d)).filter((e) => (e.file ? 'c:' + e.file : 'u:' + e.url) !== id);
+    const images = (await readManifest(d)).filter((e: any) => (e.file ? 'c:' + e.file : 'u:' + e.url) !== id);
     if (id.startsWith('c:')) {
       try {
         await d.removeEntry(id.slice(2));
@@ -233,7 +233,7 @@
   }
 
   // Kiểm tra máy chủ trang có thấy ảnh vừa lưu không (chọn nhầm thư mục thì sẽ không thấy)
-  async function servedOk(id) {
+  async function servedOk(id: any) {
     if (!id.startsWith('c:')) return true;
     try {
       const r = await fetch(Santa.customDir + encodeURIComponent(id.slice(2)), { method: 'HEAD', cache: 'no-store' });
@@ -246,7 +246,7 @@
   /* ---- Bản online (santa-picasso.web.app): web không đọc được thư mục trên laptop, nên ảnh được lưu trên Firebase ----
      pics/<thư viện>/<key> = { name, data (ảnh dạng data URL, đã thu nhỏ) hoặc url, t }.
      Mã thư viện là chuỗi ngẫu nhiên nhớ trong trình duyệt (localStorage santa-lib), chỉ ai biết mã mới đọc được. */
-  let cloud = null; // { db, lib }
+  let cloud: any = null; // { db, lib }
   const CLOUD_MAX_SIDE = 1280,
     CLOUD_MAX_CHARS = 900000;
   function libKey() {
@@ -261,17 +261,17 @@
     }
     return k;
   }
-  const libRef = () => cloud.db.ref('pics/' + cloud.lib);
+  const libRef: any = () => cloud.db.ref('pics/' + cloud.lib);
   async function cloudLoad() {
     if (!cloud) return 0;
     const v = (await libRef().get()).val() || {};
-    const list = Object.keys(v)
+    const list: any = Object.keys(v)
       .map((key) => ({ key, ref: `pics/${cloud.lib}/${key}`, ...v[key] }))
       .sort((a, b) => (a.t || 0) - (b.t || 0));
     Santa.setCloud(list);
     return list.length;
   }
-  const toDataUrl = (b) =>
+  const toDataUrl = (b: any) =>
     new Promise((ok, no) => {
       const r = new FileReader();
       r.onload = () => ok(r.result);
@@ -279,7 +279,7 @@
       r.readAsDataURL(b);
     });
   // Thu nhỏ để vừa giới hạn của Realtime Database; thử giảm chất lượng / kích thước tới khi đủ nhỏ
-  async function shrink(blob) {
+  async function shrink(blob: any) {
     const type = (blob.type || '').toLowerCase();
     if (type === 'image/svg+xml' || type === 'image/gif') {
       const d: any = await toDataUrl(blob);
@@ -305,10 +305,10 @@
       c.height = Math.max(1, Math.round(bmp.height * sc));
       const g = c.getContext('2d');
       if (!alpha) {
-        g.fillStyle = '#fff';
-        g.fillRect(0, 0, c.width, c.height);
+        g!.fillStyle = '#fff';
+        g!.fillRect(0, 0, c.width, c.height);
       }
-      g.drawImage(bmp, 0, 0, c.width, c.height);
+      g!.drawImage(bmp, 0, 0, c.width, c.height);
       const d = c.toDataURL(alpha ? 'image/webp' : 'image/jpeg', q);
       if (d.length <= CLOUD_MAX_CHARS) {
         bmp.close && bmp.close();
@@ -318,22 +318,22 @@
     bmp.close && bmp.close();
     throw new Error('tooBig');
   }
-  async function cloudPut(entry) {
+  async function cloudPut(entry: any) {
     const r = libRef().push();
     await r.set({ ...entry, t: firebase.database.ServerValue.TIMESTAMP });
     await cloudLoad();
     return `f:${cloud.lib}/${r.key}`;
   }
-  const cloudApi = {
+  const cloudApi: any = {
     supported: true,
     cloud: true,
     folder: async () => ({ name: 'Firebase' }),
     folderName: () => 'Firebase',
     sync: cloudLoad,
     servedOk: async () => true,
-    addFile: async (file, name) =>
+    addFile: async (file: any, name: any) =>
       cloudPut({ name: (name || '').trim() || baseName(file.name), data: await shrink(file) }),
-    async addUrl(url, name) {
+    async addUrl(url: any, name: any) {
       url = (url || '').trim();
       if (!/^(https?:|data:image\/)/i.test(url)) throw new Error('urlBad');
       name = (name || '').trim() || (url.startsWith('data:') ? '' : baseName(url));
@@ -348,7 +348,7 @@
         try {
           return { id: await cloudPut({ name: name || '', data: await shrink(blob) }), linked: false };
         } catch (e) {
-          if (e.message !== 'notImage') throw e;
+          if ((e as any).message !== 'notImage') throw e;
         }
       }
       await new Promise<void>((ok, no) => {
@@ -366,14 +366,14 @@
       });
       return { id: await cloudPut({ name: name || '', url }), linked: true };
     },
-    async remove(id) {
+    async remove(id: any) {
       if (!id.startsWith('f:' + cloud.lib + '/')) throw new Error('notCloud'); // ảnh trong assets/custom của bản deploy: xoá trên laptop rồi deploy lại
       await cloud.db.ref('pics/' + id.slice(2)).remove();
       await cloudLoad();
     },
   };
   // Gọi từ js/app/loader.js khi đã nối Firebase thật (không phải Emulator). Trả về true nếu chuyển sang lưu ảnh trên Firebase.
-  async function useCloud(net) {
+  async function useCloud(net: any) {
     if (!net || net.mode !== 'firebase' || net.emu) return false;
     cloud = { db: net.db, lib: libKey() };
     Object.assign(window.CustomPics, cloudApi);

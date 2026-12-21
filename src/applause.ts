@@ -27,7 +27,7 @@
     async calibrate(ms = 1500) {
       // đo tiếng ồn nền khi mọi người im lặng
       if (this.ac.state === 'suspended') await this.ac.resume();
-      const vals = [];
+      const vals: any = [];
       const t0 = performance.now();
       await new Promise<void>((r) => {
         const iv = setInterval(() => {
@@ -38,11 +38,11 @@
           }
         }, 40);
       });
-      vals.sort((a, b) => a - b);
+      vals.sort((a: any, b: any) => a - b);
       this.floor = Math.max(-80, vals[Math.floor(vals.length / 2)]);
       return this.floor;
     }
-    async measure(ms, onTick) {
+    async measure(ms: any, onTick: any) {
       // trả về {claps, peak}
       if (this.ac.state === 'suspended') await this.ac.resume();
       return new Promise((r) => {

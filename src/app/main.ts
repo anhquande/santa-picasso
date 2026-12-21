@@ -1,21 +1,21 @@
 /* ================= Quay lại phòng đã tạo ================= */
 // Máy C nhớ phòng cuối cùng mình tạo/mở (theo từng chế độ: Firebase thật, emulator, thử nghiệm)
 const LAST_HOST = 'santa-last-host',
-  hostKind = () => (net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb');
+  hostKind: any = () => (net.mode === 'local' ? 'local' : net.emu ? 'emu' : 'fb');
 const readLast = () => {
   try {
-    const v = JSON.parse(localStorage.getItem(LAST_HOST));
+    const v = JSON.parse(localStorage.getItem(LAST_HOST)!);
     return v && v.room && v.k === hostKind() ? v : null;
   } catch (e) {
     return null;
   }
 };
-function rememberHost(room) {
+function rememberHost(room: any) {
   try {
     localStorage.setItem(LAST_HOST, JSON.stringify({ room, k: hostKind(), t: Date.now() }));
   } catch (e) {}
 }
-function forgetHost(room) {
+function forgetHost(room: any) {
   const v = readLast();
   if (v && v.room === room)
     try {
@@ -64,7 +64,7 @@ async function showResume() {
 const HOST_PINS = 'santa-host-pins',
   PIN_TRIES = 5,
   PIN_LOCK = 30000;
-function pinHash(room, pin) {
+function pinHash(room: any, pin: any) {
   // cyrb53: crypto.subtle không có trên http trong mạng LAN
   const str = `santa-pin:${room}:${pin}`;
   let h1 = 0xdeadbeef,
@@ -80,13 +80,13 @@ function pinHash(room, pin) {
 }
 const readPins = () => {
   try {
-    return JSON.parse(localStorage.getItem(HOST_PINS)) || {};
+    return JSON.parse(localStorage.getItem(HOST_PINS)!) || {};
   } catch (e) {
     return {};
   }
 };
-const myPin = (room) => readPins()[hostKind() + ':' + room] || null;
-function savePin(room, h, pin?) {
+const myPin = (room: any) => readPins()[hostKind() + ':' + room] || null;
+function savePin(room: any, h: any, pin?: any) {
   try {
     const all = readPins();
     all[hostKind() + ':' + room] = { h, ...(pin ? { p: pin } : {}), t: Date.now() };
@@ -104,18 +104,18 @@ function savePin(room, h, pin?) {
 }
 const pinFails = () => {
   try {
-    return JSON.parse(sessionStorage.getItem('santa-pin-fail')) || { n: 0, until: 0 };
+    return JSON.parse(sessionStorage.getItem('santa-pin-fail')!) || { n: 0, until: 0 };
   } catch (e) {
     return { n: 0, until: 0 };
   }
 };
-const setPinFails = (v) => {
+const setPinFails = (v: any) => {
   try {
     sessionStorage.setItem('santa-pin-fail', JSON.stringify(v));
   } catch (e) {}
 };
 // mode 'set': trả về PIN mới (null = Thôi). mode 'enter': trả về PIN đúng, 'play' (vào chơi) hoặc null
-function pinModal(o) {
+function pinModal(o: any) {
   return new Promise((res) => {
     const m = $('pinModal'),
       inp = $('pinIn'),
@@ -128,7 +128,7 @@ function pinModal(o) {
     inp.type = set ? 'text' : 'password';
     inp.value = '';
     err.textContent = '';
-    const done = (v) => {
+    const done = (v: any) => {
       m.classList.add('hidden');
       inp.oninput = inp.onkeydown = m.onclick = $('pinOk').onclick = $('pinNo').onclick = $('pinPlay').onclick = null;
       res(v);
@@ -163,11 +163,11 @@ function pinModal(o) {
       if (v !== inp.value) inp.value = v;
       err.textContent = '';
     };
-    inp.onkeydown = (e) => {
+    inp.onkeydown = (e: any) => {
       if (e.key === 'Enter' && !e.isComposing) ok();
       else if (e.key === 'Escape') done(null);
     };
-    m.onclick = (e) => {
+    m.onclick = (e: any) => {
       if (e.target === m) done(null);
     };
     $('pinOk').onclick = ok;
@@ -178,7 +178,7 @@ function pinModal(o) {
   });
 }
 // true = được mở màn hình người dẫn của phòng này. false = đã chuyển đi (vào chơi / trang chủ)
-async function hostPinOk(room) {
+async function hostPinOk(room: any) {
   let h,
     bad = false;
   try {
@@ -223,7 +223,7 @@ $('btnCreate').onclick = () => {
   homeView('games');
 };
 $('btnGamesBack').onclick = navBack;
-const cleanCode = (v) =>
+const cleanCode = (v: any) =>
   String(v || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -264,11 +264,11 @@ async function joinByCode() {
 }
 $('btnCodeJoin').onclick = joinByCode;
 const showRecent = () =>
-  paintRecent($('recentBox'), '', (code) => {
+  paintRecent($('recentBox'), '', (code: any) => {
     $('inCode').value = code;
     joinByCode();
   });
-$('inCode').onkeydown = (e) => {
+$('inCode').onkeydown = (e: any) => {
   if (e.key === 'Enter' && !e.isComposing) joinByCode();
 };
 // "Bạn là 🐧 Minh · ✏️ Đổi": tên đã lưu trên máy này, đổi được bất cứ lúc nào
@@ -293,7 +293,7 @@ function openProfile() {
     name: p.name,
     av: p.av,
     cancel: close,
-    submit: (v, a) => {
+    submit: (v: any, a: any) => {
       saveProfile(v, a);
       close();
       paintMe();
@@ -348,26 +348,26 @@ const GAMES = [
     bg: 'linear-gradient(135deg,#a259ff,#ff6fb5)',
   },
 ];
-const noEmoji = (s) => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
-let gStats = null,
-  gStatsOff = null;
+const noEmoji = (s: any) => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+let gStats: any = null,
+  gStatsOff: any = null;
 const getLiked = () => {
   try {
-    return JSON.parse(localStorage.getItem('santa-liked')) || [];
+    return JSON.parse(localStorage.getItem('santa-liked')!) || [];
   } catch (e) {
     return [];
   }
 };
-const fmtN = (n) => Number(n || 0).toLocaleString(I18N.lang);
+const fmtN = (n: any) => Number(n || 0).toLocaleString(I18N.lang);
 function renderGames() {
   if (!gStatsOff)
-    gStatsOff = net.onStats((v) => {
+    gStatsOff = net.onStats((v: any) => {
       gStats = v || {};
       if (!$('gamesCard').classList.contains('hidden')) renderGames();
     });
   const liked = getLiked();
   $('gameGrid').innerHTML = GAMES.map((g) => {
-    const st = (gStats || {})[g.p] || {},
+    const st: any = (gStats || {})[g.p] || {},
       plays = st.plays || 0,
       likes = st.likes || 0,
       on = liked.includes(g.p);
@@ -381,10 +381,10 @@ function renderGames() {
     );
   }).join('');
 }
-function countPlay(p) {
+function countPlay(p: any) {
   net.bumpStat(p, 'plays', 1).catch(() => {});
 }
-$('gameGrid').onclick = (e) => {
+$('gameGrid').onclick = (e: any) => {
   const lk = e.target.closest('.gLike'),
     tile = e.target.closest('.gTile');
   if (!tile) return;
@@ -395,7 +395,7 @@ $('gameGrid').onclick = (e) => {
       on = !liked.includes(p),
       d = on ? 1 : -1;
     try {
-      localStorage.setItem('santa-liked', JSON.stringify(on ? [...liked, p] : liked.filter((x) => x !== p)));
+      localStorage.setItem('santa-liked', JSON.stringify(on ? [...liked, p] : liked.filter((x: any) => x !== p)));
     } catch (er) {}
     gStats = gStats || {};
     gStats[p] = { ...(gStats[p] || {}), likes: Math.max(0, ((gStats[p] || {}).likes || 0) + d) };
@@ -407,7 +407,7 @@ $('gameGrid').onclick = (e) => {
     if (pin) startHost(genCode(), false, false, p, pin);
   }); // 🔒 đặt PIN trước (FEAT-06), rồi = tạo phòng với trò đó, rồi đến phần thiết lập phòng
 };
-$('gameGrid').onkeydown = (e) => {
+$('gameGrid').onkeydown = (e: any) => {
   const tile = e.target.classList.contains('gTile') && e.target;
   if (tile && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
@@ -419,7 +419,7 @@ window.addEventListener('langchange', () => {
 });
 
 const SWAP = params.get('swap'); // từ QR "Vào lại" trên máy C
-const joinWith = async (force) => {
+const joinWith: any = async (force: any) => {
   const room = $('inRoom').value.trim().toUpperCase(),
     team = (document.querySelector('input[name=team]:checked') as any).value;
   if (!room) return ($('joinErr').textContent = t_('enterRoom'));
@@ -435,8 +435,8 @@ const joinWith = async (force) => {
     $('joinErr').textContent = '';
     await (guide ? startGuide(room, team) : startPlayer(room, team, undefined, force));
   } catch (e) {
-    if (e.busy) $('teamBusy').classList.remove('hidden');
-    else $('joinErr').textContent = e.message;
+    if ((e as any).busy) $('teamBusy').classList.remove('hidden');
+    else $('joinErr').textContent = (e as any).message;
   }
 };
 $('btnJoin').onclick = () => joinWith(SWAP || false);
@@ -502,14 +502,14 @@ try {
   else if (params.get('album'))
     openAlbum(
       params
-        .get('album')
+        .get('album')!
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, ''),
       params.get('s'),
     );
   else if (params.get('join')) {
     const room = params
-        .get('join')
+        .get('join')!
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, ''),
       as = params.get('as'),
@@ -519,7 +519,7 @@ try {
       replaced = sessionStorage.getItem('santa-replaced');
       sessionStorage.removeItem('santa-replaced');
     } catch (e) {}
-    const msg = (m) => {
+    const msg = (m: any) => {
       $('joinErr').textContent = m;
     };
     if (as && tok) {
@@ -543,20 +543,20 @@ try {
       openChooser(room);
       if (replaced === room) msg(t_('rjReplaced'));
     }
-  } else if (params.get('watch')) startHost(params.get('watch').toUpperCase(), true, true);
-  else if (params.get('host')) startHost(params.get('host').toUpperCase(), true);
+  } else if (params.get('watch')) startHost(params.get('watch')!.toUpperCase(), true, true);
+  else if (params.get('host')) startHost(params.get('host')!.toUpperCase(), true);
   else if (params.get('room')) {
-    $('inRoom').value = params.get('room').toUpperCase();
+    $('inRoom').value = params.get('room')!.toUpperCase();
     const t = params.get('team'),
-      okT = ALL_TEAMS.includes(t);
+      okT = ALL_TEAMS.includes(t!);
     if (okT) (document.querySelector(`input[name=team][value=${t}]`) as any).checked = true;
     const asGuide = params.get('role') === 'guide';
     if (asGuide) (document.querySelector('input[name=role][value=guide]') as any).checked = true;
     if (okT) {
       // vào bằng QR / link: chỉ chào, không cần sửa mã phòng và đội
-      const room = params.get('room').toUpperCase();
-      let tms = null;
-      const showWelcome = () => {
+      const room = params.get('room')!.toUpperCase();
+      let tms: any = null;
+      const showWelcome: any = () => {
         $('welcome').innerHTML = t_(asGuide ? 'welcomeGuide' : 'welcome', {
           room: esc(room),
           team: `<span class="t${t}">${esc(teamName(tms, t))}</span>`,
@@ -564,7 +564,7 @@ try {
       };
       net
         .get(room, 'teams')
-        .then((v) => {
+        .then((v: any) => {
           tms = v;
           showWelcome();
         })
@@ -574,8 +574,8 @@ try {
       showWelcome();
       window.addEventListener('langchange', showWelcome);
     }
-    if (okT && (await roomGone(params.get('room').toUpperCase())))
-      deadLink(params.get('room').toUpperCase()); // link đội đã lưu của phòng đã đóng / không còn
+    if (okT && (await roomGone(params.get('room')!.toUpperCase())))
+      deadLink(params.get('room')!.toUpperCase()); // link đội đã lưu của phòng đã đóng / không còn
     else if (noAuto) {
       /* vừa bấm ⬅ trên bảng vẽ: không tự vào lại phòng */
     } else if (params.get('auto') && okT) $('btnJoin').click();

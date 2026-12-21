@@ -6,12 +6,12 @@
    - Không có            => localStorage (thử nghiệm nhiều tab trên cùng trình duyệt). */
 (function () {
   const FB_VERSION = '13.4.0'; // bản SDK đã chép vào js/vendor/ (chạy được khi không có internet)
-  const splitPath = (p) => (p || '').split('/').filter(Boolean);
+  const splitPath = (p: any) => (p || '').split('/').filter(Boolean);
 
   /* ---------- Chọn chế độ online / emulator ---------- */
   const EMU = Object.assign({ port: 9000, lanHost: '' }, window.EMULATOR || {});
-  const isLoopback = (h) => h === 'localhost' || h === '[::1]' || /^127\./.test(h);
-  const isPrivateHost = (h) =>
+  const isLoopback = (h: any) => h === 'localhost' || h === '[::1]' || /^127\./.test(h);
+  const isPrivateHost = (h: any) =>
     isLoopback(h) ||
     /^10\./.test(h) ||
     /^192\.168\./.test(h) ||
@@ -43,7 +43,7 @@
     return u.href;
   }
 
-  function loadScript(src) {
+  function loadScript(src: any) {
     return new Promise((ok, fail) => {
       const s = document.createElement('script');
       s.src = src;
@@ -56,16 +56,16 @@
   /* ---------- Firebase ---------- */
   class FirebaseNet {
     [key: string]: any;
-    constructor(db, emu) {
+    constructor(db: any, emu: any) {
       this.db = db;
       this.offset = 0;
       this.mode = 'firebase';
       this.emu = emu;
-      db.ref('.info/serverTimeOffset').on('value', (s) => {
+      db.ref('.info/serverTimeOffset').on('value', (s: any) => {
         this.offset = s.val() || 0;
       });
     }
-    static async create(cfg) {
+    static async create(cfg: any) {
       // SDK chép sẵn trong repo; nếu thiếu (vd. bản cũ) và đang online thì lấy từ CDN
       const local = 'js/vendor/',
         cdn = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
@@ -87,24 +87,24 @@
       }
       return new FirebaseNet(db, emu);
     }
-    ref(room, path) {
+    ref(room: any, path: any) {
       return this.db.ref(['rooms', room, ...splitPath(path)].join('/'));
     }
     now() {
       return Date.now() + this.offset;
     }
-    async get(room, path) {
+    async get(room: any, path: any) {
       return (await this.ref(room, path).get()).val();
     }
-    set(room, path, v) {
+    set(room: any, path: any, v: any) {
       return this.ref(room, path).set(v);
     }
-    update(room, path, v) {
+    update(room: any, path: any, v: any) {
       return this.ref(room, path).update(v);
     }
-    on(room, path, cb) {
+    on(room: any, path: any, cb: any) {
       const r = this.ref(room, path);
-      const h = (s) => cb(s.val());
+      const h = (s: any) => cb(s.val());
       r.on('value', h);
       return () => r.off('value', h);
     }
@@ -149,37 +149,37 @@
         }),
       );
     }
-    removeRoom(room) {
+    removeRoom(room: any) {
       return this.ref(room, '').remove();
     }
     // Góp ý (beta): feedback/<key>, không gắn với phòng nào
-    addFeedback(v) {
+    addFeedback(v: any) {
       return this.db.ref('feedback').push(v);
     }
     async listFeedback() {
       const v = (await this.db.ref('feedback').orderByChild('t').limitToLast(200).get()).val() || {};
       return Object.entries(v).map(([k, x]) => ({ k, ...(x as any) }));
     }
-    removeFeedback(k) {
+    removeFeedback(k: any) {
       return this.db.ref('feedback/' + k).remove();
     }
     // Trang góp ý cộng đồng (feedback.html): ideas/<key> = {type, title, body, name?, by, lang, t, status, sAt?, reply?, votes: {<voter>: true}, hist: {<k>: {s, at}}}
-    onIdeas(cb) {
+    onIdeas(cb: any) {
       const r = this.db.ref('ideas').orderByChild('t').limitToLast(1000),
-        h = (s) => cb(s.val() || {});
-      r.on('value', h, (e) => cb(null, e));
+        h = (s: any) => cb(s.val() || {});
+      r.on('value', h, (e: any) => cb(null, e));
       return () => r.off('value', h);
     }
-    async addIdea(v) {
+    async addIdea(v: any) {
       const r = this.db.ref('ideas').push();
       await r.set({ ...v, t: firebase.database.ServerValue.TIMESTAMP });
       return r.key;
     }
-    voteIdea(id, voter, on) {
+    voteIdea(id: any, voter: any, on: any) {
       return this.db.ref(`ideas/${id}/votes/${voter}`).set(on ? true : null);
     }
     // patch: {status, reply}; trạng thái mới thì ghi thêm một dòng lịch sử hist/<key> = {s, at}
-    updateIdea(id, patch) {
+    updateIdea(id: any, patch: any) {
       const r = this.db.ref('ideas/' + id),
         up: any = {},
         ts = firebase.database.ServerValue.TIMESTAMP;
@@ -191,25 +191,27 @@
       }
       return r.update(up);
     }
-    removeIdea(id) {
+    removeIdea(id: any) {
       return this.db.ref('ideas/' + id).remove();
     }
     // Thống kê chung của từng trò (trang chọn trò): stats/<trò> = {likes, plays}
-    onStats(cb) {
+    onStats(cb: any) {
       const r = this.db.ref('stats'),
-        h = (s) => cb(s.val() || {});
+        h = (s: any) => cb(s.val() || {});
       r.on('value', h, () => cb({}));
       return () => r.off('value', h);
     }
-    bumpStat(game, field, d) {
-      return this.db.ref(`stats/${game}/${field}`).transaction((v) => Math.max(0, (typeof v === 'number' ? v : 0) + d));
+    bumpStat(game: any, field: any, d: any) {
+      return this.db
+        .ref(`stats/${game}/${field}`)
+        .transaction((v: any) => Math.max(0, (typeof v === 'number' ? v : 0) + d));
     }
     // Giữ một "quyền" (vd. trọng tài): lấy được khi trống, đang là của mình, quá hạn staleMs, hoặc máy C lấy lại từ người chơi.
     // Trả về true nếu sau giao dịch quyền thuộc về máy này.
-    async claim(room, path, me, staleMs) {
+    async claim(room: any, path: any, me: any, staleMs: any) {
       const now = this.now();
       const res = await this.ref(room, path).transaction(
-        (v) =>
+        (v: any) =>
           !v || v.id === me.id || now - (v.at || 0) > staleMs || (me.host && !v.host)
             ? { id: me.id, host: !!me.host, at: now }
             : undefined,
@@ -219,14 +221,14 @@
       const v = res.snapshot && res.snapshot.val();
       return !!(res.committed && v && v.id === me.id);
     }
-    onConnection(cb) {
-      this.db.ref('.info/connected').on('value', (s) => cb(!!s.val()));
+    onConnection(cb: any) {
+      this.db.ref('.info/connected').on('value', (s: any) => cb(!!s.val()));
     }
     // Trả về hàm dừng: huỷ onDisconnect và không tự bật lại (dùng khi máy khác thay chỗ máy này)
-    presence(room, path) {
+    presence(room: any, path: any) {
       const r = this.ref(room, path),
         c = this.db.ref('.info/connected');
-      const h = (s) => {
+      const h = (s: any) => {
         if (s.val()) {
           r.onDisconnect().set(false);
           r.set(true);
@@ -250,18 +252,18 @@
         if (e.key && e.key.startsWith('santaroom:')) this._emit(e.key.slice(10));
       });
     }
-    _load(room) {
+    _load(room: any) {
       try {
-        return JSON.parse(localStorage.getItem('santaroom:' + room)) || {};
+        return JSON.parse(localStorage.getItem('santaroom:' + room)!) || {};
       } catch (e) {
         return {};
       }
     }
-    _save(room, tree) {
+    _save(room: any, tree: any) {
       localStorage.setItem('santaroom:' + room, JSON.stringify(tree));
       setTimeout(() => this._emit(room), 0);
     }
-    _at(tree, parts) {
+    _at(tree: any, parts: any) {
       let t = tree;
       for (const k of parts) {
         if (t == null || typeof t !== 'object') return null;
@@ -269,7 +271,7 @@
       }
       return t === undefined ? null : t;
     }
-    _put(tree, parts, v) {
+    _put(tree: any, parts: any, v: any) {
       if (!parts.length) return v ?? {};
       let t = tree;
       for (let i = 0; i < parts.length - 1; i++) {
@@ -281,7 +283,7 @@
       else t[k] = v;
       return tree;
     }
-    _emit(room) {
+    _emit(room: any) {
       const tree = this._load(room);
       for (const s of this.subs)
         if (s.room === room) {
@@ -296,32 +298,32 @@
     now() {
       return Date.now();
     }
-    async get(room, path) {
+    async get(room: any, path: any) {
       return this._at(this._load(room), splitPath(path));
     }
-    _mutate(room, fn) {
+    _mutate(room: any, fn: any) {
       // khoá giữa các tab để không ghi đè lẫn nhau
       const run = () => {
         this._save(room, fn(this._load(room)));
       };
       return navigator.locks ? navigator.locks.request('santaroom:' + room, run) : Promise.resolve(run());
     }
-    set(room, path, v) {
-      return this._mutate(room, (t) => this._put(t, splitPath(path), v));
+    set(room: any, path: any, v: any) {
+      return this._mutate(room, (t: any) => this._put(t, splitPath(path), v));
     }
-    update(room, path, obj) {
+    update(room: any, path: any, obj: any) {
       const base = splitPath(path);
-      return this._mutate(room, (t) => {
+      return this._mutate(room, (t: any) => {
         for (const [k, v] of Object.entries(obj)) t = this._put(t, [...base, ...splitPath(k)], v);
         return t;
       });
     }
-    on(room, path, cb) {
+    on(room: any, path: any, cb: any) {
       const s = { room, parts: splitPath(path), cb, last: undefined };
       this.subs.push(s);
       setTimeout(() => this._emit(room), 0);
       return () => {
-        this.subs = this.subs.filter((x) => x !== s);
+        this.subs = this.subs.filter((x: any) => x !== s);
       };
     }
     async listRooms() {
@@ -351,12 +353,12 @@
     }
     _fb() {
       try {
-        return JSON.parse(localStorage.getItem('santafeedback')) || {};
+        return JSON.parse(localStorage.getItem('santafeedback')!) || {};
       } catch (e) {
         return {};
       }
     }
-    addFeedback(v) {
+    addFeedback(v: any) {
       const all = this._fb();
       all[Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = v;
       localStorage.setItem('santafeedback', JSON.stringify(all));
@@ -365,7 +367,7 @@
     async listFeedback() {
       return Object.entries(this._fb()).map(([k, x]) => ({ k, ...(x as any) }));
     }
-    removeFeedback(k) {
+    removeFeedback(k: any) {
       const all = this._fb();
       delete all[k];
       localStorage.setItem('santafeedback', JSON.stringify(all));
@@ -373,37 +375,37 @@
     }
     _ideas() {
       try {
-        return JSON.parse(localStorage.getItem('santaideas')) || {};
+        return JSON.parse(localStorage.getItem('santaideas')!) || {};
       } catch (e) {
         return {};
       }
     }
-    _saveIdeas(all) {
+    _saveIdeas(all: any) {
       localStorage.setItem('santaideas', JSON.stringify(all));
-      (this.ideaSubs || []).forEach((f) => f());
+      (this.ideaSubs || []).forEach((f: any) => f());
       return Promise.resolve();
     }
-    onIdeas(cb) {
+    onIdeas(cb: any) {
       const f = () => cb(this._ideas()),
-        g = (e) => {
+        g = (e: any) => {
           if (e.key === 'santaideas') f();
         };
       (this.ideaSubs = this.ideaSubs || []).push(f);
       window.addEventListener('storage', g);
       setTimeout(f, 0);
       return () => {
-        this.ideaSubs = this.ideaSubs.filter((x) => x !== f);
+        this.ideaSubs = this.ideaSubs.filter((x: any) => x !== f);
         window.removeEventListener('storage', g);
       };
     }
-    async addIdea(v) {
+    async addIdea(v: any) {
       const all = this._ideas(),
         k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       all[k] = { ...v, t: Date.now() };
       await this._saveIdeas(all);
       return k;
     }
-    voteIdea(id, voter, on) {
+    voteIdea(id: any, voter: any, on: any) {
       const all = this._ideas(),
         x = all[id];
       if (!x) return Promise.resolve();
@@ -412,7 +414,7 @@
       else delete x.votes[voter];
       return this._saveIdeas(all);
     }
-    updateIdea(id, patch) {
+    updateIdea(id: any, patch: any) {
       const all = this._ideas(),
         x = all[id];
       if (!x) return Promise.resolve();
@@ -427,15 +429,15 @@
       }
       return this._saveIdeas(all);
     }
-    removeIdea(id) {
+    removeIdea(id: any) {
       const all = this._ideas();
       delete all[id];
       return this._saveIdeas(all);
     }
-    async claim(room, path, me, staleMs) {
+    async claim(room: any, path: any, me: any, staleMs: any) {
       let ok = false;
       const parts = splitPath(path);
-      await this._mutate(room, (t) => {
+      await this._mutate(room, (t: any) => {
         const v = this._at(t, parts),
           now = Date.now();
         ok = !v || v.id === me.id || now - (v.at || 0) > staleMs || (me.host && !v.host);
@@ -443,7 +445,7 @@
       });
       return ok;
     }
-    onConnection(cb) {
+    onConnection(cb: any) {
       const f = () => cb(navigator.onLine !== false);
       window.addEventListener('online', f);
       window.addEventListener('offline', f);
@@ -451,38 +453,38 @@
     }
     _stats() {
       try {
-        return JSON.parse(localStorage.getItem('santastats')) || {};
+        return JSON.parse(localStorage.getItem('santastats')!) || {};
       } catch (e) {
         return {};
       }
     }
-    onStats(cb) {
+    onStats(cb: any) {
       const f = () => cb(this._stats()),
-        g = (e) => {
+        g = (e: any) => {
           if (e.key === 'santastats') f();
         };
       (this.statSubs = this.statSubs || []).push(f);
       window.addEventListener('storage', g);
       setTimeout(f, 0);
       return () => {
-        this.statSubs = this.statSubs.filter((x) => x !== f);
+        this.statSubs = this.statSubs.filter((x: any) => x !== f);
         window.removeEventListener('storage', g);
       };
     }
-    bumpStat(game, field, d) {
+    bumpStat(game: any, field: any, d: any) {
       const s = this._stats(),
         o = (s[game] = s[game] || {});
       o[field] = Math.max(0, (o[field] || 0) + d);
       localStorage.setItem('santastats', JSON.stringify(s));
-      (this.statSubs || []).forEach((f) => f());
+      (this.statSubs || []).forEach((f: any) => f());
       return Promise.resolve();
     }
-    removeRoom(room) {
+    removeRoom(room: any) {
       localStorage.removeItem('santaroom:' + room);
       setTimeout(() => this._emit(room), 0);
       return Promise.resolve();
     }
-    presence(room, path) {
+    presence(room: any, path: any) {
       this.set(room, path, true);
       const f = () => this.set(room, path, false);
       window.addEventListener('beforeunload', f);
@@ -496,7 +498,7 @@
     },
     fbMode, // 'online' | 'emulator'
     // Link gửi cho máy khác (QR đội, khán giả): đúng địa chỉ LAN và giữ chế độ đã ép
-    shareUrl(query) {
+    shareUrl(query: any) {
       return shareBase() + '?' + query + (forced ? '&mode=' + forced : '');
     },
   };

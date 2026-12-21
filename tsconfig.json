@@ -1,6 +1,6 @@
 {
   // specs/018-typescript-build step 2: the sources are TypeScript "global scripts" (no import/export),
-  // checked together as one shared scope, exactly like the browser runs them. Loose for now; steps 3-4 turn on strict.
+  // checked together as one shared scope, exactly like the browser runs them. Strict since steps 3-4.
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
@@ -11,8 +11,7 @@
     "allowJs": true,
     "checkJs": false,
     "skipLibCheck": true,
-    "strict": false,
-    "noImplicitAny": false,
+    "strict": true,
     "types": []
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "types/**/*.d.ts"]

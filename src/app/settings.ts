@@ -3,48 +3,48 @@
 // để hình mới thêm sau này mặc định được chọn
 const getOff = () => {
   try {
-    return JSON.parse(localStorage.getItem('santa-poses-off')) || [];
+    return JSON.parse(localStorage.getItem('santa-poses-off')!) || [];
   } catch (e) {
     return [];
   }
 };
-const setOff = (a) => localStorage.setItem('santa-poses-off', JSON.stringify(a));
+const setOff = (a: any) => localStorage.setItem('santa-poses-off', JSON.stringify(a));
 function enabledPoses() {
   const off = getOff(),
     all = Santa.ids(),
-    on = all.filter((i) => !off.includes(i));
+    on = all.filter((i: any) => !off.includes(i));
   return on.length ? on : all;
 }
 // Tên + đường dẫn của ảnh tự thêm có trong lượt chơi, gửi kèm để khán giả cũng hiện được
-function customMap(order) {
+function customMap(order: any) {
   const a = order
-    .filter((i) => typeof i === 'string')
-    .map((id) => ({ id, ...Santa.info(id) }))
-    .filter((c) => c.src);
+    .filter((i: any) => typeof i === 'string')
+    .map((id: any) => ({ id, ...Santa.info(id) }))
+    .filter((c: any) => c.src);
   return a.length ? a : null;
 }
 let needOneMsg = false,
   curGrp = 'easy';
-const grpOf = (id) => Santa.groups.find((g) => g.id === id);
-const GRP_LBL = { easy: 'grpEasy', medium: 'grpMedium', custom: 'grpCustom' };
+const grpOf = (id: any) => Santa.groups.find((g: any) => g.id === id);
+const GRP_LBL: any = { easy: 'grpEasy', medium: 'grpMedium', custom: 'grpCustom' };
 function renderSettings() {
   const off = getOff(),
     all = Santa.ids(),
     n = all.length,
-    on = all.filter((i) => !off.includes(i)).length;
+    on = all.filter((i: any) => !off.includes(i)).length;
   $('setSub').textContent = needOneMsg ? t_('picNeedOne') : t_('picSub', { n: on, t: n });
   $('setSub').classList.toggle('warn', needOneMsg);
   $('grpTabs').innerHTML = Santa.groups
-    .map((g) => {
-      const k = g.ids.filter((i) => !off.includes(i)).length;
+    .map((g: any) => {
+      const k = g.ids.filter((i: any) => !off.includes(i)).length;
       return (
         `<div class="grpTab${g.id === curGrp ? ' on' : ''}" data-g="${g.id}"><input type="checkbox" data-grp="${g.id}"${k ? ' checked' : ''}${g.ids.length ? '' : ' disabled'}>` +
         `<span class="gName">${t_(GRP_LBL[g.id])}</span><span class="cnt">${t_('grpCount', { n: k, t: g.ids.length })}</span></div>`
       );
     })
     .join('');
-  Santa.groups.forEach((g) => {
-    const k = g.ids.filter((i) => !off.includes(i)).length,
+  Santa.groups.forEach((g: any) => {
+    const k = g.ids.filter((i: any) => !off.includes(i)).length,
       cb = $('grpTabs').querySelector(`[data-grp="${g.id}"]`);
     cb.indeterminate = k > 0 && k < g.ids.length;
   });
@@ -53,7 +53,7 @@ function renderSettings() {
   $('poseGrid').className = 'poseGrid grp-' + curGrp;
   $('poseGrid').innerHTML =
     grpOf(curGrp)
-      .ids.map((i) => {
+      .ids.map((i: any) => {
         const sel = !off.includes(i),
           link = typeof i === 'string' && i.startsWith('u:');
         return (
@@ -68,31 +68,31 @@ function renderSettings() {
       .join('') + (cu && !grpOf('custom').ids.length ? `<div class="cuEmpty">${esc(t_('cuEmpty'))}</div>` : '');
   if (cu) renderCuFolder();
 }
-const saveOff = (off) => {
-  needOneMsg = Santa.ids().every((i) => off.includes(i));
+const saveOff = (off: any) => {
+  needOneMsg = Santa.ids().every((i: any) => off.includes(i));
   return needOneMsg;
 };
-const idOf = (v) => (/^\d+$/.test(v) ? +v : v); // số = hình có sẵn, chuỗi = ảnh tự thêm
-$('poseGrid').onchange = (e) => {
+const idOf = (v: any) => (/^\d+$/.test(v) ? +v : v); // số = hình có sẵn, chuỗi = ảnh tự thêm
+$('poseGrid').onchange = (e: any) => {
   const c = e.target.closest('input[data-i]');
   if (!c) return;
   const i = idOf(c.dataset.i);
-  let off = getOff().filter((x) => x !== i);
+  let off = getOff().filter((x: any) => x !== i);
   if (!c.checked) off.push(i);
-  if (saveOff(off)) off = off.filter((x) => x !== i); // luôn giữ ít nhất 1 hình
+  if (saveOff(off)) off = off.filter((x: any) => x !== i); // luôn giữ ít nhất 1 hình
   setOff(off);
   renderSettings();
 };
-$('grpTabs').onclick = (e) => {
+$('grpTabs').onclick = (e: any) => {
   const cb = e.target.closest('input[data-grp]'),
     tab = e.target.closest('.grpTab');
   if (!tab) return;
   const g = grpOf(tab.dataset.g);
   if (cb) {
     const ids = g.ids;
-    let off = getOff().filter((x) => !ids.includes(x));
+    let off = getOff().filter((x: any) => !ids.includes(x));
     if (!cb.checked) off = off.concat(ids);
-    if (saveOff(off)) off = off.filter((x) => !ids.includes(x));
+    if (saveOff(off)) off = off.filter((x: any) => !ids.includes(x));
     setOff(off);
   }
   curGrp = g.id;
@@ -131,7 +131,7 @@ window.addEventListener('langchange', () => {
 });
 
 /* ---- Ảnh của bạn: thêm ảnh từ máy tính hoặc từ URL, lưu vào thư mục assets/custom ---- */
-const cuMsg = (key, p?, cls?) => {
+const cuMsg = (key: any, p?: any, cls?: any) => {
   $('cuMsg').textContent = key ? t_(key, p) : '';
   $('cuMsg').className = 'cuMsg ' + (cls || '');
 };
@@ -152,7 +152,7 @@ async function renderCuFolder() {
   $('cuFolderBtn').textContent = t_(d ? 'cuFolderChange' : 'cuFolderPick');
 }
 let cuBusy = false;
-async function cuRun(fn) {
+async function cuRun(fn: any) {
   // chạy một thao tác và báo lỗi dễ hiểu
   if (cuBusy) return;
   cuBusy = true;
@@ -161,17 +161,19 @@ async function cuRun(fn) {
   try {
     await fn();
   } catch (e) {
-    if (e.name === 'AbortError') cuMsg('');
+    if ((e as any).name === 'AbortError') cuMsg('');
     else
       cuMsg(
-        {
-          noFolder: 'cuErrFolder',
-          notImage: 'cuErrImage',
-          urlBad: 'cuErrUrl',
-          tooBig: 'cuErrBig',
-          notCloud: 'cuErrDeployed',
-        }[e.message] || 'cuErr',
-        { err: e.message },
+        (
+          {
+            noFolder: 'cuErrFolder',
+            notImage: 'cuErrImage',
+            urlBad: 'cuErrUrl',
+            tooBig: 'cuErrBig',
+            notCloud: 'cuErrDeployed',
+          } as any
+        )[(e as any).message] || 'cuErr',
+        { err: (e as any).message },
         'bad',
       );
   }
@@ -179,14 +181,14 @@ async function cuRun(fn) {
   $('cuPick').disabled = $('cuUrlAdd').disabled = false;
   renderSettings();
 }
-async function afterAdd(id, n, linked) {
+async function afterAdd(id: any, n: any, linked: any) {
   const ok = await CustomPics.servedOk(id); // máy chủ trang có thấy ảnh không (chọn nhầm thư mục thì không)
   cuMsg(!ok ? 'cuNotServed' : linked ? 'cuLinked' : 'cuSaved', { n, name: CustomPics.folderName() }, ok ? 'ok' : 'bad');
 }
 // Cần quyền ghi thư mục trước. Lần đầu: bấm nút sẽ hỏi chọn thư mục (hộp chọn ảnh mở ở lần bấm sau).
 async function needFolder() {
   if (await CustomPics.folder()) return true;
-  const d = await CustomPics.folder({ ask: true }).catch((e) => {
+  const d = await CustomPics.folder({ ask: true }).catch((e: any) => {
     if (e.name !== 'AbortError') cuMsg('cuErr', { err: e.message }, 'bad');
     return null;
   });
@@ -197,8 +199,8 @@ async function needFolder() {
   }
   return false;
 }
-const IMG_FILE = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|svg|avif|bmp)$/i.test(f.name);
-function addFiles(list) {
+const IMG_FILE = (f: any) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|svg|avif|bmp)$/i.test(f.name);
+function addFiles(list: any) {
   const files = [...list].filter(IMG_FILE);
   if (!files.length) return cuMsg('cuErrImage', null, 'bad');
   return cuRun(async () => {
@@ -209,7 +211,7 @@ function addFiles(list) {
     await afterAdd(id, files.length, false);
   });
 }
-function addUrl(url) {
+function addUrl(url: any) {
   return cuRun(async () => {
     const r = await CustomPics.addUrl(url, $('cuName').value);
     $('cuUrl').value = '';
@@ -235,7 +237,7 @@ $('cuUrlAdd').onclick = async () => {
   }
   if (await CustomPics.folder({ ask: true }).catch(() => null)) addUrl(u);
 };
-$('cuUrl').onkeydown = (e) => {
+$('cuUrl').onkeydown = (e: any) => {
   if (e.key === 'Enter') $('cuUrlAdd').click();
 };
 $('cuFolderBtn').onclick = async () => {
@@ -245,10 +247,10 @@ $('cuFolderBtn').onclick = async () => {
     renderSettings();
     cuMsg('cuFolderReady', { name: d.name }, 'ok');
   } catch (e) {
-    if (e.name !== 'AbortError') cuMsg('cuErr', { err: e.message }, 'bad');
+    if ((e as any).name !== 'AbortError') cuMsg('cuErr', { err: (e as any).message }, 'bad');
   }
 };
-$('poseGrid').addEventListener('click', async (e) => {
+$('poseGrid').addEventListener('click', async (e: any) => {
   const b = e.target.closest('[data-del]');
   if (!b) return;
   e.preventDefault();
@@ -256,18 +258,18 @@ $('poseGrid').addEventListener('click', async (e) => {
   if (!(await confirmBox(t_('cuDelTitle'), Santa.name(id)))) return;
   cuRun(async () => {
     await CustomPics.remove(id);
-    setOff(getOff().filter((x) => x !== id));
+    setOff(getOff().filter((x: any) => x !== id));
     cuMsg('');
   });
 });
 // Kéo thả ảnh (hoặc ảnh từ trang web khác) vào khung
-$('poseGrid').addEventListener('dragover', (e) => {
+$('poseGrid').addEventListener('dragover', (e: any) => {
   if (curGrp !== 'custom') return;
   e.preventDefault();
   $('poseGrid').classList.add('drop');
 });
 $('poseGrid').addEventListener('dragleave', () => $('poseGrid').classList.remove('drop'));
-$('poseGrid').addEventListener('drop', async (e) => {
+$('poseGrid').addEventListener('drop', async (e: any) => {
   if (curGrp !== 'custom') return;
   e.preventDefault();
   $('poseGrid').classList.remove('drop');
@@ -282,7 +284,7 @@ $('poseGrid').addEventListener('drop', async (e) => {
 const HELP_IMG = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch', 'online', 'party'];
 const HELP_SHARED = ['party']; // one picture for every language
 let helpI = 0;
-const helpSrc = (i) =>
+const helpSrc = (i: any) =>
   HELP_SHARED.includes(HELP_IMG[i])
     ? `img/help/${HELP_IMG[i]}.jpg?v=1`
     : `img/help/${HELP_IMG[i]}-${I18N.lang}.jpg?v=1`;
@@ -293,9 +295,12 @@ function renderHelp() {
   $('helpNum').textContent = t_('helpStep', { n: helpI + 1, t: steps.length });
   $('helpH').textContent = st.t;
   $('helpUl').classList.toggle('long', st.b.length > 4);
-  $('helpUl').innerHTML = st.b.map((x) => `<li>${x}</li>`).join('');
+  $('helpUl').innerHTML = st.b.map((x: any) => `<li>${x}</li>`).join('');
   $('helpDots').innerHTML = steps
-    .map((_, i) => `<button class="dot${i === helpI ? ' on' : ''}" data-i="${i}" aria-label="${i + 1}"></button>`)
+    .map(
+      (_: any, i: any) =>
+        `<button class="dot${i === helpI ? ' on' : ''}" data-i="${i}" aria-label="${i + 1}"></button>`,
+    )
     .join('');
   $('helpPrev').disabled = helpI === 0;
   $('helpNext').disabled = helpI === steps.length - 1;
@@ -303,7 +308,7 @@ function renderHelp() {
     if (i >= 0 && i < HELP_IMG.length) new Image().src = helpSrc(i);
   }); // tải trước ảnh kế bên
 }
-const helpGo = (d) => {
+const helpGo = (d: any) => {
   helpI = Math.max(0, Math.min(HELP_IMG.length - 1, helpI + d));
   renderHelp();
 };
@@ -320,7 +325,7 @@ $('pHelp').onclick = roomHelp; // bảng vẽ: ❓ ở góc trên bên phải (Q
 $('helpBack').onclick = navBack; // mở từ Cài đặt thì quay lại Cài đặt
 $('helpPrev').onclick = () => helpGo(-1);
 $('helpNext').onclick = () => helpGo(1);
-$('helpDots').onclick = (e) => {
+$('helpDots').onclick = (e: any) => {
   const b = e.target.closest('[data-i]');
   if (b) {
     helpI = +b.dataset.i;
@@ -333,12 +338,12 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') helpGo(-1);
 });
 {
-  let sx = null;
+  let sx: any = null;
   const card = document.querySelector('.helpCard'); // vuốt trái/phải trên iPad
-  card.addEventListener('pointerdown', (e: any) => {
+  card!.addEventListener('pointerdown', (e: any) => {
     sx = e.clientX;
   });
-  card.addEventListener('pointerup', (e: any) => {
+  card!.addEventListener('pointerup', (e: any) => {
     if (sx !== null && Math.abs(e.clientX - sx) > 60) helpGo(e.clientX < sx ? 1 : -1);
     sx = null;
   });

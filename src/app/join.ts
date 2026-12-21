@@ -11,30 +11,30 @@ const loadProfile = () => {
   try {
     const name = (localStorage.getItem('santa-name') || '').trim(),
       av = localStorage.getItem('santa-av');
-    return name ? { name, av: AVATARS.includes(av) ? av : null } : null;
+    return name ? { name, av: AVATARS.includes(av!) ? av : null } : null;
   } catch (e) {
     return null;
   }
 };
-const saveProfile = (name, av) => {
+const saveProfile = (name: any, av: any) => {
   try {
     localStorage.setItem('santa-name', name);
     if (av) localStorage.setItem('santa-av', av);
   } catch (e) {}
 };
 // Ô nhập tên + lưới avatar. o = {head, btn, name, av, players() (để báo tên / avatar đã có người lấy), known, note, cancel, submit(name, av)}
-function profileUI(box, o) {
+function profileUI(box: any, o: any) {
   let av = o.av || null,
     note = '';
   const P = () => (o.players && o.players()) || null;
-  const taken = (v) => !!v && !!o.players && nameTaken(P(), v, DEVICE_ID) && nameKey(o.known) !== nameKey(v);
+  const taken = (v: any) => !!v && !!o.players && nameTaken(P(), v, DEVICE_ID) && nameKey(o.known) !== nameKey(v);
   box.innerHTML =
     `<div class="chHead">${o.head}</div><label class="chNameRow"><span>${esc(t_('chNameLbl'))}</span><input id="chName" maxlength="20" autocomplete="off" value="${esc(o.name || '')}" placeholder="${esc(t_('chNamePh'))}"></label>` +
     `<div class="chAvRow"><span>${esc(t_('chAvLbl'))}</span><div id="chAvs" class="chAvs"></div></div><div id="chNoteBox"></div><p class="err pfErr"></p><button id="chJoinBtn" class="big green">${esc(o.btn)}</button>` +
     (o.cancel ? `<button type="button" class="linkBtn pfCancel">${esc(t_('back'))}</button>` : '');
   const inp = box.querySelector('#chName'),
     errEl = box.querySelector('.pfErr'),
-    err = (m) => {
+    err = (m: any) => {
       errEl.textContent = m;
     };
   // Tên trùng với một người chơi (không phải chủ phòng): có thể chính là mình trên máy / tab mới -> nút "↩️ Đó là mình"
@@ -44,8 +44,8 @@ function profileUI(box, o) {
   box.querySelector('.chNameRow').after(errEl, meBtn); // ngay dưới ô tên, không bị khung avatar đẩy xuống khuất
   let busy = false,
     fail = ''; // fail: máy cũ vẫn trả lời -> giữ lời báo cho đến khi người dùng sửa tên
-  const holderOf = (v) => (o.reclaim && v ? nameHolder(P(), v, DEVICE_ID) : null);
-  const mark = (v, focus?) => {
+  const holderOf = (v: any) => (o.reclaim && v ? nameHolder(P(), v, DEVICE_ID) : null);
+  const mark = (v: any, focus?: any) => {
     const bad = taken(v),
       h = bad && holderOf(v);
     inp.classList.toggle('bad', bad);
@@ -68,7 +68,7 @@ function profileUI(box, o) {
     try {
       await o.reclaim(pid);
     } catch (e) {
-      fail = e.message;
+      fail = (e as any).message;
     }
     busy = false;
     meBtn.disabled = false;
@@ -91,11 +91,11 @@ function profileUI(box, o) {
     mark(inp.value.trim());
   };
   box.querySelector('#chJoinBtn').onclick = go;
-  inp.onkeydown = (e) => {
+  inp.onkeydown = (e: any) => {
     if (e.key === 'Enter' && !e.isComposing) go();
   };
   if (o.cancel) box.querySelector('.pfCancel').onclick = o.cancel;
-  const refresh = (n?) => {
+  const refresh = (n?: any) => {
     if (n !== undefined) note = n;
     const pl = P();
     // Avatar: giữ cái đã chọn; mặc định là avatar lần trước (nếu còn trống), không thì một cái ngẫu nhiên chưa ai lấy
@@ -106,7 +106,7 @@ function profileUI(box, o) {
       } catch (e) {}
       const free = AVATARS.filter((a) => !avTaken(pl, a, DEVICE_ID));
       av =
-        AVATARS.includes(last) && free.includes(last)
+        AVATARS.includes(last!) && free.includes(last!)
           ? last
           : free.length
             ? free[Math.floor(Math.random() * free.length)]
@@ -124,7 +124,7 @@ function profileUI(box, o) {
     }
     box.querySelector('#chNoteBox').innerHTML = note;
   };
-  box.querySelector('#chAvs').onclick = (e) => {
+  box.querySelector('#chAvs').onclick = (e: any) => {
     const b = e.target.closest('.chAvB');
     if (!b || b.disabled) return;
     av = b.dataset.av;
@@ -134,7 +134,7 @@ function profileUI(box, o) {
   if (!o.name) setTimeout(() => inp.focus(), 50);
   else if (o.players) mark(inp.value.trim());
   return {
-    refresh: (n) => {
+    refresh: (n: any) => {
       refresh(n);
       if (!busy && inp.value.trim()) mark(inp.value.trim());
     },
@@ -144,12 +144,12 @@ function profileUI(box, o) {
 /* ---- Link phòng đã đóng / không còn (Quan: người chơi lưu link vào bookmark, lần sau mở ra thì phòng đã đóng) ----
    Thay cho dòng báo lỗi cụt: báo phòng đã đóng (hoặc không tìm thấy), ô nhập mã phòng mới, các phòng đã vào gần đây,
    📸 album nếu phòng có ván đã lưu, và nút về trang chủ. Dùng cho ?join=, link đội ?room=&team=, ?host= và ?watch=. */
-const roomGone = (room) =>
+const roomGone: any = (room: any) =>
   Promise.all([net.get(room, 'game'), isClosed(room)]).then(
     ([g, c]) => !g || c,
     () => false,
   );
-function deadRoom(box, room, why, arch) {
+function deadRoom(box: any, room: any, why: any, arch: any) {
   const key = why + ':' + I18N.lang + ':' + (arch || '');
   forgetRoom(room);
   forgetHost(room);
@@ -171,7 +171,7 @@ function deadRoom(box, room, why, arch) {
   const inp = $('drCode'),
     err = $('drErr');
   inp.value = typed;
-  const go = async (code) => {
+  const go: any = async (code: any) => {
     code = cleanCode(code);
     err.textContent = '';
     if (!/^[A-Z0-9]{4,6}$/.test(code)) {
@@ -202,7 +202,7 @@ function deadRoom(box, room, why, arch) {
     if (inp.value !== v) inp.value = v;
     err.textContent = '';
   };
-  inp.onkeydown = (e) => {
+  inp.onkeydown = (e: any) => {
     if (e.key === 'Enter' && !e.isComposing) go(inp.value);
   };
   $('drGo').onclick = () => go(inp.value);
@@ -214,7 +214,7 @@ function deadRoom(box, room, why, arch) {
     } catch (e) {}
     location.assign(location.pathname);
   };
-  paintRecent($('drRecent'), room, (code) => {
+  paintRecent($('drRecent'), room, (code: any) => {
     inp.value = code;
     go(code);
   });
@@ -222,7 +222,7 @@ function deadRoom(box, room, why, arch) {
   if (!isMobile()) setTimeout(() => inp.focus(), 60);
 }
 // Mở link của phòng đã đóng / không còn từ một màn hình khác (?room=&team=, ?host=, ?watch=): chuyển sang ?join= và hiện màn trên
-function deadLink(room) {
+function deadLink(room: any) {
   history.replaceState(null, '', location.pathname + '?join=' + room);
   show('home');
   openChooser(room);
@@ -232,25 +232,25 @@ function deadLink(room) {
    Chỉ đọc: bảng xếp hạng, điểm từng người / đội, người thắng và kết quả từng vòng (lượt). Lấy từ ván đang có trong phòng
    (kể cả khi đóng giữa chừng: "kết quả lúc phòng đóng"); phòng đã "Chơi lại" về sảnh thì lấy ván đã lưu cuối (game.archive).
    Ảnh và giọng nói không hiện ở đây (nút 📸 album có đủ). Hiện trong deadRoom(..., 'closed'), dưới thông báo. */
-const crCache = {};
-async function closedData(room) {
+const crCache: any = {};
+async function closedData(room: any) {
   if (crCache[room]) return crCache[room];
-  const g = await net.get(room, 'game');
+  const g: any = await net.get(room, 'game');
   let d = null;
   if (g && g.phase && g.phase !== 'lobby') {
     if (isAct(g)) {
       // chỉ đọc res của từng lượt (không tải tranh / giọng nói)
       const N = (g.turn && g.turn.n) || 0,
-        rs = await Promise.all([...Array(N)].map((_, i) => net.get(room, `act/t${i + 1}/res`).catch(() => null)));
+        rs: any = await Promise.all([...Array(N)].map((_, i) => net.get(room, `act/t${i + 1}/res`).catch(() => null)));
       d = {
         kind: 'act',
         h: g,
         done: g.phase === 'final',
-        turns: rs.map((r, i) => r && { n: i + 1, ...r }).filter(Boolean),
+        turns: rs.map((r: any, i: any) => r && { n: i + 1, ...r }).filter(Boolean),
       };
     } else if (isChain(g)) d = { kind: 'chain', h: g, done: g.phase === 'final' || g.phase === 'show' };
     else {
-      const teams = (await net.get(room, 'teams')) || {},
+      const teams: any = (await net.get(room, 'teams')) || {},
         res = g.results || {},
         T = teamsOf(g),
         ord = g.order || [];
@@ -263,7 +263,7 @@ async function closedData(room) {
     }
   } else if (g && g.archive) {
     // về sảnh sau "Chơi lại": ván đã lưu cuối cùng
-    const h = await net.get(room, `history/${g.archive}`);
+    const h: any = await net.get(room, `history/${g.archive}`);
     if (h && h.play === 'activity') d = { kind: 'act', h, done: true, turns: actTurns(h) };
     else if (h && h.play === 'chain') d = { kind: 'chain', h, done: true };
     else if (h) {
@@ -286,14 +286,14 @@ async function closedData(room) {
   return (crCache[room] = d || { kind: 'none' });
 }
 // xếp hạng: cùng điểm thì cùng hạng; 🥇🥈🥉 rồi số
-const crMedal = (k) => ['🥇', '🥈', '🥉'][k] || `${k + 1}.`;
-function crRankHtml(rows) {
+const crMedal = (k: any) => ['🥇', '🥈', '🥉'][k] || `${k + 1}.`;
+function crRankHtml(rows: any) {
   // rows: [{name, cls, main, sub}] đã sắp xếp, key = giá trị để so hạng
   let rank = 0;
   return (
     `<ol class="crRank">` +
     rows
-      .map((x, i) => {
+      .map((x: any, i: any) => {
         if (i && x.key !== rows[i - 1].key) rank = i;
         return `<li class="${rank === 0 ? 'top' : ''}"><span class="crMd">${crMedal(rank)}</span><span class="crNm ${x.cls || ''}">${esc(x.name)}</span><span class="crSc">${esc(x.main)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></li>`;
       })
@@ -301,25 +301,25 @@ function crRankHtml(rows) {
     '</ol>'
   );
 }
-function closedResultsHtml(d) {
+function closedResultsHtml(d: any) {
   if (!d || d.kind === 'none') return `<p class="crNone">${esc(t_('crNone'))}</p>`;
   const head =
     `<h4>${esc(t_(d.done ? 'crHead' : 'crHeadMid'))}</h4>` + (d.done ? '' : `<p class="crMid">${esc(t_('crMid'))}</p>`);
-  const win = (names, key) =>
+  const win = (names: any, key: any) =>
     names.length
       ? `<div class="crWin">${esc(t_(d.done ? key : 'crLead', { who: names.join(' & ') }))}</div>`
       : `<div class="crWin none">${esc(t_('crNoWin'))}</div>`;
   let body = '';
   if (d.kind === 'team') {
     const { T, teams, scores, rounds } = d,
-      sc = (t) => scores[t] || 0,
-      tot = (t) => rounds.reduce((s, x) => s + ((x.res[t] && x.res[t].claps) || 0), 0);
+      sc = (t: any) => scores[t] || 0,
+      tot = (t: any) => rounds.reduce((s: any, x: any) => s + ((x.res[t] && x.res[t].claps) || 0), 0);
     const top = topTeams(T, sc),
       R = [...T].sort((a, b) => sc(b) - sc(a) || tot(b) - tot(a));
     body =
       `<div class="crGame">${esc(t_(d.online ? 'playOnline' : 'playHall'))}</div>` +
       win(
-        top.map((t) => teamName(teams, t)),
+        top.map((t: any) => teamName(teams, t)),
         'crWinTeam',
       ) +
       `<h5>${esc(t_('crRank'))}</h5>` +
@@ -333,14 +333,14 @@ function closedResultsHtml(d) {
         })),
       ) +
       (rounds.length
-        ? `<h5>${esc(t_('crRounds'))}</h5><div class="crTblW"><table class="crTbl"><thead><tr><th>${esc(t_('crRoundCol'))}</th>${T.map((t) => `<th class="c${t}">${esc(teamName(teams, t))}</th>`).join('')}</tr></thead><tbody>` +
+        ? `<h5>${esc(t_('crRounds'))}</h5><div class="crTblW"><table class="crTbl"><thead><tr><th>${esc(t_('crRoundCol'))}</th>${T.map((t: any) => `<th class="c${t}">${esc(teamName(teams, t))}</th>`).join('')}</tr></thead><tbody>` +
           rounds
-            .map((x) => {
+            .map((x: any) => {
               const w = x.res.winner && x.res.winner !== 'draw' ? String(x.res.winner).split('') : [];
               return (
                 `<tr><td>${x.r}${x.res.winner === 'draw' ? ` · 🤝 ${esc(t_('crDraw'))}` : ''}${x.pose != null && window.Santa && Santa.name ? `<small>${esc(Santa.name(x.pose))}</small>` : ''}</td>` +
                 T.map(
-                  (t) =>
+                  (t: any) =>
                     `<td class="${w.includes(t) ? 'win' : ''}">${(x.res[t] && x.res[t].claps) || 0} 👏${w.includes(t) ? ' 🏆' : ''}</td>`,
                 ).join('') +
                 '</tr>'
@@ -352,12 +352,12 @@ function closedResultsHtml(d) {
   } else if (d.kind === 'act') {
     const h = d.h,
       pos = h.pos || {},
-      p = (id) => pos[id] || 0,
+      p = (id: any) => pos[id] || 0,
       ch = d.done ? h.champ || [] : topTeams(h.ring || [], p);
     body =
       `<div class="crGame">${esc(t_('playAct'))}${h.ended ? ` · ${esc(t_('actEnded'))}` : ''}</div>` +
       win(
-        ch.map((id) => chAvName(h, id)),
+        ch.map((id: any) => chAvName(h, id)),
         'crWin',
       ) +
       `<h5>${esc(t_('crRank'))}</h5>` +
@@ -369,7 +369,7 @@ function closedResultsHtml(d) {
       (d.turns.length
         ? `<h5>${esc(t_('crTurns'))}</h5><div class="crTurns">${actAnsHtml(
             h,
-            d.turns.map((x) => ({ ...x, voice: null })),
+            d.turns.map((x: any) => ({ ...x, voice: null })),
             false,
             null,
           )}</div>`
@@ -378,14 +378,14 @@ function closedResultsHtml(d) {
     const h = d.h,
       N = chainN(h);
     body =
-      `<div class="crGame">${esc(t_('playChain'))}</div><h5>${esc(t_('crPlayers'))}</h5><ul class="crPl">${(h.ring || []).map((id) => `<li>${esc(chAvName(h, id))}</li>`).join('')}</ul>` +
+      `<div class="crGame">${esc(t_('playChain'))}</div><h5>${esc(t_('crPlayers'))}</h5><ul class="crPl">${(h.ring || []).map((id: any) => `<li>${esc(chAvName(h, id))}</li>`).join('')}</ul>` +
       `<p class="crMid">${esc(t_('crStories', { n: N }))}</p>`;
   }
   return head + body + `<p class="crRO">${esc(t_('crRO'))}</p>`;
 }
-function paintClosedResults(el, room) {
+function paintClosedResults(el: any, room: any) {
   if (!el) return;
-  const draw = (d) => {
+  const draw = (d: any) => {
     if (el.isConnected) el.innerHTML = closedResultsHtml(d);
   };
   if (crCache[room]) return draw(crCache[room]);
@@ -397,26 +397,26 @@ function paintClosedResults(el, room) {
 
 /* ---- Vào phòng (?join=MÃ, hoặc gõ mã ở trang chủ) ----
    Chưa biết tên thì hỏi tên + avatar (lưu lại); đã biết thì: Tam sao / Activity vào thẳng, các trò chia đội thì chọn đội và vai (✏️ vẽ / 🗣️ gợi ý) */
-function openChooser(room) {
+function openChooser(room: any) {
   closeChooser();
   showJoin();
   $('joinCard').classList.add('fromLink', 'choosing');
   const box = $('chooser');
   box.classList.remove('hidden');
-  let game,
-    teams = {},
+  let game: any,
+    teams: any = {},
     busyBtn = false,
-    players,
+    players: any,
     autoTried = false,
-    av = null,
-    form = null,
+    av: any = null,
+    form: any = null,
     closed = false,
     shut = false;
   let prof = loadProfile(),
     editing = !prof,
-    chBlk = {}; // trò chia đội: hỏi tên trước khi chọn đội
+    chBlk: any = {}; // trò chia đội: hỏi tên trước khi chọn đội
   // Tam sao thất bản / Activity: không chọn đội, chỉ cần tên. Máy đã có trong phòng (tải lại trang) thì vào lại luôn
-  const chainJoin = (nm) => {
+  const chainJoin: any = (nm: any) => {
     busyBtn = true;
     $('joinErr').textContent = '';
     (isAct(game) ? startAct : startChain)(room, nm, av).catch((err) => {
@@ -432,23 +432,23 @@ function openChooser(room) {
       }
     });
   };
-  const freeAv = (want) => {
-    const free = AVATARS.filter((a) => !avTaken(players, a, DEVICE_ID));
+  const freeAv = (want: any) => {
+    const free: any = AVATARS.filter((a) => !avTaken(players, a, DEVICE_ID));
     return want && free.includes(want)
       ? want
       : free.length
         ? free[Math.floor(Math.random() * free.length)]
         : AVATARS[0];
   };
-  const paintChain = () => {
+  const paintChain: any = () => {
     if (players === undefined) {
       box.innerHTML = '⏳';
       return;
     }
     // Tab mới trên cùng trình duyệt (tab cũ đã đóng): lấy lại mã người chơi đã lưu cho phòng này
-    const sv = !(players && players[DEVICE_ID]) && savedPid(room);
+    const sv: any = !(players && players[DEVICE_ID]) && savedPid(room);
     if (sv && sv.id !== DEVICE_ID && players[sv.id] && players[sv.id].name && !players[sv.id].host) adoptPid(room, sv);
-    const me = players && players[DEVICE_ID],
+    const me: any = players && players[DEVICE_ID],
       known = me && me.name;
     if (known && !noAuto && !autoTried) {
       autoTried = true;
@@ -461,7 +461,7 @@ function openChooser(room) {
       av = freeAv(prof.av);
       return chainJoin(prof.name);
     }
-    const note =
+    const note: any =
       game.phase && game.phase !== 'lobby' && !(game.ring || []).includes(DEVICE_ID)
         ? `<p class="chNote">${esc(t_('chRunning'))}</p>`
         : '';
@@ -474,11 +474,11 @@ function openChooser(room) {
         players: () => players,
         known,
         note,
-        submit: (v, a) => {
+        submit: (v: any, a: any) => {
           av = a;
           chainJoin(v);
         },
-        reclaim: async (pid) => {
+        reclaim: async (pid: any) => {
           const p = await reclaimSlot(room, pid);
           av = p.av || null;
           autoTried = true;
@@ -487,7 +487,7 @@ function openChooser(room) {
       });
     } else form.refresh(note);
   };
-  const paint = () => {
+  const paint: any = () => {
     if (closed || busyBtn || curScreen() !== 'home') return;
     if (game === undefined) {
       box.innerHTML = '⏳';
@@ -507,7 +507,7 @@ function openChooser(room) {
           btn: t_('profNext'),
           name: (prof && prof.name) || '',
           av: prof && prof.av,
-          submit: (v, a) => {
+          submit: (v: any, a: any) => {
             saveProfile(v, a);
             prof = loadProfile();
             editing = false;
@@ -521,7 +521,7 @@ function openChooser(room) {
     form = null;
     const online = isOnline(game);
     box.innerHTML =
-      `<div class="meHello">${esc(t_('chHello', { who: (prof.av ? prof.av + ' ' : '') + prof.name }))} <button type="button" class="linkBtn chMe">${esc(t_('meEdit'))}</button></div>` +
+      `<div class="meHello">${esc(t_('chHello', { who: (prof!.av ? prof!.av + ' ' : '') + prof!.name }))} <button type="button" class="linkBtn chMe">${esc(t_('meEdit'))}</button></div>` +
       `<div class="chHead">${t_(online ? 'chooseHead' : 'chooseHeadHall', { room: esc(room) })}</div>` +
       teamsOf(game)
         .map((t) => {
@@ -540,30 +540,30 @@ function openChooser(room) {
         .join('');
   };
   paint();
-  const offs = [
-    net.on(room, 'game', (v) => {
+  const offs: any = [
+    net.on(room, 'game', (v: any) => {
       game = v;
       paint();
     }),
-    net.on(room, 'teams', (v) => {
+    net.on(room, 'teams', (v: any) => {
       teams = v || {};
       paint();
     }),
-    net.on(room, 'players', (v) => {
+    net.on(room, 'players', (v: any) => {
       players = v || {};
       paint();
     }),
-    net.on(room, 'closed', (v) => {
+    net.on(room, 'closed', (v: any) => {
       shut = !!v;
       if (shut) forgetRoom(room);
       paint();
     }),
-    net.on(room, 'blocked', (v) => {
+    net.on(room, 'blocked', (v: any) => {
       chBlk = v || {};
       paint();
     }),
   ];
-  box.onclick = async (e) => {
+  box.onclick = async (e: any) => {
     if (e.target.closest('.chMe')) {
       editing = true;
       box.innerHTML = '';
@@ -576,9 +576,9 @@ function openChooser(room) {
     $('joinErr').textContent = '';
     try {
       await (b.dataset.r === 'guide' ? startGuide(room, b.dataset.t) : startPlayer(room, b.dataset.t));
-      offs.forEach((f) => f());
+      offs.forEach((f: any) => f());
     } catch (err) {
-      $('joinErr').textContent = err.message;
+      $('joinErr').textContent = (err as any).message;
       busyBtn = false;
       paint();
     }
@@ -596,7 +596,7 @@ function openChooser(room) {
   window.addEventListener('langchange', onLang);
   closeChooser = () => {
     closed = true;
-    offs.forEach((f) => f());
+    offs.forEach((f: any) => f());
     window.removeEventListener('langchange', onLang);
     box.innerHTML = '';
     box.onclick = null;
