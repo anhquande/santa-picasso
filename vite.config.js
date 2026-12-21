@@ -116,6 +116,7 @@ function buildInfoPlugin() {
 
 export default defineConfig({
   appType: 'mpa',
+  base: './', // relative URLs: GitHub Pages serves the game under /santa-picasso/
   publicDir: false,
   plugins: [
     react(),
