@@ -447,8 +447,6 @@
     document.title = 'Santa Picasso · ' + t('title').replace(/^\S+\s/, '');
     document.querySelectorAll('[data-t]').forEach((e: any) => (e.textContent = t(e.dataset.t)));
     document.querySelectorAll('[data-ph]').forEach((e: any) => (e.placeholder = t(e.dataset.ph)));
-    $('fStatus').innerHTML = STATUSES.map((s) => `<option value="${s}">${esc(stLbl(s))}</option>`).join('');
-    $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
     window.dispatchEvent(
       new CustomEvent('feedback-language-change', {
         detail: {
@@ -479,6 +477,19 @@
             submit: t('modOk'),
             wrong: t('modBad'),
             close: t('close'),
+          },
+          formLabels: {
+            type: t('fType'),
+            title: t('fTitle'),
+            titlePlaceholder: t('fTitlePh'),
+            body: t('fBody'),
+            bodyPlaceholder: t('fBodyPh'),
+            bodyBugPlaceholder: t('fBodyPhBug'),
+            name: t('fName'),
+            namePlaceholder: t('fNamePh'),
+            send: t('fSend'),
+            moderatorStatus: t('modStatus'),
+            similar: t('similar'),
           },
         },
       }),
@@ -760,14 +771,13 @@
     if (!TYPES.includes(e.detail)) return;
     S.newType = e.detail;
     window.dispatchEvent(new CustomEvent('feedback-new-type-change', { detail: S.newType }));
-    $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
-    $('fMsg').textContent = '';
-    $('fTitle').focus();
+    window.dispatchEvent(new CustomEvent('feedback-form-result', { detail: { message: '' } }));
+    document.getElementById('fTitle')?.focus();
   });
-  $('fName').value = localStorage.getItem('santa-name') || '';
   // Gợi ý góp ý giống nhau khi gõ tiêu đề: bình chọn thay vì gửi trùng
+  let formTitle = '';
   function similar() {
-    const words = fold($('fTitle').value)
+    const words = fold(formTitle)
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 3);
     const hits = words.length
@@ -781,60 +791,54 @@
           .slice(0, 3)
           .map(([x]) => x)
       : [];
-    $('similar').classList.toggle('hidden', !hits.length);
-    $('similar').innerHTML = hits.length ? `<p>${esc(t('similar'))}</p>` + hits.map((x) => card(x, true)).join('') : '';
+    window.dispatchEvent(new CustomEvent('feedback-form-similar-update', { detail: hits.map(viewIdea) }));
   }
-  $('fTitle').oninput = similar;
-  $('form').onsubmit = async (e) => {
-    e.preventDefault();
-    const msg = (k, ok?) => {
-      $('fMsg').className = 'msg ' + (ok ? 'ok' : 'err');
-      $('fMsg').textContent = t(k);
-    };
-    const title = $('fTitle').value.trim().replace(/\s+/g, ' '),
-      body = $('fBody').value.trim(),
-      name = $('fName').value.trim();
-    if (!S.newType) return msg('fNeedType');
+  window.addEventListener('feedback-form-title-change', (e: any) => {
+    formTitle = e.detail;
+    similar();
+  });
+  window.addEventListener('feedback-form-submit', async (e: any) => {
+    const { title: inputTitle, body: inputBody, name: inputName, status } = e.detail;
+    const title = inputTitle.trim().replace(/\s+/g, ' ');
+    const body = inputBody.trim();
+    const name = inputName.trim();
+    const result = (message, ok = false, extra = {}) =>
+      window.dispatchEvent(new CustomEvent('feedback-form-result', { detail: { message, ok, ...extra } }));
+    if (!S.newType) return result(t('fNeedType'));
     if (title.length < 3) {
-      $('fTitle').focus();
-      return msg('fNeedTitle');
+      return result(t('fNeedTitle'), false, { focusTitle: true });
     }
-    if (!isMod() && Date.now() - (+localStorage.getItem('santa-idea-at') || 0) < SEND_GAP) return msg('fWait');
-    $('fSend').disabled = true;
+    if (!isMod() && Date.now() - (+localStorage.getItem('santa-idea-at') || 0) < SEND_GAP) return result(t('fWait'));
     try {
       const v: any = { type: S.newType, title, by: VOTER, lang, status: 'submitted' };
       if (body) v.body = body;
       if (name) v.name = name;
       const id = await net.addIdea(v);
-      if (isMod() && $('fStatus').value !== 'submitted') await net.updateIdea(id, { status: $('fStatus').value });
+      if (isMod() && status !== 'submitted') await net.updateIdea(id, { status });
       localStorage.setItem('santa-idea-at', String(Date.now()));
-      $('fTitle').value = '';
-      $('fBody').value = '';
+      formTitle = '';
       S.newType = '';
-      msg('fSent', true);
+      window.dispatchEvent(new CustomEvent('feedback-new-type-change', { detail: '' }));
+      result(t('fSent'), true, { reset: true });
       similar();
       S.type = '';
       S.status = '';
       S.q = '';
       S.sort = 'new';
-      $('q').value = '';
       applyLang();
       setTimeout(() => {
-        $('fMsg').textContent = '';
         setTab('list', true);
         openItem(id);
       }, 900);
     } catch (err) {
-      msg('fErr');
+      result(t('fErr'));
       console.warn(err);
     }
-    $('fSend').disabled = false;
-  };
+  });
 
   /* ---------- Người kiểm duyệt ---------- */
   function paintMod() {
     $('modBar').classList.toggle('hidden', !isMod());
-    $('fModSt').classList.toggle('hidden', !isMod());
     window.dispatchEvent(new CustomEvent('feedback-moderator-change', { detail: isMod() }));
   }
   window.addEventListener('feedback-moderator-login', async (e: any) => {

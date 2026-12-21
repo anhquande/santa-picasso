@@ -58,7 +58,9 @@ export function FeedbackHeaderControls({ onReady }: { onReady: () => void }) {
         className={`modBtn${moderator ? ' on' : ''}`}
         aria-label={moderatorTitle}
         title={moderatorTitle}
-        onClick={() => window.dispatchEvent(new CustomEvent('feedback-moderator-request'))}
+        onClick={() => {
+          if (!moderator) window.dispatchEvent(new CustomEvent('feedback-moderator-request'));
+        }}
       >
         🔐
       </button>

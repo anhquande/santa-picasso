@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-type IdeaCard = {
+export type IdeaCard = {
   id: string;
   type: string;
   status: string;
@@ -23,10 +23,10 @@ type ListUpdate = {
 
 const LOADING: ListUpdate = { items: [], emptyMessage: 'Loading…' };
 
-function IdeaCardView({ idea }: { idea: IdeaCard }) {
+export function IdeaCardView({ idea, compact = false }: { idea: IdeaCard; compact?: boolean }) {
   const body = idea.body.trim();
   return (
-    <article className={`item ty-${idea.type}`} data-open={idea.id} tabIndex={0}>
+    <article className={`item ty-${idea.type}${compact ? ' compact' : ''}`} data-open={idea.id} tabIndex={0}>
       <button
         className={`vote${idea.voted ? ' on' : ''}`}
         data-vote={idea.id}
@@ -39,10 +39,10 @@ function IdeaCardView({ idea }: { idea: IdeaCard }) {
       <div className="iMain">
         <div className="iTop">
           <span className="iType">{idea.typeLabel}</span>
-          <span className={`badge st-${idea.status}`}>{idea.statusLabel}</span>
+          {!compact && <span className={`badge st-${idea.status}`}>{idea.statusLabel}</span>}
         </div>
         <h3>{idea.title}</h3>
-        {body && <p className="iBody">{body.length > 160 ? `${body.slice(0, 160)}…` : body}</p>}
+        {body && !compact && <p className="iBody">{body.length > 160 ? `${body.slice(0, 160)}…` : body}</p>}
         <div className="iMeta">
           {idea.date}
           {idea.author && ` · ${idea.author}`}
