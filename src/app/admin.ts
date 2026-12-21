@@ -2,23 +2,7 @@
 // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới
 // (ví dụ: echo -n 'matkhaumoi' | shasum -a 256). Mặc định: dvf2026
 const ADMIN_HASH = window.ADMIN_HASH || '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a'; // js/config.js
-const sha = async (s: any) =>
-  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 const curScreen = () => document.body.dataset.screen || 'home';
-const confirmBox = (title: any, text: any) =>
-  new Promise((ok) => {
-    $('cfTitle').textContent = title;
-    $('cfText').textContent = text;
-    $('confirmModal').classList.remove('hidden');
-    const done = (v: any) => {
-      $('confirmModal').classList.add('hidden');
-      ok(v);
-    };
-    $('cfYes').onclick = () => done(true);
-    $('cfNo').onclick = () => done(false);
-  });
 let admRooms: any = [],
   admTimer: any = null;
 const admSel = new Set();
@@ -59,12 +43,9 @@ async function cleanupRooms(rooms?: any) {
   }
   return gone;
 }
-function askAdmin() {
-  if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) return openAdmin();
-  $('pwIn').value = '';
-  $('pwErr').textContent = '';
-  $('pwModal').classList.remove('hidden');
-  setTimeout(() => $('pwIn').focus(), 50);
+async function askAdmin() {
+  if (await UI.adminLogin()) openAdmin();
+  else if (params.get('admin')) history.replaceState(null, '', location.pathname);
 }
 $('btnAdmin').onclick = () => {
   if (curScreen() === 'admin') return;
@@ -75,36 +56,9 @@ $('btnAdmin').onclick = () => {
   }
   askAdmin();
 };
-$('pwOk').onclick = async () => {
-  if ((await sha($('pwIn').value)) === ADMIN_HASH) {
-    sessionStorage.setItem('santa-admin', ADMIN_HASH);
-    $('pwModal').classList.add('hidden');
-    openAdmin();
-  } else {
-    $('pwErr').textContent = t_('wrongPw');
-    $('pwIn').select();
-  }
-};
-$('pwIn').onkeydown = (e: any) => {
-  if (e.key === 'Enter') $('pwOk').click();
-};
-$('pwCancel').onclick = () => {
-  $('pwModal').classList.add('hidden');
-  if (params.get('admin')) history.replaceState(null, '', location.pathname);
-};
 /* ================= Góp ý (beta) ================= */
-// Hộp thoại #fbModal: số sao, có muốn chơi lại không, vài dòng nhận xét -> feedback/<key> (xem trên trang quản trị)
-const fbState = { stars: 0, again: '' };
-function openFb() {
-  fbState.stars = 0;
-  fbState.again = '';
-  $('fbText').value = '';
-  $('fbMsg').textContent = '';
-  $('fbMsg').className = 'fbMsg';
-  $('fbSend').disabled = false;
-  document.querySelectorAll('#fbStars button, #fbAgain button').forEach((b) => b.classList.remove('on'));
-  $('fbModal').classList.remove('hidden');
-}
+// Hộp thoại góp ý: src/game/dialogs/FeedbackDialog.tsx; các góp ý hiện trên trang quản trị
+const openFb = () => UI.feedback();
 $('btnFeedback').onclick = openFb;
 document.addEventListener('click', (e) => {
   if ((e.target as any).closest && (e.target as any).closest('.fbOpen')) openFb();
@@ -112,59 +66,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if ((e.target as any).closest && (e.target as any).closest('.roomOther')) openRoomSw();
 });
-document.querySelectorAll('#fbStars button').forEach(
-  (b: any) =>
-    (b.onclick = () => {
-      fbState.stars = +b.dataset.v;
-      document
-        .querySelectorAll('#fbStars button')
-        .forEach((x: any) => x.classList.toggle('on', +x.dataset.v <= fbState.stars));
-    }),
-);
-document.querySelectorAll('#fbAgain button').forEach(
-  (b: any) =>
-    (b.onclick = () => {
-      fbState.again = b.dataset.v;
-      document.querySelectorAll('#fbAgain button').forEach((x) => x.classList.toggle('on', x === b));
-    }),
-);
-$('fbClose').onclick = () => $('fbModal').classList.add('hidden');
-$('fbSend').onclick = async () => {
-  const text = $('fbText').value.trim().slice(0, 1500),
-    msg = $('fbMsg');
-  if (!fbState.stars && !fbState.again && !text) {
-    msg.className = 'fbMsg bad';
-    msg.textContent = t_('fbEmpty');
-    return;
-  }
-  const q = new URLSearchParams(location.search),
-    room = (q.get('host') || q.get('room') || q.get('join') || q.get('watch') || q.get('album') || '')
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, '')
-      .slice(0, 6);
-  const v = {
-    t: Date.now(),
-    lang: I18N.lang,
-    scr: curScreen(),
-    ...(fbState.stars ? { stars: fbState.stars } : {}),
-    ...(fbState.again ? { again: fbState.again } : {}),
-    ...(text ? { text } : {}),
-    ...(room ? { room } : {}),
-    ...(REF ? { ref: REF } : {}),
-    mob: isMobile(),
-  };
-  $('fbSend').disabled = true;
-  try {
-    await net.addFeedback(v);
-    msg.className = 'fbMsg ok';
-    msg.textContent = t_('fbThanks');
-    setTimeout(() => $('fbModal').classList.add('hidden'), 1600);
-  } catch (e) {
-    $('fbSend').disabled = false;
-    msg.className = 'fbMsg bad';
-    msg.textContent = t_('fbErr') + ' (' + (e as any).message + ')';
-  }
-};
 async function admFbLoad() {
   let list;
   try {
@@ -331,10 +232,11 @@ async function toggleKeep(btn: any) {
 async function admDelete(codes: any) {
   if (!codes.length) return;
   const act: any = codes.filter((c: any) => isActive(admRooms.find((r: any) => r.code === c) || {})).length;
-  const ok = await confirmBox(
-    t_('admDelTitle', { n: codes.length }),
-    t_('admDelText', { rooms: codes.join(', ') }) + (act ? ' ' + t_('admDelActive', { n: act }) : ''),
-  );
+  const ok = await UI.confirm({
+    title: () => t_('admDelTitle', { n: codes.length }),
+    text: () => t_('admDelText', { rooms: codes.join(', ') }) + (act ? ' ' + t_('admDelActive', { n: act }) : ''),
+    danger: true,
+  });
   if (!ok) return;
   try {
     await Promise.all(codes.map((c: any) => net.removeRoom(c)));
