@@ -11,12 +11,14 @@ const TEXTS: Record<Lang, { message: string; reload: string }> = {
 export function ErrorMessage() {
   const { message, reload } = TEXTS[useLang()];
   return (
-    <main className="wrap" role="alert">
-      <p className="msg err">{message}</p>
-      <button type="button" className="big" onClick={() => location.reload()}>
-        {reload}
-      </button>
-    </main>
+    <div className="modal" role="alert">
+      <div className="modalBox">
+        <p className="msg err">{message}</p>
+        <button type="button" className="big" onClick={() => location.reload()}>
+          {reload}
+        </button>
+      </div>
+    </div>
   );
 }
 

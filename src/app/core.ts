@@ -64,71 +64,8 @@ const fmt = (ms: any) => {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 const t_ = I18N.t;
-// Hướng dẫn trò chơi đang chơi (Quan: người mới vào phòng không biết làm gì). helpCtx = {play, role} của phòng đang ở,
-// ghi mỗi khi nhận game; nút ❓ trong phòng mở hộp này thay cho trang hướng dẫn chung. role: host / watch / draw / guide / solo
-let helpCtx: any = null;
-const setHelpCtx = (g: any, role: any) => {
-  helpCtx = { play: (g && g.play) || 'hall', role };
-  if (giRoom && !$('gameInfoModal').classList.contains('hidden')) {
-    giCur = helpCtx;
-    renderGameInfo();
-  }
-};
-const GAME_INFO: any = {
-  hall: ['playHall', 'descHall', 'grpHallSub'],
-  online: ['playOnline', 'descOnline', 'grpOnlineSub'],
-  chain: ['playChain', 'descChain', 'grpOnlineSub'],
-  activity: ['playAct', 'descAct', 'grpOnlineSub'],
-};
-let giCur: any = null,
-  giRoom = false; // giRoom: hộp đang mở từ nút ❓ trong phòng (đổi trò ở phòng chờ thì cập nhật luôn)
-const youKey = (play: any, role: any) =>
-  role === 'watch'
-    ? ['hall', 'online'].includes(play)
-      ? 'watchClap'
-      : 'watch'
-    : role === 'guide'
-      ? 'guide'
-      : role === 'draw'
-        ? play === 'online'
-          ? 'onlineDraw'
-          : 'hallDraw'
-        : role === 'solo'
-          ? play === 'activity'
-            ? 'act'
-            : 'chain'
-          : null;
-function renderGameInfo() {
-  if (!giCur) return;
-  const play = GAME_INFO[giCur.play] ? giCur.play : 'hall',
-    k = GAME_INFO[play];
-  $('giTitle').textContent = t_(k[0]);
-  $('giDesc').textContent = t_(k[1]);
-  $('giWho').textContent = t_(k[2]);
-  const you = (t_('howToYou_') || {})[youKey(play, giCur.role)!] || [];
-  $('giYouBox').classList.toggle('hidden', !you.length);
-  $('giYou').innerHTML = you.map((x: any) => `<li>${x}</li>`).join('');
-  $('giSteps').innerHTML = (t_('howTo')[play] || []).map((x: any) => `<li>${x}</li>`).join('');
-}
-function openGameInfo(play: any, role: any, fromRoom?: any) {
-  giCur = { play, role };
-  giRoom = !!fromRoom;
-  renderGameInfo();
-  $('gameInfoModal').classList.remove('hidden');
-  $('giClose').focus({ preventScroll: true });
-  document.querySelector('.gameInfoBox')!.scrollTop = 0;
-}
-const closeGameInfo = () => $('gameInfoModal').classList.add('hidden');
-$('giClose').onclick = closeGameInfo;
-$('gameInfoModal').onclick = (e: any) => {
-  if (e.target === $('gameInfoModal')) closeGameInfo();
-};
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeGameInfo();
-});
-window.addEventListener('langchange', () => {
-  if (!$('gameInfoModal').classList.contains('hidden')) renderGameInfo();
-});
+// Trò và vai trò của phòng đang ở (ghi mỗi khi nhận game), cho hộp "cách chơi" mở từ nút ❓ trong phòng (src/game/dialogs/GameInfoDialog.tsx)
+const setHelpCtx = (g: any, role: any) => UI.setRoomInfo({ play: (g && g.play) || 'hall', role });
 // Nút ❓ trên thanh menu: trong phòng = cách chơi trò này; ở trang chủ / cài đặt = trang hướng dẫn chung
 const ROOM_SCREENS = [
   'hostLobby',
@@ -143,8 +80,8 @@ const ROOM_SCREENS = [
   'wait',
 ];
 const roomHelp: any = () => {
-  if (!helpCtx || !ROOM_SCREENS.includes(document.body.dataset.screen!)) return false;
-  openGameInfo(helpCtx.play, helpCtx.role, true);
+  if (!UI.getRoomInfo() || !ROOM_SCREENS.includes(document.body.dataset.screen!)) return false;
+  UI.gameInfo();
   return true;
 };
 // Tách emoji đầu tên đội (avatar) khỏi phần chữ: "☃️ Jolly Snowmen" -> ['☃️', 'Jolly Snowmen']

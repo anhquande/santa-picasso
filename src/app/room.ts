@@ -20,7 +20,7 @@ function setRoomChip(room: any) {
     if (b.id !== 'wRoom') b.innerHTML = `🔑 <b>${esc(room)}</b><i class="rcSw">🔁</i>`;
   });
 }
-/* ---- 🚪 Đóng phòng (Quan): máy C ghi rooms/<room>/closed = {at}. Không ai vào được nữa; ai đang ở trong phòng thấy #closedModal ----
+/* ---- 🚪 Đóng phòng (Quan): máy C ghi rooms/<room>/closed = {at}. Không ai vào được nữa; ai đang ở trong phòng thấy hộp "phòng đã đóng" ----
    roomShut: dừng trọng tài trên máy này (không ghi gì vào phòng đã đóng nữa) */
 let roomShut = false,
   closedWatch = '';
@@ -45,36 +45,14 @@ function watchClosed(room: any, host?: any) {
     try {
       arch = await net.get(room, 'game/archive');
     } catch (e) {}
-    const paint = () => {
-      $('closedMsg').textContent = t_(host ? 'closedMine' : 'closedMsg', { room });
-    };
-    paint();
-    window.addEventListener('langchange', paint);
-    $('closedAlbum').classList.toggle('hidden', !arch);
-    $('closedAlbum').onclick = () =>
-      location.assign(location.pathname + `?album=${room}&s=${encodeURIComponent(arch)}`);
-    // 📊 Xem kết quả: mở link phòng (?join=) -> màn "phòng đã đóng" có bảng kết quả chỉ xem
-    $('closedRes').onclick = () => {
-      try {
-        sessionStorage.setItem('santa-noauto', '1');
-      } catch (e) {}
-      location.assign(location.pathname + '?join=' + room);
-    };
-    $('closedHome').onclick = () => {
-      try {
-        sessionStorage.setItem('santa-noauto', '1');
-      } catch (e) {}
-      location.assign(location.pathname);
-    };
-    document.querySelectorAll('.modal').forEach((m) => {
-      if (m.id !== 'closedModal') m.classList.add('hidden');
-    });
-    $('closedModal').classList.remove('hidden');
+    UI.closeAll();
+    document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+    UI.roomClosed({ room, mine: !!host, archive: arch });
   });
 }
 /* ---- 📣 Thông báo của chủ phòng (Quan, FEAT-04) ----
-   Máy chủ (không phải khán giả) bấm 📣 -> #ntModal -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
-   (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện #ntShow trên mọi màn hình, kêu "ting"
+   Máy chủ (không phải khán giả) bấm 📣 (UI.sendNotice) -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
+   (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện tin trên mọi màn hình (UI.showNotice), kêu "ting"
    và rung; bấm OK thì ghi notice/seen/<DEVICE_ID> để máy chủ đếm "đã xem". Tin mới ghi đè cả nút nên "seen" tự xoá.
    Chỉ hiện tin trong NT_FRESH và mỗi tin một lần mỗi tab (sessionStorage santa-nt:<room>). */
 const NT_MAX = 200,
@@ -111,20 +89,10 @@ function watchNotice(room: any) {
   if (ntOff) ntOff();
   ntRoom = room;
   const key = 'santa-nt:' + room;
-  $('ntOk').onclick = () => {
-    $('ntShow').classList.add('hidden');
-    if (ntCur) {
-      try {
-        sessionStorage.setItem(key, ntCur.id);
-      } catch (e) {}
-      net.set(room, `notice/seen/${DEVICE_ID}`, true).catch(() => {});
-      ntCur = null;
-    }
-  };
   ntOff = net.on(room, 'notice', (v: any) => {
     if (!v || !v.id || !v.text) {
       ntCur = null;
-      $('ntShow').classList.add('hidden');
+      UI.hideNotice();
       return;
     }
     if (ntCur && ntCur.id === v.id) return;
@@ -134,8 +102,14 @@ function watchNotice(room: any) {
     } catch (e) {}
     if (v.id === seen || net.now() - (v.at || 0) > NT_FRESH) return;
     ntCur = v;
-    $('ntMsg').textContent = String(v.text).slice(0, NT_MAX);
-    $('ntShow').classList.remove('hidden');
+    UI.showNotice(String(v.text).slice(0, NT_MAX)).then((ok) => {
+      if (!ok) return; // chủ phòng đã xoá hoặc gửi tin mới
+      ntCur = null;
+      try {
+        sessionStorage.setItem(key, v.id);
+      } catch (e) {}
+      net.set(room, `notice/seen/${DEVICE_ID}`, true).catch(() => {});
+    });
     ntDing();
   });
 }
@@ -190,13 +164,9 @@ function watchBlockedMe(room: any) {
     } catch (e) {}
   };
   const pop = (on: any) => {
-    $('blkTitle').textContent = t_(on ? 'blkTitle' : 'unblkTitle');
-    $('blkMsg').textContent = t_(on ? 'blkMsg' : 'unblkMsg');
-    $('blkShow').classList.toggle('on', !!on);
-    $('blkShow').classList.remove('hidden');
+    UI.showBlocked(!!on);
     ntDing();
   };
-  $('blkOk').onclick = () => $('blkShow').classList.add('hidden');
   watchBlocked(room, () => {
     const me = DEVICE_ID,
       b = BLK[me],
@@ -292,10 +262,11 @@ async function paintRecent(box: any, skip: any, go: any) {
       `<div class="rcHead">${esc(t_('recentHead'))}</div><div class="rcList">` +
       rows
         .map(({ room, g }) => {
-          const gi = GAME_INFO[g.play === 'online' || g.play === 'chain' || g.play === 'activity' ? g.play : 'hall'];
+          const name: any =
+            ({ online: 'playOnline', chain: 'playChain', activity: 'playAct' } as any)[g.play] || 'playHall';
           const st = g.phase === 'lobby' ? 'recentLobby' : g.phase === 'final' ? 'recentEnd' : 'recentPlaying';
           return (
-            `<div class="rcItem"><button type="button" class="rcGo" data-room="${esc(room)}"><b>🔑 ${esc(room)}</b><span>${esc(t_(gi[0]))}</span><small class="rcSt ${st}">${esc(t_(st))}</small></button>` +
+            `<div class="rcItem"><button type="button" class="rcGo" data-room="${esc(room)}"><b>🔑 ${esc(room)}</b><span>${esc(t_(name))}</span><small class="rcSt ${st}">${esc(t_(st))}</small></button>` +
             `<button type="button" class="rcDel" data-del="${esc(room)}" title="${esc(t_('recentForget'))}" aria-label="${esc(t_('recentForget'))}">✖</button></div>`
           );
         })

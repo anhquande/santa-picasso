@@ -255,7 +255,7 @@ $('poseGrid').addEventListener('click', async (e: any) => {
   if (!b) return;
   e.preventDefault();
   const id = b.dataset.del;
-  if (!(await confirmBox(t_('cuDelTitle'), Santa.name(id)))) return;
+  if (!(await UI.confirm({ title: () => t_('cuDelTitle'), text: () => Santa.name(id), danger: true }))) return;
   cuRun(async () => {
     await CustomPics.remove(id);
     setOff(getOff().filter((x: any) => x !== id));

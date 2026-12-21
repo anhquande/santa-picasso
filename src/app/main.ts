@@ -61,9 +61,7 @@ async function showResume() {
    Không biết PIN: "🎮 Mình chỉ vào chơi" mở ?join=<room>, hoặc Thôi về trang chủ. Người chơi / khán giả (?join=, ?room=, ?watch=) không cần PIN.
    Phòng cũ chưa có PIN thì mở như trước. Chỉ là khoá ở phía trình duyệt (rules của Firebase vẫn cho ghi phòng), đủ để
    người chơi không tự thành người dẫn chỉ bằng link. */
-const HOST_PINS = 'santa-host-pins',
-  PIN_TRIES = 5,
-  PIN_LOCK = 30000;
+const HOST_PINS = 'santa-host-pins';
 function pinHash(room: any, pin: any) {
   // cyrb53: crypto.subtle không có trên http trong mạng LAN
   const str = `santa-pin:${room}:${pin}`;
@@ -102,81 +100,6 @@ function savePin(room: any, h: any, pin?: any) {
     );
   } catch (e) {}
 }
-const pinFails = () => {
-  try {
-    return JSON.parse(sessionStorage.getItem('santa-pin-fail')!) || { n: 0, until: 0 };
-  } catch (e) {
-    return { n: 0, until: 0 };
-  }
-};
-const setPinFails = (v: any) => {
-  try {
-    sessionStorage.setItem('santa-pin-fail', JSON.stringify(v));
-  } catch (e) {}
-};
-// mode 'set': trả về PIN mới (null = Thôi). mode 'enter': trả về PIN đúng, 'play' (vào chơi) hoặc null
-function pinModal(o: any) {
-  return new Promise((res) => {
-    const m = $('pinModal'),
-      inp = $('pinIn'),
-      err = $('pinErr'),
-      set = o.mode === 'set';
-    $('pinHead').textContent = t_(set ? 'pinSetHead' : 'pinEnterHead');
-    $('pinMsg').innerHTML = set ? esc(t_('pinSetMsg')) : t_('pinEnterMsg', { room: esc(o.room) });
-    $('pinOk').textContent = t_(set ? 'pinCreate' : 'pinOpen');
-    $('pinPlay').classList.toggle('hidden', set);
-    inp.type = set ? 'text' : 'password';
-    inp.value = '';
-    err.textContent = '';
-    const done = (v: any) => {
-      m.classList.add('hidden');
-      inp.oninput = inp.onkeydown = m.onclick = $('pinOk').onclick = $('pinNo').onclick = $('pinPlay').onclick = null;
-      res(v);
-    };
-    const ok = () => {
-      const v = inp.value;
-      if (!/^\d{4}$/.test(v)) {
-        err.textContent = t_('pinBad');
-        inp.focus();
-        return;
-      }
-      if (set) return done(v);
-      const f = pinFails(),
-        wait = f.until - Date.now();
-      if (wait > 0) {
-        err.textContent = t_('pinWait', { s: Math.ceil(wait / 1000) });
-        return;
-      }
-      if (pinHash(o.room, v) !== o.hash) {
-        const n = f.n + 1;
-        setPinFails(n >= PIN_TRIES ? { n: 0, until: Date.now() + PIN_LOCK } : { n, until: 0 });
-        err.textContent = t_(n >= PIN_TRIES ? 'pinWait' : 'pinWrong', { s: PIN_LOCK / 1000 });
-        inp.value = '';
-        inp.focus();
-        return;
-      }
-      setPinFails({ n: 0, until: 0 });
-      done(v);
-    };
-    inp.oninput = () => {
-      const v = inp.value.replace(/\D/g, '').slice(0, 4);
-      if (v !== inp.value) inp.value = v;
-      err.textContent = '';
-    };
-    inp.onkeydown = (e: any) => {
-      if (e.key === 'Enter' && !e.isComposing) ok();
-      else if (e.key === 'Escape') done(null);
-    };
-    m.onclick = (e: any) => {
-      if (e.target === m) done(null);
-    };
-    $('pinOk').onclick = ok;
-    $('pinNo').onclick = () => done(null);
-    $('pinPlay').onclick = () => done('play');
-    m.classList.remove('hidden');
-    setTimeout(() => inp.focus(), 60);
-  });
-}
 // true = được mở màn hình người dẫn của phòng này. false = đã chuyển đi (vào chơi / trang chủ)
 async function hostPinOk(room: any) {
   let h,
@@ -198,7 +121,7 @@ async function hostPinOk(room: any) {
     savePin(room, h);
     return true;
   } // quản trị viên
-  const v = await pinModal({ mode: 'enter', room, hash: h });
+  const v = await UI.pin({ room, hash: h });
   if (v && v !== 'play') {
     savePin(room, h, v);
     return true;
@@ -403,7 +326,7 @@ $('gameGrid').onclick = (e: any) => {
     net.bumpStat(p, 'likes', d).catch(() => {});
     return;
   }
-  pinModal({ mode: 'set' }).then((pin) => {
+  UI.pin(null).then((pin) => {
     if (pin) startHost(genCode(), false, false, p, pin);
   }); // 🔒 đặt PIN trước (FEAT-06), rồi = tạo phòng với trò đó, rồi đến phần thiết lập phòng
 };

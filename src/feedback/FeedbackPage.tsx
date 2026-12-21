@@ -1,5 +1,6 @@
 // Community ideas and roadmap (feedback.html, specs/012-community-feedback). Independent of the game: no room needed.
 import { useEffect, useState } from 'react';
+import { isAdmin, logOut } from '../ui/admin';
 import { useLang } from '../ui/useLang';
 import { FeedbackFilters } from './FeedbackFilters';
 import { FeedbackForm } from './FeedbackForm';
@@ -10,7 +11,7 @@ import { FeedbackRoadmap } from './FeedbackRoadmap';
 import { FeedbackTabs, isTab, type Tab } from './FeedbackTabs';
 import { IdeaActions } from './IdeaActions';
 import { IdeaCard } from './IdeaCard';
-import { filterIdeas, formatDate, hasVoted, isModerator, logOut, newestDone, NO_FILTERS, VOTER } from './ideas';
+import { filterIdeas, formatDate, hasVoted, newestDone, NO_FILTERS, VOTER } from './ideas';
 import { useT } from './texts';
 import { useIdeas } from './useIdeas';
 
@@ -24,7 +25,7 @@ export function FeedbackPage() {
   });
   const [openId, setOpenId] = useState(() => new URLSearchParams(location.search).get('id') || '');
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [moderator, setModerator] = useState(isModerator);
+  const [moderator, setModerator] = useState(isAdmin);
   const [loginOpen, setLoginOpen] = useState(false);
   const [voteFailed, setVoteFailed] = useState(false);
 

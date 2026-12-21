@@ -1,4 +1,5 @@
 import files from 'virtual:classic-files';
+import { startBridge } from './ui/bridge';
 
 const loadScript = (file: string) =>
   new Promise<void>((resolve, reject) => {
@@ -25,6 +26,7 @@ const loadLang = (lang: string) =>
 window.I18N_LOAD = loadLang;
 
 void (async () => {
+  startBridge(); // before the old scripts, which call window.UI
   const saved = localStorage.getItem('santa-lang') || '';
   await loadLang(LANGS.includes(saved) ? saved : 'en');
   const names = [

@@ -212,23 +212,10 @@
 </section>
 
 <!-- ===== Máy C: hộp QR vào lại phòng ===== -->
-<div id="qrModal" class="modal hidden"><div class="modalBox">
-  <h2 id="qrModalTitle"></h2><p id="qrModalHint"></p>
-  <div id="qrModalCode"></div><a id="qrModalLink" target="_blank"></a>
-  <div id="qrModalActs" class="hostBtns hidden"><button id="qrCopy" class="big green" data-i18n="copyInvite"></button><button id="qrShare" class="big secondary" data-i18n="shareInvite"></button></div><p id="qrCopied" class="copied"></p>
-  <button id="qrModalClose" class="big green">OK 👍</button>
-</div></div>
 
 <!-- ===== Hồ sơ người chơi: tên + avatar, lưu trên máy này (đổi từ trang chủ) ===== -->
 <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox profileBox"><div id="profileBody"></div></div></div>
 
-<!-- ===== Hướng dẫn trò chơi đang chơi: nút ℹ️ ở phòng chờ, nút ❓ trên mọi màn hình trong phòng (kèm "Phần của bạn" theo vai trò) ===== -->
-<div id="gameInfoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="giTitle"><div class="modalBox gameInfoBox">
-  <h2 id="giTitle"></h2><p id="giWho" class="giWho"></p><p id="giDesc" class="giDesc"></p>
-  <div id="giYouBox" class="giYou hidden"><h3 data-i18n="howToYou"></h3><ul id="giYou"></ul></div>
-  <h3 data-i18n="howToPlay"></h3><ol id="giSteps" class="giSteps"></ol>
-  <button id="giClose" class="big green">OK 👍</button>
-</div></div>
 
 <!-- ===== Activity: chồng "Đã dùng" (chạm vào chồng bài bên phải): các thẻ đã đổi / đã vẽ, chỉ để xem ===== -->
 <div id="pileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pileTitle"><div class="modalBox pileBox">
@@ -236,19 +223,6 @@
   <button id="pileClose" class="big green">OK 👍</button>
 </div></div>
 
-<!-- ===== Máy C: hộp thử micro (mở từ nút 🎤 trên thanh menu) ===== -->
-<!-- Góp ý (beta): sao, có chơi lại không, vài dòng nhận xét -> feedback/<key> -->
-<div id="fbModal" class="modal hidden"><div class="modalBox fbBox">
-  <h2 data-i18n="fbTitle"></h2>
-  <p class="fbQ" data-i18n="fbStarsQ"></p>
-  <div id="fbStars" class="fbStars"><button data-v="1">★</button><button data-v="2">★</button><button data-v="3">★</button><button data-v="4">★</button><button data-v="5">★</button></div>
-  <p class="fbQ" data-i18n="fbAgainQ"></p>
-  <div id="fbAgain" class="fbChoice"><button data-v="yes" data-i18n="fbYes"></button><button data-v="maybe" data-i18n="fbMaybe"></button><button data-v="no" data-i18n="fbNo"></button></div>
-  <textarea id="fbText" maxlength="1500" rows="4" data-i18n-ph="fbPh"></textarea>
-  <p id="fbMsg" class="fbMsg"></p>
-  <a class="ideasLink fbIdeas" href="feedback.html" target="_blank" rel="noopener" data-i18n="ideasMore"></a>
-  <div class="hostBtns"><button id="fbSend" class="big" data-i18n="fbSend"></button><button id="fbClose" class="big secondary" data-i18n="fbClose"></button></div>
-</div></div>
 <div id="rjModal" class="modal hidden"><div class="modalBox rjBox">
   <h2 data-i18n="rjHead"></h2><p id="rjHint" class="rjHint"></p>
   <div id="rjList" class="rjList"></div>
@@ -259,34 +233,7 @@
   <div id="plList" class="rjList"></div>
   <button id="plClose" class="big secondary" data-i18n="fbClose"></button>
 </div></div>
-<div id="blkShow" class="ntShow blkShow hidden" role="alert"><div class="ntCard">
-  <div id="blkTitle" class="ntTitle"></div>
-  <div id="blkMsg" class="ntMsg blkMsg"></div>
-  <button id="blkOk" class="big">OK 👍</button>
-</div></div>
-<div id="ntModal" class="modal hidden"><div class="modalBox ntBox">
-  <h2 data-i18n="ntHead"></h2><p class="ntHint" data-i18n="ntHint"></p>
-  <div id="ntQuick" class="ntQuick"></div>
-  <textarea id="ntText" maxlength="200" rows="3" data-i18n-ph="ntPh"></textarea>
-  <p id="ntLast" class="ntLast"></p>
-  <div class="hostBtns"><button id="ntSend" class="big" data-i18n="ntSend"></button><button id="ntClose" class="big secondary" data-i18n="fbClose"></button></div>
-</div></div>
-<div id="ntShow" class="ntShow hidden" role="alert"><div class="ntCard">
-  <div class="ntTitle" data-i18n="ntFrom"></div>
-  <div id="ntMsg" class="ntMsg"></div>
-  <button id="ntOk" class="big">OK 👍</button>
-</div></div>
-<div id="micModal" class="modal hidden"><div class="modalBox micBox">
-  <h2 data-i18n="micTest"></h2>
-  <div id="micMsg" class="micMsg" data-i18n="micHint"></div>
-  <div class="micBar"><div id="micFill"></div></div>
-  <div class="hostBtns"><button id="btnMicTest" class="big" data-i18n="micTest"></button><button id="micClose" class="big secondary">OK 👍</button></div>
-</div></div>
 
-<div id="newPicModal" class="modal hidden"><div class="modalBox">
-  <h2 data-i18n="newPicTitle"></h2><p data-i18n="newPicText"></p>
-  <div class="hostBtns"><button id="newPicYes" class="big" data-i18n="newPicYes"></button><button id="newPicNo" class="big secondary" data-i18n="cancel"></button></div>
-</div></div>
 
 <!-- ===== Hướng dẫn từng bước ===== -->
 <section id="help" class="screen hidden">
@@ -369,28 +316,9 @@
   </div>
 </section>
 
-<div id="pwModal" class="modal hidden"><div class="modalBox">
-  <h2 data-i18n="adminLogin"></h2>
-  <input id="pwIn" type="password" autocomplete="current-password" data-i18n-ph="adminPw">
-  <p id="pwErr" class="err"></p>
-  <div class="hostBtns"><button id="pwOk" class="big" data-i18n="adminEnter"></button><button id="pwCancel" class="big secondary" data-i18n="cancel"></button></div>
-</div></div>
 
-<!-- ===== 🔒 PIN người dẫn (FEAT-06): đặt khi tạo phòng, hỏi khi mở ?host= trên máy khác ===== -->
-<div id="pinModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinHead"><div class="modalBox pinBox">
-  <h2 id="pinHead"></h2><p id="pinMsg" class="pinMsg"></p>
-  <input id="pinIn" class="pinIn" maxlength="4" autocomplete="off" inputmode="numeric" pattern="[0-9]*" placeholder="••••" spellcheck="false">
-  <p id="pinErr" class="err"></p>
-  <div class="hostBtns"><button id="pinOk" class="big"></button><button id="pinNo" class="big secondary" data-i18n="cancel"></button></div>
-  <button id="pinPlay" type="button" class="linkBtn pinPlay hidden" data-i18n="pinAsPlayer"></button>
-</div></div>
 
 <!-- ===== Đổi phòng (Quan): bấm mã phòng trên bảng vẽ / máy gợi ý / màn chờ, nhập mã phòng khác ===== -->
-<div id="closedModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="closedHead"><div class="modalBox closedBox">
-  <div class="closedIco" aria-hidden="true">🚪🎄</div>
-  <h2 id="closedHead" data-i18n="closedHead"></h2><p id="closedMsg" class="closedMsg"></p>
-  <div class="hostBtns"><button id="closedHome" class="big" data-i18n="closedHome"></button><button id="closedRes" class="big secondary" data-i18n="crSee"></button><button id="closedAlbum" class="big secondary hidden" data-i18n="closedAlbum"></button></div>
-</div></div>
 <div id="roomModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rmTitle"><div class="modalBox roomSwBox">
   <h2 id="rmTitle" data-i18n="roomSwHead"></h2><p id="rmNow" class="rmNow"></p>
   <input id="rmCode" class="rmCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KQ7M" inputmode="text">
@@ -399,10 +327,6 @@
   <div class="hostBtns"><button id="rmGo" class="big" data-i18n="roomSwGo"></button><button id="rmNo" class="big secondary" data-i18n="cancel"></button></div>
 </div></div>
 
-<div id="confirmModal" class="modal hidden"><div class="modalBox">
-  <h2 id="cfTitle"></h2><p id="cfText"></p>
-  <div class="hostBtns"><button id="cfYes" class="big danger" data-i18n="delete"></button><button id="cfNo" class="big secondary" data-i18n="cancel"></button></div>
-</div></div>
 
 <!-- ===== Máy A/B: bảng vẽ ===== -->
 <!-- Màn chờ (Activity / Tam sao): người chơi đã vào phòng, chủ phòng chưa bấm Bắt đầu (Quan: vui, buồn cười cho trẻ con) -->
@@ -484,6 +408,9 @@
 </section>
 
 <div id="stickerTray" class="stickerTray hidden"></div>
+
+<!-- Hộp thoại và thông báo vẽ bằng React (src/ui/bridge.tsx) -->
+<div id="ui"></div>
 
 </body>
 </html>

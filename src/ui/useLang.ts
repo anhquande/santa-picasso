@@ -1,4 +1,5 @@
-// The language of the page, shared with the game through localStorage "santa-lang".
+// The language of the page. The game page keeps it in I18N (src/i18n.ts), the ideas page here; both store it in
+// localStorage "santa-lang" and announce a change with the event "langchange".
 import { useSyncExternalStore } from 'react';
 
 export const LANGS = ['en', 'de', 'fr', 'vi'] as const;
@@ -13,10 +14,11 @@ function firstLang(): Lang {
 
 let current = firstLang();
 
+// Ideas page only; the game page uses I18N.set, which loads the texts first.
 export function setLang(lang: Lang) {
   current = lang;
   localStorage.setItem('santa-lang', lang);
-  window.dispatchEvent(new Event('langchange')); // same event as in the game (src/i18n.ts)
+  window.dispatchEvent(new Event('langchange'));
 }
 
 function subscribe(onChange: () => void) {
@@ -24,6 +26,6 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('langchange', onChange);
 }
 
-export const getLang = () => current;
+export const getLang = (): Lang => (window.I18N ? window.I18N.lang : current);
 
 export const useLang = () => useSyncExternalStore(subscribe, getLang);

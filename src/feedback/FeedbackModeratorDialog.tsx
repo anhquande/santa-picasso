@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { logIn } from '../ui/admin';
 import { Dialog } from '../ui/Dialog';
-import { logIn } from './ideas';
 import { useT } from './texts';
 
 export function FeedbackModeratorDialog({ onLogin, onClose }: { onLogin: () => void; onClose: () => void }) {
