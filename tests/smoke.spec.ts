@@ -47,6 +47,26 @@ for (const game of GAMES) {
   });
 }
 
+test('language: one download at the start, all four without a connection', async ({ browser }) => {
+  const ctx = await newContext(browser, 'de');
+  const page = await ctx.newPage();
+  const texts: string[] = [];
+  page.on('response', (r) => {
+    const name = /\/i18n\/(\w\w)\b/.exec(r.url());
+    if (name) texts.push(name[1]);
+  });
+  await page.goto('/');
+  await expect(page.locator('#btnCreate')).toContainText('Raum erstellen');
+  expect(texts).toEqual(['de']);
+  await page.locator('#langSwitch [data-lang="fr"]').click(); // not there yet: loaded now
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect.poll(() => [...texts].sort(), { timeout: 10_000 }).toEqual(['de', 'en', 'fr', 'vi']);
+  await ctx.setOffline(true);
+  await page.locator('#langSwitch [data-lang="vi"]').click();
+  await expect(page.locator('#btnCreate')).toContainText('Tạo phòng mới');
+  await ctx.close();
+});
+
 test('ideas page opens', async ({ browser }) => {
   const ctx = await newContext(browser, 'en');
   const errors = watchErrors(ctx);

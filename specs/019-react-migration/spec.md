@@ -12,7 +12,7 @@
 
 ### Session 2026-12-21
 
-- Q: When may moved game screens go live? → A: After the last party of this season. The plan, the tests, the build and the ideas page go ahead now.
+- Q: When may moved game screens go live? → A: After the last party of this season. The plan, the tests, the build and the ideas page go ahead now. (2026-12-21, later: Quan said the season is over; game screens may go live.)
 
 ## Summary
 

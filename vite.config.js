@@ -7,6 +7,10 @@ import { transform } from 'esbuild';
 import react from '@vitejs/plugin-react';
 
 const CLASSIC = [
+  'i18n/en',
+  'i18n/de',
+  'i18n/fr',
+  'i18n/vi',
   'i18n',
   'qrcode',
   'config',
