@@ -1,19 +1,22 @@
 import { createRoot } from 'react-dom/client';
 import { FeedbackTabs } from './feedback/FeedbackTabs';
 import { FeedbackHeaderControls } from './feedback/FeedbackHeaderControls';
+import { FeedbackIdeaList } from './feedback/FeedbackIdeaList';
 
 const tabsRoot = document.getElementById('feedback-tabs-root');
 const headerRoot = document.getElementById('feedback-header-controls-root');
-if (!tabsRoot || !headerRoot) throw new Error('Missing React mount point for feedback controls');
+const listRoot = document.getElementById('feedback-list-root');
+if (!tabsRoot || !headerRoot || !listRoot) throw new Error('Missing React mount point for feedback controls');
 
 const controlsReady = new Promise<void>((resolve) => {
   let readyCount = 0;
   const markReady = () => {
     readyCount += 1;
-    if (readyCount === 2) resolve();
+    if (readyCount === 3) resolve();
   };
   createRoot(tabsRoot).render(<FeedbackTabs onReady={markReady} />);
   createRoot(headerRoot).render(<FeedbackHeaderControls onReady={markReady} />);
+  createRoot(listRoot).render(<FeedbackIdeaList onReady={markReady} />);
 });
 
 async function loadClassicScript(file: string) {

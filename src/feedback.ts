@@ -539,7 +539,9 @@
 
   function render() {
     if (!S.loaded) {
-      $('list').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
+      window.dispatchEvent(
+        new CustomEvent('feedback-ideas-list-update', { detail: { items: [], emptyMessage: t('loading') } }),
+      );
       return;
     }
     // ✨ vừa hoàn thành (3 cái mới nhất)
@@ -557,9 +559,28 @@
     // danh sách
     const l = filtered();
     $('count').textContent = l.length === 1 ? t('count1') : t('count', { n: l.length });
-    $('list').innerHTML = l.length
-      ? l.map((x) => card(x)).join('')
-      : `<p class="empty">${esc(t(ideas.length ? 'noMatch' : 'empty'))}</p>`;
+    window.dispatchEvent(
+      new CustomEvent('feedback-ideas-list-update', {
+        detail: {
+          items: l.map((x) => ({
+            id: x.id,
+            type: x.type,
+            status: x.status,
+            title: x.title,
+            body: x.body || '',
+            typeLabel: typeLbl(x.type),
+            statusLabel: stLbl(x.status),
+            date: fmtDate(x.t),
+            author: x.name ? t('by', { name: x.name }) : '',
+            hasReply: !!x.reply,
+            votes: nVotes(x),
+            voted: !!(x.votes && x.votes[VOTER]),
+            voteTitle: t(x.votes && x.votes[VOTER] ? 'voted' : 'vote'),
+          })),
+          emptyMessage: l.length ? '' : t(ideas.length ? 'noMatch' : 'empty'),
+        },
+      }),
+    );
     // lộ trình: mỗi trạng thái một cột, nhiều bình chọn ở trên
     const col = (s) => ideas.filter((x) => x.status === s).sort((a, b) => nVotes(b) - nVotes(a) || b.t - a.t);
     $('board').innerHTML = FLOW.map((s) => {
