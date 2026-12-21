@@ -4,9 +4,15 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft, waiting for Quan's approval. No game code changes before that.
+**Status**: Approved by Quan (project thread, 2026-12-21)
 
 **Input**: Quan: "hãy tiếp tục refractor để dùng React trong toàn bộ dự án" (continue the refactor so the whole project uses React).
+
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When may moved game screens go live? → A: After the last party of this season. The plan, the tests, the build and the ideas page go ahead now.
 
 ## Summary
 
@@ -156,6 +162,7 @@ A developer (or Claude) changes one screen without having to know the whole app.
 - **FR-012**: The move MUST happen in several pull requests, from the simplest screens to the most critical ones. Each one keeps the game playable and deployable and can be reverted on its own.
 - **FR-013**: A screen MUST have only one version in the code at a time. When it is moved, the old code for it is deleted in the same pull request.
 - **FR-014**: While the move runs, new features MUST NOT be mixed into the pull requests of the move.
+- **FR-016**: A moved game screen MUST NOT reach `main` before Quan says that the last party of this season is over.
 - **FR-015**: When the move is finished, the constitution's transition note, `CLAUDE.md`, `README.md` (Vietnamese), `specs/000-baseline` and `docs/spec-kit-workflow.md` MUST describe the new structure.
 
 ### Key Entities
@@ -184,12 +191,11 @@ Principle I currently says "No UI framework unless an approved spec adds one". I
 ## Relation to other work
 
 - **Spec 018 (TypeScript)**: this spec replaces its FR-011 (no UI framework) and what is left of steps 3 to 6: strict types, one language per download, and the smaller Firebase library. The last two are only done here as far as SC-003 needs them.
-- **PR 118 (strict mode)**: it conflicts with `main` since PR 119 and adds about 1,900 `any` annotations to code that this move rewrites. See open question 2.
+- **PR 118 (strict mode)**: it conflicts with `main` since PR 119 and adds about 1,900 `any` annotations to code that this move rewrites. See the open question below.
 
 ## Open Questions for Quan
 
-1. **When may moved game screens go live?** Recommended: work on the tests, the build and the ideas page now, and merge the first game screen only after the last party of this season. The alternative is to merge as soon as each step is ready, which is faster but changes the live game during the party season.
-2. **What happens to PR 118?** Recommended: close it, because each file gets real types when it is moved (FR-007). The alternative is to redo it on the new `main` first, which gives strict checks earlier for code that is then rewritten.
+1. **What happens to PR 118?** Recommended: close it, because each file gets real types when it is moved (FR-007). The alternative is to redo it on the new `main` first, which gives strict checks earlier for code that is then rewritten.
 
 ## Assumptions
 
