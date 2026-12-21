@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { IdeaCardView, type IdeaCard } from './FeedbackIdeaList';
 import { FeedbackModeratorDialog } from './FeedbackModeratorDialog';
+import { FeedbackIdeaDialog } from './FeedbackIdeaDialog';
 
 type ShippedIdea = { id: string; title: string; date: string };
 type RoadmapColumn = {
@@ -72,6 +73,7 @@ export function FeedbackViewsApp({ onReady }: { onReady: () => void }) {
         views.rejected.map((idea) => <IdeaCardView key={idea.id} idea={idea} compact />),
       )}
       {renderPortal('feedback-moderator-portal', <FeedbackModeratorDialog />)}
+      {renderPortal('feedback-detail-portal', <FeedbackIdeaDialog />)}
     </>
   );
 }

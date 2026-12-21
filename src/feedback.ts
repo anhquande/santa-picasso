@@ -387,11 +387,6 @@
     return s;
   };
   const $ = (id: string): any => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
   const fold = (s) =>
     String(s || '')
       .toLowerCase()
@@ -520,22 +515,6 @@
     if (tab === 'new' && !S.newType) setTimeout(() => $('typePick').querySelector('button')?.focus(), 30);
   }
   window.addEventListener('feedback-tab-request', (e: any) => setTab(e.detail, true));
-
-  /* ---------- Thẻ một góp ý ---------- */
-  function voteBtn(x) {
-    const mine = !!(x.votes && x.votes[VOTER]),
-      n = nVotes(x);
-    return `<button class="vote${mine ? ' on' : ''}" data-vote="${esc(x.id)}" title="${esc(t(mine ? 'voted' : 'vote'))}" aria-pressed="${mine}"><span class="vI">👍</span><b>${n}</b></button>`;
-  }
-  const badge = (s) => `<span class="badge st-${s}">${esc(stLbl(s))}</span>`;
-  function card(x, compact?) {
-    const body = (x.body || '').trim();
-    return `<article class="item ty-${x.type}${compact ? ' compact' : ''}" data-open="${esc(x.id)}" tabindex="0">
-      ${voteBtn(x)}
-      <div class="iMain"><div class="iTop"><span class="iType">${esc(typeLbl(x.type))}</span>${compact ? '' : badge(x.status)}</div>
-      <h3>${esc(x.title)}</h3>${body && !compact ? `<p class="iBody">${esc(body.length > 160 ? body.slice(0, 160) + '…' : body)}</p>` : ''}
-      <div class="iMeta">${esc(fmtDate(x.t))}${x.name ? ' · ' + esc(t('by', { name: x.name })) : ''}${x.reply ? ' · 💌' : ''}</div></div></article>`;
-  }
 
   /* ---------- Lọc / sắp xếp ---------- */
   function filtered() {
@@ -679,92 +658,91 @@
       if (S.loaded) closeItem();
       return;
     }
-    // người kiểm duyệt đang sửa trạng thái / trả lời: chỉ cập nhật nút bình chọn, không vẽ lại kẻo mất chữ
-    const fe = document.activeElement;
-    if (refresh && fe && $('dlgBody').contains(fe) && /^(SELECT|TEXTAREA|INPUT)$/.test(fe.tagName)) {
-      $('dlgBody').querySelector('.vote').outerHTML = voteBtn(x);
-      return;
-    }
     S.open = id;
     const u = new URL(location.href);
     u.searchParams.set('id', id);
     history.replaceState(null, '', u);
-    const rej = x.status === 'rejected',
-      idx = FLOW.indexOf(x.status);
-    const steps = rej
-      ? `<p class="rejNote">🚫 ${esc(t('rejected'))}</p>`
-      : `<ol class="steps">${FLOW.map((s, i) => `<li class="${i < idx ? 'past' : i === idx ? 'now' : ''}"><span class="sI">${ICON[s]}</span><span class="sL">${esc(t('s_' + s))}</span></li>`).join('')}</ol>
-       <p class="stDesc">${esc(t('d_' + x.status))}</p>`;
     const hist = Object.values(x.hist || {}).sort((a: any, b: any) => a.at - b.at);
-    const mod = isMod()
-      ? `<div class="modBox"><label class="lbl" for="mStatus">${esc(t('modStatus'))}</label>
-        <select id="mStatus">${STATUSES.map((s) => `<option value="${s}"${s === x.status ? ' selected' : ''}>${esc(stLbl(s))}</option>`).join('')}</select>
-        <label class="lbl" for="mReply">${esc(t('modReply'))}</label><textarea id="mReply" maxlength="1000" rows="3">${esc(x.reply || '')}</textarea>
-        <p id="mMsg" class="msg"></p><div class="btnRow"><button id="mSave" class="big">${esc(t('modSave'))}</button><button id="mDel" class="big danger">${esc(t('modDel'))}</button></div></div>`
-      : '';
-    $('dlgBody').innerHTML = `<button class="xBtn" id="dlgX" aria-label="${esc(t('close'))}">✖</button>
-      <div class="dTop"><span class="iType">${esc(typeLbl(x.type))}</span>${badge(x.status)}</div>
-      <div class="dHead">${voteBtn(x)}<div><h2>${esc(x.title)}</h2><div class="iMeta">${esc(fmtDate(x.t))} · ${esc(t('by', { name: x.name || t('anon') }))} · ${esc(votesLbl(nVotes(x)))}</div></div></div>
-      ${x.body ? `<div class="dBody">${esc(x.body)}</div>` : ''}
-      <h3>${esc(t('progress'))}</h3>${steps}
-      ${x.reply ? `<div class="reply"><b>${esc(t('reply'))}</b><p>${esc(x.reply)}</p></div>` : ''}
-      ${hist.length ? `<details class="hist"><summary>${esc(t('hist'))}</summary><ul><li>${esc(fmtDate(x.t))} · ${esc(stLbl('submitted'))}</li>${hist.map((h: any) => `<li>${esc(fmtDate(h.at))} · ${esc(stLbl(h.s))}</li>`).join('')}</ul></details>` : ''}
-      ${mod}
-      <div class="btnRow"><button id="dShare" class="big ghost">${esc(t('share'))}</button><button id="dClose" class="big">${esc(t('close'))}</button></div>`;
-    $('dlg').classList.remove('hidden');
-    $('dlgX').onclick = $('dClose').onclick = closeItem;
-    $('dShare').onclick = async () => {
-      const link = location.origin + location.pathname + '?id=' + encodeURIComponent(id);
-      try {
-        await navigator.clipboard.writeText(link);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = link;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      $('dShare').textContent = t('copied');
-    };
-    if (isMod()) {
-      $('mSave').onclick = async () => {
-        const st = $('mStatus').value,
-          patch: any = { reply: $('mReply').value.trim() };
-        if (st !== x.status) patch.status = st;
-        try {
-          await net.updateIdea(id, patch);
-          $('mMsg').className = 'msg ok';
-          $('mMsg').textContent = t('modSaved');
-          $('mReply').blur();
-        } catch (e) {
-          $('mMsg').className = 'msg err';
-          $('mMsg').textContent = e.message;
-        }
-      };
-      $('mDel').onclick = async () => {
-        if (!confirm(t('modDelQ'))) return;
-        try {
-          await net.removeIdea(id);
-          closeItem();
-        } catch (e) {
-          $('mMsg').textContent = e.message;
-        }
-      };
-    }
+    const index = FLOW.indexOf(x.status);
+    window.dispatchEvent(
+      new CustomEvent('feedback-detail-open', {
+        detail: {
+          ...viewIdea(x),
+          author: t('by', { name: x.name || t('anon') }),
+          voteCount: votesLbl(nVotes(x)),
+          rejected: x.status === 'rejected',
+          rejectedMessage: t('rejected'),
+          progressLabel: t('progress'),
+          steps: FLOW.map((status, stepIndex) => ({
+            status,
+            icon: ICON[status],
+            label: t('s_' + status),
+            className: stepIndex < index ? 'past' : stepIndex === index ? 'now' : '',
+          })),
+          statusDescription: t('d_' + x.status),
+          reply: x.reply || '',
+          replyTitle: t('reply'),
+          history: [
+            ...(hist.length ? [{ date: fmtDate(x.t), label: stLbl('submitted') }] : []),
+            ...hist.map((entry: any) => ({ date: fmtDate(entry.at), label: stLbl(entry.s) })),
+          ],
+          historyTitle: t('hist'),
+          shareLabel: t('share'),
+          copiedLabel: t('copied'),
+          closeLabel: t('close'),
+          moderator: isMod()
+            ? {
+                statusLabel: t('modStatus'),
+                replyLabel: t('modReply'),
+                saveLabel: t('modSave'),
+                deleteLabel: t('modDel'),
+                confirmDelete: t('modDelQ'),
+                statuses: STATUSES.map((status) => ({ value: status, label: stLbl(status) })),
+              }
+            : undefined,
+        },
+      }),
+    );
   }
   function closeItem() {
-    $('dlg').classList.add('hidden');
     S.open = '';
+    window.dispatchEvent(new CustomEvent('feedback-detail-close'));
     const u = new URL(location.href);
     if (u.searchParams.has('id')) {
       u.searchParams.delete('id');
       history.replaceState(null, '', u);
     }
   }
-  $('dlg').onclick = (e) => {
-    if (e.target === $('dlg')) closeItem();
-  };
+  window.addEventListener('feedback-detail-close-request', closeItem);
+  window.addEventListener('feedback-detail-moderator-save', async (event: any) => {
+    if (!isMod()) return;
+    const { id, status, reply } = event.detail;
+    const idea = ideas.find((item) => item.id === id);
+    if (!idea) return;
+    const patch: any = { reply: String(reply || '').trim() };
+    if (status !== idea.status) patch.status = status;
+    try {
+      await net.updateIdea(id, patch);
+      window.dispatchEvent(
+        new CustomEvent('feedback-detail-save-result', { detail: { ok: true, message: t('modSaved') } }),
+      );
+    } catch (error) {
+      window.dispatchEvent(
+        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: error.message } }),
+      );
+    }
+  });
+  window.addEventListener('feedback-detail-moderator-delete', async (event: any) => {
+    if (!isMod() || !confirm(t('modDelQ'))) return;
+    try {
+      await net.removeIdea(event.detail.id);
+      closeItem();
+    } catch (error) {
+      window.dispatchEvent(
+        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: error.message } }),
+      );
+    }
+  });
 
   /* ---------- Gửi góp ý ---------- */
   window.addEventListener('feedback-new-type-request', (e: any) => {
