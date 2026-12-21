@@ -18,4 +18,4 @@ test-results/
 playwright-report/
 offline-pkg.tmp/
 *-debug.log
-.idea
+.idea.compare/
