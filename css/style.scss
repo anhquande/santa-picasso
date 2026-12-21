@@ -4272,10 +4272,6 @@ button.chatHead {
 .stBtns {
   flex: none;
 }
-body.chainView #hostStory .hostOnly,
-body.spectator #hostStory .hostOnly {
-  display: none !important;
-}
 /* máy người chơi */
 .doneBtn {
   background: var(--green);
@@ -4297,10 +4293,6 @@ body.spectator #hostStory .hostOnly {
 }
 #gDone:disabled {
   opacity: 0.5;
-}
-#guide.chain .gLivePane,
-#guide.chain .gQuick {
-  display: none;
 }
 .chPrompt {
   font-size: clamp(20px, 3.4vh, 32px);
@@ -8466,7 +8458,6 @@ body.actHost .roomChip {
 }
 
 /* Trọng tài (Quan: máy host chỉ để tạo phòng): máy người chơi đang làm trọng tài khi máy C tắt thấy nút Chơi lại */
-body.refLead #hostStory #stAgain:not(.hidden),
 body.refLead #hostAct #actAgain:not(.hidden) {
   display: inline-block !important;
 }

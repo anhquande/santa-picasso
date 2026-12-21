@@ -1,6 +1,5 @@
 // Blind Draw Online: the guide sees the picture and the live drawing, and sends hints by text or voice.
 import { Fragment, useEffect, useMemo, type ReactNode } from 'react';
-import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { Rich } from '../../ui/Rich';
 import { useRoom } from '../../ui/room-store';
 import { clapsOf } from '../album/saved-games';
@@ -13,11 +12,12 @@ import { SantaPicture } from '../SantaPicture';
 import { useT, useTexts } from '../texts';
 import { isRunning, type RoomTeams, type TeamGame } from './game';
 import { useBench, useLeaveGuard } from './hooks';
-import { HelpButton, ModeIcon, RoomChip, RoundTimer, AfterGame } from './parts';
-import { type Play } from './play-store';
+import { GuideScreen } from './layout';
+import { AfterGame } from './parts';
+import { type TeamPlay } from './play-store';
 import { FinalResult, RoundResult } from './TeamDrawer';
 
-export function TeamGuide({ room, team }: Play) {
+export function TeamGuide({ room, team }: TeamPlay) {
   const t = useT();
   const { quickMsgs } = useTexts();
   const loadedGame = useRoom<TeamGame>(room, 'game');
@@ -51,88 +51,16 @@ export function TeamGuide({ room, team }: Play) {
   };
 
   return (
-    <section id="guide" className="screen">
-      <div className="pTop gTop">
-        <button
-          id="gBack"
-          type="button"
-          className="pBack"
-          title={t('back')}
-          aria-label="Back"
-          onClick={() => {
-            if (leaveGuard && !leaveGuard()) return;
-            leaveGuard = null;
-            navBack();
-          }}
-        >
-          ⬅
-        </button>
-        <div id="gTeam" className={`pTeam ${team}`}>
-          {teamName(teams, team)}
-        </div>
-        <span id="gRole" className="gRole">
-          {t('guideLbl')}
-        </span>
-        <ModeIcon />
-        <RoomChip room={room} />
-        <RoundTimer
-          id="gTimer"
-          running={phase === 'drawing'}
-          paused={paused}
-          remain={game.remain}
-          endsAt={game.endsAt}
-        />
-        <HelpButton id="gHelp" />
-        <LanguageSwitch />
-      </div>
-      <div className="gBody">
-        <div className="gLeft">
-          <div className="gMain">
-            <div className="gPane">
-              <div id="gModelLbl" className="gLbl">
-                {t('model')}
-              </div>
-              <div id="gModel" className="gBox">
-                {picture == null ? (
-                  <div className="gEmpty">{t('gModelLater')}</div>
-                ) : (
-                  <>
-                    <SantaPicture id={picture} className="gPicture" />
-                    <div className="gPoseName">{Santa.name(picture)}</div>
-                  </>
-                )}
-              </div>
-            </div>
-            <div className="gPane gLivePane">
-              <div className="gLbl">
-                <span>{t('liveDrawing')}</span>{' '}
-                {phase === 'drawing' && drawing && !paused && (
-                  <span id="gLiveDot" className="liveDot">
-                    LIVE
-                  </span>
-                )}
-              </div>
-              <div className="gBox">
-                {drawing ? (
-                  <img id="gLive" src={imgSrc(drawing)} alt="" />
-                ) : (
-                  <div id="gLiveEmpty" className="gEmpty">
-                    {t(picture == null ? 'gModelLater' : 'liveEmpty')}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div id="gStatus" className="gStatus">
-            <Status {...{ room, team, teams, game, blocked, benched }} />
-          </div>
-          <div className="gAns" />
-        </div>
-        <aside id="gChat" className={`chatSide gChat${mayTalk ? '' : ' off'}`}>
-          <div className="chatHead">
-            <span className="chatIco">💬</span>
-            <span className="chatTitle">{t('gChatTitle')}</span>
-          </div>
+    <GuideScreen
+      who={{ name: teamName(teams, team), className: team }}
+      role={t('guideLbl')}
+      room={room}
+      clock={{ running: phase === 'drawing', paused, remain: game.remain, endsAt: game.endsAt }}
+      status={<Status {...{ room, team, teams, game, blocked, benched }} />}
+      chatTitle={t('gChatTitle')}
+      mayTalk={mayTalk}
+      chat={
+        <>
           <ChatLog id="gLog" last={messages}>
             {messages?.length ? (
               messages.map((message) => (
@@ -155,9 +83,44 @@ export function TeamGuide({ room, team }: Play) {
             ))}
           </div>
           <Composer disabled={!mayTalk} placeholder={t('chatPh')} onSend={send} />
-        </aside>
+        </>
+      }
+    >
+      <div className="gPane">
+        <div id="gModelLbl" className="gLbl">
+          {t('model')}
+        </div>
+        <div id="gModel" className="gBox">
+          {picture == null ? (
+            <div className="gEmpty">{t('gModelLater')}</div>
+          ) : (
+            <>
+              <SantaPicture id={picture} className="gPicture" />
+              <div className="gPoseName">{Santa.name(picture)}</div>
+            </>
+          )}
+        </div>
       </div>
-    </section>
+      <div className="gPane gLivePane">
+        <div className="gLbl">
+          <span>{t('liveDrawing')}</span>{' '}
+          {phase === 'drawing' && drawing && !paused && (
+            <span id="gLiveDot" className="liveDot">
+              LIVE
+            </span>
+          )}
+        </div>
+        <div className="gBox">
+          {drawing ? (
+            <img id="gLive" src={imgSrc(drawing)} alt="" />
+          ) : (
+            <div id="gLiveEmpty" className="gEmpty">
+              {t(picture == null ? 'gModelLater' : 'liveEmpty')}
+            </div>
+          )}
+        </div>
+      </div>
+    </GuideScreen>
   );
 }
 

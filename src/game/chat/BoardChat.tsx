@@ -1,5 +1,5 @@
 // The chat next to the drawing board: the hints for the drawer. The newest message is big; the header folds it.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../texts';
 import { Bubble, ChatLog } from './ChatLog';
 import { useNewMessages, type ChatMessage } from './messages';
@@ -16,6 +16,7 @@ export function useFolded() {
       setFolded(next);
       localStorage.setItem(FOLDED, next ? '1' : '');
     },
+    useCallback(() => setFolded(false), []), // opens the chat for now, without changing the choice of the player
   ] as const;
 }
 

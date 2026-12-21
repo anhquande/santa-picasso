@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { Rich } from '../../ui/Rich';
 import { dialogs } from '../dialogs';
+import { useLeads } from '../play/play-store';
 import { type Players } from '../ProfileForm';
 import { useT, useTexts } from '../texts';
 
@@ -43,8 +44,13 @@ function play(element: HTMLElement, name: string, others: string[] = []) {
   element.classList.add(name);
 }
 
+// Activity: the data comes from the old script
 export function WaitScreen() {
   const info = useSyncExternalStore(subscribe, () => waiting);
+  return info && <WaitRoom {...info} />;
+}
+
+export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }: Waiting) {
   const t = useT();
   const { waitGags, waitSilly } = useTexts();
   const [saying, setSaying] = useState<(typeof GAGS)[number] | 'hoho'>('dance');
@@ -98,14 +104,13 @@ export function WaitScreen() {
 
   const [starting, setStarting] = useState(false);
   const known = useRef<Set<string> | null>(null); // who was here before: the others jump in
-  if (!info) return null;
-  const { room, game, players, me, name, avatar, min } = info;
   const people = Object.entries(players)
     .filter(([id, player]) => player?.name && (player.online || id === me))
     .sort(([, a], [, b]) => (a.at || 0) - (b.at || 0));
   const allowed = people.filter(([id]) => !isBlk(id));
   const online = allowed.filter(([, player]) => player.online).length;
   // The host's device is away and this one is the referee: the players start by themselves (Quan)
+  useLeads();
   const lead: boolean = !!curRef?.hostAway();
   const missing = min - allowed.length;
 
@@ -124,7 +129,7 @@ export function WaitScreen() {
     <section id="wait" className="screen">
       <Snow />
       <div className="wTop">
-        <button id="wBack" type="button" className="pBack" aria-label="Back" onClick={info.onBack}>
+        <button id="wBack" type="button" className="pBack" aria-label="Back" onClick={onBack}>
           ⬅
         </button>
         <button

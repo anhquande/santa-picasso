@@ -1,10 +1,7 @@
 // Blind Draw: the board of a team. Online there is a chat with the hints, and the guides see the drawing live.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { Rich } from '../../ui/Rich';
 import { useRoom } from '../../ui/room-store';
-import { DrawingBoard } from '../board/DrawingBoard';
-import { DrawingTools } from '../board/DrawingTools';
 import { useDrawing } from '../board/useDrawing';
 import { BoardChat, useFolded } from '../chat/BoardChat';
 import { useMessages, type ChatMessage } from '../chat/messages';
@@ -13,27 +10,15 @@ import { clapsOf, winnersOf } from '../album/saved-games';
 import { useT } from '../texts';
 import { isRunning, type RoomTeams, type TeamGame } from './game';
 import { useBench, useLeaveGuard, useTimeUp } from './hooks';
-import { AfterGame, FullscreenButton, HelpButton, HoldBackButton, ModeIcon, RoomChip, RoundTimer } from './parts';
-import { type Play } from './play-store';
+import { BoardScreen } from './layout';
+import { AfterGame } from './parts';
+import { type TeamPlay } from './play-store';
+import { forgetStrokes, savedStrokes, saveStrokes } from './strokes';
 
 const LIVE_EVERY = 700; // ms
 
-// The strokes of the round are kept in the browser: loading the page again must not lose the drawing.
 const strokesOf = (room: string, team: string) => `santa-strokes:${room}:${team}:`;
-function forgetStrokes(start: string, keep = '') {
-  Object.keys(localStorage)
-    .filter((key) => key.startsWith(start) && key !== keep)
-    .forEach((key) => localStorage.removeItem(key));
-}
-function saveStrokes(key: string, strokes: string) {
-  try {
-    localStorage.setItem(key, strokes);
-  } catch {
-    // storage full: the drawing is still on the board
-  }
-}
-
-export function TeamDrawer({ room, team, stopPresence }: Play) {
+export function TeamDrawer({ room, team, stopPresence }: TeamPlay) {
   const t = useT();
   const loadedGame = useRoom<TeamGame>(room, 'game');
   const game = loadedGame || {};
@@ -93,7 +78,7 @@ export function TeamDrawer({ room, team, stopPresence }: Play) {
       setSent('');
     }
     forgetStrokes(prefix, key);
-    board.current!.load(localStorage.getItem(key) || '[]');
+    board.current!.load(savedStrokes(key));
     changed.current = true;
   }, [phase, key, prefix, restartId, replaced, benched, board]);
 
@@ -138,64 +123,37 @@ export function TeamDrawer({ room, team, stopPresence }: Play) {
   const withChat = online && !replaced && !benched;
   const [folded, setFolded] = useFolded();
   return (
-    <section id="player" className="screen">
-      <div className="pTop">
-        <HoldBackButton />
-        <div id="pTeam" className={`pTeam ${team}`}>
-          {name}
-        </div>
-        <ModeIcon />
-        <RoomChip room={room} />
-        <RoundTimer
-          id="pTimer"
-          running={phase === 'drawing' && !replaced && !benched}
-          paused={paused}
-          remain={game.remain}
-          endsAt={game.endsAt}
-        />
-        <div className="tools">
-          {drawing.penSeen && (
-            <label id="penOpt" className="pen" title={t('penOnlyHint')}>
-              <input
-                id="bPenOnly"
-                type="checkbox"
-                checked={drawing.penOnly}
-                onChange={(event) => drawing.setPenOnly(event.target.checked)}
-              />{' '}
-              <span>{t('penOnly')}</span>
-            </label>
-          )}
-          <LanguageSwitch />
-          <FullscreenButton />
-          <HelpButton id="pHelp" className="pHelpBtn" />
-        </div>
-      </div>
-      <div className="pBody">
-        <DrawingBoard
-          drawing={drawing}
-          chat={!withChat ? 'none' : folded ? 'folded' : 'open'}
-          cover={
-            mayDraw && !paused ? null : (
-              <Cover
-                {...{ room, team, teams, game, blocked, benched, replaced, sending }}
-                waiting={sent === key || phase === 'collect'}
-              />
-            )
-          }
-        />
-        {withChat && (
-          <Hints
-            key={round}
-            path={isRunning(game) ? `chat/${round}/${team}` : null}
-            room={room}
-            autoplay={phase === 'drawing'}
-            folded={folded}
-            onFold={setFolded}
+    <BoardScreen
+      who={{ name, className: team }}
+      room={room}
+      clock={{
+        running: phase === 'drawing' && !replaced && !benched,
+        paused,
+        remain: game.remain,
+        endsAt: game.endsAt,
+      }}
+      drawing={drawing}
+      chat={!withChat ? 'none' : folded ? 'folded' : 'open'}
+      cover={
+        mayDraw && !paused ? null : (
+          <Cover
+            {...{ room, team, teams, game, blocked, benched, replaced, sending }}
+            waiting={sent === key || phase === 'collect'}
           />
-        )}
-      </div>
-      <DrawingTools drawing={drawing} />
-    </section>
+        )
+      }
+    >
+      {withChat && (
+        <Hints
+          key={round}
+          path={isRunning(game) ? `chat/${round}/${team}` : null}
+          room={room}
+          autoplay={phase === 'drawing'}
+          folded={folded}
+          onFold={setFolded}
+        />
+      )}
+    </BoardScreen>
   );
 }
 

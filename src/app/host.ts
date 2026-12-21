@@ -297,6 +297,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
   // 📣 Gửi thông báo đến mọi máy trong phòng (Quan, FEAT-04)
   if (watch) watchNotice(room);
   else hostingRoom = room;
+  curRoom = room;
   $('btnNotice').onclick = () => {
     if (!watch) UI.sendNotice(room);
   };
@@ -428,6 +429,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
       if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct();
     },
   });
+  curRef = R;
   // cài đặt ở phòng chờ -> game.cfg, để người chơi bấm Bắt đầu / Chơi lại khi máy C đã tắt vẫn dùng đúng cài đặt
   const hostCfg = () => ({
     tDesc: chSecs($('chDescT').value, 60),
@@ -559,7 +561,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
   net.on(room, 'chain', (v: any) => {
     chain = v || {};
     if (game.phase === 'chain') renderChain();
-    else if (game.phase === 'show' || game.phase === 'final') renderStory();
   });
   $('chainQr').innerHTML = qrSvg(roomUrl);
   $('chainLink').href = $('chainLink').textContent = roomUrl;
@@ -678,26 +679,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
   $('chSkip').onclick = () => {
     if (game.phase === 'chain') save({ endsAt: net.now(), paused: false });
   };
-  // trình diễn: máy C / khán giả tự xem, độc lập với mọi máy khác (storyPlayer)
-  const sp = storyPlayer(
-    () => game,
-    (i: any) => chain['s' + i],
-    () => !watch,
-  );
-  function renderStory() {
-    if (game.ring) sp.paint();
-  }
-  $('stTabs').onclick = (e: any) => {
-    const b = e.target.closest('.stTab');
-    if (b && !b.disabled) sp.go(+b.dataset.i);
-  };
-  $('stLog').onclick = (e: any) => {
-    const b = e.target.closest('.stV');
-    if (b) stVoice(b, (i: any) => chain['s' + i]);
-  };
-  $('stAgain').onclick = () => R.again();
-  $('stAlbum').onclick = () => $('btnAlbum').onclick();
-
   // ===== Activity trên máy C: chọn thẻ, chấm đáp án, đi trên bàn cờ =====
   let actStream: any = null,
     actAll: any = null,
@@ -1416,8 +1397,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
       show('hostChain');
       renderChain();
     } else if (isChain(game) && (game.phase === 'show' || game.phase === 'final')) {
-      show('hostStory');
-      renderStory();
+      show('hostStory'); // src/game/screens/StoryScreen.tsx
     } else if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) {
       if (!hostDraws()) show('hostAct');
       renderAct();

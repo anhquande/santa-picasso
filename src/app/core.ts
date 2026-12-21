@@ -9,7 +9,7 @@ const show = (id: any) => {
 // Chọn ngôn ngữ: bảng vẽ đặt ở thanh trên (cạnh ⛶), các màn hình khác ở thanh menu (Quan)
 function placeLang(id: any) {
   const ls = $('langSwitch');
-  if (!ls) return;
+  if (!ls || ls.closest('#ui')) return; // màn hình React tự có nút chọn ngôn ngữ
   const dest =
     id === 'player'
       ? document.querySelector('#player .tools')
@@ -29,7 +29,7 @@ function setTitle() {
       team: g(id === 'guide' ? 'gTeam' : 'pTeam'),
     };
   const chP = document.body.classList.contains('chainP') && (id === 'player' || id === 'guide' || id === 'wait');
-  if (chP) p.team = g('pTeam');
+  if (chP) p.team = UI.playerLabel() || g('pTeam');
   const key = chP
     ? 'ttlChainP'
     : {
