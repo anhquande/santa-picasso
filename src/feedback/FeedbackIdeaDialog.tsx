@@ -1,225 +1,179 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Dialog } from '../ui/Dialog';
+import { useLang } from '../ui/useLang';
+import { VoteButton } from './IdeaCard';
+import {
+  FLOW,
+  formatDate,
+  ICON,
+  STATUSES,
+  statusLabel,
+  typeLabel,
+  votesOf,
+  type Idea,
+  type IdeaPatch,
+  type IdeasNet,
+  type Status,
+} from './ideas';
+import { useT } from './texts';
 
-type Step = { status: string; icon: string; label: string; className: string };
-type HistoryEntry = { date: string; label: string };
-type ModeratorControls = {
-  statusLabel: string;
-  replyLabel: string;
-  saveLabel: string;
-  deleteLabel: string;
-  confirmDelete: string;
-  statuses: { value: string; label: string }[];
-};
-type Detail = {
-  id: string;
-  typeLabel: string;
-  type: string;
-  status: string;
-  statusLabel: string;
-  title: string;
-  date: string;
-  author: string;
-  voteCount: string;
-  votes: number;
-  voted: boolean;
-  voteTitle: string;
-  body: string;
-  rejected: boolean;
-  rejectedMessage: string;
-  progressLabel: string;
-  steps: Step[];
-  statusDescription: string;
-  reply: string;
-  replyTitle: string;
-  history: HistoryEntry[];
-  historyTitle: string;
-  shareLabel: string;
-  copiedLabel: string;
-  closeLabel: string;
-  moderator?: ModeratorControls;
-};
+async function copyLink(id: string) {
+  const link = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
+  try {
+    await navigator.clipboard.writeText(link);
+  } catch {
+    // No clipboard access on plain http (offline mode)
+    const textArea = document.createElement('textarea');
+    textArea.value = link;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand('copy');
+    textArea.remove();
+  }
+}
 
-export function FeedbackIdeaDialog() {
-  const [detail, setDetail] = useState<Detail | null>(null);
-  const [status, setStatus] = useState('submitted');
-  const [reply, setReply] = useState('');
-  const [message, setMessage] = useState<{ text: string; ok: boolean }>({ text: '', ok: false });
+type Props = { idea: Idea; net: IdeasNet | null; moderator: boolean; onClose: () => void };
+
+export function FeedbackIdeaDialog({ idea, net, moderator, onClose }: Props) {
+  const t = useT();
+  const lang = useLang();
   const [copied, setCopied] = useState(false);
-  const currentId = useRef('');
-
-  useEffect(() => {
-    const onOpen = (event: Event) => {
-      const next = (event as CustomEvent<Detail>).detail;
-      if (currentId.current !== next.id) {
-        currentId.current = next.id;
-        setStatus(next.status);
-        setReply(next.reply);
-        setMessage({ text: '', ok: false });
-        setCopied(false);
-      }
-      setDetail(next);
-    };
-    const onClose = () => {
-      currentId.current = '';
-      setDetail(null);
-    };
-    const onSaveResult = (event: Event) => {
-      const result = (event as CustomEvent<{ ok: boolean; message: string }>).detail;
-      setMessage({ text: result.message, ok: result.ok });
-    };
-
-    window.addEventListener('feedback-detail-open', onOpen);
-    window.addEventListener('feedback-detail-close', onClose);
-    window.addEventListener('feedback-detail-save-result', onSaveResult);
-    return () => {
-      window.removeEventListener('feedback-detail-open', onOpen);
-      window.removeEventListener('feedback-detail-close', onClose);
-      window.removeEventListener('feedback-detail-save-result', onSaveResult);
-    };
-  }, []);
-
-  if (!detail) return null;
-
-  const close = () => window.dispatchEvent(new CustomEvent('feedback-detail-close-request'));
-  const share = async () => {
-    const link = `${location.origin}${location.pathname}?id=${encodeURIComponent(detail.id)}`;
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = link;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      textArea.remove();
-    }
-    setCopied(true);
-  };
+  const votes = votesOf(idea);
+  const step = FLOW.findIndex((status) => status === idea.status);
+  const changes = Object.values(idea.hist || {}).sort((a, b) => a.at - b.at);
 
   return (
-    <div
-      className="modal"
-      role="dialog"
-      aria-modal="true"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
-    >
+    <Dialog onClose={onClose}>
       <div className="modalBox">
-        <button className="xBtn" aria-label={detail.closeLabel} onClick={close}>
+        <button type="button" className="xBtn" aria-label={t('close')} onClick={onClose}>
           ✖
         </button>
         <div className="dTop">
-          <span className="iType">{detail.typeLabel}</span>
-          <span className={`badge st-${detail.status}`}>{detail.statusLabel}</span>
+          <span className="iType">{typeLabel(t, idea.type)}</span>
+          <span className={`badge st-${idea.status}`}>{statusLabel(t, idea.status)}</span>
         </div>
         <div className="dHead">
-          <button
-            className={`vote${detail.voted ? ' on' : ''}`}
-            data-vote={detail.id}
-            title={detail.voteTitle}
-            aria-pressed={detail.voted}
-          >
-            <span className="vI">👍</span>
-            <b>{detail.votes}</b>
-          </button>
+          <VoteButton idea={idea} />
           <div>
-            <h2>{detail.title}</h2>
+            <h2>{idea.title}</h2>
             <div className="iMeta">
-              {detail.date} · {detail.author} · {detail.voteCount}
+              {formatDate(idea.t, lang)} · {t('by', { name: idea.name || t('anon') })} ·{' '}
+              {votes === 1 ? t('votes1') : t('votes', { n: votes })}
             </div>
           </div>
         </div>
-        {detail.body && <div className="dBody">{detail.body}</div>}
-        <h3>{detail.progressLabel}</h3>
-        {detail.rejected ? (
-          <p className="rejNote">🚫 {detail.rejectedMessage}</p>
+        {idea.body && <div className="dBody">{idea.body}</div>}
+        <h3>{t('progress')}</h3>
+        {idea.status === 'rejected' ? (
+          <p className="rejNote">🚫 {t('rejected')}</p>
         ) : (
           <>
             <ol className="steps">
-              {detail.steps.map((step) => (
-                <li key={step.status} className={step.className}>
-                  <span className="sI">{step.icon}</span>
-                  <span className="sL">{step.label}</span>
+              {FLOW.map((status, index) => (
+                <li key={status} className={index < step ? 'past' : index === step ? 'now' : ''}>
+                  <span className="sI">{ICON[status]}</span>
+                  <span className="sL">{t(`s_${status}`)}</span>
                 </li>
               ))}
             </ol>
-            <p className="stDesc">{detail.statusDescription}</p>
+            <p className="stDesc">{t(`d_${idea.status}`)}</p>
           </>
         )}
-        {detail.reply && (
+        {idea.reply && (
           <div className="reply">
-            <b>{detail.replyTitle}</b>
-            <p>{detail.reply}</p>
+            <b>{t('reply')}</b>
+            <p>{idea.reply}</p>
           </div>
         )}
-        {detail.history.length > 0 && (
+        {changes.length > 0 && (
           <details className="hist">
-            <summary>{detail.historyTitle}</summary>
+            <summary>{t('hist')}</summary>
             <ul>
-              {detail.history.map((entry, index) => (
-                <li key={`${entry.date}-${index}`}>
-                  {entry.date} · {entry.label}
+              {[{ s: 'submitted' as Status, at: idea.t }, ...changes].map(({ s, at }, index) => (
+                <li key={index}>
+                  {formatDate(at, lang)} · {statusLabel(t, s)}
                 </li>
               ))}
             </ul>
           </details>
         )}
-        {detail.moderator && (
-          <div className="modBox">
-            <label className="lbl" htmlFor="mStatus">
-              {detail.moderator.statusLabel}
-            </label>
-            <select id="mStatus" value={status} onChange={(event) => setStatus(event.target.value)}>
-              {detail.moderator.statuses.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <label className="lbl" htmlFor="mReply">
-              {detail.moderator.replyLabel}
-            </label>
-            <textarea
-              id="mReply"
-              maxLength={1000}
-              rows={3}
-              value={reply}
-              onChange={(event) => setReply(event.target.value)}
-            />
-            <p className={`msg${message.text ? (message.ok ? ' ok' : ' err') : ''}`}>{message.text}</p>
-            <div className="btnRow">
-              <button
-                className="big"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('feedback-detail-moderator-save', { detail: { id: detail.id, status, reply } }),
-                  )
-                }
-              >
-                {detail.moderator.saveLabel}
-              </button>
-              <button
-                className="big danger"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('feedback-detail-moderator-delete', { detail: { id: detail.id } }),
-                  )
-                }
-              >
-                {detail.moderator.deleteLabel}
-              </button>
-            </div>
-          </div>
-        )}
+        {moderator && net && <ModeratorBox idea={idea} net={net} onDeleted={onClose} />}
         <div className="btnRow">
-          <button className="big ghost" onClick={() => void share()}>
-            {copied ? detail.copiedLabel : detail.shareLabel}
+          <button
+            type="button"
+            className="big ghost"
+            onClick={() => void copyLink(idea.id).then(() => setCopied(true))}
+          >
+            {t(copied ? 'copied' : 'share')}
           </button>
-          <button className="big" onClick={close}>
-            {detail.closeLabel}
+          <button type="button" className="big" onClick={onClose}>
+            {t('close')}
           </button>
         </div>
+      </div>
+    </Dialog>
+  );
+}
+
+function ModeratorBox({ idea, net, onDeleted }: { idea: Idea; net: IdeasNet; onDeleted: () => void }) {
+  const t = useT();
+  const [status, setStatus] = useState(idea.status);
+  const [reply, setReply] = useState(idea.reply || '');
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = async (action: () => Promise<void>, onDone: () => void) => {
+    setError('');
+    setSaved(false);
+    try {
+      await action();
+      onDone();
+    } catch (problem) {
+      setError((problem as Error).message);
+    }
+  };
+  const save = () => {
+    const patch: IdeaPatch = { reply: reply.trim() };
+    if (status !== idea.status) patch.status = status;
+    void run(
+      () => net.updateIdea(idea.id, patch),
+      () => setSaved(true),
+    );
+  };
+  const remove = () => {
+    if (confirm(t('modDelQ'))) void run(() => net.removeIdea(idea.id), onDeleted);
+  };
+
+  return (
+    <div className="modBox">
+      <label className="lbl" htmlFor="mStatus">
+        {t('modStatus')}
+      </label>
+      <select id="mStatus" value={status} onChange={(event) => setStatus(event.target.value as Status)}>
+        {STATUSES.map((choice) => (
+          <option key={choice} value={choice}>
+            {statusLabel(t, choice)}
+          </option>
+        ))}
+      </select>
+      <label className="lbl" htmlFor="mReply">
+        {t('modReply')}
+      </label>
+      <textarea
+        id="mReply"
+        maxLength={1000}
+        rows={3}
+        value={reply}
+        onChange={(event) => setReply(event.target.value)}
+      />
+      <p className={`msg${error ? ' err' : saved ? ' ok' : ''}`}>{error || (saved && t('modSaved'))}</p>
+      <div className="btnRow">
+        <button type="button" className="big" onClick={save}>
+          {t('modSave')}
+        </button>
+        <button type="button" className="big danger" onClick={remove}>
+          {t('modDel')}
+        </button>
       </div>
     </div>
   );

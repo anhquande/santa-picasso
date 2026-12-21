@@ -1,73 +1,34 @@
-import { useEffect, useState } from 'react';
+import { STATUSES, statusLabel, typeLabel, TYPES, type Filters } from './ideas';
+import { useT } from './texts';
 
-type FilterState = { q: string; type: string; status: string; sort: string };
-type Choice = { value: string; label: string };
-type FilterLabels = {
-  search: string;
-  allTypes: string;
-  types: Choice[];
-  mine: string;
-  allStatus: string;
-  statuses: Choice[];
-  sorts: Choice[];
-};
-
-const INITIAL_FILTERS: FilterState = { q: '', type: '', status: '', sort: 'new' };
-const INITIAL_LABELS: FilterLabels = {
-  search: '🔍 Search ideas…',
-  allTypes: 'All',
-  types: [],
-  mine: '🙋 Mine',
-  allStatus: 'Every status',
-  statuses: [],
-  sorts: [],
-};
-
-export function FeedbackFilters({ onReady }: { onReady: () => void }) {
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [labels, setLabels] = useState(INITIAL_LABELS);
-
-  useEffect(() => {
-    const onFiltersState = (event: Event) => setFilters((event as CustomEvent<FilterState>).detail);
-    const onLanguageChange = (event: Event) => {
-      setLabels((event as CustomEvent<{ filterLabels: FilterLabels }>).detail.filterLabels);
-    };
-    window.addEventListener('feedback-filters-state', onFiltersState);
-    window.addEventListener('feedback-language-change', onLanguageChange);
-    onReady();
-    return () => {
-      window.removeEventListener('feedback-filters-state', onFiltersState);
-      window.removeEventListener('feedback-language-change', onLanguageChange);
-    };
-  }, [onReady]);
-
-  const request = (field: keyof FilterState, value: string) => {
-    setFilters((current) => ({ ...current, [field]: value }));
-    window.dispatchEvent(new CustomEvent('feedback-filter-request', { detail: { field, value } }));
-  };
-
-  const typeChoices = [{ value: '', label: labels.allTypes }, ...labels.types, { value: 'mine', label: labels.mine }];
+export function FeedbackFilters({ filters, onChange }: { filters: Filters; onChange: (filters: Filters) => void }) {
+  const t = useT();
+  const typeChoices: { value: Filters['type']; label: string }[] = [
+    { value: '', label: t('allTypes') },
+    ...TYPES.map((type) => ({ value: type, label: typeLabel(t, type) })),
+    { value: 'mine', label: t('mine') },
+  ];
 
   return (
-    <>
+    <div className="filters">
       <input
         id="q"
         type="search"
         autoComplete="off"
-        placeholder={labels.search}
+        placeholder={t('searchPh')}
         value={filters.q}
-        onChange={(event) => request('q', event.target.value)}
+        onChange={(event) => onChange({ ...filters, q: event.target.value })}
       />
       <div className="chips">
-        {typeChoices.map((choice) => (
+        {typeChoices.map(({ value, label }) => (
           <button
-            key={choice.value || 'all'}
+            key={value || 'all'}
             type="button"
-            className={`chip${filters.type === choice.value ? ' on' : ''}`}
-            aria-pressed={filters.type === choice.value}
-            onClick={() => request('type', choice.value)}
+            className={`chip${filters.type === value ? ' on' : ''}`}
+            aria-pressed={filters.type === value}
+            onClick={() => onChange({ ...filters, type: value })}
           >
-            {choice.label}
+            {label}
           </button>
         ))}
       </div>
@@ -76,12 +37,12 @@ export function FeedbackFilters({ onReady }: { onReady: () => void }) {
           id="stSel"
           aria-label="Status"
           value={filters.status}
-          onChange={(event) => request('status', event.target.value)}
+          onChange={(event) => onChange({ ...filters, status: event.target.value as Filters['status'] })}
         >
-          <option value="">{labels.allStatus}</option>
-          {labels.statuses.map((choice) => (
-            <option key={choice.value} value={choice.value}>
-              {choice.label}
+          <option value="">{t('allStatus')}</option>
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {statusLabel(t, status)}
             </option>
           ))}
         </select>
@@ -89,15 +50,13 @@ export function FeedbackFilters({ onReady }: { onReady: () => void }) {
           id="sortSel"
           aria-label="Sort"
           value={filters.sort}
-          onChange={(event) => request('sort', event.target.value)}
+          onChange={(event) => onChange({ ...filters, sort: event.target.value as Filters['sort'] })}
         >
-          {labels.sorts.map((choice) => (
-            <option key={choice.value} value={choice.value}>
-              {choice.label}
-            </option>
-          ))}
+          <option value="new">{t('sortNew')}</option>
+          <option value="votes">{t('sortVotes')}</option>
+          <option value="upd">{t('sortUpd')}</option>
         </select>
       </div>
-    </>
+    </div>
   );
 }

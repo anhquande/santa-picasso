@@ -18,7 +18,6 @@ const CLASSIC = [
   'fireworks',
   'words',
   'wordlist',
-  'feedback',
 ];
 const LOADER = 'app/loader';
 const FILES_ID = 'virtual:classic-files';

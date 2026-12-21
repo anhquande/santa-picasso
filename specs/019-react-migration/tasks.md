@@ -22,10 +22,10 @@
 
 ## Step 3: Ideas page (now)
 
-- [ ] T011 [US6] `src/ui/`: `useLang`, `<Rich>`, `Dialog`, error message with reload button (4 languages)
-- [ ] T012 [US1] `src/feedback/`: texts, data functions and state as modules; one React root for the page
-- [ ] T013 [US5] Delete `src/feedback.ts` and the browser events
-- [ ] T014 [US1] `tests/feedback.spec.ts`: send, vote, search, filter, moderate, reject, delete; run on the old version first
+- [x] T011 [US6] `src/ui/`: `useLang`, `Dialog`, error message with reload button (4 languages); `<Rich>` moves to step 4, the ideas page has no texts with markup
+- [x] T012 [US1] `src/feedback/`: texts, data functions and state as modules; one React root for the page
+- [x] T013 [US5] Delete `src/feedback.ts` and the browser events
+- [x] T014 [US1] `tests/feedback.spec.ts`: send, vote, search, filter, moderate, reject, delete; run on the old version first
 
 ## GATE: Quan says the last party of the season is over (FR-016)
 
