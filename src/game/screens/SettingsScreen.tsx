@@ -105,79 +105,81 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="setWrap">
-      <div className="setBar">
-        <h1>{t('settingsTitle')}</h1>
-        <div className="acts">
-          <button
-            id="picAll"
-            type="button"
-            className="ghost"
-            onClick={() => {
-              setNeedOne(false);
-              save([]);
-            }}
-          >
-            {t('picAll')}
-          </button>
-          <button
-            id="picNone"
-            type="button"
-            className="ghost"
-            onClick={() => {
-              setNeedOne(true);
-              save(all.slice(1));
-            }}
-          >
-            {t('picNone')}
-          </button>
-          <button id="setBack" type="button" className="ghost" onClick={() => navBack()}>
-            {t('back')}
-          </button>
+    <section id="settings" className="screen">
+      <div className="setWrap">
+        <div className="setBar">
+          <h1>{t('settingsTitle')}</h1>
+          <div className="acts">
+            <button
+              id="picAll"
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setNeedOne(false);
+                save([]);
+              }}
+            >
+              {t('picAll')}
+            </button>
+            <button
+              id="picNone"
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setNeedOne(true);
+                save(all.slice(1));
+              }}
+            >
+              {t('picNone')}
+            </button>
+            <button id="setBack" type="button" className="ghost" onClick={() => navBack()}>
+              {t('back')}
+            </button>
+          </div>
         </div>
+        <div className="setScope">
+          <Rich text={t('picScope')} />
+        </div>
+        <div id="setSub" className={`setSub${needOne ? ' warn' : ''}`}>
+          {needOne ? t('picNeedOne') : t('picSub', { n: all.filter((id) => !off.includes(id)).length, t: all.length })}
+        </div>
+        <div id="grpTabs" className="grpTabs">
+          {groups.map(({ id, ids }) => {
+            const on = ids.filter((picture) => !off.includes(picture)).length;
+            return (
+              <div key={id} className={`grpTab${id === groupId ? ' on' : ''}`} onClick={() => openGroup(id)}>
+                <input
+                  ref={(box) => {
+                    if (box) box.indeterminate = on > 0 && on < ids.length;
+                  }}
+                  type="checkbox"
+                  checked={on > 0}
+                  disabled={!ids.length}
+                  onChange={(event) => choose(ids, event.target.checked)}
+                />
+                <span className="gName">{t(GROUP_NAME[id])}</span>
+                <span className="cnt">{t('grpCount', { n: on, t: ids.length })}</span>
+              </div>
+            );
+          })}
+        </div>
+        {own && <OwnPictures busy={busy} message={message} version={version} run={run} onMessage={setMessage} />}
+        <PictureGrid
+          group={group}
+          off={off}
+          version={version}
+          onChoose={(id, on) => choose([id], on)}
+          onRemove={(id) => void remove(id)}
+          onDrop={async (data) => {
+            const files = [...data.files];
+            const url = (data.getData('text/uri-list') || data.getData('text/plain') || '').split('\n')[0].trim();
+            if (!(await CustomPics.folder())) return setMessage({ key: 'cuErrFolder', kind: 'bad' });
+            if (files.length) await run(() => addFiles(files, ''));
+            else if (url) await run(() => addUrl(url, ''));
+          }}
+        />
       </div>
-      <div className="setScope">
-        <Rich text={t('picScope')} />
-      </div>
-      <div id="setSub" className={`setSub${needOne ? ' warn' : ''}`}>
-        {needOne ? t('picNeedOne') : t('picSub', { n: all.filter((id) => !off.includes(id)).length, t: all.length })}
-      </div>
-      <div id="grpTabs" className="grpTabs">
-        {groups.map(({ id, ids }) => {
-          const on = ids.filter((picture) => !off.includes(picture)).length;
-          return (
-            <div key={id} className={`grpTab${id === groupId ? ' on' : ''}`} onClick={() => openGroup(id)}>
-              <input
-                ref={(box) => {
-                  if (box) box.indeterminate = on > 0 && on < ids.length;
-                }}
-                type="checkbox"
-                checked={on > 0}
-                disabled={!ids.length}
-                onChange={(event) => choose(ids, event.target.checked)}
-              />
-              <span className="gName">{t(GROUP_NAME[id])}</span>
-              <span className="cnt">{t('grpCount', { n: on, t: ids.length })}</span>
-            </div>
-          );
-        })}
-      </div>
-      {own && <OwnPictures busy={busy} message={message} version={version} run={run} onMessage={setMessage} />}
-      <PictureGrid
-        group={group}
-        off={off}
-        version={version}
-        onChoose={(id, on) => choose([id], on)}
-        onRemove={(id) => void remove(id)}
-        onDrop={async (data) => {
-          const files = [...data.files];
-          const url = (data.getData('text/uri-list') || data.getData('text/plain') || '').split('\n')[0].trim();
-          if (!(await CustomPics.folder())) return setMessage({ key: 'cuErrFolder', kind: 'bad' });
-          if (files.length) await run(() => addFiles(files, ''));
-          else if (url) await run(() => addUrl(url, ''));
-        }}
-      />
-    </div>
+    </section>
   );
 }
 

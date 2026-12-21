@@ -1,6 +1,6 @@
 // Shared helpers of the Playwright tests: one browser context = one device (own storage, own player).
 import fs from 'node:fs';
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 export type Lang = 'vi' | 'en' | 'de' | 'fr';
 export type Game = 'hall' | 'online' | 'chain' | 'activity';
@@ -30,7 +30,14 @@ export function watchErrors(ctx: BrowserContext) {
 
 // Set by scripts/compare.mjs: take screenshots and make them repeatable.
 const COMPARE = !!process.env.COMPARE;
-let seed = 0;
+// Numbers from the name of the test: they stay the same when tests are left out or repeated.
+let numbers = { test: '', seed: 0 };
+function nextSeed() {
+  const { title } = test.info();
+  if (numbers.test !== title)
+    numbers = { test: title, seed: [...title].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) >>> 0 };
+  return ++numbers.seed;
+}
 
 export async function newContext(browser: Browser, lang: Lang, name?: string) {
   const ctx = await browser.newContext(COMPARE ? { reducedMotion: 'reduce' } : {});
@@ -54,7 +61,7 @@ export async function newContext(browser: Browser, lang: Lang, name?: string) {
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
-    }, ++seed);
+    }, nextSeed());
   await ctx.addInitScript(
     ([l, n]) => {
       try {
@@ -75,7 +82,11 @@ export async function newContext(browser: Browser, lang: Lang, name?: string) {
 
 // The app parts load after the page (js/app/loader.js); wait until the last one has run.
 export const appReady = (page: Page) =>
-  page.waitForFunction(() => typeof (window as any).renderGames === 'function', null, { timeout: 20_000 });
+  page.waitForFunction(
+    () => document.body.dataset.ready || typeof (window as any).renderGames === 'function', // the second: before 019 step 7
+    null,
+    { timeout: 20_000 },
+  );
 
 export async function createRoom(page: Page, game: Game): Promise<string> {
   await page.goto('/');

@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
-type Params = Record<string, string | number>;
+export type Params = Record<string, ReactNode>;
 type Part = string | { tag: string; children: Part[] };
 
 const TAGS = ['b', 'small'];
@@ -23,17 +23,21 @@ function parse(text: string): Part[] {
   return root;
 }
 
-const fill = (text: string, params: Params) =>
-  text.replace(/\{(\w+)\}/g, (all, name) => (name in params ? String(params[name]) : all));
+// "a {name} b" -> ["a ", params.name, " b"]
+const fill = (text: string, params: Params): ReactNode[] =>
+  text.split(/(\{\w+\})/).map((piece, index) => {
+    const name = /^\{(\w+)\}$/.exec(piece)?.[1];
+    return name && name in params ? <Fragment key={index}>{params[name]}</Fragment> : piece;
+  });
 
 const show = (parts: Part[], params: Params): ReactNode =>
   parts.map((part, index) => {
-    if (typeof part === 'string') return fill(part, params);
+    if (typeof part === 'string') return <Fragment key={index}>{fill(part, params)}</Fragment>;
     if (part.tag === 'br') return <br key={index} />;
     const Tag = part.tag as 'b' | 'small';
     return <Tag key={index}>{show(part.children, params)}</Tag>;
   });
 
 // A text with a little markup. The parameters are filled in after the markup has been read, so a name that a
-// player typed is always shown as typed.
+// player typed is always shown as typed. A parameter can also be an element.
 export const Rich = ({ text, params = {} }: { text: string; params?: Params }) => <>{show(parse(text), params)}</>;

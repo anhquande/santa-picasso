@@ -126,109 +126,111 @@ export function AdminScreen() {
   for (const { ref } of list) if (ref) sources.set(ref, (sources.get(ref) || 0) + 1);
 
   return (
-    <div className="adminWrap">
-      <div className="adminBar">
-        <h1>{t('adminTitle')}</h1>
-        <div className="adminActions">
-          <label className="selAll">
-            <input
-              type="checkbox"
-              id="admAll"
-              checked={list.length > 0 && selected.size === list.length}
-              onChange={(event) => setSelected(new Set(event.target.checked ? list.map(({ code }) => code) : []))}
-            />{' '}
-            <span>{t('selectAll')}</span>
-          </label>
-          <button
-            id="admJunk"
-            type="button"
-            className="ghost"
-            title={t('selectJunkTip')}
-            disabled={!junk.length}
-            onClick={() => setSelected(new Set(junk.map(({ code }) => code)))}
-          >
-            {t('selectJunk', { n: junk.length })}
-          </button>
-          <button
-            id="admDelSel"
-            type="button"
-            className="danger"
-            disabled={!selected.size}
-            onClick={() => void remove([...selected])}
-          >
-            {t('deleteSelected', { n: selected.size })}
-          </button>
-          <button id="admRefresh" type="button" className="ghost" onClick={() => void load()}>
-            {t('refresh')}
-          </button>
-          <button id="admBack" type="button" className="ghost" onClick={() => navBack()}>
-            {t('back')}
-          </button>
+    <section id="admin" className="screen">
+      <div className="adminWrap">
+        <div className="adminBar">
+          <h1>{t('adminTitle')}</h1>
+          <div className="adminActions">
+            <label className="selAll">
+              <input
+                type="checkbox"
+                id="admAll"
+                checked={list.length > 0 && selected.size === list.length}
+                onChange={(event) => setSelected(new Set(event.target.checked ? list.map(({ code }) => code) : []))}
+              />{' '}
+              <span>{t('selectAll')}</span>
+            </label>
+            <button
+              id="admJunk"
+              type="button"
+              className="ghost"
+              title={t('selectJunkTip')}
+              disabled={!junk.length}
+              onClick={() => setSelected(new Set(junk.map(({ code }) => code)))}
+            >
+              {t('selectJunk', { n: junk.length })}
+            </button>
+            <button
+              id="admDelSel"
+              type="button"
+              className="danger"
+              disabled={!selected.size}
+              onClick={() => void remove([...selected])}
+            >
+              {t('deleteSelected', { n: selected.size })}
+            </button>
+            <button id="admRefresh" type="button" className="ghost" onClick={() => void load()}>
+              {t('refresh')}
+            </button>
+            <button id="admBack" type="button" className="ghost" onClick={() => navBack()}>
+              {t('back')}
+            </button>
+          </div>
         </div>
-      </div>
-      <div id="admSummary" className="admSummary">
-        {rooms &&
-          `${t('admSummary', { n: list.length, a: list.filter(isActive).length })} · ${t('admKeepInfo', { h: KEEP_HOURS })}`}
-      </div>
-      <div id="admRefs" className="admRefs">
-        {sources.size > 0 &&
-          `${t('admRefs')} ${[...sources]
-            .sort((a, b) => b[1] - a[1])
-            .map(([name, count]) => `${name} ${count}`)
-            .join(' · ')}`}
-      </div>
-      <p id="admErr" className="err">
-        {error && `${t(error.key)} (${error.text})`}
-      </p>
-      <p id="admCleaned" className="admCleaned">
-        {cleaned.length > 0 && t('admCleaned', { n: cleaned.length, rooms: cleaned.join(', ') })}
-      </p>
-      <div className="admList">
-        <table id="admTable">
-          <thead>
-            <tr>
-              <th />
-              <th>{t('admRoom')}</th>
-              <th>{t('admStatus')}</th>
-              <th>{t('admWho')}</th>
-              <th>{t('admPhase')}</th>
-              <th>{t('admCreated')}</th>
-              <th>{t('admJump')}</th>
-              <th>{t('admAlbums')}</th>
-              <th>{t('admKeep')}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((room) => (
-              <RoomRows
-                key={room.code}
-                room={room}
-                selected={selected.has(room.code)}
-                open={open.has(room.code)}
-                onSelect={(on) => setSelected((now) => toggled(now, room.code, on))}
-                onOpen={() => setOpen((now) => toggled(now, room.code))}
-                onKeep={() => toggleKeep(room)}
-                onRemove={() => void remove([room.code])}
-                onError={fail}
-              />
-            ))}
-            {rooms && !rooms.length && (
+        <div id="admSummary" className="admSummary">
+          {rooms &&
+            `${t('admSummary', { n: list.length, a: list.filter(isActive).length })} · ${t('admKeepInfo', { h: KEEP_HOURS })}`}
+        </div>
+        <div id="admRefs" className="admRefs">
+          {sources.size > 0 &&
+            `${t('admRefs')} ${[...sources]
+              .sort((a, b) => b[1] - a[1])
+              .map(([name, count]) => `${name} ${count}`)
+              .join(' · ')}`}
+        </div>
+        <p id="admErr" className="err">
+          {error && `${t(error.key)} (${error.text})`}
+        </p>
+        <p id="admCleaned" className="admCleaned">
+          {cleaned.length > 0 && t('admCleaned', { n: cleaned.length, rooms: cleaned.join(', ') })}
+        </p>
+        <div className="admList">
+          <table id="admTable">
+            <thead>
               <tr>
-                <td colSpan={10} className="empty">
-                  {t('admEmpty')}
-                </td>
+                <th />
+                <th>{t('admRoom')}</th>
+                <th>{t('admStatus')}</th>
+                <th>{t('admWho')}</th>
+                <th>{t('admPhase')}</th>
+                <th>{t('admCreated')}</th>
+                <th>{t('admJump')}</th>
+                <th>{t('admAlbums')}</th>
+                <th>{t('admKeep')}</th>
+                <th />
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {list.map((room) => (
+                <RoomRows
+                  key={room.code}
+                  room={room}
+                  selected={selected.has(room.code)}
+                  open={open.has(room.code)}
+                  onSelect={(on) => setSelected((now) => toggled(now, room.code, on))}
+                  onOpen={() => setOpen((now) => toggled(now, room.code))}
+                  onKeep={() => toggleKeep(room)}
+                  onRemove={() => void remove([room.code])}
+                  onError={fail}
+                />
+              ))}
+              {rooms && !rooms.length && (
+                <tr>
+                  <td colSpan={10} className="empty">
+                    {t('admEmpty')}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <h2 className="admFbH">{t('fbAdmin')}</h2>
+        <a className="ideasLink admIdeas" href="feedback.html?tab=map" target="_blank" rel="noopener">
+          {t('ideasAdm')}
+        </a>
+        <FeedbackList loads={loads} />
       </div>
-      <h2 className="admFbH">{t('fbAdmin')}</h2>
-      <a className="ideasLink admIdeas" href="feedback.html?tab=map" target="_blank" rel="noopener">
-        {t('ideasAdm')}
-      </a>
-      <FeedbackList loads={loads} />
-    </div>
+    </section>
   );
 }
 

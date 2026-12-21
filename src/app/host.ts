@@ -920,32 +920,12 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     }
   }
   // "Bạn chơi với tên 🐧 Minh · ✏️ Đổi": đổi tên / avatar của chủ phòng ngay ở phòng chờ
-  function editMe() {
+  async function editMe() {
     if (watch || !players[DEVICE_ID]) return;
-    const me = players[DEVICE_ID] || {},
-      m = $('profileModal'),
-      close = () => {
-        m.classList.add('hidden');
-        $('profileBody').innerHTML = '';
-      };
+    const me = players[DEVICE_ID];
     const def = nameKey(me.name || '').startsWith(nameKey(t_('actHostName'))) && !(loadProfile() || {}).name; // tên tạm "Chủ phòng": để trống cho dễ gõ
-    profileUI($('profileBody'), {
-      head: t_('hostProfHead'),
-      btn: t_('save'),
-      name: def ? '' : me.name,
-      av: me.av,
-      players: () => players,
-      known: me.name,
-      cancel: close,
-      note: `<p class="pfHostNote">${esc(t_('hostProfNote', { tag: t_('hostTag') }))}</p>`,
-      submit: (v: any, a: any) => {
-        saveProfile(v, a);
-        net.update(room, `players/${DEVICE_ID}`, { name: v, av: a });
-        close();
-        paintMe();
-      },
-    });
-    m.classList.remove('hidden');
+    const saved = await UI.profile({ name: def ? '' : me.name, av: me.av, host: { players, knownName: me.name } });
+    if (saved) await net.update(room, `players/${DEVICE_ID}`, { name: saved.name, av: saved.av });
   }
   $('actMe').onclick = (e: any) => {
     if (!e.target.closest('button')) return;

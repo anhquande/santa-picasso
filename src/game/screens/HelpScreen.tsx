@@ -37,62 +37,64 @@ export function HelpScreen() {
 
   const { t: title, b: lines } = helpSteps[step];
   return (
-    <div className="helpWrap">
-      <div className="setBar">
-        <h1>{t('helpTitle')}</h1>
-        <div className="acts">
-          <button id="helpBack" type="button" className="ghost" onClick={() => navBack()}>
-            {t('back')}
+    <section id="help" className="screen">
+      <div className="helpWrap">
+        <div className="setBar">
+          <h1>{t('helpTitle')}</h1>
+          <div className="acts">
+            <button id="helpBack" type="button" className="ghost" onClick={() => navBack()}>
+              {t('back')}
+            </button>
+          </div>
+        </div>
+        <div
+          className="helpCard"
+          onPointerDown={(event) => {
+            swipeFrom.current = event.clientX;
+          }}
+          onPointerUp={(event) => {
+            const way = swipeFrom.current === null ? 0 : event.clientX - swipeFrom.current;
+            swipeFrom.current = null;
+            if (Math.abs(way) > SWIPE) move(way < 0 ? 1 : -1);
+          }}
+        >
+          <div className="helpImg">
+            <img id="helpImg" src={pictureOf(step, lang)} alt="" />
+          </div>
+          <div className="helpText">
+            <div id="helpNum" className="helpNum">
+              {t('helpStep', { n: step + 1, t: helpSteps.length })}
+            </div>
+            <h2 id="helpH">{title}</h2>
+            <ul id="helpUl" className={lines.length > 4 ? 'long' : ''}>
+              {lines.map((line, index) => (
+                <li key={index}>
+                  <Rich text={line} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="helpNav">
+          <button id="helpPrev" type="button" className="big secondary" disabled={step === 0} onClick={() => move(-1)}>
+            ⬅️
+          </button>
+          <div id="helpDots" className="helpDots">
+            {helpSteps.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`dot${index === step ? ' on' : ''}`}
+                aria-label={String(index + 1)}
+                onClick={() => setStep(index)}
+              />
+            ))}
+          </div>
+          <button id="helpNext" type="button" className="big" disabled={step === last} onClick={() => move(1)}>
+            ➡️
           </button>
         </div>
       </div>
-      <div
-        className="helpCard"
-        onPointerDown={(event) => {
-          swipeFrom.current = event.clientX;
-        }}
-        onPointerUp={(event) => {
-          const way = swipeFrom.current === null ? 0 : event.clientX - swipeFrom.current;
-          swipeFrom.current = null;
-          if (Math.abs(way) > SWIPE) move(way < 0 ? 1 : -1);
-        }}
-      >
-        <div className="helpImg">
-          <img id="helpImg" src={pictureOf(step, lang)} alt="" />
-        </div>
-        <div className="helpText">
-          <div id="helpNum" className="helpNum">
-            {t('helpStep', { n: step + 1, t: helpSteps.length })}
-          </div>
-          <h2 id="helpH">{title}</h2>
-          <ul id="helpUl" className={lines.length > 4 ? 'long' : ''}>
-            {lines.map((line, index) => (
-              <li key={index}>
-                <Rich text={line} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="helpNav">
-        <button id="helpPrev" type="button" className="big secondary" disabled={step === 0} onClick={() => move(-1)}>
-          ⬅️
-        </button>
-        <div id="helpDots" className="helpDots">
-          {helpSteps.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              className={`dot${index === step ? ' on' : ''}`}
-              aria-label={String(index + 1)}
-              onClick={() => setStep(index)}
-            />
-          ))}
-        </div>
-        <button id="helpNext" type="button" className="big" disabled={step === last} onClick={() => move(1)}>
-          ➡️
-        </button>
-      </div>
-    </div>
+    </section>
   );
 }

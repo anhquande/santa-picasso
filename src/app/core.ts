@@ -15,15 +15,8 @@ function placeLang(id: any) {
       ? document.querySelector('#player .tools')
       : id === 'guide'
         ? document.querySelector('#guide .gTop')
-        : id === 'wait'
-          ? document.querySelector('#wait .wTop')
-          : $('sideBottom');
-  if (ls.parentNode !== dest)
-    id === 'player'
-      ? dest.insertBefore(ls, $('bFull'))
-      : id === 'wait'
-        ? dest.insertBefore(ls, $('wHelp'))
-        : dest.appendChild(ls);
+        : $('sideBottom');
+  if (ls.parentNode !== dest) id === 'player' ? dest.insertBefore(ls, $('bFull')) : dest.appendChild(ls);
 } // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
 // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
 function setTitle() {
@@ -251,3 +244,4 @@ function actEmoPop(box: any, list: any) {
     setTimeout(() => e.remove(), 2600);
   });
 }
+UI.setScreen('home'); // hiện ngay khi có chữ; UI.setConnected() (main.ts) khi đã nối cơ sở dữ liệu

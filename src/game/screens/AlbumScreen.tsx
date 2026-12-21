@@ -92,46 +92,48 @@ export function AlbumScreen() {
   };
 
   return (
-    <div className="adminWrap">
-      <div className="adminBar">
-        <h1>{t('albumTitle')}</h1>
-        <div className="adminActions">
-          {!!list?.length && (
-            <select id="albSel" value={id} onChange={(event) => setId(event.target.value)}>
-              {list.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {optionText(entry)}
-                </option>
-              ))}
-            </select>
-          )}
-          <button id="albBack" type="button" className="ghost" onClick={() => navBack()}>
-            {t('back')}
-          </button>
+    <section id="album" className="screen">
+      <div className="adminWrap">
+        <div className="adminBar">
+          <h1>{t('albumTitle')}</h1>
+          <div className="adminActions">
+            {!!list?.length && (
+              <select id="albSel" value={id} onChange={(event) => setId(event.target.value)}>
+                {list.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {optionText(entry)}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button id="albBack" type="button" className="ghost" onClick={() => navBack()}>
+              {t('back')}
+            </button>
+          </div>
+        </div>
+        <div id="albInfo" className="admSummary">
+          {list && !list.length ? t('albumEmpty', { room }) : game ? infoText(room, game) : error === null && '…'}
+        </div>
+        {note && (
+          <div id="albNote" className="albNote">
+            📝 {note}
+          </div>
+        )}
+        <p id="albErr" className="err">
+          {error !== null && t('albumErr') + (error && ` (${error})`)}
+        </p>
+        <div id="albBody" className="albList">
+          {game &&
+            (game.play === 'chain' ? (
+              <TelephoneAlbum key={id} {...props} game={game} />
+            ) : game.play === 'activity' ? (
+              <ActivityAlbum key={id} {...props} game={game} />
+            ) : (
+              <HallAlbum key={id} {...props} game={game} />
+            ))}
         </div>
       </div>
-      <div id="albInfo" className="admSummary">
-        {list && !list.length ? t('albumEmpty', { room }) : game ? infoText(room, game) : error === null && '…'}
-      </div>
-      {note && (
-        <div id="albNote" className="albNote">
-          📝 {note}
-        </div>
-      )}
-      <p id="albErr" className="err">
-        {error !== null && t('albumErr') + (error && ` (${error})`)}
-      </p>
-      <div id="albBody" className="albList">
-        {game &&
-          (game.play === 'chain' ? (
-            <TelephoneAlbum key={id} {...props} game={game} />
-          ) : game.play === 'activity' ? (
-            <ActivityAlbum key={id} {...props} game={game} />
-          ) : (
-            <HallAlbum key={id} {...props} game={game} />
-          ))}
-      </div>
-    </div>
+    </section>
   );
 }
 

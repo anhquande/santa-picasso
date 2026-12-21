@@ -307,153 +307,20 @@ const cardPtsFace = (p: any) =>
 /* ---- Máy người chơi (Activity): người vẽ lật thẻ và vẽ trên bảng vẽ; người khác xem tranh trực tiếp và gõ đáp án ---- */
 // embed = {back()}: chạy kèm trong trang máy C khi chủ phòng cũng chơi (Quan). Máy C tự ghi players/<id> + presence, tự hiện bàn cờ;
 // phần này chỉ hiện bảng vẽ khi đến lượt chủ phòng vẽ (chọn thẻ + vẽ), xong lượt thì gọi embed.back()
-/* ---- Màn chờ trước khi chủ phòng bấm Bắt đầu (Activity / Tam sao thất bản) ----
-   Quan: trước đây người chơi chỉ thấy bảng vẽ trống và không hiểu chuyện gì. Màn này vui cho trẻ con: tuyết rơi, ông già Noel nhảy,
-   mỗi vài giây một trò hề (tuần lộc trượt ngã, người tuyết tan chảy, Noel "pủm" 💨…), avatar mọi người nhảy nhót, chạm vào là làm trò */
-const WAIT_GAGS = ['dance', 'slip', 'melt', 'toot', 'gift', 'sneeze'];
-const WV: any = { built: false, gag: -1, timer: null, sig: '', say: null };
-function waitGag(k?: any) {
-  const st = $('wStage');
-  if (!st) return;
-  st.classList.remove(...WAIT_GAGS.map((g) => 'g-' + g));
-  void st.offsetWidth; // chạy lại hoạt ảnh từ đầu
-  if (k === undefined) {
-    const bag = WAIT_GAGS.filter((g, i) => i !== WV.gag);
-    k = bag[Math.floor(Math.random() * bag.length)];
-  }
-  WV.gag = WAIT_GAGS.indexOf(k);
-  st.classList.add('g-' + k);
-  const say = $('wSay'),
-    txt = (t_('waitGags') || {})[k] || '';
-  say.textContent = txt;
-  say.classList.remove('pop');
-  void say.offsetWidth;
-  say.classList.add('pop');
-}
-// một avatar ngẫu nhiên (hoặc avatar được chạm) làm trò: xoay, nhảy, bẹp, lắc, kèm câu nói ngớ ngẩn
-function waitPoke(el?: any) {
-  const all = [...document.querySelectorAll('#wPlayers .wP')];
-  el = el || all[Math.floor(Math.random() * all.length)];
-  if (!el) return;
-  const moves = ['spin', 'jump', 'squash', 'shake', 'flip'],
-    words = t_('waitSilly') || [];
-  el.classList.remove(...moves.map((m) => 'm-' + m));
-  void el.offsetWidth;
-  el.classList.add('m-' + moves[Math.floor(Math.random() * moves.length)]);
-  const b = el.querySelector('.wPSay');
-  if (b && words.length) {
-    b.textContent = words[Math.floor(Math.random() * words.length)];
-    b.classList.remove('pop');
-    void b.offsetWidth;
-    b.classList.add('pop');
-  }
-}
-function waitBuild() {
-  if (WV.built) return;
-  WV.built = true;
-  // bông tuyết: vị trí, cỡ, tốc độ ngẫu nhiên, chỉ dựng một lần
-  $('wait').querySelector('.wSnow').innerHTML = Array.from(
-    { length: 34 },
-    () =>
-      `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(10 + Math.random() * 18).toFixed(0)}px;animation-duration:${(6 + Math.random() * 8).toFixed(1)}s,${(2 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 12).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s">❄</i>`,
-  ).join('');
-  $('wSanta').innerHTML = Santa.logo();
-  // chạm ông già Noel: "Hô hô hô!" rồi một trò hề mới
-  $('wSanta').onclick = () => {
-    const s = $('wSanta');
-    s.classList.remove('boing');
-    void s.offsetWidth;
-    s.classList.add('boing');
-    const say = $('wSay');
-    say.textContent = t_('waitHoHo');
-    say.classList.remove('pop');
-    void say.offsetWidth;
-    say.classList.add('pop');
-    clearTimeout(WV.say);
-    WV.say = setTimeout(() => waitGag(), 1400);
-  };
-  $('wPlayers').addEventListener('click', (e: any) => {
-    const p = e.target.closest('.wP');
-    if (p) waitPoke(p);
-  });
-  $('wBack').onclick = () => $('gBack').onclick && $('gBack').onclick();
-  $('wHelp').onclick = roomHelp;
-  window.addEventListener('langchange', () => {
-    WV.sig = '';
-    if (curScreen() !== 'wait' || !WV.last) return;
-    (waitView as any)(...WV.last);
-    waitGag(WAIT_GAGS[WV.gag] || 'dance');
-  });
-}
+// Màn chờ trước khi chủ phòng bấm Bắt đầu (Activity / Tam sao thất bản): src/game/screens/WaitScreen.tsx
 function waitView(room: any, game: any, players: any, me: any, name: any, av: any, min: any) {
-  waitBuild();
-  WV.last = [room, game, players, me, name, av, min];
-  if (curScreen() !== 'wait') {
-    show('wait');
-    setTimeout(() => waitGag('dance'), 300);
-  }
-  // người đã vào phòng, theo thứ tự vào; chủ phòng cũng chơi thì có "(chủ phòng)"
-  const list = Object.entries(players || {})
-    .filter(([id, x]) => x && (x as any).name && ((x as any).online || id === me))
-    .sort((a, b) => ((a[1] as any).at || 0) - ((b[1] as any).at || 0));
-  const n = list.filter(([id]) => !isBlk(id)).length; // 🚫 người bị chặn không tính
-  const html = list
-    .map(
-      ([id, x], i) =>
-        `<button class="wP${id === me ? ' me' : ''}${isBlk(id) ? ' blk' : ''}" style="--c:${CH_COLORS[i % CH_COLORS.length]};--d:${((i * 0.23) % 1.4).toFixed(2)}s"><span class="wPSay"></span><span class="wPAv">${esc((x as any).av || [...(x as any).name][0] || '?')}</span><b>${esc((x as any).name)}${isBlk(id) ? ' 🚫' : ''}</b>${(x as any).host || id === me ? `<i class="wTag">${esc([(x as any).host && t_('hostTag'), id === me && t_('waitMe')].filter(Boolean).join(' · '))}</i>` : ''}</button>`,
-    )
-    .join('');
-  const sig: any =
-    html +
-    '|' +
-    I18N.lang +
-    '|' +
-    room +
-    name +
-    av +
-    n +
-    (curRef && curRef.hostAway() ? '|lead' : '') +
-    (isBlk(me) ? '|blk' : '');
-  if (sig === WV.sig) return;
-  WV.sig = sig;
   setRoomChip(room);
-  $('wRoom').innerHTML = t_('waitRoom', { room: esc(room) }) + ' <i class="rcSw">🔁</i>';
-  $('wHi').innerHTML = t_('waitHi', { name: `${av ? esc(av) + ' ' : ''}${esc(name)}` });
-  $('wBlk').textContent = t_('blkWait');
-  $('wBlk').classList.toggle('hidden', !isBlk(me));
-  // Máy chủ phòng không có mặt và máy này đang làm trọng tài: người chơi tự bấm Bắt đầu (Quan: máy host chỉ để tạo phòng)
-  const lead: any = !!(curRef && curRef.hostAway()),
-    on = list.filter(([id, x]) => (x as any).online && !isBlk(id)).length;
-  $('wWaitT').textContent = t_(lead ? 'waitNoHost' : 'waitHost');
-  $('wStart').classList.toggle('hidden', !lead);
-  $('wStart').disabled = on < min || (isAct(game) && !actCardsOk(game.cfg));
-  $('wStart').onclick = () => {
-    if (!curRef || !curRef.hostAway()) return;
-    $('wStart').disabled = true;
-    (isChain(game) ? curRef.startChain() : curRef.startAct())
-      .catch((e: any) => console.warn('start', e))
-      .finally(() => {
-        $('wStart').disabled = false;
-      });
-  };
-  $('wCount').innerHTML =
-    t_('waitCount', { n }) + ' · ' + (n < min ? t_('waitNeed', { k: min - n }) : t_('waitEnough'));
-  $('wCount').classList.toggle('ok', n >= min);
-  const box = $('wPlayers'),
-    old = new Map([...box.querySelectorAll('.wP')].map((el) => [el.querySelector('b').textContent, el]));
-  box.innerHTML = html;
-  // người mới vào: nhảy vào sân khấu
-  if (old.size)
-    box.querySelectorAll('.wP').forEach((el: any) => {
-      if (!old.has(el.querySelector('b').textContent)) el.classList.add('new');
-    });
-  if (!WV.timer)
-    WV.timer = setInterval(() => {
-      if (curScreen() !== 'wait' || document.hidden) return;
-      WV.tick = (WV.tick || 0) + 1;
-      if (WV.tick % 2) waitGag();
-      else waitPoke();
-    }, 2600);
+  UI.setWaiting({
+    room,
+    game,
+    players: players || {},
+    me,
+    name,
+    avatar: av,
+    min,
+    onBack: () => $('gBack').onclick && $('gBack').onclick(),
+  });
+  if (curScreen() !== 'wait') show('wait');
 }
 
 async function startAct(room: any, name: any, av: any, embed?: any) {
@@ -1179,7 +1046,6 @@ async function startAct(room: any, name: any, av: any, embed?: any) {
   });
   if (!embed)
     watchBlocked(room, () => {
-      WV.sig = '';
       if (game.phase) render();
     });
   // máy này cũng có thể làm trọng tài khi máy chủ phòng tắt (máy C chơi kèm thì đã có trọng tài của máy C)
@@ -1188,7 +1054,6 @@ async function startAct(room: any, name: any, av: any, embed?: any) {
     curRef = referee(room, {
       onLead: (L: any) => {
         document.body.classList.toggle('refLead', L);
-        WV.sig = '';
         render();
       },
     });
