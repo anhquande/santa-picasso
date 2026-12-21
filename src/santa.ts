@@ -13,11 +13,11 @@
     L2 = 50; // cánh tay trên / cẳng tay
   const LEG1 = 50,
     LEG2 = 48;
-  const rad = (d) => (d * Math.PI) / 180;
-  const pt = (p, a, l) => [p[0] + l * Math.cos(rad(a)), p[1] + l * Math.sin(rad(a))];
-  const f = (n) => n.toFixed(1);
+  const rad = (d: any) => (d * Math.PI) / 180;
+  const pt = (p: any, a: any, l: any) => [p[0] + l * Math.cos(rad(a)), p[1] + l * Math.sin(rad(a))];
+  const f = (n: any) => n.toFixed(1);
 
-  function limb(start, a1, a2, len1, len2, color, w) {
+  function limb(start: any, a1: any, a2: any, len1: any, len2: any, color: any, w: any) {
     const e = pt(start, a1, len1),
       h = pt(e, a2, len2);
     const d = `M${f(start[0])},${f(start[1])} L${f(e[0])},${f(e[1])} L${f(h[0])},${f(h[1])}`;
@@ -29,21 +29,21 @@
       elbow: e,
     };
   }
-  const mitten = (h) =>
+  const mitten = (h: any) =>
     `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="15" fill="${BLACK}" stroke="${OUT}" stroke-width="4"/>`;
-  const cuff = (e, h) => {
+  const cuff = (e: any, h: any) => {
     const c = [e[0] + (h[0] - e[0]) * 0.8, e[1] + (h[1] - e[1]) * 0.8];
     return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="16" fill="${WHITE}" stroke="${OUT}" stroke-width="4"/>`;
   };
 
-  const ITEMS = {
+  const ITEMS: any = {
     gift: ([
       x,
       y,
-    ]) => `<g><rect x="${x - 38}" y="${y - 10}" width="76" height="62" rx="4" fill="${GREEN}" stroke="${OUT}" stroke-width="4"/>
+    ]: any) => `<g><rect x="${x - 38}" y="${y - 10}" width="76" height="62" rx="4" fill="${GREEN}" stroke="${OUT}" stroke-width="4"/>
       <rect x="${x - 7}" y="${y - 10}" width="14" height="62" fill="${GOLD}" stroke="${OUT}" stroke-width="3"/>
       <path d="M${x},${y - 10} q-26,-28 -30,-4 q4,10 30,4 q26,-28 30,-4 q-4,10 -30,4" fill="${GOLD}" stroke="${OUT}" stroke-width="3"/></g>`,
-    star: ([x, y]) => {
+    star: ([x, y]: any) => {
       const c = [x, y - 48],
         pts = [];
       for (let i = 0; i < 10; i++) {
@@ -53,28 +53,28 @@
       }
       return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 20}" stroke="${OUT}" stroke-width="6"/><polygon points="${pts.join(' ')}" fill="${GOLD}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
     },
-    cane: ([x, y]) => {
+    cane: ([x, y]: any) => {
       const d = `M${x},${y + 150} L${x},${y - 30} q0,-34 -28,-34 q-26,0 -26,26`;
       return `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="20" stroke-linecap="round"/>
         <path d="${d}" fill="none" stroke="${WHITE}" stroke-width="12" stroke-linecap="round"/>
         <path d="${d}" fill="none" stroke="${RED}" stroke-width="12" stroke-dasharray="12 12"/>`;
     },
-    bell: ([x, y]) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}" stroke="${OUT}" stroke-width="4"/>
+    bell: ([x, y]: any) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}" stroke="${OUT}" stroke-width="4"/>
       <path d="M${x - 30},${y + 64} q4,-50 30,-50 q26,0 30,50 z" fill="${GOLD}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="${x}" cy="${y + 70}" r="8" fill="${GOLD}" stroke="${OUT}" stroke-width="4"/>
       <path d="M${x - 14},${y + 6} q14,-14 28,0" fill="none" stroke="${RED}" stroke-width="8" stroke-linecap="round"/></g>`,
-    balloon: ([x, y]) => `<g><path d="M${x},${y} q-14,-50 10,-100" fill="none" stroke="${OUT}" stroke-width="3"/>
+    balloon: ([x, y]: any) => `<g><path d="M${x},${y} q-14,-50 10,-100" fill="none" stroke="${OUT}" stroke-width="3"/>
       <ellipse cx="${x + 14}" cy="${y - 150}" rx="40" ry="50" fill="${RED}" stroke="${OUT}" stroke-width="4"/>
       <path d="M${x + 6},${y - 100} l8,8 l8,-8 z" fill="${RED}" stroke="${OUT}" stroke-width="3"/>
       <ellipse cx="${x}" cy="${y - 168}" rx="9" ry="15" fill="#ffffff" opacity=".6"/></g>`,
     tree: ([
       x,
       y,
-    ]) => `<g><rect x="${x - 10}" y="${y + 50}" width="20" height="24" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
+    ]: any) => `<g><rect x="${x - 10}" y="${y + 50}" width="20" height="24" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
       <polygon points="${x},${y - 90} ${x - 40},${y - 20} ${x + 40},${y - 20}" fill="${GREEN}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
       <polygon points="${x},${y - 50} ${x - 52},${y + 52} ${x + 52},${y + 52}" fill="${GREEN}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="${x - 14}" cy="${y + 20}" r="6" fill="${RED}"/><circle cx="${x + 18}" cy="${y + 36}" r="6" fill="${GOLD}"/><circle cx="${x + 8}" cy="${y - 34}" r="6" fill="${RED}"/></g>`,
-    cocoa: ([hx, y]) => {
+    cocoa: ([hx, y]: any) => {
       const x = hx - 46;
       return `<g><path d="M${x + 22},${y - 4} q26,0 26,20 q0,20 -26,20" fill="none" stroke="${OUT}" stroke-width="8"/>
       <rect x="${x - 26}" y="${y - 20}" width="50" height="60" rx="6" fill="${WHITE}" stroke="${OUT}" stroke-width="4"/>
@@ -86,14 +86,14 @@
     brush: ([
       x,
       y,
-    ]) => `<g transform="rotate(35 ${x} ${y})"><rect x="${x - 6}" y="${y - 70}" width="12" height="100" rx="6" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
+    ]: any) => `<g transform="rotate(35 ${x} ${y})"><rect x="${x - 6}" y="${y - 70}" width="12" height="100" rx="6" fill="${BROWN}" stroke="${OUT}" stroke-width="4"/>
       <rect x="${x - 8}" y="${y - 84}" width="16" height="18" fill="#c0c0c0" stroke="${OUT}" stroke-width="4"/>
       <path d="M${x - 9},${y - 84} q9,-40 18,0 z" fill="#2f80ff" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/></g>
       <circle cx="${x + 70}" cy="${y - 80}" r="9" fill="#2f80ff"/><circle cx="${x + 86}" cy="${y - 54}" r="6" fill="#ff4d6d"/><circle cx="${x + 62}" cy="${y - 108}" r="5" fill="${GOLD}"/>`,
     palette: ([
       x,
       y,
-    ]) => `<g><path d="M${x - 70},${y - 10} q-10,-50 50,-52 q60,0 62,40 q0,26 -26,22 q-18,-2 -16,14 q2,22 -30,22 q-50,0 -40,-46 z" fill="#f3d9a4" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
+    ]: any) => `<g><path d="M${x - 70},${y - 10} q-10,-50 50,-52 q60,0 62,40 q0,26 -26,22 q-18,-2 -16,14 q2,22 -30,22 q-50,0 -40,-46 z" fill="#f3d9a4" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="${x - 40}" cy="${y - 38}" r="9" fill="#ff4d6d" stroke="${OUT}" stroke-width="2"/><circle cx="${x - 12}" cy="${y - 46}" r="9" fill="${GOLD}" stroke="${OUT}" stroke-width="2"/>
       <circle cx="${x + 16}" cy="${y - 38}" r="9" fill="#22c55e" stroke="${OUT}" stroke-width="2"/><circle cx="${x - 48}" cy="${y - 12}" r="9" fill="#2f80ff" stroke="${OUT}" stroke-width="2"/>
       <circle cx="${x - 28}" cy="${y + 12}" r="9" fill="#b05cff" stroke="${OUT}" stroke-width="2"/></g>`,
@@ -112,7 +112,7 @@
     { name: 'Cầm cốc cacao nóng, tay kia chống hông', L: [130, 170], R: [60, 150], legs: 'stand', itemL: 'cocoa' },
   ];
 
-  const LEGS = {
+  const LEGS: any = {
     stand: { L: [100, 95], R: [80, 85] },
     walk: { L: [115, 80], R: [70, 100] },
     oneleg: { L: [95, 90], R: [20, 110] },
@@ -120,10 +120,10 @@
   };
 
   const LOGO = { L: [140, 100], R: [-15, -55], legs: 'walk', itemL: 'palette', itemR: 'brush' };
-  function draw(p) {
+  function draw(p: any) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 500 580" class="santa-svg">${inner(p)}</svg>`;
   }
-  function inner(p) {
+  function inner(p: any) {
     const shL = [150, 235],
       shR = [250, 235];
     let s = '';
@@ -174,20 +174,23 @@
     SNOW = '#ffffff',
     BRICK = '#c0583a',
     WOOD = '#8a5a2b';
-  const santaAt = (p, cx, ground, sc) =>
+  const santaAt = (p: any, cx: any, ground: any, sc: any) =>
     `<g transform="translate(${f(cx - 200 * sc)},${f(ground - 480 * sc)}) scale(${sc})">${inner(p)}</g>`;
   const snowGround = (y = 500) =>
     `<path d="M0,${y} q200,-30 400,0 t400,0 V600 H0 z" fill="${SNOW}" stroke="${OUT}" stroke-width="4"/>`;
-  const stars = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#fff6c8"/>`).join('');
-  const flakes = (pts) =>
-    pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${SNOW}" stroke="#9ab" stroke-width="1.5"/>`).join('');
+  const stars = (pts: any) =>
+    pts.map(([x, y, r]: any) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#fff6c8"/>`).join('');
+  const flakes = (pts: any) =>
+    pts
+      .map(([x, y]: any) => `<circle cx="${x}" cy="${y}" r="6" fill="${SNOW}" stroke="#9ab" stroke-width="1.5"/>`)
+      .join('');
   const pine = (
-    x,
-    y,
-    h,
+    x: any,
+    y: any,
+    h: any,
   ) => `<rect x="${x - 6}" y="${y - 14}" width="12" height="16" fill="${WOOD}" stroke="${OUT}" stroke-width="3"/>
     <polygon points="${x},${y - h} ${x - h * 0.4},${y - 12} ${x + h * 0.4},${y - 12}" fill="${GREEN}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
-  const SCENES = {
+  const SCENES: any = {
     roof: () => `<rect width="800" height="600" fill="${NIGHT}"/>${stars([
       [60, 60],
       [180, 120, 3],
@@ -321,10 +324,10 @@
     { scene: 'house', cx: 240, ground: 555, sc: 0.75, p: POSES[0] },
     { scene: 'lamp', cx: 320, ground: 540, sc: 0.72, p: POSES[5] },
   ];
-  const drawMedium = (m) =>
+  const drawMedium = (m: any) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" class="santa-svg scene">${SCENES[m.scene]()}${santaAt(m.p, m.cx, m.ground, m.sc)}</svg>`;
   const ALL = [...POSES.map((p) => () => draw(p)), ...MEDIUM.map((m) => () => drawMedium(m))];
-  function render(i) {
+  function render(i: any) {
     if (typeof i === 'string') {
       const c = CUSTOM.get(i),
         src = c ? c.src : i.startsWith('f:') ? '' : customSrc(i);
@@ -339,19 +342,22 @@
      Mã hình (pose id) của ảnh tự thêm là chuỗi "c:<tên file>" (hoặc "u:<url>"), hình có sẵn vẫn là số 0, 1, 2... */
   const CUSTOM_DIR = 'assets/custom/';
   const CUSTOM = new Map(); // id -> { id, name, src, file?, url? }
-  const escA = (x) =>
-    String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const customId = (e) => (e.file ? 'c:' + e.file : 'u:' + e.url);
-  const customSrc = (id) => (id.startsWith('u:') ? id.slice(2) : CUSTOM_DIR + encodeURIComponent(id.slice(2)));
-  const customName = (e) =>
+  const escA = (x: any) =>
+    String(x).replace(
+      /[&<>"]/g,
+      (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }) as Record<string, string>)[c],
+    );
+  const customId = (e: any) => (e.file ? 'c:' + e.file : 'u:' + e.url);
+  const customSrc = (id: any) => (id.startsWith('u:') ? id.slice(2) : CUSTOM_DIR + encodeURIComponent(id.slice(2)));
+  const customName = (e: any) =>
     e.name ||
     (e.file || e.url || '')
       .split('/')
       .pop()
       .replace(/\.[a-z0-9]+$/i, '')
       .replace(/[-_]+/g, ' ');
-  let BASE = [],
-    CLOUD = []; // BASE: assets/custom/manifest.json; CLOUD: ảnh lưu trên Firebase (bản online)
+  let BASE: any = [],
+    CLOUD: any = []; // BASE: assets/custom/manifest.json; CLOUD: ảnh lưu trên Firebase (bản online)
   function rebuild() {
     CUSTOM.clear();
     for (const e of BASE) {
@@ -379,23 +385,23 @@
     }
     GROUPS[2].ids = [...CUSTOM.keys()];
   }
-  function setCustom(list) {
+  function setCustom(list: any) {
     BASE = list || [];
     rebuild();
   }
-  function setCloud(list) {
+  function setCloud(list: any) {
     CLOUD = list || [];
     rebuild();
   }
   // Tải ảnh Firebase cho máy khác (khán giả): js/app/loader.js gán Santa.picLoader = path => Promise<{data, url}>
   const pending = new Map();
-  function fetchPic(c) {
+  function fetchPic(c: any) {
     if (!api.picLoader || pending.has(c.id)) return;
     pending.set(
       c.id,
       api
         .picLoader(c.ref)
-        .then((v) => {
+        .then((v: any) => {
           const src = v && (v.data || v.url);
           if (!src) return;
           c.src = src;
@@ -419,7 +425,7 @@
   }
   // Máy khác (khán giả, iPad) có thể chưa biết ảnh mới: máy C gửi kèm tên + đường dẫn trong dữ liệu trò chơi
   // Ảnh Firebase gửi kèm đường dẫn "fb:pics/..." thay cho dữ liệu ảnh (để phòng chơi không bị nặng)
-  function learn(list) {
+  function learn(list: any) {
     for (const c of list || [])
       if (c && c.id && c.src && !CUSTOM.has(c.id)) {
         const fb = c.src.startsWith('fb:'),
@@ -428,27 +434,27 @@
         if (fb) fetchPic(e);
       }
   }
-  const info = (id) => {
+  const info = (id: any) => {
     const c = CUSTOM.get(id);
     return c ? { name: c.name, src: c.ref ? 'fb:' + c.ref : c.src } : null;
   };
 
-  const range = (a, b) => [...Array(b - a).keys()].map((k) => a + k);
+  const range = (a: any, b: any) => [...Array(b - a).keys()].map((k) => a + k);
   const GROUPS = [
     { id: 'easy', ids: range(0, POSES.length) },
     { id: 'medium', ids: range(POSES.length, POSES.length + MEDIUM.length) },
     { id: 'custom', ids: [] },
   ];
   const ids = () => GROUPS.flatMap((g) => g.ids);
-  const name = (i) =>
+  const name = (i: any) =>
     typeof i === 'string'
       ? (CUSTOM.get(i) || {}).name || ''
       : window.I18N
         ? I18N.pose(i % ALL.length)
         : (POSES[i % ALL.length] || {}).name || '';
-  const isWide = (i) => typeof i === 'string' || i >= POSES.length; // hình Medium và ảnh tự thêm: khung hình mẫu rộng hơn
+  const isWide = (i: any) => typeof i === 'string' || i >= POSES.length; // hình Medium và ảnh tự thêm: khung hình mẫu rộng hơn
 
-  const api = (window.Santa = {
+  const api: any = (window.Santa = {
     builtinCount: ALL.length,
     groups: GROUPS,
     ids,

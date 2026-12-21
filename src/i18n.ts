@@ -2,7 +2,7 @@
    - Văn bản tĩnh: thuộc tính data-i18n (textContent, {n} lấy từ data-i18n-n), data-i18n-html (innerHTML), data-i18n-ph (placeholder), data-i18n-label (optgroup).
    - Văn bản động: t('key', {tham: số}). */
 (function () {
-  const D = {
+  const D: any = {
     vi: {
       ideasLink: '💡 Góp ý & lộ trình phát triển',
       ideasMore: '💡 Xem góp ý của mọi người, bình chọn và lộ trình',
@@ -4152,8 +4152,8 @@
   let lang = localStorage.getItem('santa-lang') || 'en'; // Tiếng Anh là mặc định
   if (!D[lang]) lang = 'en';
 
-  function t(key, p?) {
-    let s = D[lang][key] ?? D.en[key] ?? key;
+  function t(key: any, p?: any) {
+    let s = D[lang][key] ?? (D.en as any)[key] ?? key;
     if (p) for (const k in p) s = s.split('{' + k + '}').join(p[k]);
     return s;
   }
@@ -4171,7 +4171,7 @@
       .querySelectorAll('#langSwitch button')
       .forEach((b: any) => b.classList.toggle('on', b.dataset.lang === lang));
   }
-  function set(l) {
+  function set(l: any) {
     if (!D[l]) return;
     lang = l;
     localStorage.setItem('santa-lang', l);
@@ -4197,10 +4197,10 @@
     get lang() {
       return lang;
     },
-    pose: (i) => D[lang].poses[i],
-    teamNameAt: (i) => D[lang].teamNames[i % D[lang].teamNames.length],
+    pose: (i: any) => D[lang].poses[i],
+    teamNameAt: (i: any) => D[lang].teamNames[i % D[lang].teamNames.length],
     teamNameCount: () => D[lang].teamNames.length,
-    pick: (k) => {
+    pick: (k: any) => {
       const a = D[lang][k];
       return a[Math.floor(Math.random() * a.length)];
     },

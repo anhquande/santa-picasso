@@ -1,8 +1,8 @@
 // Báo mất mạng: hiện sau 2 giây mất kết nối (bỏ qua lúc đang kết nối lần đầu); dữ liệu sẽ tự gửi lại khi có mạng
 {
   let everOn = false,
-    tm = null;
-  net.onConnection((on) => {
+    tm: any = null;
+  net.onConnection((on: any) => {
     clearTimeout(tm);
     if (on) {
       everOn = true;
@@ -27,7 +27,7 @@ if (net.mode === 'local') {
 const hostOwnLink = () =>
   `<br><a class="albLink hostOwn" target="_blank" rel="noopener" href="${SITE_URL}?ref=final">${esc(t_('hostOwn'))}</a><br><button class="albLink fbOpen">${esc(t_('fbShort'))}</button><br><button class="albLink roomOther">${esc(t_('roomOther'))}</button>`;
 // Mã QR vẽ thẳng lên canvas (poster, PDF)
-function drawQr(x, url, px, py, size) {
+function drawQr(x: any, url: any, px: any, py: any, size: any) {
   try {
     const q = qrcode(0, 'M');
     q.addData(url);
@@ -42,7 +42,7 @@ function drawQr(x, url, px, py, size) {
         if (q.isDark(r, c)) x.fillRect(px + (c + 2) * s, py + (r + 2) * s, Math.ceil(s), Math.ceil(s));
   } catch (e) {}
 }
-const qrSvg = (url) => {
+const qrSvg = (url: any) => {
   try {
     const q = qrcode(0, 'M');
     q.addData(url);
@@ -53,7 +53,7 @@ const qrSvg = (url) => {
   }
 };
 // Sao chép chữ: clipboard API (HTTPS / localhost), nếu không được thì dùng ô chữ ẩn (trang http trong mạng LAN)
-async function copyText(txt) {
+async function copyText(txt: any) {
   try {
     await navigator.clipboard.writeText(txt);
     return true;

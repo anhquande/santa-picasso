@@ -2,29 +2,30 @@
 // Mật khẩu chỉ là khoá nhẹ (kiểm tra trong trình duyệt). Đổi mật khẩu: thay bằng SHA-256 của mật khẩu mới
 // (ví dụ: echo -n 'matkhaumoi' | shasum -a 256). Mặc định: dvf2026
 const ADMIN_HASH = window.ADMIN_HASH || '509fedfcaa30417b48e34025ae1d6f007e4cfd063ce805cbee1d80596f20408a'; // js/config.js
-const sha = async (s) =>
+const sha = async (s: any) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 const curScreen = () => document.body.dataset.screen || 'home';
-const confirmBox = (title, text) =>
+const confirmBox = (title: any, text: any) =>
   new Promise((ok) => {
     $('cfTitle').textContent = title;
     $('cfText').textContent = text;
     $('confirmModal').classList.remove('hidden');
-    const done = (v) => {
+    const done = (v: any) => {
       $('confirmModal').classList.add('hidden');
       ok(v);
     };
     $('cfYes').onclick = () => done(true);
     $('cfNo').onclick = () => done(false);
   });
-let admRooms = [],
-  admTimer = null;
+let admRooms: any = [],
+  admTimer: any = null;
 const admSel = new Set();
 // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
-const isJunk = (r) => !isActive(r) && (r.phase === 'lobby' || r.closed) && !r.keep && !Object.keys(r.hist || {}).length;
-const isActive = (r) =>
+const isJunk = (r: any) =>
+  !isActive(r) && (r.phase === 'lobby' || r.closed) && !r.keep && !Object.keys(r.hist || {}).length;
+const isActive = (r: any) =>
   !!(
     (r.host && r.host.online) ||
     (r.teams && ALL_TEAMS.some((t) => r.teams[t] && r.teams[t].online)) ||
@@ -36,9 +37,10 @@ const isActive = (r) =>
 // Phòng tạo trước khi có tính năng này (LEGACY_BEFORE) được tự đánh dấu 📌 để không mất ảnh của các bữa tiệc cũ.
 const KEEP_HOURS = 24,
   LEGACY_BEFORE = Date.UTC(2026, 11, 15, 2);
-const lastUse = (r) => Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map((v: any) => v.at || 0));
-const expiresAt = (r) => lastUse(r) + KEEP_HOURS * 3600e3;
-async function cleanupRooms(rooms?) {
+const lastUse = (r: any) =>
+  Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map((v: any) => v.at || 0));
+const expiresAt = (r: any) => lastUse(r) + KEEP_HOURS * 3600e3;
+async function cleanupRooms(rooms?: any) {
   rooms = rooms || (await net.listRooms());
   const gone = [];
   for (const r of rooms) {
@@ -50,7 +52,7 @@ async function cleanupRooms(rooms?) {
     }
     if (net.now() < expiresAt(r)) continue;
     // đọc lại ngay trước khi xoá (admin vừa 📌 ở máy khác, hoặc lần đọc danh sách bị lỗi)
-    const [keep, seen] = await Promise.all([net.get(r.code, 'keep'), net.get(r.code, 'seen')]);
+    const [keep, seen]: any = await Promise.all([net.get(r.code, 'keep'), net.get(r.code, 'seen')]);
     if (keep || net.now() < expiresAt({ ...r, seen })) continue;
     await net.removeRoom(r.code);
     gone.push(r.code);
@@ -83,7 +85,7 @@ $('pwOk').onclick = async () => {
     $('pwIn').select();
   }
 };
-$('pwIn').onkeydown = (e) => {
+$('pwIn').onkeydown = (e: any) => {
   if (e.key === 'Enter') $('pwOk').click();
 };
 $('pwCancel').onclick = () => {
@@ -160,7 +162,7 @@ $('fbSend').onclick = async () => {
   } catch (e) {
     $('fbSend').disabled = false;
     msg.className = 'fbMsg bad';
-    msg.textContent = t_('fbErr') + ' (' + e.message + ')';
+    msg.textContent = t_('fbErr') + ' (' + (e as any).message + ')';
   }
 };
 async function admFbLoad() {
@@ -168,23 +170,24 @@ async function admFbLoad() {
   try {
     list = await net.listFeedback();
   } catch (e) {
-    $('admFeedback').textContent = t_('fbErr') + ' (' + e.message + ')';
+    $('admFeedback').textContent = t_('fbErr') + ' (' + (e as any).message + ')';
     return;
   }
-  list.sort((a, b) => (b.t || 0) - (a.t || 0));
-  const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined,
-    again = { yes: '👍', maybe: '🤔', no: '👎' };
-  const rated = list.filter((f) => f.stars),
-    avg = rated.length ? (rated.reduce((n, f) => n + f.stars, 0) / rated.length).toFixed(1) : '–';
-  const yes = list.filter((f) => f.again).length
-    ? Math.round((100 * list.filter((f) => f.again === 'yes').length) / list.filter((f) => f.again).length) + '%'
+  list.sort((a: any, b: any) => (b.t || 0) - (a.t || 0));
+  const loc = ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' } as any)[I18N.lang] || undefined,
+    again: any = { yes: '👍', maybe: '🤔', no: '👎' };
+  const rated = list.filter((f: any) => f.stars),
+    avg = rated.length ? (rated.reduce((n: any, f: any) => n + f.stars, 0) / rated.length).toFixed(1) : '–';
+  const yes = list.filter((f: any) => f.again).length
+    ? Math.round((100 * list.filter((f: any) => f.again === 'yes').length) / list.filter((f: any) => f.again).length) +
+      '%'
     : '–';
   $('admFeedback').innerHTML =
     `<p class="admFbSum">${esc(t_('fbSummary', { n: list.length, avg, yes }))}</p>` +
     (list.length
       ? list
           .map(
-            (f) =>
+            (f: any) =>
               `<div class="admFbItem"><div class="admFbHead">${f.stars ? '★'.repeat(f.stars) + '☆'.repeat(5 - f.stars) : ''} ${again[f.again] || ''} <span class="admFbMeta">${esc(new Date(f.t || 0).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }))} · ${esc(f.lang || '')} · ${esc(f.scr || '')}${f.room ? ' · 🔑 ' + esc(f.room) : ''}${f.ref ? ' · ref=' + esc(f.ref) : ''}${f.mob ? ' · 📱' : ''}</span><button class="jumpBtn admFbDel" data-k="${esc(f.k)}" title="${esc(t_('fbDel'))}">🗑</button></div>${f.text ? `<div class="admFbText">${esc(f.text)}</div>` : ''}</div>`,
           )
           .join('')
@@ -219,24 +222,24 @@ async function admLoad() {
     admRooms = await net.listRooms();
     $('admErr').textContent = '';
   } catch (e) {
-    $('admErr').textContent = t_('admLoadErr') + ' (' + e.message + ')';
+    $('admErr').textContent = t_('admLoadErr') + ' (' + (e as any).message + ')';
     return;
   }
   try {
     const gone = await cleanupRooms(admRooms);
     if (gone.length) {
-      admRooms = admRooms.filter((r) => !gone.includes(r.code));
+      admRooms = admRooms.filter((r: any) => !gone.includes(r.code));
       $('admCleaned').textContent = t_('admCleaned', { n: gone.length, rooms: gone.join(', ') });
     }
   } catch (e) {
-    $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')';
+    $('admErr').textContent = t_('admDelErr') + ' (' + (e as any).message + ')';
   }
-  admRooms.sort((a, b) => +isActive(b) - +isActive(a) || (b.created || 0) - (a.created || 0));
+  admRooms.sort((a: any, b: any) => +isActive(b) - +isActive(a) || (b.created || 0) - (a.created || 0));
   admRender();
   admFbLoad();
   // Nguồn người tổ chức (?ref= khi tạo phòng)
-  const refs = {};
-  admRooms.forEach((r) => {
+  const refs: any = {};
+  admRooms.forEach((r: any) => {
     if (r.ref) refs[r.ref] = (refs[r.ref] || 0) + 1;
   });
   $('admRefs').textContent = Object.keys(refs).length
@@ -249,17 +252,17 @@ async function admLoad() {
     : '';
 }
 function admRender() {
-  const loc = { vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[I18N.lang] || undefined;
-  const fmtD = (ms) => (ms ? new Date(ms).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : '–');
-  for (const c of [...admSel]) if (!admRooms.some((r) => r.code === c)) admSel.delete(c);
+  const loc = ({ vi: 'vi-VN', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' } as any)[I18N.lang] || undefined;
+  const fmtD = (ms: any) => (ms ? new Date(ms).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' }) : '–');
+  for (const c of [...admSel]) if (!admRooms.some((r: any) => r.code === c)) admSel.delete(c);
   $('admSummary').textContent =
     t_('admSummary', { n: admRooms.length, a: admRooms.filter(isActive).length }) +
     ' · ' +
     t_('admKeepInfo', { h: KEEP_HOURS });
-  const dot = (x, lbl) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
+  const dot = (x: any, lbl: any) => `<span class="dot${x ? ' on' : ''}">${lbl}</span>`;
   $('admTable').tBodies[0].innerHTML = admRooms.length
     ? admRooms
-        .map((r) => {
+        .map((r: any) => {
           const on = isActive(r),
             tm = r.teams || {},
             code = esc(r.code),
@@ -288,7 +291,7 @@ function admRender() {
         .join('')
     : `<tr><td colspan="10" class="empty">${t_('admEmpty')}</td></tr>`;
   $('admAll').checked = admRooms.length > 0 && admSel.size === admRooms.length;
-  const nJ = admRooms.filter(isJunk).length;
+  const nJ: any = admRooms.filter(isJunk).length;
   $('admJunk').disabled = !nJ;
   $('admJunk').textContent = t_('selectJunk', { n: nJ });
   $('admJunk').title = t_('selectJunkTip');
@@ -296,19 +299,19 @@ function admRender() {
   $('admDelSel').textContent = t_('deleteSelected', { n: admSel.size });
 }
 // Ô 📌: phòng đã lưu, hoặc còn bao lâu nữa thì tự xoá
-function keepCell(r, on) {
+function keepCell(r: any, on: any) {
   const code = esc(r.code);
   if (r.keep)
     return `<button class="keepBtn on" data-code="${code}" title="${esc(t_('keepOffTip', { h: KEEP_HOURS }))}">📌 ${esc(t_('kept'))}</button>`;
-  const h = Math.max(0, Math.ceil((expiresAt(r) - net.now()) / 3600e3));
+  const h: any = Math.max(0, Math.ceil((expiresAt(r) - net.now()) / 3600e3));
   return (
     `<button class="keepBtn" data-code="${code}" title="${esc(t_('keepTip', { h: KEEP_HOURS }))}">📌 ${esc(t_('keepBtn'))}</button>` +
     `<div class="keepLeft">${esc(on ? t_('keepActive') : t_('keepLeft', { h }))}</div>`
   );
 }
-async function toggleKeep(btn) {
+async function toggleKeep(btn: any) {
   const code = btn.dataset.code,
-    r = admRooms.find((x) => x.code === code);
+    r: any = admRooms.find((x: any) => x.code === code);
   if (!r) return;
   const v = !r.keep;
   btn.disabled = true;
@@ -321,30 +324,30 @@ async function toggleKeep(btn) {
     }
   } catch (e) {
     // bỏ lưu: còn nguyên KEEP_HOURS giờ trước khi bị xoá
-    $('admErr').textContent = t_('noteErr') + ' (' + e.message + ')';
+    $('admErr').textContent = t_('noteErr') + ' (' + (e as any).message + ')';
   }
   admRender();
 }
-async function admDelete(codes) {
+async function admDelete(codes: any) {
   if (!codes.length) return;
-  const act = codes.filter((c) => isActive(admRooms.find((r) => r.code === c) || {})).length;
+  const act: any = codes.filter((c: any) => isActive(admRooms.find((r: any) => r.code === c) || {})).length;
   const ok = await confirmBox(
     t_('admDelTitle', { n: codes.length }),
     t_('admDelText', { rooms: codes.join(', ') }) + (act ? ' ' + t_('admDelActive', { n: act }) : ''),
   );
   if (!ok) return;
   try {
-    await Promise.all(codes.map((c) => net.removeRoom(c)));
-    codes.forEach((c) => admSel.delete(c));
+    await Promise.all(codes.map((c: any) => net.removeRoom(c)));
+    codes.forEach((c: any) => admSel.delete(c));
   } catch (e) {
-    $('admErr').textContent = t_('admDelErr') + ' (' + e.message + ')';
+    $('admErr').textContent = t_('admDelErr') + ' (' + (e as any).message + ')';
   }
   admLoad();
 }
 // Các ván đã lưu của một phòng (mở bằng nút 📸): ngày, kết quả, ghi chú của người quản trị, link album
-function histRows(r) {
+function histRows(r: any) {
   const code = esc(r.code),
-    fmtD = (ms) => fmtWhen(ms);
+    fmtD = (ms: any) => fmtWhen(ms);
   const list = Object.entries(r.hist || {})
     .map(([id, v]) => ({ id, ...(v as any) }))
     .sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -361,10 +364,10 @@ function histRows(r) {
     .join('')}</div></td></tr>`;
 }
 const admOpen = new Set();
-async function saveNote(inp) {
+async function saveNote(inp: any) {
   const { code, id } = inp.dataset,
     v = inp.value.trim().slice(0, 300),
-    r = admRooms.find((x) => x.code === code);
+    r: any = admRooms.find((x: any) => x.code === code);
   inp.classList.remove('saved', 'fail');
   try {
     await net.set(code, `historyIdx/${id}/note`, v || null);
@@ -374,13 +377,13 @@ async function saveNote(inp) {
     setTimeout(() => inp.classList.remove('saved'), 1500);
   } catch (e) {
     inp.classList.add('fail');
-    $('admErr').textContent = t_('noteErr') + ' (' + e.message + ')';
+    $('admErr').textContent = t_('noteErr') + ' (' + (e as any).message + ')';
   }
 }
-$('admTable').addEventListener('keydown', (e) => {
+$('admTable').addEventListener('keydown', (e: any) => {
   if (e.key === 'Enter' && e.target.classList.contains('admNote')) e.target.blur();
 });
-$('admTable').onchange = (e) => {
+$('admTable').onchange = (e: any) => {
   const n = e.target.closest('.admNote');
   if (n) return saveNote(n);
   const c = e.target.closest('.admChk');
@@ -388,12 +391,12 @@ $('admTable').onchange = (e) => {
   c.checked ? admSel.add(c.dataset.code) : admSel.delete(c.dataset.code);
   admRender();
 };
-$('admAll').onchange = (e) => {
+$('admAll').onchange = (e: any) => {
   admSel.clear();
-  if (e.target.checked) admRooms.forEach((r) => admSel.add(r.code));
+  if (e.target.checked) admRooms.forEach((r: any) => admSel.add(r.code));
   admRender();
 };
-$('admTable').onclick = (e) => {
+$('admTable').onclick = (e: any) => {
   const hl = e.target.closest('a.jumpBtn[href^="?host="]'); // 🖥️ C: quản trị viên không cần PIN (FEAT-06): ghi PIN của phòng vào máy này rồi mới mở tab mới
   if (hl) {
     e.preventDefault();
@@ -403,7 +406,7 @@ $('admTable').onclick = (e) => {
     net
       .get(code, 'pin')
       .then(
-        (h) => {
+        (h: any) => {
           if (typeof h === 'string' && h) savePin(code, h);
         },
         () => {},
@@ -421,10 +424,10 @@ $('admTable').onclick = (e) => {
   const d = e.target.closest('.admDl');
   if (d) {
     const { code, id, kind } = d.dataset,
-      r = admRooms.find((x) => x.code === code),
+      r: any = admRooms.find((x: any) => x.code === code),
       note = r && r.hist && r.hist[id] && r.hist[id].note;
     buildAndSave(d, `${code}/${id}/${kind}/${I18N.lang}`, async () => {
-      const h = await net.get(code, `history/${id}`);
+      const h: any = await net.get(code, `history/${id}`);
       if (!h) throw new Error('404');
       Santa.learn(h.custom);
       return (kind === 'pdf' ? buildPdf : buildZip)(code, h, note);
@@ -442,7 +445,7 @@ $('admTable').onclick = (e) => {
 };
 $('admJunk').onclick = () => {
   admSel.clear();
-  admRooms.filter(isJunk).forEach((r) => admSel.add(r.code));
+  admRooms.filter(isJunk).forEach((r: any) => admSel.add(r.code));
   admRender();
 };
 $('admDelSel').onclick = () => admDelete([...admSel]);

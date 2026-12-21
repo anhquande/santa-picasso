@@ -64,7 +64,7 @@ function setupBoardUI() {
       }),
   );
   // Ô xem trước của từng cọ: nét mẫu đúng loại cọ, độ dày và màu đang chọn
-  const paintPreviews = (c) => {
+  const paintPreviews = (c: any) => {
     $('brushCol').classList.toggle('lightC', c === '#ffffff');
     document
       .querySelectorAll('#brushCol .brush')
@@ -114,7 +114,7 @@ function setupBoardUI() {
     '#ffffff',
   ];
   // Mỗi màu là một cây bút sáp (SVG) chĩa vào bảng vẽ; màu đang chọn to hơn và nhô ra
-  const crayon = (c) =>
+  const crayon = (c: any) =>
     `<svg viewBox="0 0 100 30" aria-hidden="true"><g stroke="rgba(42,35,80,.35)" stroke-width="1.5" stroke-linejoin="round">` +
     `<rect x="1" y="3" width="66" height="24" rx="4" fill="${c}"/><rect x="14" y="3" width="34" height="24" fill="#fff" fill-opacity=".28"/>` +
     `<path d="M67 3 L88 11 L88 19 L67 27 Z" fill="#f4d3a6"/><path d="M88 11 L99 15 L88 19 Z" fill="${c}"/></g>` +
@@ -124,7 +124,7 @@ function setupBoardUI() {
       `<button class="swatch${c === '#1d1d1d' ? ' on' : ''}" data-c="${c}" aria-label="${c}">${crayon(c)}</button>`,
   ).join('');
   board.color = '#1d1d1d';
-  $('palette').onclick = (e) => {
+  $('palette').onclick = (e: any) => {
     const b = e.target.closest('.swatch');
     if (!b) return;
     document.querySelectorAll('.swatch').forEach((x) => x.classList.remove('on'));
@@ -150,15 +150,15 @@ function setupBoardUI() {
   // ===== Hình dán: kéo từ khay thả vào bảng, kéo để di chuyển, kéo góc để đổi cỡ, ✖ để xoá; chạm ra ngoài là dán cố định =====
   const tray = $('stickerTray'),
     sel = $('stickerSel');
-  let stk = null,
-    stkOrig = null; // stkOrig: trạng thái cũ khi chọn lại hình đã đặt (để Undo)
+  let stk: any = null,
+    stkOrig: any = null; // stkOrig: trạng thái cũ khi chọn lại hình đã đặt (để Undo)
   const renderTray = () => {
     // dựng các ô một lần rồi chỉ vẽ lại (Safari dọn canvas cũ rất chậm: không tạo 9 canvas mới mỗi lần mở khay)
     if (!tray.querySelector('.stk'))
       tray.innerHTML = Board.STICKERS.map(
-        (k) => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`,
+        (k: any) => `<button class="stk" data-k="${k}"><canvas width="96" height="96"></canvas></button>`,
       ).join('');
-    tray.querySelectorAll('.stk').forEach((b) => {
+    tray.querySelectorAll('.stk').forEach((b: any) => {
       const x = b.querySelector('canvas').getContext('2d');
       x.clearRect(0, 0, 96, 96);
       Board.drawSticker(x, { sticker: b.dataset.k, x: 48, y: 48, size: 84, color: board.color });
@@ -167,7 +167,7 @@ function setupBoardUI() {
     tray.style.left = r.right + 12 + 'px';
     tray.style.top = Math.max(8, Math.min(innerHeight - 330, r.top - 140)) + 'px';
   };
-  const placeSel = () => {
+  const placeSel: any = () => {
     if (!stk) {
       sel.classList.add('hidden');
       return;
@@ -208,20 +208,20 @@ function setupBoardUI() {
     renderTray();
     tray.classList.toggle('hidden');
   };
-  tray.addEventListener('pointerdown', (e) => {
+  tray.addEventListener('pointerdown', (e: any) => {
     const b = e.target.closest('.stk');
     if (!b) return;
     e.preventDefault();
     const kind = b.dataset.k,
       x0 = e.clientX,
       y0 = e.clientY;
-    let ghost = null;
-    const mv = (ev) => {
+    let ghost: any = null;
+    const mv: any = (ev: any) => {
       if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
         ghost = document.createElement('canvas');
         ghost.width = ghost.height = 96;
         ghost.className = 'stkGhost';
-        ghost.getContext('2d').drawImage(b.querySelector('canvas'), 0, 0);
+        ghost.getContext('2d')!.drawImage(b.querySelector('canvas'), 0, 0);
         document.body.appendChild(ghost);
         tray.classList.add('hidden');
       }
@@ -230,7 +230,7 @@ function setupBoardUI() {
         ghost.style.top = ev.clientY + 'px';
       }
     };
-    const up = (ev) => {
+    const up: any = (ev: any) => {
       removeEventListener('pointermove', mv);
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
@@ -263,8 +263,8 @@ function setupBoardUI() {
   // Chỉnh hình đang chọn: kéo thân = di chuyển, nút ⟳ = xoay, nút góc = đổi cỡ, ✖ = xoá;
   // trên iPad: hai ngón tay để xoay + phóng to/thu nhỏ. Chạm ra ngoài (một ngón) = dán cố định.
   const ptrs = new Map();
-  let gest = null;
-  const startGesture = () => {
+  let gest: any = null;
+  const startGesture: any = () => {
     const ps = [...ptrs.values()].map((p) => board.toLogical(p.x, p.y));
     if (ps.length >= 2) {
       const [a, b] = ps;
@@ -283,7 +283,7 @@ function setupBoardUI() {
       Object.assign(gest, { lx: x, ly: y, x0: stk.x, y0: stk.y });
     }
   };
-  const onMove = (ev) => {
+  const onMove: any = (ev: any) => {
     if (!stk || !gest || !ptrs.has(ev.pointerId)) return;
     ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     ev.preventDefault();
@@ -312,7 +312,7 @@ function setupBoardUI() {
     } else if (gest.mode === 'move') board.moveSticker(stk, gest.x0 + x - gest.lx, gest.y0 + y - gest.ly, stk.size);
     placeSel();
   };
-  const onUp = (ev) => {
+  const onUp: any = (ev: any) => {
     if (!ptrs.delete(ev.pointerId)) return;
     if (!ptrs.size) {
       gest = null;
@@ -326,7 +326,7 @@ function setupBoardUI() {
   };
   $('board').parentElement.addEventListener(
     'pointerdown',
-    (e) => {
+    (e: any) => {
       let fresh = false;
       if (!stk) {
         // chạm vào hình dán đã đặt (chỉ khi đang dùng công cụ 👆): chọn lại để di chuyển, đổi cỡ, xoay, đổi màu, xoá
@@ -433,7 +433,7 @@ function setupBoardUI() {
       setTimeout(clearOff, 2500);
     }
   };
-  $('bPenOnly').onchange = (e) => (board.penOnly = e.target.checked);
+  $('bPenOnly').onchange = (e: any) => (board.penOnly = e.target.checked);
   $('bFull').onclick = () => {
     const d: any = document.documentElement;
     document.fullscreenElement
@@ -444,8 +444,8 @@ function setupBoardUI() {
   return { board, finishSticker, fit, resetTools };
 }
 // Khung chat bên phải bảng vẽ (lời gợi ý chữ / giọng nói). set(list, số tin mới), play(tin thoại), reset()
-function pChatUI(fit) {
-  let chatList = [];
+function pChatUI(fit: any) {
+  let chatList: any = [];
   const voice = new Audio();
   // iPad chỉ cho phát âm thanh sau một lần chạm: lần chạm đầu tiên phát một tiếng im lặng để "mở khoá" loa
   document.addEventListener(
@@ -460,18 +460,18 @@ function pChatUI(fit) {
   );
   // Tin nhắn thoại: bấm nút ▶ thì nó mở rộng thành một bảng nhỏ có nút ⏸/▶ và thanh tiến trình dạng sóng âm (bấm vào sóng để tua)
   const VBARS = 28,
-    vPeaks = {};
-  let vKey = null,
-    vSrc = null,
+    vPeaks: any = {};
+  let vKey: any = null,
+    vSrc: any = null,
     vRaf = 0,
-    vCtx = null;
+    vCtx: any = null;
   const ICO_PLAY =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   const ICO_PAUSE =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg>';
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const mmss = (s: any) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   // sóng giả (khi trình duyệt không giải mã được): cố định theo mã tin nhắn để lần nào vẽ cũng giống nhau
-  const fakePeaks = (k) => {
+  const fakePeaks = (k: any) => {
     let h = 7;
     for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return Array.from({ length: VBARS }, (_, i) => {
@@ -481,7 +481,7 @@ function pChatUI(fit) {
     });
   };
   // sóng thật: giải mã tiếng, lấy độ lớn trung bình của từng đoạn
-  async function loadPeaks(m) {
+  async function loadPeaks(m: any) {
     if (vPeaks[m.k] && !vPeaks[m.k].fake) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -489,7 +489,7 @@ function pChatUI(fit) {
       vCtx = vCtx || new AC();
       const buf = await (await fetch(m.voice)).arrayBuffer();
       const ab: any = await new Promise((ok, no) => {
-        const p = vCtx.decodeAudioData(buf, ok, no);
+        const p: any = vCtx.decodeAudioData(buf, ok, no);
         if (p && p.catch) p.catch(no);
       });
       const d = ab.getChannelData(0),
@@ -506,17 +506,17 @@ function pChatUI(fit) {
       if (el && el.classList.contains('vPanel')) el.outerHTML = voiceHtml(m);
     } catch (e) {}
   }
-  const peaksOf = (k) => vPeaks[k] || (vPeaks[k] = Object.assign(fakePeaks(k), { fake: true }));
-  const vDur = (m) =>
+  const peaksOf = (k: any) => vPeaks[k] || (vPeaks[k] = Object.assign(fakePeaks(k), { fake: true }));
+  const vDur: any = (m: any) =>
     vSrc === m.k && isFinite(voice.duration) && voice.duration > 0 ? voice.duration : Math.max(1, m.dur || 1);
-  const vEl = (k) => $('pChatLog').querySelector(`[data-k="${CSS.escape(k)}"]`);
-  function voiceHtml(m) {
+  const vEl = (k: any) => $('pChatLog').querySelector(`[data-k="${CSS.escape(k)}"]`);
+  function voiceHtml(m: any) {
     if (m.k !== vKey) return `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>`;
-    const on = vSrc === m.k && !voice.paused,
+    const on: any = vSrc === m.k && !voice.paused,
       d = vDur(m),
-      t = vSrc === m.k ? voice.currentTime : 0;
+      t: any = vSrc === m.k ? voice.currentTime : 0;
     const bars = peaksOf(m.k)
-      .map((h) => `<i style="height:${Math.round(h * 100)}%"></i>`)
+      .map((h: any) => `<i style="height:${Math.round(h * 100)}%"></i>`)
       .join('');
     return (
       `<span class="vPanel${on ? ' on' : ''}" data-k="${esc(m.k)}"><button class="vPlay" title="${esc(t_(on ? 'voicePause' : 'voicePlay'))}">${on ? ICO_PAUSE : ICO_PLAY}</button>` +
@@ -527,11 +527,11 @@ function pChatUI(fit) {
   // cập nhật bảng đang mở: nút ⏸/▶, thanh sóng, thời gian
   function vTick() {
     cancelAnimationFrame(vRaf);
-    const m = chatList.find((x) => x.k === vKey),
-      el = vKey && vEl(vKey);
+    const m: any = chatList.find((x: any) => x.k === vKey),
+      el: any = vKey && vEl(vKey);
     if (!m || !el || !el.classList.contains('vPanel')) return;
-    const on = vSrc === vKey && !voice.paused,
-      t = vSrc === vKey ? voice.currentTime : 0,
+    const on: any = vSrc === vKey && !voice.paused,
+      t: any = vSrc === vKey ? voice.currentTime : 0,
       d = vDur(m);
     if (el.classList.contains('on') !== on) {
       el.classList.toggle('on', on);
@@ -553,16 +553,16 @@ function pChatUI(fit) {
     }
   });
   // mở bảng của tin m (bảng cũ thu lại thành nút) và phát từ đầu
-  const playVoice = (m) => {
+  const playVoice = (m: any) => {
     if (!m || !m.voice) return;
-    const old = vKey;
+    const old: any = vKey;
     vKey = m.k;
     vSrc = m.k;
     voice.src = m.voice;
     voice.play().catch(() => vTick());
     [old, m.k].forEach((k) => {
       const el = k && vEl(k),
-        x = k && chatList.find((y) => y.k === k);
+        x: any = k && chatList.find((y: any) => y.k === k);
       if (el && x) el.outerHTML = voiceHtml(x);
     });
     loadPeaks(m);
@@ -573,7 +573,7 @@ function pChatUI(fit) {
   try {
     chatMin = localStorage.getItem('santa-chat-min') === '1';
   } catch (e) {}
-  const setMin = (v) => {
+  const setMin = (v: any) => {
     chatMin = v;
     $('pChat').classList.toggle('min', v);
     if (!v) unread = 0;
@@ -592,10 +592,12 @@ function pChatUI(fit) {
     $('pChatBadge').classList.toggle('hidden', !chatMin || !unread);
   };
   $('pChatHead').onclick = () => setMin(!chatMin);
-  function renderPChat(ping?) {
+  function renderPChat(ping?: any) {
     const log = $('pChatLog');
     log.innerHTML = chatList.length
-      ? chatList.map((m, i) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''), voiceHtml)).join('')
+      ? chatList
+          .map((m: any, i: any) => chatBubble(m, 'in' + (i === chatList.length - 1 ? ' last' : ''), voiceHtml))
+          .join('')
       : `<div class="chatEmpty">${esc(t_('pChatEmpty'))}</div>`;
     log.scrollTop = log.scrollHeight;
     vTick();
@@ -610,11 +612,11 @@ function pChatUI(fit) {
     }
   }
   setMin(chatMin);
-  $('pChatLog').onclick = (e) => {
+  $('pChatLog').onclick = (e: any) => {
     const b = e.target.closest('.vMsg');
-    if (b) return playVoice(chatList.find((m) => m.k === b.dataset.k));
+    if (b) return playVoice(chatList.find((m: any) => m.k === b.dataset.k));
     const pn = e.target.closest('.vPanel'),
-      m = pn && chatList.find((x) => x.k === pn.dataset.k);
+      m: any = pn && chatList.find((x: any) => x.k === pn.dataset.k);
     if (!m) return;
     const w = e.target.closest('.vWave');
     if (w) {
@@ -649,7 +651,7 @@ function pChatUI(fit) {
     vTick();
   };
   return {
-    set(list, ping) {
+    set(list: any, ping: any) {
       chatList = list;
       renderPChat(ping);
     },
@@ -694,7 +696,7 @@ function holdBack() {
       } catch (e) {}
       navBack();
     };
-    btn.onpointerdown = (e) => {
+    btn.onpointerdown = (e: any) => {
       e.preventDefault();
       if (raf) return;
       try {
@@ -714,12 +716,12 @@ function holdBack() {
       }
       stop();
     };
-    btn.oncontextmenu = (e) => e.preventDefault();
+    btn.oncontextmenu = (e: any) => e.preventDefault();
   }
 }
 // Nét vẽ lưu tạm trong localStorage (để tải lại trang không mất tranh) của các phòng cũ: xoá khi vào phòng khác,
 // nếu không sau vài buổi chơi localStorage (~5 MB) đầy và việc lưu tạm âm thầm hỏng
-const purgeStale = (pre, keep) => {
+const purgeStale = (pre: any, keep: any) => {
   try {
     Object.keys(localStorage)
       .filter((k) => k.startsWith(pre) && !k.startsWith(keep))
@@ -728,7 +730,7 @@ const purgeStale = (pre, keep) => {
 };
 // 🚫 Vẽ mù: máy vẽ / máy gợi ý bị chặn không vẽ, không gửi gợi ý trong lượt vẽ. Bỏ chặn giữa lượt thì chơi lại từ lượt sau:
 // nhớ lượt (gameId:round) mà máy còn bị chặn (sessionStorage santa-blkr:<room>, giữ qua tải lại trang)
-function teamBench(room, getGame) {
+function teamBench(room: any, getGame: any) {
   const key = 'santa-blkr:' + room;
   let r = '';
   try {
@@ -752,17 +754,17 @@ function teamBench(room, getGame) {
     },
   };
 }
-async function startPlayer(room, team, name?, force?) {
-  const game0 = await net.get(room, 'game');
+async function startPlayer(room: any, team: any, name?: any, force?: any) {
+  const game0: any = await net.get(room, 'game');
   if (!game0) throw new Error(t_('roomNotFound', { room }));
   if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
   await assertOpen(room);
   // Đội đã có máy khác đang online: chặn, trừ khi bấm "Thay máy". Máy cũ đã tắt / mất mạng thì cho vào luôn (vào lại khi iPad hỏng)
   await uniqueTabId();
-  const tm0 = (await net.get(room, `teams/${team}`)) || {};
+  const tm0: any = (await net.get(room, `teams/${team}`)) || {};
   const swap = force && tm0.swap && force === tm0.swap;
   // 🚫 máy bị chặn không lấy được chỗ vẽ của đội khác (tải lại trang ở đội của mình thì được, vẫn chỉ xem); máy vẽ cũ bị chặn thì đội coi như trống
-  const blkd = (await net.get(room, 'blocked').catch(() => null)) || {};
+  const blkd: any = (await net.get(room, 'blocked').catch(() => null)) || {};
   if (blkd[DEVICE_ID] && tm0.device !== DEVICE_ID) throw new Error(t_('blkJoin'));
   if (!swap && tm0.online && tm0.device && tm0.device !== DEVICE_ID && !blkd[tm0.device]) {
     const e: any = new Error(t_('teamBusy'));
@@ -777,7 +779,7 @@ async function startPlayer(room, team, name?, force?) {
   } // tên người vẽ hiện trên thẻ đội (Quan)
   (history.state && history.state.scr === 'player' ? navSet : navPush)('player', `?room=${room}&team=${team}`);
   if (name) await net.set(room, `teams/${team}/name`, name);
-  let stopPresence = net.presence(room, `teams/${team}/online`),
+  let stopPresence: any = net.presence(room, `teams/${team}/online`),
     kicked = false;
   show('player');
   wakeLock();
@@ -785,10 +787,10 @@ async function startPlayer(room, team, name?, force?) {
   const { board, finishSticker, fit } = setupBoardUI();
   let game: any = {},
     teams = {},
-    myRound = null,
-    submitted = {},
-    myRestart,
-    myGame;
+    myRound: any = null,
+    submitted: any = {},
+    myRestart: any,
+    myGame: any;
   const bench = teamBench(room, () => game);
   // ⬅ trên bảng vẽ: về trang vào phòng; đang chơi thì hỏi trước. Trang trước không tự vào lại phòng (santa-noauto)
   leaveGuard = () => {
@@ -804,7 +806,7 @@ async function startPlayer(room, team, name?, force?) {
   const pTeam = $('pTeam');
   pTeam.className = 'pTeam ' + team;
 
-  const overlay = (html) => {
+  const overlay = (html: any) => {
     $('pOverlay').classList.toggle('hidden', !html);
     if (html) {
       delete $('pMsg').dataset.h;
@@ -812,7 +814,7 @@ async function startPlayer(room, team, name?, force?) {
     }
   };
   // Bảng điểm nhỏ trên máy vẽ: đội mình in đậm, để thấy rõ khi các đội bằng điểm
-  const scoreBox = (val, ico, sub?) => {
+  const scoreBox = (val: any, ico: any, sub?: any) => {
     const T = teamsOf(game);
     const rows = [...T]
       .sort((x, y) => val(y) - val(x) || (sub ? sub(y) - sub(x) : 0) || T.indexOf(x) - T.indexOf(y))
@@ -824,7 +826,7 @@ async function startPlayer(room, team, name?, force?) {
   };
   const keyPrefix = () => `santa-strokes:${room}:${team}:`;
   const saveKey = () => `${keyPrefix()}${game.gameId || ''}:${game.round}`;
-  const purgeSaved = (keep?) => {
+  const purgeSaved = (keep?: any) => {
     try {
       Object.keys(localStorage)
         .filter((k) => k.startsWith(keyPrefix()) && k !== keep)
@@ -853,11 +855,11 @@ async function startPlayer(room, team, name?, force?) {
     await net.set(room, `drawings/${r}/${team}`, board.exportImage());
     render();
   }
-  net.on(room, 'teams', (v) => {
+  net.on(room, 'teams', (v: any) => {
     teams = v || {};
     pTeam.textContent = teamName(teams, team);
   });
-  net.on(room, 'game', (v) => {
+  net.on(room, 'game', (v: any) => {
     game = v || {};
     if (followGame(room, 'team', game)) return;
     setHelpCtx(game, 'draw');
@@ -866,9 +868,9 @@ async function startPlayer(room, team, name?, force?) {
     streamDirty = true;
   });
   // ===== Chơi online: nhận lời gợi ý (chữ / giọng nói) từ máy gợi ý của đội, gửi bản vẽ trực tiếp cho máy gợi ý =====
-  let chatOff = null,
-    chatR = null,
-    heard = null,
+  let chatOff: any = null,
+    chatR: any = null,
+    heard: any = null,
     streamDirty = false;
   const pc = pChatUI(fit);
   function chatSync() {
@@ -887,14 +889,14 @@ async function startPlayer(room, team, name?, force?) {
     heard = null;
     pc.reset();
     if (r)
-      chatOff = net.on(room, `chat/${r}/${team}`, (v) => {
+      chatOff = net.on(room, `chat/${r}/${team}`, (v: any) => {
         const list = Object.entries(v || {})
           .map(([k, m]) => ({ k, ...(m as any) }))
           .sort((a, b) => (a.at || 0) - (b.at || 0));
-        const fresh = heard ? list.filter((m) => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
+        const fresh: any = heard ? list.filter((m) => !heard.has(m.k)) : []; // lần đầu (vào lại trang): không phát lại tin cũ
         heard = new Set(list.map((m) => m.k));
         pc.set(list, fresh.length);
-        const v1 = fresh.filter((m) => m.voice).pop();
+        const v1 = fresh.filter((m: any) => m.voice).pop();
         if (v1 && game.phase === 'drawing') pc.play(v1);
       });
   }
@@ -920,7 +922,7 @@ async function startPlayer(room, team, name?, force?) {
     net.set(room, `stream/${team}`, { img: board.snapshot(), r: game.round, at: net.now() }).catch(() => {});
   }, 700);
   // Máy khác đã thay chỗ máy này: dừng vẽ, không gửi bài, không báo online nữa; có nút lấy lại
-  net.on(room, `teams/${team}/device`, (v) => {
+  net.on(room, `teams/${team}/device`, (v: any) => {
     if (v && v !== DEVICE_ID && !kicked) {
       kicked = true;
       if (stopPresence) stopPresence();
@@ -949,7 +951,7 @@ async function startPlayer(room, team, name?, force?) {
       return;
     }
     // ván mới (về sảnh, hoặc máy ngủ lỡ mất sảnh rồi gặp gameId khác): xoá bảng vẽ và nét đã lưu
-    const newGame = p !== 'lobby' && game.gameId && myGame && game.gameId !== myGame;
+    const newGame: any = p !== 'lobby' && game.gameId && myGame && game.gameId !== myGame;
     if (p === 'lobby' || newGame) {
       submitted = {};
       myRound = null;
@@ -1009,17 +1011,17 @@ async function startPlayer(room, team, name?, force?) {
           ? t_(won.length > 1 ? 'youTieRound' : 'youWinRound', { r })
           : res && res.winner === 'draw'
             ? t_('roundDrawP', { r })
-            : t_('loseRound', { r })) + scoreBox((t) => (res && res[t] ? res[t].claps || 0 : 0), '👏'),
+            : t_('loseRound', { r })) + scoreBox((t: any) => (res && res[t] ? res[t].claps || 0 : 0), '👏'),
       );
     } else if (p === 'final') {
       const sc = game.scores || {},
-        w = topTeams(teamsOf(game), (t) => sc[t] || 0);
+        w = topTeams(teamsOf(game), (t: any) => sc[t] || 0);
       overlay(
         (w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) +
           scoreBox(
-            (t) => sc[t] || 0,
+            (t: any) => sc[t] || 0,
             '⭐',
-            (t) => totalClaps(game.results, t),
+            (t: any) => totalClaps(game.results, t),
           ) +
           (game.archive
             ? `<br><a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>`
@@ -1039,7 +1041,7 @@ async function startPlayer(room, team, name?, force?) {
   });
   setInterval(() => {
     if (kicked || bench.on() || game.phase !== 'drawing' || game.paused) return;
-    const left = game.endsAt - net.now();
+    const left: any = game.endsAt - net.now();
     $('pTimer').textContent = '⏱ ' + fmt(left);
     if (left <= 0) submit();
   }, 250);

@@ -8,7 +8,7 @@
   const TYPES = ['bug', 'feature', 'improve', 'general'];
   const STATUSES = ['submitted', 'review', 'planned', 'progress', 'testing', 'done', 'rejected'];
   const FLOW = STATUSES.slice(0, 6); // thanh tiến độ (Rejected đứng riêng)
-  const ICON = {
+  const ICON: any = {
     bug: '🐞',
     feature: '💡',
     improve: '🛠️',
@@ -23,7 +23,7 @@
   };
   const SEND_GAP = 30e3; // chống gửi liên tục
 
-  const D = {
+  const D: any = {
     en: {
       title: '💡 Ideas & Roadmap',
       sub: 'Found a bug or have an idea? Tell us! Vote for the ideas you like and see what we are building next.',
@@ -381,19 +381,19 @@
   ];
   let lang = localStorage.getItem('santa-lang') || (navigator.language || 'en').slice(0, 2);
   if (!D[lang]) lang = 'en';
-  const t = (k, p?) => {
-    let s = D[lang][k] ?? D.en[k] ?? k;
+  const t = (k: any, p?: any) => {
+    let s = D[lang][k] ?? (D.en as any)[k] ?? k;
     if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]);
     return s;
   };
   const $ = (id: string): any => document.getElementById(id);
-  const fold = (s) =>
+  const fold = (s: any) =>
     String(s || '')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/đ/g, 'd');
-  const fmtDate = (ts) =>
+  const fmtDate = (ts: any) =>
     ts
       ? new Date(ts).toLocaleDateString({ vi: 'vi-VN', de: 'de-DE', fr: 'fr-FR' }[lang] || 'en-GB', {
           day: 'numeric',
@@ -401,10 +401,10 @@
           year: 'numeric',
         })
       : '';
-  const nVotes = (x) => Object.keys(x.votes || {}).length;
-  const typeLbl = (ty) => ICON[ty] + ' ' + t('t_' + ty);
-  const stLbl = (s) => ICON[s] + ' ' + t('s_' + s);
-  const votesLbl = (n) => (n === 1 ? t('votes1') : t('votes', { n }));
+  const nVotes = (x: any) => Object.keys(x.votes || {}).length;
+  const typeLbl = (ty: any) => ICON[ty] + ' ' + t('t_' + ty);
+  const stLbl = (s: any) => ICON[s] + ' ' + t('s_' + s);
+  const votesLbl = (n: any) => (n === 1 ? t('votes1') : t('votes', { n }));
 
   // Người bình chọn: một mã cố định cho mỗi trình duyệt (1 phiếu / người / góp ý)
   let VOTER = localStorage.getItem('santa-voter');
@@ -415,7 +415,7 @@
     ).join('');
     localStorage.setItem('santa-voter', VOTER);
   }
-  const sha = async (s) =>
+  const sha = async (s: any) =>
     [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
@@ -423,18 +423,18 @@
 
   const params = new URLSearchParams(location.search);
   const S = {
-    tab: ['list', 'map', 'new'].includes(params.get('tab')) ? params.get('tab') : 'list',
+    tab: ['list', 'map', 'new'].includes(params.get('tab')!) ? params.get('tab') : 'list',
     q: '',
     type: '',
     status: '',
     sort: 'new',
-    newType: TYPES.includes(params.get('type')) ? params.get('type') : '',
+    newType: TYPES.includes(params.get('type')!) ? params.get('type') : '',
     open: params.get('id') || '',
     rejOpen: false,
     loaded: false,
   };
-  let net = null,
-    ideas = [];
+  let net: any = null,
+    ideas: any = [];
 
   /* ---------- Chữ tĩnh ---------- */
   function applyLang() {
@@ -499,7 +499,7 @@
   });
 
   /* ---------- Thẻ tab ---------- */
-  function setTab(tab, push?) {
+  function setTab(tab: any, push?: any) {
     S.tab = tab;
     window.dispatchEvent(new CustomEvent('feedback-tab-change', { detail: tab }));
     $('tabList').classList.toggle('hidden', tab !== 'list');
@@ -519,20 +519,20 @@
   /* ---------- Lọc / sắp xếp ---------- */
   function filtered() {
     const words = fold(S.q).split(/\s+/).filter(Boolean);
-    let l = ideas.filter(
-      (x) =>
-        (!S.type || (S.type === 'mine' ? x.by === VOTER || (x.votes && x.votes[VOTER]) : x.type === S.type)) &&
+    let l: any = ideas.filter(
+      (x: any) =>
+        (!S.type || (S.type === 'mine' ? x.by === VOTER || (x.votes && x.votes[VOTER!]) : x.type === S.type)) &&
         (!S.status || x.status === S.status),
     );
     if (words.length)
-      l = l.filter((x) => {
+      l = l.filter((x: any) => {
         const h = fold(x.title + ' ' + (x.body || '') + ' ' + (x.name || '') + ' ' + (x.reply || ''));
         return words.every((w) => h.includes(w));
       });
     const by = {
-      new: (a, b) => b.t - a.t,
-      votes: (a, b) => nVotes(b) - nVotes(a) || b.t - a.t,
-      upd: (a, b) => (b.sAt || b.t) - (a.sAt || a.t),
+      new: (a: any, b: any) => b.t - a.t,
+      votes: (a: any, b: any) => nVotes(b) - nVotes(a) || b.t - a.t,
+      upd: (a: any, b: any) => (b.sAt || b.t) - (a.sAt || a.t),
     }[S.sort];
     return l.sort(by);
   }
@@ -546,9 +546,9 @@
     }
     window.dispatchEvent(new CustomEvent('feedback-filters-state', { detail: S }));
     // ✨ vừa hoàn thành (3 cái mới nhất)
-    const shipped = ideas
-      .filter((x) => x.status === 'done')
-      .sort((a, b) => (b.sAt || b.t) - (a.sAt || a.t))
+    const shipped: any = ideas
+      .filter((x: any) => x.status === 'done')
+      .sort((a: any, b: any) => (b.sAt || b.t) - (a.sAt || a.t))
       .slice(0, 3);
     $('shipped').classList.toggle('hidden', !shipped.length);
     // danh sách
@@ -563,7 +563,8 @@
       }),
     );
     // lộ trình: mỗi trạng thái một cột, nhiều bình chọn ở trên
-    const col = (s) => ideas.filter((x) => x.status === s).sort((a, b) => nVotes(b) - nVotes(a) || b.t - a.t);
+    const col: any = (s: any) =>
+      ideas.filter((x: any) => x.status === s).sort((a: any, b: any) => nVotes(b) - nVotes(a) || b.t - a.t);
     const rej = col('rejected');
     $('rejToggle').classList.toggle('hidden', !rej.length);
     $('rejToggle').textContent = S.rejOpen ? t('rejHide') : t('rejShow', { n: rej.length });
@@ -571,7 +572,7 @@
     window.dispatchEvent(
       new CustomEvent('feedback-ideas-views-update', {
         detail: {
-          shipped: shipped.map((idea) => ({ id: idea.id, title: idea.title, date: fmtDate(idea.sAt || idea.t) })),
+          shipped: shipped.map((idea: any) => ({ id: idea.id, title: idea.title, date: fmtDate(idea.sAt || idea.t) })),
           shippedTitle: t('shipped'),
           columns: FLOW.map((status) => ({
             status,
@@ -588,7 +589,7 @@
     similar();
     if (S.open) openItem(S.open, true);
   }
-  function viewIdea(x) {
+  function viewIdea(x: any) {
     return {
       id: x.id,
       type: x.type,
@@ -601,8 +602,8 @@
       author: x.name ? t('by', { name: x.name }) : '',
       hasReply: !!x.reply,
       votes: nVotes(x),
-      voted: !!(x.votes && x.votes[VOTER]),
-      voteTitle: t(x.votes && x.votes[VOTER] ? 'voted' : 'vote'),
+      voted: !!(x.votes && x.votes[VOTER!]),
+      voteTitle: t(x.votes && x.votes[VOTER!] ? 'voted' : 'vote'),
     };
   }
   $('rejToggle').onclick = () => {
@@ -620,13 +621,13 @@
   });
 
   /* ---------- Bình chọn và mở chi tiết (mọi nơi trên trang) ---------- */
-  async function toggleVote(id) {
-    const x = ideas.find((i) => i.id === id);
+  async function toggleVote(id: any) {
+    const x: any = ideas.find((i: any) => i.id === id);
     if (!x) return;
-    const on = !(x.votes && x.votes[VOTER]);
+    const on = !(x.votes && x.votes[VOTER!]);
     x.votes = { ...(x.votes || {}) };
-    if (on) x.votes[VOTER] = true;
-    else delete x.votes[VOTER]; // hiện ngay, máy chủ xác nhận sau
+    if (on) x.votes[VOTER!] = true;
+    else delete x.votes[VOTER!]; // hiện ngay, máy chủ xác nhận sau
     render();
     try {
       await net.voteIdea(id, VOTER, on);
@@ -653,8 +654,8 @@
       openItem((e.target as any).dataset.open);
   });
 
-  function openItem(id, refresh?) {
-    const x = ideas.find((i) => i.id === id);
+  function openItem(id: any, refresh?: any) {
+    const x: any = ideas.find((i: any) => i.id === id);
     if (!x) {
       if (S.loaded) closeItem();
       return;
@@ -718,7 +719,7 @@
   window.addEventListener('feedback-detail-moderator-save', async (event: any) => {
     if (!isMod()) return;
     const { id, status, reply } = event.detail;
-    const idea = ideas.find((item) => item.id === id);
+    const idea: any = ideas.find((item: any) => item.id === id);
     if (!idea) return;
     const patch: any = { reply: String(reply || '').trim() };
     if (status !== idea.status) patch.status = status;
@@ -729,7 +730,7 @@
       );
     } catch (error) {
       window.dispatchEvent(
-        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: error.message } }),
+        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: (error as any).message } }),
       );
     }
   });
@@ -740,7 +741,7 @@
       closeItem();
     } catch (error) {
       window.dispatchEvent(
-        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: error.message } }),
+        new CustomEvent('feedback-detail-save-result', { detail: { ok: false, message: (error as any).message } }),
       );
     }
   });
@@ -759,16 +760,16 @@
     const words = fold(formTitle)
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 3);
-    const hits = words.length
+    const hits: any = words.length
       ? ideas
-          .map((x) => {
+          .map((x: any) => {
             const h = fold(x.title + ' ' + (x.body || ''));
             return [x, words.filter((w) => h.includes(w)).length];
           })
-          .filter(([, n]) => n >= Math.min(2, words.length))
-          .sort((a, b) => b[1] - a[1])
+          .filter(([, n]: any) => n >= Math.min(2, words.length))
+          .sort((a: any, b: any) => b[1] - a[1])
           .slice(0, 3)
-          .map(([x]) => x)
+          .map(([x]: any) => x)
       : [];
     window.dispatchEvent(new CustomEvent('feedback-form-similar-update', { detail: hits.map(viewIdea) }));
   }
@@ -781,18 +782,18 @@
     const title = inputTitle.trim().replace(/\s+/g, ' ');
     const body = inputBody.trim();
     const name = inputName.trim();
-    const result = (message, ok = false, extra = {}) =>
+    const result = (message: any, ok = false, extra = {}) =>
       window.dispatchEvent(new CustomEvent('feedback-form-result', { detail: { message, ok, ...extra } }));
     if (!S.newType) return result(t('fNeedType'));
     if (title.length < 3) {
       return result(t('fNeedTitle'), false, { focusTitle: true });
     }
-    if (!isMod() && Date.now() - (+localStorage.getItem('santa-idea-at') || 0) < SEND_GAP) return result(t('fWait'));
+    if (!isMod() && Date.now() - (+localStorage.getItem('santa-idea-at')! || 0) < SEND_GAP) return result(t('fWait'));
     try {
       const v: any = { type: S.newType, title, by: VOTER, lang, status: 'submitted' };
       if (body) v.body = body;
       if (name) v.name = name;
-      const id = await net.addIdea(v);
+      const id: any = await net.addIdea(v);
       if (isMod() && status !== 'submitted') await net.updateIdea(id, { status });
       localStorage.setItem('santa-idea-at', String(Date.now()));
       formTitle = '';
@@ -843,10 +844,10 @@
     try {
       net = await window.Net.create();
     } catch (e) {
-      $('netErr').textContent = t('loadErr', { e: e.message });
+      $('netErr').textContent = t('loadErr', { e: (e as any).message });
       return;
     }
-    net.onIdeas((v, err) => {
+    net.onIdeas((v: any, err: any) => {
       if (err) {
         $('netErr').textContent = t('loadErr', { e: err.message });
         return;

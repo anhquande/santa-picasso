@@ -6,8 +6,8 @@ const VOICE_BYTES = 640000; // tự gửi sớm hơn nếu file ghi âm sắp qu
 // Ô gõ chữ + ghi âm kiểu WhatsApp (máy gợi ý, và lượt "tả" của Tam sao thất bản).
 // send(m) gửi {text} hoặc {voice, dur} và trả về Promise<true nếu đã gửi>; after() chạy khi ghi âm xong / huỷ.
 // live (tuỳ chọn, Activity tả bằng lời): {begin() -> {sid, path} | null, push(L, i, mẩu), end(L, số mẩu)} = gửi tiếng nói trực tiếp trong lúc ghi
-function voiceComposer(send, after, onRec?, live?) {
-  let rec = null;
+function voiceComposer(send: any, after: any, onRec?: any, live?: any) {
+  let rec: any = null;
   $('gSendBtn').onclick = () => {
     const v = $('gText').value.trim().slice(0, 200);
     if (!v) return;
@@ -15,16 +15,16 @@ function voiceComposer(send, after, onRec?, live?) {
     send({ text: v });
     $('gText').focus();
   };
-  $('gText').onkeydown = (e) => {
+  $('gText').onkeydown = (e: any) => {
     if (e.key === 'Enter' && !e.isComposing) $('gSendBtn').click();
   };
-  const micMsg = (txt, bad?) => {
+  const micMsg = (txt: any, bad?: any) => {
     $('gMicMsg').textContent = txt || '';
     $('gMicMsg').classList.toggle('bad', !!bad);
   };
   // Bấm 🎤: panel ghi âm kiểu WhatsApp che ô gõ chữ + nút Gửi (Quan): chấm đỏ + thời gian + sóng âm trực tiếp,
   // 🗑 xoá (không gửi), ⏸ tạm dừng / 🎤 ghi tiếp, nút gửi tròn xanh. Tự gửi khi đủ VOICE_MAX giây (không tính lúc tạm dừng; 5 giây cuối thời gian đỏ lên).
-  const recPanel = (on, sending?) => {
+  const recPanel = (on: any, sending?: any) => {
     const P = $('gRecPanel');
     P.classList.toggle('hidden', !on);
     P.parentNode.classList.toggle('recording', !!on);
@@ -34,7 +34,7 @@ function voiceComposer(send, after, onRec?, live?) {
       $(id).disabled = !!sending;
     });
   };
-  const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const mmss = (s: any) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   let starting = false;
   $('gMic').onclick = async () => {
     // chạm 2 lần nhanh (hoặc 🙋 + 🎤) trong lúc chờ quyền micro: trước đây mở 2 bộ ghi, bộ thứ nhất mất nút điều khiển,
@@ -55,7 +55,7 @@ function voiceComposer(send, after, onRec?, live?) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       ac.resume().catch(() => {});
     } catch (e) {}
-    const fail = (m) => {
+    const fail = (m: any) => {
       if (ac) ac.close().catch(() => {});
       return micMsg(m, true);
     };
@@ -65,7 +65,7 @@ function voiceComposer(send, after, onRec?, live?) {
     try {
       ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
-      return fail(t_('micNo', { err: e.message }));
+      return fail(t_('micNo', { err: (e as any).message }));
     }
     const type = [
       'audio/mp4;codecs=mp4a.40.2',
@@ -74,14 +74,14 @@ function voiceComposer(send, after, onRec?, live?) {
       'audio/webm',
       'audio/ogg;codecs=opus',
     ].find((x) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
-    let mr;
+    let mr: any;
     try {
       mr = new MediaRecorder(ms, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
     } catch (e) {
       ms.getTracks().forEach((x) => x.stop());
-      return fail(t_('micNo', { err: e.message }));
+      return fail(t_('micNo', { err: (e as any).message }));
     }
-    const parts = [];
+    const parts: any = [];
     rec = mr;
     let cancelled = false,
       recMs = 0,
@@ -130,11 +130,11 @@ function voiceComposer(send, after, onRec?, live?) {
     // sóng âm: mỗi 100 ms thêm một vạch theo độ to của micro, vạch mới nhất ở bên phải
     let an = null,
       buf = null;
-    const levels = [];
+    const levels: any = [];
     try {
-      an = ac.createAnalyser();
+      an = ac!.createAnalyser();
       an.fftSize = 512;
-      ac.createMediaStreamSource(ms).connect(an);
+      ac!.createMediaStreamSource(ms).connect(an);
       buf = new Uint8Array(an.fftSize);
     } catch (e) {
       an = null;
@@ -154,9 +154,9 @@ function voiceComposer(send, after, onRec?, live?) {
       g.clearRect(0, 0, w, h);
       const step = 5,
         n = Math.floor(w / step),
-        list = levels.slice(-n);
+        list: any = levels.slice(-n);
       g.fillStyle = '#8696a0';
-      list.forEach((v, i) => {
+      list.forEach((v: any, i: any) => {
         const bh = Math.max(3, v * h);
         const x = w - (list.length - i) * step;
         g.beginPath();
@@ -164,17 +164,17 @@ function voiceComposer(send, after, onRec?, live?) {
         g.fill();
       });
     };
-    const sample = () => {
+    const sample: any = () => {
       if (mr.state !== 'recording') return;
       let v = 0.05;
       if (an) {
-        an.getByteTimeDomainData(buf);
+        an.getByteTimeDomainData(buf!);
         let sum = 0;
-        for (let i = 0; i < buf.length; i++) {
-          const d = (buf[i] - 128) / 128;
+        for (let i = 0; i < buf!.length; i++) {
+          const d = (buf![i] - 128) / 128;
           sum += d * d;
         }
-        v = Math.min(1, Math.sqrt(Math.sqrt(sum / buf.length)) * 1.6);
+        v = Math.min(1, Math.sqrt(Math.sqrt(sum / buf!.length)) * 1.6);
       }
       levels.push(v);
       if (levels.length > 200) levels.shift();
@@ -190,7 +190,7 @@ function voiceComposer(send, after, onRec?, live?) {
       }
       mr.stop();
     };
-    mr.ondataavailable = (e) => {
+    mr.ondataavailable = (e: any) => {
       if (e.data && e.data.size) {
         parts.push(e.data);
         bytes += e.data.size;
@@ -231,8 +231,8 @@ function voiceComposer(send, after, onRec?, live?) {
       if (lv) lv.end();
       ms.getTracks().forEach((x) => x.stop());
       if (ac) ac.close().catch(() => {});
-      const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
-      const done = (msg) => {
+      const blob: any = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
+      const done = (msg: any) => {
         rec = null;
         $('gRecTime').classList.remove('ending');
         recPanel(false);
@@ -255,7 +255,7 @@ function voiceComposer(send, after, onRec?, live?) {
       try {
         done((await send({ voice: data, dur, ...(lv ? { sid: lv.sid } : {}) })) ? t_('voiceSent') : '');
       } catch (e) {
-        done([e.message, true]);
+        done([(e as any).message, true]);
       }
     };
     mr.start(1000);
@@ -278,8 +278,8 @@ function voiceComposer(send, after, onRec?, live?) {
     },
   };
 }
-async function startGuide(room, team) {
-  const game0 = await net.get(room, 'game');
+async function startGuide(room: any, team: any) {
+  const game0: any = await net.get(room, 'game');
   if (!game0) throw new Error(t_('roomNotFound', { room }));
   if (!teamsOf(game0).includes(team)) throw new Error(t_('teamNotInRoom', { n: nTeams(game0) }));
   await assertOpen(room);
@@ -295,13 +295,13 @@ async function startGuide(room, team) {
   setRoomChip(room);
   let game: any = {},
     teams = {},
-    stream = null,
-    drawing = null,
-    chatList = [],
-    subR = null,
-    offs = [],
-    lastModel = null,
-    comp = null;
+    stream: any = null,
+    drawing: any = null,
+    chatList: any = [],
+    subR: any = null,
+    offs: any = [],
+    lastModel: any = null,
+    comp: any = null;
   const bench = teamBench(room, () => game);
   leaveGuard = () => {
     const ok = !game.phase || game.phase === 'lobby' || game.phase === 'final' || confirm(t_('leaveGuide'));
@@ -319,18 +319,18 @@ async function startGuide(room, team) {
   };
   const voice = new Audio();
   // lượt mới: theo dõi tin nhắn và bài đã nộp của lượt đó
-  const subscribe = () => {
+  const subscribe: any = () => {
     const r = game.phase && game.phase !== 'lobby' ? game.round : null;
     if (r === subR) return;
     subR = r;
-    offs.forEach((f) => f());
+    offs.forEach((f: any) => f());
     offs = [];
     chatList = [];
     drawing = null;
     renderLog();
     if (!r) return;
     offs.push(
-      net.on(room, `chat/${r}/${team}`, (v) => {
+      net.on(room, `chat/${r}/${team}`, (v: any) => {
         chatList = Object.entries(v || {})
           .map(([k, m]) => ({ k, ...(m as any) }))
           .sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -338,34 +338,34 @@ async function startGuide(room, team) {
       }),
     );
     offs.push(
-      net.on(room, `drawings/${r}/${team}`, (v) => {
+      net.on(room, `drawings/${r}/${team}`, (v: any) => {
         drawing = v;
         render();
       }),
     );
   };
-  net.on(room, 'teams', (v) => {
+  net.on(room, 'teams', (v: any) => {
     teams = v || {};
     render();
   });
-  net.on(room, `stream/${team}`, (v) => {
+  net.on(room, `stream/${team}`, (v: any) => {
     stream = v;
     render();
   });
-  net.on(room, 'game', (v) => {
+  net.on(room, 'game', (v: any) => {
     game = v || {};
     if (followGame(room, 'team', game)) return;
     setHelpCtx(game, 'guide');
     subscribe();
     render();
   });
-  const status = (html) => {
+  const status = (html: any) => {
     if ($('gStatus').dataset.h !== html) {
       $('gStatus').dataset.h = html;
       $('gStatus').innerHTML = html;
     }
   };
-  const scoreLine = (val, ico) =>
+  const scoreLine = (val: any, ico: any) =>
     teamsOf(game)
       .map((t) => `<span class="${t === team ? 'me' : ''}">${esc(teamName(teams, t))}: ${val(t)} ${ico}</span>`)
       .join(' · ');
@@ -386,7 +386,7 @@ async function startGuide(room, team) {
           ? `<div class="gEmpty">${esc(t_('gModelLater'))}</div>`
           : Santa.render(pose) + `<div class="gPoseName">${esc(Santa.name(pose))}</div>`;
     }
-    const img = (p !== 'drawing' && drawing) || (pose != null && stream && stream.r === r ? stream.img : null);
+    const img: any = (p !== 'drawing' && drawing) || (pose != null && stream && stream.r === r ? stream.img : null);
     $('gLive').classList.toggle('hidden', !img);
     if (img && $('gLive').getAttribute('src') !== img) $('gLive').src = img;
     $('gLiveEmpty').classList.toggle('hidden', !!img);
@@ -394,7 +394,7 @@ async function startGuide(room, team) {
     $('gLiveDot').classList.toggle('hidden', !(p === 'drawing' && img && !game.paused));
     const can = online && p === 'drawing' && !game.paused && !bench.on();
     $('gChat').classList.toggle('off', !can);
-    const rec = comp && comp.rec;
+    const rec: any = comp && comp.rec;
     document.querySelectorAll('.gSend input, .gSend button, .gQuick button').forEach((b: any) => {
       if (!rec || !b.closest('.gRecPanel')) b.disabled = !can;
     });
@@ -415,16 +415,16 @@ async function startGuide(room, team) {
             ? t_('roundDrawP', { r })
             : t_('loseRound', { r })) +
           '<div class="gScores">' +
-          scoreLine((t) => (res && res[t] ? res[t].claps || 0 : 0), '👏') +
+          scoreLine((t: any) => (res && res[t] ? res[t].claps || 0 : 0), '👏') +
           '</div>',
       );
     } else if (p === 'final') {
       const sc = game.scores || {},
-        w = topTeams(teamsOf(game), (t) => sc[t] || 0);
+        w = topTeams(teamsOf(game), (t: any) => sc[t] || 0);
       status(
         (w.includes(team) ? t_('youChamp') : w.length ? t_('otherChamp') : t_('drawP')) +
           '<div class="gScores">' +
-          scoreLine((t) => sc[t] || 0, '⭐') +
+          scoreLine((t: any) => sc[t] || 0, '⭐') +
           '</div>' +
           (game.archive
             ? `<a class="albLink" target="_blank" href="${esc(albumUrl(room, game.archive))}">${esc(t_('albumBtn'))}</a>`
@@ -441,34 +441,34 @@ async function startGuide(room, team) {
     $('gTimer').textContent = game.paused ? '⏸ ' + fmt(game.remain) : '⏱ ' + fmt(game.endsAt - net.now());
   }, 250);
   // ---- gửi lời gợi ý ----
-  const send = (m) => {
+  const send: any = (m: any) => {
     if (!isOnline(game) || game.phase !== 'drawing' || !game.round || bench.on()) return Promise.resolve(false);
-    const at = net.now(),
+    const at: any = net.now(),
       k = at.toString(36) + Math.random().toString(36).slice(2, 6);
     return net.set(room, `chat/${game.round}/${team}/${k}`, { ...m, at }).then(() => true);
   };
   comp = voiceComposer(send, () => render());
   const quick = () => {
     $('gQuick').innerHTML = t_('quickMsgs')
-      .map((q) => `<button class="qMsg">${esc(q)}</button>`)
+      .map((q: any) => `<button class="qMsg">${esc(q)}</button>`)
       .join('');
     render();
   };
   quick();
-  $('gQuick').onclick = (e) => {
+  $('gQuick').onclick = (e: any) => {
     const b = e.target.closest('.qMsg');
     if (b) send({ text: b.textContent });
   };
   function renderLog() {
     const log = $('gLog');
     log.innerHTML = chatList.length
-      ? chatList.map((m) => chatBubble(m, 'out')).join('')
+      ? chatList.map((m: any) => chatBubble(m, 'out')).join('')
       : `<div class="chatEmpty">${esc(t_('gLogEmpty'))}</div>`;
     log.scrollTop = log.scrollHeight;
   }
-  $('gLog').onclick = (e) => {
+  $('gLog').onclick = (e: any) => {
     const b = e.target.closest('.vMsg'),
-      m = b && chatList.find((x) => x.k === b.dataset.k);
+      m: any = b && chatList.find((x: any) => x.k === b.dataset.k);
     if (m) {
       voice.src = m.voice;
       voice.play().catch(() => {});

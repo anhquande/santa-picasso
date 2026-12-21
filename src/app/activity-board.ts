@@ -1,20 +1,20 @@
 // Màn kết thúc Activity trên máy C: người thắng (hoặc chưa ai ghi điểm), có kết thúc sớm không, bảng xếp hạng
 /* ---- Activity: bàn cờ 3D + tranh / đáp án / các lượt đoán (#hostAct). Dùng chung cho máy C, khán giả và máy người chơi
    (Quan: bàn cờ hiện trên mọi máy). beep: tiếng tách khi quân đi (máy người chơi: im lặng) ---- */
-let actViewOne = null;
+let actViewOne: any = null;
 // FEAT-10: lượt xong -> tự sang lượt sau ACT_NEXT_MS; số giây còn lại tính từ turn.doneAt theo giờ máy chủ (net.now()), mọi máy thấy như nhau
 const ACT_NEXT_MS = 15000;
-const actNextLeft = (t) => Math.max(0, Math.ceil(((t.doneAt || net.now()) + ACT_NEXT_MS - net.now()) / 1000));
-function actView(beep) {
+const actNextLeft: any = (t: any) => Math.max(0, Math.ceil(((t.doneAt || net.now()) + ACT_NEXT_MS - net.now()) / 1000));
+function actView(beep: any) {
   if (actViewOne) return actViewOne;
   let vg: any = {}; // ván đang hiện: bước đi của quân tự vẽ lại bàn cờ theo ván này
   // Bản đồ: mỗi người một quân (avatar to, màu riêng)
   // Quân đi từng ô một (Quan): máy C và khán giả giữ vị trí đang hiện (actDisp), mỗi 0,45 s tiến 1 ô tới g.pos
-  let actDisp = null,
-    actDispId = null,
-    actStepTm = null,
+  let actDisp: any = null,
+    actDispId: any = null,
+    actStepTm: any = null,
     actHopIds = new Set();
-  function actDispPos(g) {
+  function actDispPos(g: any) {
     const pos = g.pos || {},
       gid = g.gameId || '';
     // lần đầu mở trang hoặc ván mới: hiện ngay vị trí thật, không chạy
@@ -28,14 +28,14 @@ function actView(beep) {
     }
     // bỏ qua bị phạt (Quan): quân cũng lùi từng ô
     for (const id of g.ring || []) if (actDisp[id] == null) actDisp[id] = pos[id] || 0;
-    if (!actStepTm && (actHopIds.size || (g.ring || []).some((id) => actDisp[id] !== (pos[id] || 0))))
+    if (!actStepTm && (actHopIds.size || (g.ring || []).some((id: any) => actDisp[id] !== (pos[id] || 0))))
       actStepTm = setTimeout(
         () => {
           actStepTm = null;
           const p = vg.pos || {};
           actHopIds = new Set();
           for (const id of vg.ring || []) {
-            const d = Math.sign((p[id] || 0) - actDisp[id]);
+            const d: any = Math.sign((p[id] || 0) - actDisp[id]);
             if (d) {
               actDisp[id] += d;
               actHopIds.add(id);
@@ -117,16 +117,16 @@ function actView(beep) {
           .join(' '),
     ).join('');
   // n+1 điểm cách đều nhau theo chiều dài đường
-  function rmPoints(n) {
+  function rmPoints(n: any) {
     const smp = [];
     let len = 0,
       last = null;
     for (const [a, b, c, d] of RM_ROAD)
-      for (let i = last ? 1 : 0; i <= 60; i++) {
-        const t = i / 60,
-          u = 1 - t,
-          f = (k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k],
-          p = [f(0), f(1)];
+      for (let i: any = last ? 1 : 0; i <= 60; i++) {
+        const t: any = i / 60,
+          u: any = 1 - t,
+          f: any = (k: any) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k],
+          p: any = [f(0), f(1)];
         if (last) len += Math.hypot(p[0] - last[0], p[1] - last[1]);
         smp.push([p[0], p[1], len]);
         last = p;
@@ -143,17 +143,17 @@ function actView(beep) {
     }
     return { out, step: len / n };
   }
-  const rmTree = (x, y, s) =>
+  const rmTree = (x: any, y: any, s: any) =>
     `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="6" width="8" height="12" fill="#8a5a2b"/><path d="M0-42 L20-10 L-20-10Z M0-26 L26 10 L-26 10Z" fill="#2f8f5b"/><path d="M0-42 L8-29 L3-31 L0-27 L-3-31 L-8-29Z M-12-8 L-6-14 L0-9 L6-14 L12-8 L6-6 L0-8 L-6-6Z" fill="#fff"/></g>`;
   function rmCastle() {
     const st = '#ece8f7',
       ln = '#8f86b3',
       roof = '#e5484d';
-    const tower = (x, w, top) =>
+    const tower = (x: any, w: any, top: any) =>
       `<rect x="${x}" y="${top}" width="${w}" height="${182 - top}" fill="${st}" stroke="${ln}" stroke-width="3"/><path d="M${x - 6} ${top} L${x + w / 2} ${top - 46} L${x + w + 6} ${top}Z" fill="${roof}" stroke="#a82f33" stroke-width="3"/>` +
       `<path d="M${x + w / 2} ${top - 46} L${x + w / 2 - 9} ${top - 32} L${x + w / 2 + 9} ${top - 32}Z" fill="#fff"/><line x1="${x + w / 2}" y1="${top - 46}" x2="${x + w / 2}" y2="${top - 66}" stroke="#555" stroke-width="2.5"/><path d="M${x + w / 2} ${top - 66} l18 5 l-18 5Z" fill="#ffc83d"/>` +
       `<rect x="${x + w / 2 - 6}" y="${top + 16}" width="12" height="18" rx="6" fill="#4b3f72"/>`;
-    const cren = (x1, x2, y) => {
+    const cren = (x1: any, x2: any, y: any) => {
       let h = '';
       for (let x = x1; x < x2 - 8; x += 18)
         h += `<rect x="${x}" y="${y - 10}" width="11" height="11" fill="${st}" stroke="${ln}" stroke-width="2.5"/>`;
@@ -169,7 +169,7 @@ function actView(beep) {
       `<text x="300" y="104" text-anchor="middle" font-size="26">⭐</text></g>`
     );
   }
-  function rmBuild(g) {
+  function rmBuild(g: any) {
     const goal = g.goal || 15,
       ring = g.ring || [],
       { out, step } = rmPoints(goal);
@@ -222,7 +222,7 @@ function actView(beep) {
     const pw = Math.max(7.5, Math.min(11.5, (step / RM.W) * 100 * 0.85));
     h += ring
       .map(
-        (id, k) =>
+        (id: any, k: any) =>
           `<div class="rmPawn" id="rmP${k}" style="--pc:${chColor(g, id)}"><div class="rmBody"><div class="rmCrown">👑</div><div class="rmAv">${esc(chAv(g, id))}</div><div class="rmName">${esc(chName(g, id))}</div><div class="rmTip"></div></div></div>`,
       )
       .join('');
@@ -252,10 +252,12 @@ function actView(beep) {
       ).onfinish = () => c.remove();
     }
   }
-  function actMap(g) {
+  function actMap(g: any) {
     const ring = g.ring || [],
       goal = g.goal || 15,
-      key = [g.gameId || '', goal, ring.join(','), ring.map((id) => chAv(g, id) + chName(g, id)).join('')].join('|');
+      key = [g.gameId || '', goal, ring.join(','), ring.map((id: any) => chAv(g, id) + chName(g, id)).join('')].join(
+        '|',
+      );
     if (RM.key !== key) {
       RM.key = key;
       rmBuild(g);
@@ -264,13 +266,13 @@ function actView(beep) {
       real = g.pos || {},
       final = g.phase === 'final',
       champ = g.champ || [];
-    const best = Math.max(0, ...ring.map((id) => pos[id] || 0));
+    const best = Math.max(0, ...ring.map((id: any) => pos[id] || 0));
     // nhiều quân chung một viên đá: xếp hàng ngang lệch nhau; quán quân lúc kết thúc vào trong lâu đài
-    const cellOf = (id) =>
+    const cellOf = (id: any) =>
       final && champ.includes(id) && (pos[id] || 0) >= goal ? 'home' : Math.min(goal, pos[id] || 0);
-    const groups = {};
-    ring.forEach((id) => (groups[cellOf(id)] = groups[cellOf(id)] || []).push(id));
-    ring.forEach((id, k) => {
+    const groups: any = {};
+    ring.forEach((id: any) => (groups[cellOf(id)] = groups[cellOf(id)] || []).push(id));
+    ring.forEach((id: any, k: any) => {
       const el = $('rmP' + k);
       if (!el) return;
       const cell = cellOf(id),
@@ -322,7 +324,7 @@ function actView(beep) {
     const lg = order
       .map((id) => {
         const p = pos[id] || 0,
-          rk = 1 + ring.filter((o) => (pos[o] || 0) > p).length,
+          rk = 1 + ring.filter((o: any) => (pos[o] || 0) > p).length,
           won = p >= goal;
         const md = p > 0 && rk <= 3 ? ['🥇', '🥈', '🥉'][rk - 1] : rk;
         return (
@@ -331,7 +333,7 @@ function actView(beep) {
         );
       })
       .join('');
-    function walk(id) {
+    function walk(id: any) {
       return (pos[id] || 0) < (real[id] || 0) || actHopIds.has(id);
     }
     if ($('actLegend').dataset.h !== lg) {
@@ -339,7 +341,7 @@ function actView(beep) {
       $('actLegend').innerHTML = lg;
     }
   }
-  let vArgs = [];
+  let vArgs: any = [];
   // FEAT-10: "Lượt tiếp theo sau 10 giây" cho mọi máy (người chơi, khán giả, máy C), tính từ turn.doneAt (giờ máy chủ)
   function nextTick() {
     const el = $('actMsg').querySelector('.actNextIn');
@@ -352,7 +354,7 @@ function actView(beep) {
     el.classList.toggle('soon', s != null && s <= 3);
   }
   setInterval(nextTick, 250);
-  function render(g, guesses, stream, o: any = {}) {
+  function render(g: any, guesses: any, stream: any, o: any = {}) {
     vg = g;
     vArgs = [guesses, stream, o];
     const t = g.turn || {},
@@ -438,7 +440,7 @@ function actView(beep) {
         : ''
       : actGsLive(guesses).length
         ? actGsLive(guesses)
-            .map((x) => actGuessBub(g, x))
+            .map((x: any) => actGuessBub(g, x))
             .join('')
         : `<div class="chatEmpty">${esc(t_('actNoGuess'))}</div>`;
     if (!final && t.state === 'draw') actEmoPop($('hostAct').querySelector('.actCanvas'), guesses);
@@ -451,13 +453,13 @@ function actView(beep) {
   return (actViewOne = { render });
 }
 // ⚡ đoán nhanh / ⏭️ bỏ qua bị lùi: một dòng nhỏ dưới kết quả lượt (x = turn hoặc res)
-function actBonusHtml(x, dn) {
+function actBonusHtml(x: any, dn: any) {
   return x.winner && x.dp
     ? `<div class="actBonus">${esc(t_(x.mode === 'voice' ? 'actDescPts' : 'actDrawerPts', { name: dn, n: x.dp }))}</div>`
     : '';
 }
-const actBonusTag = (x) => (x.winner && x.dp ? ` · ${x.mode === 'voice' ? '🎤' : '✏️'} +${x.dp}` : '');
-function actFinalHtml(g) {
+const actBonusTag = (x: any) => (x.winner && x.dp ? ` · ${x.mode === 'voice' ? '🎤' : '✏️'} +${x.dp}` : '');
+function actFinalHtml(g: any) {
   const ch = g.champ || [],
     pos = g.pos || {};
   const rank = [...(g.ring || [])]
@@ -467,13 +469,13 @@ function actFinalHtml(g) {
   return (
     (g.ended ? `<div class="actEnded">${esc(t_('actEnded'))}</div>` : '') +
     (ch.length
-      ? `<div class="actBig">🏆 ${esc(ch.map((id) => chAvName(g, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>`
+      ? `<div class="actBig">🏆 ${esc(ch.map((id: any) => chAvName(g, id)).join(' & '))}</div><div>${esc(t_('actChamp'))}</div>`
       : `<div class="actBig">🤝</div><div>${esc(t_('actNoChamp'))}</div>`) +
     `<div class="actPosL">${rank}</div>`
   );
 }
 // Activity kết thúc: đáp án từng lượt (Quan: phải nêu đáp án ra cho thuyết phục). act = nút `act` của phòng, chỉ các lượt đã xong (có res)
-const actAnsList = (act) =>
+const actAnsList = (act: any) =>
   Object.entries(act || {})
     .filter(([, v]) => v && (v as any).res)
     .map(([k, v]) => ({
@@ -484,15 +486,15 @@ const actAnsList = (act) =>
     }))
     .sort((a, b) => a.n - b.n);
 // đáp án: từ bằng ngôn ngữ của máy này to và đậm, các ngôn ngữ khác nhỏ bên dưới (lượt cũ không có wx: chỉ từ của ván)
-function actAnsWord(x, lang, cls) {
+function actAnsWord(x: any, lang: any, cls: any) {
   const w = actWordParts(x.wx || {}, x.wx && x.wx[I18N.lang] ? '' : x.word, lang);
   return `<b class="actAnsW ${cls}">${esc(w.main)}</b>${w.sub ? `<small class="actAnsO">${w.sub}</small>` : ''}`;
 }
-function actAnsHtml(g, list, thumbs, me) {
+function actAnsHtml(g: any, list: any, thumbs: any, me: any) {
   if (!list.length) return `<div class="chatEmpty">${esc(t_('actNoTurns'))}</div>`;
   return list
     .map(
-      (x) =>
+      (x: any) =>
         `<div class="actAns${x.winner ? ' win' : ''}">` +
         (thumbs
           ? x.img

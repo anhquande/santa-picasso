@@ -6,7 +6,7 @@
 /* Nhạc nền (Quan, làm sau): chỗ để tắt nhạc khi cần nghe tiếng nói. bgmMute(lý do, bật/tắt) giữ danh sách lý do;
    nhạc nền sau này chỉ cần nghe sự kiện 'santa-bgm' (detail.mute) hoặc hỏi window.santaBgmMuted() trước khi phát. */
 const BGM_WHY = new Set();
-function bgmMute(why, on) {
+function bgmMute(why: any, on: any) {
   const was = BGM_WHY.size > 0;
   on ? BGM_WHY.add(why) : BGM_WHY.delete(why);
   const now = BGM_WHY.size > 0;
@@ -57,7 +57,7 @@ function avStop() {
   }
   avMark();
 }
-function avPlay(k) {
+function avPlay(k: any) {
   const s = AVP.src[k];
   if (!s) return;
   AVP.cur = k;
@@ -68,7 +68,7 @@ function avPlay(k) {
   });
   avMark();
 }
-function avQueue(ks) {
+function avQueue(ks: any) {
   AVP.q.push(...ks);
   if (!AVP.cur || AVP.audio.paused) avPlay(AVP.q.shift());
 }
@@ -98,7 +98,7 @@ document.addEventListener('click', (e) => {
    máy đã nghe trực tiếp đoạn đó thì không tự phát lại. Máy chưa mở khoá loa / vào giữa chừng thì phát đoạn hoàn chỉnh như trước. */
 const LIVE_SR = 12000,
   LIVE_MS = 300;
-const LIVE = { ctx: null, next: {}, heard: new Set(), t: 0, srcs: [] };
+const LIVE: any = { ctx: null, next: {}, heard: new Set(), t: 0, srcs: [] };
 const liveCtx = () => {
   if (!LIVE.ctx)
     try {
@@ -110,13 +110,13 @@ const liveCtx = () => {
 document.addEventListener(
   'pointerdown',
   () => {
-    const c = liveCtx();
+    const c: any = liveCtx();
     if (c && c.state !== 'running') c.resume().catch(() => {});
   },
   { capture: true },
 );
-const liveOn = () => !!LIVE.ctx && LIVE.ctx.state === 'running';
-function muEnc(v) {
+const liveOn = () => !!LIVE.ctx && (LIVE.ctx as any).state === 'running';
+function muEnc(v: any) {
   let x = Math.max(-32635, Math.min(32635, Math.round(v * 32767)));
   const sign = x < 0 ? 0x80 : 0;
   if (x < 0) x = -x;
@@ -131,14 +131,14 @@ const MU_DEC = new Float32Array(256).map((_, u) => {
   return (u & 0x80 ? 0x84 - x : x - 0x84) / 32768;
 });
 // hạ tần số mẫu (trung bình các mẫu trong mỗi khoảng) rồi nén μ-law
-function liveEnc(rate) {
+function liveEnc(rate: any) {
   const r = rate / LIVE_SR,
-    out = [];
+    out: any = [];
   let acc = 0,
     n = 0,
     pos = 0;
   return {
-    add(f) {
+    add(f: any) {
       for (let i = 0; i < f.length; i++) {
         acc += f[i];
         n++;
@@ -159,8 +159,8 @@ function liveEnc(rate) {
     },
   };
 }
-function livePlay(b64) {
-  const c = LIVE.ctx,
+function livePlay(b64: any) {
+  const c: any = LIVE.ctx,
     bin = atob(b64),
     n = bin.length;
   if (!c || !n) return;
@@ -183,11 +183,11 @@ function livePlay(b64) {
   LIVE.t += buf.duration;
   LIVE.srcs.push(s);
   s.onended = () => {
-    LIVE.srcs = LIVE.srcs.filter((x) => x !== s);
+    LIVE.srcs = LIVE.srcs.filter((x: any) => x !== s);
   };
 }
 function liveStop() {
-  LIVE.srcs.forEach((s) => {
+  LIVE.srcs.forEach((s: any) => {
     try {
       s.stop();
     } catch (e) {}
@@ -198,22 +198,22 @@ function liveStop() {
   LIVE.t = 0;
 }
 // act/t<n>/sc đổi: phát các mẩu mới theo thứ tự. Luồng đã bắt đầu trước khi máy này theo dõi (hoặc máy không tự phát) thì bỏ qua
-function liveFeed(v, play) {
+function liveFeed(v: any, play: any) {
   for (const [sid, s] of Object.entries(v || {})) {
     if (!s || typeof s !== 'object') continue;
     if (!(sid in LIVE.next)) {
       const ok = play && liveOn() && ((s as any).at || 0) > AVP.since;
-      LIVE.next[sid] = ok ? 0 : Infinity;
+      (LIVE.next as any)[sid] = ok ? 0 : Infinity;
       if (ok) LIVE.heard.add(sid);
     }
-    while (s['p' + LIVE.next[sid]] != null) {
-      if (play && liveOn()) livePlay(s['p' + LIVE.next[sid]]);
-      LIVE.next[sid]++;
+    while ((s as any)['p' + (LIVE.next as any)[sid]] != null) {
+      if (play && liveOn()) livePlay((s as any)['p' + (LIVE.next as any)[sid]]);
+      (LIVE.next as any)[sid]++;
     }
   }
 }
 // theo dõi các đoạn tả của lượt đang chơi; who = tên chỗ gọi (máy C và bảng vẽ chạy kèm có thể cùng gọi), auto() = máy này có tự phát không
-function actVoiceSync(room, g, who, auto, cb) {
+function actVoiceSync(room: any, g: any, who: any, auto: any, cb: any) {
   AVP.cbs[who] = cb;
   AVP.autos[who] = auto;
   const t = (g && g.turn) || {},
@@ -229,7 +229,7 @@ function actVoiceSync(room, g, who, auto, cb) {
   if (key && t.buzz && AVP.cur && AVP.cur.startsWith('v:')) avStop();
   if (key === AVP.key) return;
   AVP.key = key;
-  AVP.offs.forEach((f) => f());
+  AVP.offs.forEach((f: any) => f());
   AVP.offs = [];
   AVP.list = [];
   AVP.rec = null;
@@ -252,14 +252,14 @@ function actVoiceSync(room, g, who, auto, cb) {
       }
     });
   AVP.offs.push(
-    net.on(room, `act/t${t.n}/v`, (v) => {
+    net.on(room, `act/t${t.n}/v`, (v: any) => {
       AVP.list = Object.entries(v || {})
         .filter(([, m]) => m && (m as any).voice)
         .map(([k, m]) => ({ k: 'v:' + k, ...(m as any) }))
         .sort((a, b) => (a.at || 0) - (b.at || 0));
-      const fresh = [],
+      const fresh: any = [],
         play = Object.values(AVP.autos as Record<string, any>).some((f) => f && f());
-      AVP.list.forEach((m) => {
+      AVP.list.forEach((m: any) => {
         AVP.src[m.k] = m.voice;
         if (!AVP.seen.has(m.k)) {
           AVP.seen.add(m.k);
@@ -271,13 +271,13 @@ function actVoiceSync(room, g, who, auto, cb) {
     }),
   );
   AVP.offs.push(
-    net.on(room, `act/t${t.n}/rec`, (v) => {
+    net.on(room, `act/t${t.n}/rec`, (v: any) => {
       AVP.rec = v || null;
       fire();
     }),
   );
   AVP.offs.push(
-    net.on(room, `act/t${t.n}/sc`, (v) =>
+    net.on(room, `act/t${t.n}/sc`, (v: any) =>
       liveFeed(
         v,
         Object.values(AVP.autos as Record<string, any>).some((f) => f && f()),
@@ -285,38 +285,38 @@ function actVoiceSync(room, g, who, auto, cb) {
     ),
   );
 }
-const avClipHtml = (m, i) =>
+const avClipHtml = (m: any, i: any) =>
   `<button type="button" class="avClip" data-k="${esc(m.k)}"><i class="avPl">▶</i> ${i + 1} · ${Math.max(1, Math.round(m.dur || 1))}s</button>`;
 // các đoạn tả của một lượt đã xong (đáp án, album): đăng ký vào AVP.src theo khoá pre:i
-const avClipsOf = (pre, list) =>
+const avClipsOf = (pre: any, list: any) =>
   (list || [])
-    .filter((m) => m && m.voice)
-    .map((m, i) => {
+    .filter((m: any) => m && m.voice)
+    .map((m: any, i: any) => {
       const k = pre + ':' + i;
       AVP.src[k] = m.voice;
       return avClipHtml({ ...m, k }, i);
     })
     .join('');
-const avList = (v) =>
+const avList = (v: any) =>
   Object.values(v || {})
     .filter((m: any) => m && m.voice)
     .sort((a: any, b: any) => (a.at || 0) - (b.at || 0))
     .map((m: any) => ({ voice: m.voice, dur: m.dur || null, at: m.at || null }));
 // được / không được khi tả bằng lời (Quan): thay cho bảng vẽ, người tả cần biết luật
 const actDoDont = () =>
-  `<div class="avRules"><div class="avDo"><b>${esc(t_('actDoT'))}</b><ul>${(t_('actDoL') || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
-  `<div class="avDont"><b>${esc(t_('actDontT'))}</b><ul>${(t_('actDontL') || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  `<div class="avRules"><div class="avDo"><b>${esc(t_('actDoT'))}</b><ul>${(t_('actDoL') || []).map((x: any) => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+  `<div class="avDont"><b>${esc(t_('actDontT'))}</b><ul>${(t_('actDontL') || []).map((x: any) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
 const micOk = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 // Loại thẻ Activity (Quan, FEAT-09): game.draw = false -> chỉ thẻ tả bằng lời; game.voice = false -> chỉ thẻ vẽ; cả hai -> người rút thẻ chọn.
 // Cả hai đều tắt thì không cho bắt đầu (phòng cũ không có draw: vẫn là thẻ vẽ)
-const actDescOnly = (g) => !!g && g.draw === false && g.voice !== false;
-const actMixed = (g) => !!g && g.draw !== false && g.voice !== false;
-const actCardsOk = (c) => !c || c.draw !== false || c.voice !== false;
-const actModeOf = (g, v) =>
+const actDescOnly = (g: any) => !!g && g.draw === false && g.voice !== false;
+const actMixed = (g: any) => !!g && g.draw !== false && g.voice !== false;
+const actCardsOk = (c: any) => !c || c.draw !== false || c.voice !== false;
+const actModeOf = (g: any, v: any) =>
   actDescOnly(g) || (v && typeof v === 'object' && v.m === 'voice' && g.voice !== false) ? 'voice' : null;
 // giữa màn hình người đoán / máy C: avatar người tả nhấp nháy khi đang nói + các đoạn đã gửi
-function actVoiceStage(g, t) {
-  const rec = !!AVP.rec && net.now() - (AVP.rec.at || 0) < 75000,
+function actVoiceStage(g: any, t: any) {
+  const rec: any = !!AVP.rec && net.now() - (AVP.rec.at || 0) < 75000,
     nm = chName(g, t.drawer) + hostTagT(g, t.drawer);
   const clips = AVP.list.map(avClipHtml).join('');
   return (
@@ -329,5 +329,5 @@ function actVoiceStage(g, t) {
     '</div>'
   );
 }
-let net;
+let net: any;
 $('logoSvg').innerHTML = Santa.logo();

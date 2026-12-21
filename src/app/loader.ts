@@ -5,13 +5,13 @@
    (or the emulator / LocalNet) is connected. In the build (scripts/build.mjs) every part has a content-hashed
    file name, listed in PARTS below; run straight from the sources, PARTS is empty and the plain names are used. */
 (async function () {
-  const PARTS = {}; // filled by scripts/build.mjs: part name -> hashed file name
+  const PARTS: any = {}; // filled by scripts/build.mjs: part name -> hashed file name
   const v = ((document.currentScript as any).src.match(/[?&]v=([^&#]*)/) || [])[1];
   const base = (document.currentScript as any).src.replace(/[^/]*$/, '');
   // Insert the scripts in order (async = false keeps the order) and wait until the last one has run
-  const load = (names) =>
+  const load = (names: any) =>
     new Promise((resolve, reject) => {
-      names.forEach((n, i) => {
+      names.forEach((n: any, i: any) => {
         const s = document.createElement('script');
         s.src = base + (PARTS[n] || n + '.js' + (v ? '?v=' + v : ''));
         s.async = false;
@@ -26,16 +26,16 @@
   try {
     net = await Net.create();
   } catch (e) {
-    alert(t_('fbError') + e.message);
+    alert(t_('fbError') + (e as any).message);
     return;
   }
   // Bản online: ảnh tự thêm lưu trên Firebase (pics/...), máy khác tải ảnh theo đường dẫn
   if (net.mode === 'firebase')
-    Santa.picLoader = (ref) =>
+    Santa.picLoader = (ref: any) =>
       net.db
         .ref(ref)
         .get()
-        .then((s) => s.val());
+        .then((s: any) => s.val());
   await CustomPics.useCloud(net);
   await load([
     'net-ui',
