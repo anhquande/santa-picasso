@@ -31,7 +31,7 @@ function setTitle() {
     g = (x: any) => (document.getElementById(x) || {}).textContent || '';
   const rn = (document.querySelector('.rNum') || {}).textContent || '',
     p: any = {
-      room: id === 'album' && album ? album.room : g('roomCode'),
+      room: id === 'album' ? new URLSearchParams(location.search).get('album') : g('roomCode'),
       r: rn,
       team: g(id === 'guide' ? 'gTeam' : 'pTeam'),
     };
@@ -65,6 +65,9 @@ const fmt = (ms: any) => {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 const t_ = I18N.t;
+const isMobile = () =>
+  /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 // Trò và vai trò của phòng đang ở (ghi mỗi khi nhận game), cho hộp "cách chơi" mở từ nút ❓ trong phòng (src/game/dialogs/GameInfoDialog.tsx)
 const setHelpCtx = (g: any, role: any) => UI.setRoomInfo({ play: (g && g.play) || 'hall', role });
 // Nút ❓ trên thanh menu: trong phòng = cách chơi trò này; ở trang chủ / cài đặt = trang hướng dẫn chung

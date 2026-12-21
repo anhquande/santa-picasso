@@ -378,12 +378,10 @@ function navBack() {
     location.href = location.pathname;
     return;
   }
-  navLeft(cur);
   if (cur === 'home') return hideJoin();
   history.replaceState(null, '', location.pathname);
   hideJoin();
   show('home');
 }
-let navLeft: (cur?: any) => void = () => {}; // dọn dẹp khi rời trang quản trị / album (gán ở dưới)
 $('btnBackHome').onclick = navBack;
 if (params.get('room')) showJoin();

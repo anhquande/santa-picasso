@@ -2,20 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCALE, useLang } from '../../ui/useLang';
 import { dialogs } from '../dialogs';
-import { ExportButton } from '../ExportButton';
+import { buildPdf } from '../album/export-pdf';
+import { buildZip } from '../album/export-zip';
+import { when, type SavedGame, type Team as SavedTeam } from '../album/saved-games';
+import { ExportButton, forgetFiles } from '../ExportButton';
 import { useT, type TextKey } from '../texts';
 
-type Team = { name?: string; nameIdx?: number; online?: boolean };
-type SavedGame = {
-  at?: number;
-  play?: 'chain' | 'activity';
-  players?: number;
-  rounds?: number;
-  teamCount?: number;
-  teams?: Record<string, Team>;
-  scores?: Record<string, number>;
-  note?: string;
-};
+type Team = SavedTeam & { online?: boolean };
 type Room = {
   code: string;
   created?: number;
@@ -401,7 +394,7 @@ function SavedGameLine({ code, id, game, onError }: SavedProps) {
       await net.set(code, `historyIdx/${id}/note`, text || null);
       stored.current = text;
       // The note is printed in the files
-      for (const key of [...built.keys()]) if (key.startsWith(`${code}/${id}/`)) built.delete(key);
+      forgetFiles(`${code}/${id}/`);
       setNoteState('saved');
     } catch (problem) {
       setNoteState('fail');
@@ -429,7 +422,7 @@ function SavedGameLine({ code, id, game, onError }: SavedProps) {
   const names: string[] = ALL_TEAMS.slice(0, game.teamCount || 2);
   return (
     <div className="histItem">
-      <span className="hDate">{fmtWhen(game.at)}</span>
+      <span className="hDate">{when(game.at)}</span>
       <span className="hInfo">
         {play
           ? plain(t(play === 'activity' ? 'albumOptAct' : 'albumOptChain', { date: '', n: game.players || 0 }))

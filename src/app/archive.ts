@@ -73,3 +73,43 @@ async function archiveChain(room: any, game: any) {
   await pruneHist(room);
   return id;
 }
+// Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
+async function archiveAct(room: any, game: any) {
+  await new Promise((r) => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
+  const act: any = (await net.get(room, 'act')) || {},
+    id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    at: any = net.now();
+  const turns: any = {};
+  for (const [k, v] of Object.entries(act))
+    if (v && (v as any).res)
+      turns[k] = {
+        ...(v as any).res,
+        img: imgSrc((v as any).img) || null,
+        voice: (v as any).v ? avList((v as any).v) : null,
+      };
+  await net.set(room, `history/${id}`, {
+    at,
+    play: 'activity',
+    ring: game.ring,
+    names: game.names,
+    avs: game.avs || null,
+    host: game.host || null,
+    goal: game.goal,
+    pos: game.pos || {},
+    champ: game.champ || null,
+    ended: game.ended || null,
+    turns,
+  });
+  await net.set(room, `historyIdx/${id}`, {
+    at,
+    play: 'activity',
+    players: chainN(game),
+    rounds: Object.keys(turns).length,
+  });
+  await pruneHist(room);
+  return id;
+}
+const actTurns = (h: any) =>
+  Object.entries(h.turns || {})
+    .map(([k, v]) => ({ n: +k.slice(1), ...(v as any) }))
+    .sort((a, b) => a.n - b.n);

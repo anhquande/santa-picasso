@@ -50,7 +50,6 @@
     'admin',
     'archive',
     'activity-board',
-    'album',
     'main',
   ]);
 })();

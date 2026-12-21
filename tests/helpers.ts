@@ -1,4 +1,5 @@
 // Shared helpers of the Playwright tests: one browser context = one device (own storage, own player).
+import fs from 'node:fs';
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 export type Lang = 'vi' | 'en' | 'de' | 'fr';
@@ -157,3 +158,13 @@ export const inkOf = (page: Page) =>
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0 && d[i] + d[i + 1] + d[i + 2] < 700) n++;
     return n;
   });
+
+// Like shot(), for a downloaded file: scripts/compare.mjs compares its bytes. Returns the name of the file.
+export async function downloaded(page: Page, click: () => Promise<void>) {
+  const waiting = page.waitForEvent('download');
+  await click();
+  const download = await waiting;
+  const name = download.suggestedFilename();
+  if (COMPARE) expect.soft(fs.readFileSync(await download.path())).toMatchSnapshot(name);
+  return name;
+}

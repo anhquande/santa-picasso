@@ -481,3 +481,12 @@ async function startGuide(room: any, team: any) {
     renderLog();
   });
 }
+function roundRect(x: any, X: any, Y: any, W: any, H: any, r: any) {
+  x.beginPath();
+  x.moveTo(X + r, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, r);
+  x.arcTo(X + W, Y + H, X, Y + H, r);
+  x.arcTo(X, Y + H, X, Y, r);
+  x.arcTo(X, Y, X + W, Y, r);
+  x.closePath();
+}
