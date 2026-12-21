@@ -10,7 +10,7 @@ Santa Picasso is a browser-based party drawing game. A host runs a room on a sha
 
 ## Shared project context
 
-- The app is a static HTML, CSS, and JavaScript project (moving to TypeScript, specs/018-typescript-build). One build (`npm run build`, esbuild) minifies it into `dist/` with content-hashed file names; browsers load only the build and nothing from npm or a CDN.
+- The app is a static HTML, CSS, and JavaScript project (moving to TypeScript, specs/018-typescript-build). One build (`npm run build`, Vite) minifies it into `dist/` with content-hashed file names; browsers load only the build and nothing from npm or a CDN.
 - The game can use a hosted online service, an offline local network, or a same-browser local test mode. See [Online, Offline, and Local Test Modes](../015-connection-modes/spec.md).
 - The interface supports Vietnamese, English, German, and French.
 - The host and participant screens share one room and selected game. Individual game rules and role behavior are captured in their feature specifications.

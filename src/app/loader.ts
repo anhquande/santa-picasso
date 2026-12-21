@@ -2,10 +2,10 @@
    The parts are classic scripts that share one global scope, so a function or variable declared in one part
    can be used by the parts loaded after it. The waits between the groups are the same as in the old single
    js/app.js: custom pictures are loaded before the room part, and the game parts only run once Firebase
-   (or the emulator / LocalNet) is connected. In the build (scripts/build.mjs) every part has a content-hashed
+   (or the emulator / LocalNet) is connected. In the build (vite.config.js) every part has a content-hashed
    file name, listed in PARTS below; run straight from the sources, PARTS is empty and the plain names are used. */
 (async function () {
-  const PARTS = {}; // filled by scripts/build.mjs: part name -> hashed file name
+  const PARTS = {}; // filled by vite.config.js: part name -> hashed file name
   const v = ((document.currentScript as any).src.match(/[?&]v=([^&#]*)/) || [])[1];
   const base = (document.currentScript as any).src.replace(/[^/]*$/, '');
   // Insert the scripts in order (async = false keeps the order) and wait until the last one has run

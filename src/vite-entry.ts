@@ -1,5 +1,7 @@
+import files from 'virtual:classic-files';
+
 void (async () => {
-  const files = [
+  const names = [
     'i18n',
     'qrcode',
     'config',
@@ -13,10 +15,10 @@ void (async () => {
     'wordlist',
     'app/loader',
   ];
-  for (const file of files) {
+  for (const file of names) {
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = `js/${file}.js`; // relative: GitHub Pages serves the game under /santa-picasso/
+      script.src = `js/${files[file]}`; // relative: GitHub Pages serves the game under /santa-picasso/
       script.onload = () => resolve();
       script.onerror = () => reject(new Error(`Unable to load ${script.src}`));
       document.body.appendChild(script);
