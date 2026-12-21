@@ -1897,12 +1897,6 @@ body[data-screen]:not([data-screen='home']):not([data-screen='settings']):not([d
   font-size: 14px;
   opacity: 0.75;
 }
-.grpTabs + .poseGrid {
-  margin-top: -8px;
-  background: #f3f0ff;
-  border-radius: 0 20px 20px 20px;
-  padding: 10px;
-}
 .poseGrid.grp-medium .poseCard .cap {
   font-size: 13px;
 }

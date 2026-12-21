@@ -365,7 +365,6 @@ const joinWith: any = async (force: any) => {
 $('btnJoin').onclick = () => joinWith(SWAP || false);
 // Rời trang quản trị / album: dừng tự tải lại, bỏ album đang xem
 navLeft = (cur) => {
-  if (cur === 'admin') clearInterval(admTimer);
   if (cur === 'album') album = null;
 };
 // Back / Forward của trình duyệt (và nút ⬅ trong app): hiện lại màn hình của mục lịch sử
@@ -391,8 +390,6 @@ window.addEventListener('popstate', (e) => {
   }
   navLeft(cur);
   if (st.scr === 'settings' || st.scr === 'help') {
-    if (st.scr === 'settings') renderSettings();
-    else renderHelp();
     show(st.scr);
   } else if (st.scr === 'admin') {
     if (sessionStorage.getItem('santa-admin') === ADMIN_HASH) openAdmin();

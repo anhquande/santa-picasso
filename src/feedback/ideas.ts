@@ -1,5 +1,5 @@
 // Ideas of the community page: types and the functions that need no component.
-import { type Lang } from '../ui/useLang';
+import { LOCALE, type Lang } from '../ui/useLang';
 import { type Translate } from './texts';
 
 export const TYPES = ['bug', 'feature', 'improve', 'general'] as const;
@@ -136,7 +136,6 @@ export function similarIdeas(ideas: Idea[], title: string) {
 }
 
 /* ---------- Labels ---------- */
-const LOCALE: Record<Lang, string> = { en: 'en-GB', vi: 'vi-VN', de: 'de-DE', fr: 'fr-FR' };
 export const formatDate = (time: number, lang: Lang) =>
   time ? new Date(time).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 export const typeLabel = (t: Translate, type: IdeaType) => `${ICON[type]} ${t(`t_${type}`)}`;
