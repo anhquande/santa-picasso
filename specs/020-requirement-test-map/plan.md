@@ -24,7 +24,7 @@ Tests name requirements with Playwright tags such as `@005-FR-007`. A Node.js sc
 
 **Constraints**: tests are listed, not played
 
-**Scale/Scope**: 20 specs, 263 requirements, 27 tests
+**Scale/Scope**: 20 specs, 263 requirements, 30 tests
 
 ## Constitution Check
 
