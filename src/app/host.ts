@@ -118,35 +118,20 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
           only ? teamInvite(only) : t_(isOnline(game) ? 'inviteAll' : 'inviteAllHall', { url: roomUrl }),
           ...(only ? [] : teamsOf(game).map(teamInvite)),
         ].join('\n\n');
-  const copied = (ok: any, el?: any) => {
-    const m = $('qrCopied');
-    if (el) {
-      const o = el.textContent;
-      el.textContent = ok ? t_('copied') : t_('copyFail');
-      setTimeout(() => {
-        el.textContent = o;
-      }, 1800);
-      return;
-    }
-    m.textContent = ok ? t_('copied') : t_('copyFail');
+  const copied = (ok: any, el: any) => {
+    const o = el.textContent;
+    el.textContent = ok ? t_('copied') : t_('copyFail');
     setTimeout(() => {
-      m.textContent = '';
-    }, 2500);
+      el.textContent = o;
+    }, 1800);
   };
-  $('btnInvite').onclick = () => {
-    $('qrModalTitle').textContent = t_('inviteTitle');
-    $('qrModalHint').textContent = t_(
-      isSolo(game) ? 'inviteHintSolo' : isOnline(game) ? 'inviteHint' : 'inviteHintHall',
-      { room },
-    );
-    $('qrModalCode').innerHTML = qrSvg(roomUrl);
-    $('qrModalLink').href = $('qrModalLink').textContent = roomUrl;
-    $('qrModalActs').classList.remove('hidden');
-    $('qrShare').classList.toggle('hidden', !navigator.share);
-    $('qrModal').classList.remove('hidden');
-  };
-  $('qrCopy').onclick = async () => copied(await copyText(inviteText()));
-  $('qrShare').onclick = () => navigator.share({ title: 'Santa Picasso', text: inviteText() }).catch(() => {});
+  $('btnInvite').onclick = () =>
+    UI.qr({
+      title: () => t_('inviteTitle'),
+      hint: () => t_(isSolo(game) ? 'inviteHintSolo' : isOnline(game) ? 'inviteHint' : 'inviteHintHall', { room }),
+      url: roomUrl,
+      invitation: inviteText,
+    });
   document.querySelectorAll('.copyTeam').forEach(
     (b: any) =>
       (b.onclick = async () => {
@@ -162,11 +147,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     const tok = Math.random().toString(36).slice(2, 10);
     if (!watch) net.set(room, `teams/${t}/swap`, tok);
     const url = joinUrl(t) + '&auto=1&swap=' + tok;
-    $('qrModalTitle').textContent = t_('rejoinTitle', { team: teamName(teams, t) });
-    $('qrModalHint').textContent = t_('rejoinHint');
-    $('qrModalCode').innerHTML = qrSvg(url);
-    $('qrModalLink').href = $('qrModalLink').textContent = url;
-    $('qrModal').classList.remove('hidden');
+    UI.qr({ title: () => t_('rejoinTitle', { team: teamName(teams, t) }), hint: () => t_('rejoinHint'), url });
   };
   document.querySelectorAll('.qrBtn').forEach((b: any) => (b.onclick = () => rejoinTeam(b.dataset.team)));
   // 📱 Mời vào lại (Quan: máy người chơi bị lỗi). Trò chia đội: QR thay máy vẽ của đội.
@@ -177,11 +158,11 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
       p = players[pid] || {};
     if (!watch) net.update(room, `players/${pid}`, { swap: tok });
     const url = Net.shareUrl(`join=${room}&as=${encodeURIComponent(pid)}&swap=${tok}`);
-    $('qrModalTitle').textContent = t_('rjPTitle', { name: (p.av ? p.av + ' ' : '') + (p.name || chName(game, pid)) });
-    $('qrModalHint').textContent = t_('rjPHint');
-    $('qrModalCode').innerHTML = qrSvg(url);
-    $('qrModalLink').href = $('qrModalLink').textContent = url;
-    $('qrModal').classList.remove('hidden');
+    UI.qr({
+      title: () => t_('rjPTitle', { name: (p.av ? p.av + ' ' : '') + (p.name || chName(game, pid)) }),
+      hint: () => t_('rjPHint'),
+      url,
+    });
   };
   const rjPaint = () => {
     if ($('rjModal').classList.contains('hidden')) return;
@@ -314,69 +295,11 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     plPaint();
   });
   // 📣 Gửi thông báo đến mọi máy trong phòng (Quan, FEAT-04)
-  let ntSent: any = null;
-  const ntPaint: any = () => {
-    $('ntQuick').innerHTML = t_('ntQuick')
-      .map((q: any) => `<button type="button" class="qMsg">${esc(q)}</button>`)
-      .join('');
-    const n: any = ntSent && ntSent.seen ? Object.keys(ntSent.seen).length : 0;
-    $('ntLast').innerHTML =
-      ntSent && ntSent.text
-        ? t_('ntLast', {
-            time: new Date(ntSent.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            text: esc(ntSent.text),
-            n,
-          })
-        : '';
-  };
   if (watch) watchNotice(room);
-  else {
-    hostingRoom = room;
-    net.on(room, 'notice', (v: any) => {
-      ntSent = v;
-      if (!$('ntModal').classList.contains('hidden')) ntPaint();
-    });
-  }
+  else hostingRoom = room;
   $('btnNotice').onclick = () => {
-    if (watch) return;
-    ntPaint();
-    $('ntModal').classList.remove('hidden');
-    if (!isMobile()) setTimeout(() => $('ntText').focus(), 60);
+    if (!watch) UI.sendNotice(room);
   };
-  $('ntQuick').onclick = (e: any) => {
-    const b = e.target.closest('.qMsg');
-    if (b) {
-      $('ntText').value = b.textContent;
-      $('ntText').focus();
-    }
-  };
-  $('ntSend').onclick = async () => {
-    const text = $('ntText').value.trim().slice(0, NT_MAX);
-    if (!text || watch) return $('ntText').focus();
-    $('ntSend').disabled = true;
-    try {
-      await net.set(room, 'notice', {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        text,
-        at: net.now(),
-      });
-      $('ntText').value = '';
-      $('ntModal').classList.add('hidden');
-    } catch (e: any) {
-      alert(String((e && e.message) || e));
-    }
-    $('ntSend').disabled = false;
-  };
-  $('ntText').onkeydown = (e: any) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      $('ntSend').click();
-    }
-  };
-  $('ntClose').onclick = () => $('ntModal').classList.add('hidden');
-  window.addEventListener('langchange', () => {
-    if (!$('ntModal').classList.contains('hidden')) ntPaint();
-  });
   $('btnRejoin').onclick = () => {
     $('rjModal').classList.remove('hidden');
     rjPaint();
@@ -395,26 +318,13 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     (b: any) =>
       (b.onclick = () => {
         const url = Net.shareUrl(`watch=${room}`);
-        $('qrModalTitle').textContent = t_('watchTitle');
-        $('qrModalHint').textContent = t_('watchHint');
-        $('qrModalCode').innerHTML = qrSvg(url);
-        $('qrModalLink').href = $('qrModalLink').textContent = url;
-        $('qrModal').classList.remove('hidden');
+        UI.qr({ title: () => t_('watchTitle'), hint: () => t_('watchHint'), url });
       }),
   );
-  $('qrModalClose').onclick = () => {
-    $('qrModal').classList.add('hidden');
-    $('qrModalActs').classList.add('hidden');
-    $('qrCopied').textContent = '';
-  };
   // Album của ván vừa chơi: QR để phụ huynh / người chơi mở trên điện thoại hoặc iPad
   $('btnAlbum').onclick = () => {
     const url = albumUrl(room, game.archive);
-    $('qrModalTitle').textContent = t_('albumTitle');
-    $('qrModalHint').textContent = t_('albumHint');
-    $('qrModalCode').innerHTML = qrSvg(url);
-    $('qrModalLink').href = $('qrModalLink').textContent = url;
-    $('qrModal').classList.remove('hidden');
+    UI.qr({ title: () => t_('albumTitle'), hint: () => t_('albumHint'), url });
   };
   // Thẻ đội ở phòng chờ: avatar bên trái, tên (2 dòng cố định) ở giữa, 🎲 bên phải
   const showName = (t: any) => {
@@ -482,7 +392,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
       ...(p === 'activity' ? { hostPlay: hostPlayOff() ? false : null } : {}),
     });
   };
-  $('btnGameInfo').onclick = () => openGameInfo($('playSel').value, watch ? 'watch' : 'host');
+  $('btnGameInfo').onclick = () => UI.gameInfo({ play: $('playSel').value, role: watch ? 'watch' : 'host' });
   $('teamCount').onclick = (e: any) => {
     const b = e.target.closest('[data-n]');
     if (!b || watch || game.phase !== 'lobby') return;
@@ -1541,7 +1451,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
       $('btnStopEarly').classList.toggle('hidden', game.phase !== 'drawing');
       $('btnPause').classList.toggle('hidden', game.phase !== 'drawing');
       $('btnNewPic').classList.toggle('hidden', game.phase !== 'drawing');
-      resetNewPic();
+      UI.cancelConfirm(); // "hình khác?" đang hỏi mà lượt đã đổi
       if (game.phase === 'collect') {
         $('timer').textContent = t_('timeUp');
         $('timer').classList.remove('warn');
@@ -1603,43 +1513,7 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
   });
 
   // Thử micro ở phòng chờ: im lặng một chút để đo nền, rồi vỗ tay thử 5 giây
-  let micTesting = false;
-  $('btnMic').onclick = () => $('micModal').classList.remove('hidden');
-  $('micClose').onclick = () => {
-    if (!micTesting) $('micModal').classList.add('hidden');
-  };
-  $('btnMicTest').onclick = async () => {
-    if (micTesting) return;
-    micTesting = true;
-    $('btnMicTest').disabled = true;
-    const msg = $('micMsg'),
-      fill = $('micFill');
-    msg.className = 'micMsg';
-    msg.removeAttribute('data-i18n');
-    try {
-      await meter.init();
-      msg.textContent = t_('quiet');
-      await meter.calibrate(1200);
-      msg.textContent = t_('micClapNow');
-      const res = await meter.measure(5000, ({ claps, above, remain }: any) => {
-        fill.style.width = Math.min(100, (above / 35) * 100) + '%';
-        msg.textContent = t_('micLive', { n: claps, s: Math.ceil(remain / 1000) });
-      });
-      fill.style.width = '0';
-      if (res.peak >= 6) {
-        msg.textContent = t_('micOk', { n: res.claps });
-        msg.classList.add('ok');
-      } else {
-        msg.textContent = t_('micQuiet');
-        msg.classList.add('bad');
-      }
-    } catch (e) {
-      msg.textContent = t_('micBad', { err: (e as any).message });
-      msg.classList.add('bad');
-    }
-    micTesting = false;
-    $('btnMicTest').disabled = false;
-  };
+  $('btnMic').onclick = () => UI.micTest(meter);
   $('btnStart').onclick = async () => {
     if (isChain(game)) return startChainGame();
     if (isAct(game)) return startActGame();
@@ -1682,13 +1556,14 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     else save({ paused: true, remain: Math.max(0, game.endsAt - net.now()) });
   };
   // Chơi lại lượt này với hình khác (khi hình này đã vẽ rồi)
-  const resetNewPic = () => $('newPicModal').classList.add('hidden');
-  $('btnNewPic').onclick = () => {
-    if (game.phase === 'drawing') $('newPicModal').classList.remove('hidden');
-  };
-  $('newPicNo').onclick = resetNewPic;
-  $('newPicYes').onclick = async () => {
-    resetNewPic();
+  $('btnNewPic').onclick = async () => {
+    if (game.phase !== 'drawing') return;
+    const yes = await UI.confirm({
+      title: () => t_('newPicTitle'),
+      text: () => t_('newPicText'),
+      yes: () => t_('newPicYes'),
+    });
+    if (!yes) return;
     if (game.phase !== 'drawing' || !game.order) return;
     const order = [...game.order],
       i = (game.round - 1) % order.length;

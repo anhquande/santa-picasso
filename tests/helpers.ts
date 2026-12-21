@@ -43,7 +43,10 @@ export async function newContext(browser: Browser, lang: Lang, name?: string) {
       } catch (e) {
         /* about:blank */
       }
-      let x = (s * 7919 + n * 104729) >>> 0;
+      const start = (s * 7919 + n * 104729) >>> 0;
+      let x = start;
+      // The libraries take random numbers while they load; the game starts later and gets the same ones every time.
+      document.addEventListener('DOMContentLoaded', () => (x = start));
       Math.random = () => {
         x = (x + 0x6d2b79f5) >>> 0;
         let t = Math.imul(x ^ (x >>> 15), x | 1);

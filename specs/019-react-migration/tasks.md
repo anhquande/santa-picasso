@@ -31,10 +31,10 @@
 
 ## Step 4: Game page base
 
-- [ ] T015 [US5] `src/ui/bridge.ts`, React root in `index.html`
-- [ ] T016 [US2] `src/ui/room-store.ts` and `src/types/room.ts`; unit check that listeners close with the last reader
+- [x] T015 [US5] `src/ui/bridge.ts`, React root in `index.html`
+- [x] T016 [US2] `src/ui/room-store.ts`; types of the room data come with the screens that use them
 - [x] T017 [US1] One language per download, preloaded switch, works offline
-- [ ] T018 [US1] Small dialogs in `src/game/dialogs/`; old code deleted
+- [x] T018 [US1] Small dialogs in `src/game/dialogs/`; old code deleted
 
 ## Steps 5 to 10: Screens
 

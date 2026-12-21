@@ -141,16 +141,3 @@ export const formatDate = (time: number, lang: Lang) =>
   time ? new Date(time).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 export const typeLabel = (t: Translate, type: IdeaType) => `${ICON[type]} ${t(`t_${type}`)}`;
 export const statusLabel = (t: Translate, status: Status) => `${ICON[status]} ${t(`s_${status}`)}`;
-
-/* ---------- Moderator: same password as the admin page (window.ADMIN_HASH, src/config.ts) ---------- */
-export const isModerator = () => !!window.ADMIN_HASH && sessionStorage.getItem('santa-admin') === window.ADMIN_HASH;
-
-export async function logIn(password: string) {
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)));
-  const hash = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-  if (!window.ADMIN_HASH || hash !== window.ADMIN_HASH) return false;
-  sessionStorage.setItem('santa-admin', hash);
-  return true;
-}
-
-export const logOut = () => sessionStorage.removeItem('santa-admin');
