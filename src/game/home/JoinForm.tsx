@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Rich } from '../../ui/Rich';
 import { type Team } from '../album/saved-games';
+import { enterAsDrawer, enterAsGuide, TeamBusyError } from '../play/enter-team';
 import { useT } from '../texts';
 import { showHome } from './home-store';
 
@@ -38,11 +39,10 @@ export function JoinForm({ link }: { link: TeamLink }) {
     }
     setError('');
     try {
-      await (guide ? startGuide(code, team) : startPlayer(code, team, undefined, link.swap || false));
+      await (guide ? enterAsGuide(code, team) : enterAsDrawer(code, team, link.swap));
     } catch (problem) {
-      const { busy, message } = problem as Error & { busy?: boolean };
-      if (busy) setBusyTeam(true);
-      else setError(message);
+      if (problem instanceof TeamBusyError) setBusyTeam(true);
+      else setError((problem as Error).message);
     }
   };
 

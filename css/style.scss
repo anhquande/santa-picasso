@@ -3397,7 +3397,11 @@ body[data-screen^='host'] .homeNavBtn {
   overflow: hidden;
   padding: 6px;
 }
+.gBox > .gPicture {
+  display: contents;
+}
 .gBox > svg,
+.gBox > .gPicture > svg,
 .gBox > img {
   flex: 1;
   min-height: 0;
