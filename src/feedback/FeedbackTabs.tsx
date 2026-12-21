@@ -26,7 +26,7 @@ export function FeedbackTabs({ onReady }: { onReady: () => void }) {
       if (TABS.includes(tab)) setActiveTab(tab);
     };
     const onLanguageChange = (event: Event) => {
-      setLabels((event as CustomEvent<TabLabels>).detail);
+      setLabels((event as CustomEvent<{ labels: TabLabels }>).detail.labels);
     };
 
     window.addEventListener('feedback-tab-change', onTabChange);

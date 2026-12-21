@@ -447,9 +447,6 @@
     document.title = 'Santa Picasso · ' + t('title').replace(/^\S+\s/, '');
     document.querySelectorAll('[data-t]').forEach((e: any) => (e.textContent = t(e.dataset.t)));
     document.querySelectorAll('[data-ph]').forEach((e: any) => (e.placeholder = t(e.dataset.ph)));
-    $('langs').innerHTML = LANGS.map(
-      ([k, l]) => `<button data-lang="${k}" class="${k === lang ? 'on' : ''}">${l}</button>`,
-    ).join('');
     $('typeChips').innerHTML = [['', t('allTypes')], ...TYPES.map((ty) => [ty, typeLbl(ty)]), ['mine', t('mine')]]
       .map(([v, l]) => `<button data-v="${v}" class="chip${S.type === v ? ' on' : ''}">${esc(l)}</button>`)
       .join('');
@@ -467,21 +464,23 @@
     ).join('');
     $('fStatus').innerHTML = STATUSES.map((s) => `<option value="${s}">${esc(stLbl(s))}</option>`).join('');
     $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
-    $('modBtn').title = t('modLogin');
     window.dispatchEvent(
       new CustomEvent('feedback-language-change', {
-        detail: { list: t('tabList'), map: t('tabMap'), new: t('tabNew') },
+        detail: {
+          lang,
+          labels: { list: t('tabList'), map: t('tabMap'), new: t('tabNew') },
+          modLogin: t('modLogin'),
+        },
       }),
     );
     render();
   }
-  $('langs').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    lang = b.dataset.lang;
+  window.addEventListener('feedback-language-request', (e: any) => {
+    if (!LANGS.some(([code]) => code === e.detail)) return;
+    lang = e.detail;
     localStorage.setItem('santa-lang', lang);
     applyLang();
-  };
+  });
 
   /* ---------- Thẻ tab ---------- */
   function setTab(tab, push?) {
@@ -815,15 +814,15 @@
   function paintMod() {
     $('modBar').classList.toggle('hidden', !isMod());
     $('fModSt').classList.toggle('hidden', !isMod());
-    $('modBtn').classList.toggle('on', isMod());
+    window.dispatchEvent(new CustomEvent('feedback-moderator-change', { detail: isMod() }));
   }
-  $('modBtn').onclick = () => {
+  window.addEventListener('feedback-moderator-request', () => {
     if (isMod()) return;
     $('pwIn').value = '';
     $('pwErr').textContent = '';
     $('pwDlg').classList.remove('hidden');
     setTimeout(() => $('pwIn').focus(), 30);
-  };
+  });
   $('pwNo').onclick = () => $('pwDlg').classList.add('hidden');
   $('pwOk').onclick = async () => {
     if (window.ADMIN_HASH && (await sha($('pwIn').value)) === window.ADMIN_HASH) {
