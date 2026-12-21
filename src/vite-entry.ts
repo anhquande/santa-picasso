@@ -1,5 +1,18 @@
 void (async () => {
-  const files = ['i18n', 'qrcode', 'config', 'net', 'santa', 'custom', 'board', 'applause', 'fireworks', 'words', 'wordlist', 'app/loader'];
+  const files = [
+    'i18n',
+    'qrcode',
+    'config',
+    'net',
+    'santa',
+    'custom',
+    'board',
+    'applause',
+    'fireworks',
+    'words',
+    'wordlist',
+    'app/loader',
+  ];
   for (const file of files) {
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');

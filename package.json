@@ -8,14 +8,23 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write src scripts tests types css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
+    "format:check": "prettier --check src scripts tests types css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
     "build": "vite build",
     "dev": "vite",
     "test:smoke": "npm run build && npx --yes firebase-tools@15 emulators:exec --project santa-picasso --only database,hosting \"npx playwright test\"",
     "package:offline": "node scripts/package-offline.mjs"
   },
   "devDependencies": {
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/plugin-syntax-typescript": "^8.1.5",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "1.63.0",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "sass": "^1.86.0",
     "typescript": "^7.1.2",
     "vite": "^6.3.5"

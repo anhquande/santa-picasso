@@ -3,33 +3,68 @@
 // và rooms/<mã>/historyIdx/<id> (tóm tắt nhỏ để liệt kê). Mỗi phòng giữ vài ván gần nhất.
 // "Chơi lại" xoá drawings của ván đang chơi nhưng không đụng tới history.
 // Firebase / Emulator: giữ mọi ván (mỗi ván ~0,5–1 MB, gói miễn phí có 1 GB). Chế độ thử: localStorage chỉ có ~5 MB nên giữ 2 ván
-const HIST_KEEP = () => net.mode === 'local' ? 2 : Infinity;
+const HIST_KEEP = () => (net.mode === 'local' ? 2 : Infinity);
 const albumUrl = (room, id) => Net.shareUrl(`album=${room}` + (id ? `&s=${id}` : ''));
-const asList = v => Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v).reduce((a, [k, x]) => (a[k] = x, a), []) : [];
+const asList = (v) =>
+  Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v).reduce((a, [k, x]) => ((a[k] = x), a), []) : [];
 async function archiveGame(room, game, teams) {
-  const T = teamsOf(game), rounds = game.round || 0;
+  const T = teamsOf(game),
+    rounds = game.round || 0;
   const drawings = asList(await net.get(room, 'drawings'));
-  const results = asList(game.results), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const tm = Object.fromEntries(T.map(t => { const x = teams[t] || {}; return [t, { name: x.name || null, nameIdx: x.nameIdx ?? null }]; }));
+  const results = asList(game.results),
+    id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const tm = Object.fromEntries(
+    T.map((t) => {
+      const x = teams[t] || {};
+      return [t, { name: x.name || null, nameIdx: x.nameIdx ?? null }];
+    }),
+  );
   const rs = {};
-  for (let r = 1; r <= rounds; r++) rs['r' + r] = { pose: game.order[(r - 1) % game.order.length], res: results[r] || null, img: drawings[r] || null };
+  for (let r = 1; r <= rounds; r++)
+    rs['r' + r] = { pose: game.order[(r - 1) % game.order.length], res: results[r] || null, img: drawings[r] || null };
   const at = net.now();
-  await net.set(room, `history/${id}`, { at, teamCount: T.length, rounds, teams: tm, scores: game.scores || {}, custom: game.custom || null, r: rs });
+  await net.set(room, `history/${id}`, {
+    at,
+    teamCount: T.length,
+    rounds,
+    teams: tm,
+    scores: game.scores || {},
+    custom: game.custom || null,
+    r: rs,
+  });
   await net.set(room, `historyIdx/${id}`, { at, teamCount: T.length, rounds, scores: game.scores || {}, teams: tm });
   await pruneHist(room);
   return id;
 }
 async function pruneHist(room) {
-  if (HIST_KEEP() !== Infinity) try { // bỏ bớt ván cũ (chỉ chế độ thử)
-    const idx = (await net.get(room, 'historyIdx')) || {};
-    const old = Object.keys(idx).sort((a, b) => (idx[b].at || 0) - (idx[a].at || 0)).slice(HIST_KEEP());
-    for (const k of old) { await net.set(room, `history/${k}`, null); await net.set(room, `historyIdx/${k}`, null); }
-  } catch (e) {}
+  if (HIST_KEEP() !== Infinity)
+    try {
+      // bỏ bớt ván cũ (chỉ chế độ thử)
+      const idx = (await net.get(room, 'historyIdx')) || {};
+      const old = Object.keys(idx)
+        .sort((a, b) => (idx[b].at || 0) - (idx[a].at || 0))
+        .slice(HIST_KEEP());
+      for (const k of old) {
+        await net.set(room, `history/${k}`, null);
+        await net.set(room, `historyIdx/${k}`, null);
+      }
+    } catch (e) {}
 }
 // Tam sao thất bản: lưu mọi câu chuyện (tranh + chữ + giọng nói) vào album
 async function archiveChain(room, game) {
-  const chain = (await net.get(room, 'chain')) || {}, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = net.now(), N = chainN(game);
-  await net.set(room, `history/${id}`, { at, play: 'chain', ring: game.ring, names: game.names, avs: game.avs || null, steps: game.steps || N, chain });
+  const chain = (await net.get(room, 'chain')) || {},
+    id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    at = net.now(),
+    N = chainN(game);
+  await net.set(room, `history/${id}`, {
+    at,
+    play: 'chain',
+    ring: game.ring,
+    names: game.names,
+    avs: game.avs || null,
+    steps: game.steps || N,
+    chain,
+  });
   await net.set(room, `historyIdx/${id}`, { at, play: 'chain', players: N, rounds: 0 });
   await pruneHist(room);
   return id;

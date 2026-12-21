@@ -119,12 +119,15 @@ Emulator Database dùng cổng `9000`; giữ terminal này mở trong lúc phát
 Các lệnh thường dùng:
 
 ```sh
+npm run format       # format code bằng Prettier
+npm run format:check # kiểm tra format mà không sửa file
+npm run lint         # lint JavaScript/TypeScript bằng ESLint
 npm run typecheck    # kiểm tra kiểu TypeScript
 npm run build        # build production vào dist/
 npm run test:smoke   # build rồi chạy smoke test với Firebase Emulator
 ```
 
-`npm run test:smoke` tự khởi động Emulator cho bài test. Mỗi pull request được GitHub Actions kiểm tra (`.github/workflows/ci.yml`: type-check, build, smoke test). Nên đặt job **checks** là *required status check* cho `main` (Settings → Branches).
+`npm run test:smoke` tự khởi động Emulator cho bài test. Mỗi pull request được GitHub Actions kiểm tra format, lint, type-check, build và smoke test. Nên đặt job **checks** là *required status check* cho `main` (Settings → Branches).
 
 ## Tự động deploy (GitHub Action)
 Workflow `.github/workflows/deploy.yml` chạy mỗi khi có code mới trên `main`: build một lần rồi đưa **cùng bản build** lên ba nơi:

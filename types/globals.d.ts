@@ -15,10 +15,10 @@ declare var EMULATOR: any;
 declare var ACT_WORDS: any;
 declare var ACT_HINTS: any;
 declare var ACT_AGES: any;
-declare var qrcode: any;          // src/qrcode.js (third-party, Kazuhiko Arase, MIT)
-declare var firebase: any;        // Firebase compat SDK loaded from js/vendor/
+declare var qrcode: any; // src/qrcode.js (third-party, Kazuhiko Arase, MIT)
+declare var firebase: any; // Firebase compat SDK loaded from js/vendor/
 
 interface Window {
-  [key: string]: any;             // app globals published with window.X = ...
+  [key: string]: any; // app globals published with window.X = ...
   webkitAudioContext: typeof AudioContext;
 }
