@@ -32,4 +32,4 @@
 ## Notes
 
 - The three open items are deliberate: the request itself names a technology (React), as in spec 018. Library choices, folder structure, state handling and the order of steps are left to the plan.
-- One question is still open (PR 118, see "Open Questions for Quan" in the spec). It does not change the requirements.
+- No open questions.

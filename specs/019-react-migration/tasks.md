@@ -12,13 +12,13 @@
 
 ## Step 2: Tests (now)
 
-- [ ] T004 [US1] `tests/helpers.ts`: devices, room creation, joining, drawing, error watch (from `smoke.spec.ts`)
-- [ ] T005 [P] [US1] `tests/blind-draw.spec.ts`: two teams, one round, applause by hand, result, album
-- [ ] T006 [P] [US1] `tests/blind-draw-online.spec.ts`: drawer and guide per team, chat, one round, result
-- [ ] T007 [P] [US1] `tests/telephone.spec.ts`: three players, all steps, stories, result
-- [ ] T008 [P] [US1] `tests/activity.spec.ts`: card, drawing, right and wrong guess, final result
-- [ ] T009 [US3] Rejoin after reload, language switch in the middle of a drawing, text with `<b>` and `&` in a player name
-- [ ] T010 [US1] `scripts/compare.mjs` (`npm run test:compare -- <commit>`)
+- [x] T004 [US1] `tests/helpers.ts`: devices, room creation, joining, drawing, error watch (from `smoke.spec.ts`)
+- [x] T005 [P] [US1] `tests/blind-draw.spec.ts`: two teams, one round, applause by hand, result, album
+- [x] T006 [P] [US1] `tests/blind-draw-online.spec.ts`: drawer and guide per team, chat, one round, result
+- [x] T007 [P] [US1] `tests/telephone.spec.ts`: three players, all steps, stories, result
+- [x] T008 [P] [US1] `tests/activity.spec.ts`: card, drawing, right and wrong guess, final result
+- [x] T009 [US3] Rejoin after reload, language switch in the middle of a drawing, text with `<b>` and `&` in a player name
+- [x] T010 [US1] `scripts/compare.mjs` (`npm run test:compare -- <commit>`)
 
 ## Step 3: Ideas page (now)
 
@@ -49,7 +49,7 @@
 ## Step 11: Finish
 
 - [ ] T026 [US5] Remaining scripts to modules; delete `src/app/`, the loader, the bridge and `types/globals.d.ts`
-- [ ] T027 [US6] `strict: true`, no `any` for room, player and game data
+- [ ] T027 [US6] No `any` for room, player and game data
 - [ ] T028 [US1] Final size against SC-003; smaller Firebase library if needed
 - [ ] T029 Docs (FR-015), transition note removed from the constitution
 - [ ] T030 [US4] Quickstart 4 and 5 by Quan

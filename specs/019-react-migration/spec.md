@@ -151,7 +151,7 @@ A developer (or Claude) changes one screen without having to know the whole app.
 - **FR-004**: By the end, every page, screen and dialog of the game and the ideas page MUST be drawn by React components. No app code fills in HTML by hand.
 - **FR-005**: The drawing canvas, the 3D board, the fireworks and the Santa pictures MAY keep their own drawing code, each wrapped in one component. The rules of the games, the database connection, sound and exports are not screens and MAY stay plain TypeScript.
 - **FR-006**: By the end, the app MUST be made of modules that state what they use. The shared global scope, the script loader and the event bridge of the ideas page are removed.
-- **FR-007**: Every file MUST pass the strict type-check when it is moved, and the whole project by the end, without using `any` for room, player and game data. This replaces steps 3 and 4 of spec 018.
+- **FR-007**: Every file MUST pass the strict type-check when it is moved, and the whole project by the end, without using `any` for room, player and game data. Steps 3 and 4 of spec 018 already turned strict mode on.
 - **FR-008**: React is the only UI framework. Any other library that runs in the browser (state, routing, styling, components) needs a reason in the plan and Quan's approval.
 - **FR-009**: The existing styles and class names SHOULD be kept; a new design is not part of this change.
 
@@ -190,12 +190,8 @@ Principle I currently says "No UI framework unless an approved spec adds one". I
 
 ## Relation to other work
 
-- **Spec 018 (TypeScript)**: this spec replaces its FR-011 (no UI framework) and what is left of steps 3 to 6: strict types, one language per download, and the smaller Firebase library. The last two are only done here as far as SC-003 needs them.
-- **PR 118 (strict mode)**: it conflicts with `main` since PR 119 and adds about 1,900 `any` annotations to code that this move rewrites. See the open question below.
-
-## Open Questions for Quan
-
-1. **What happens to PR 118?** Recommended: close it, because each file gets real types when it is moved (FR-007). The alternative is to redo it on the new `main` first, which gives strict checks earlier for code that is then rewritten.
+- **Spec 018 (TypeScript)**: this spec replaces its FR-011 (no UI framework) and its steps 5 and 6: one language per download and the smaller Firebase library. They are only done here as far as SC-003 needs them.
+- **PR 118 (strict mode)**: merged on 2026-12-21, after this spec was approved. The project is checked in strict mode; its many `any` annotations are replaced by real types when a file is moved (FR-007).
 
 ## Assumptions
 

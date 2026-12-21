@@ -6,7 +6,9 @@ export default defineConfig({
   testDir: 'tests',
   timeout: 60_000,
   retries: 0,
-  workers: 1,
+  snapshotPathTemplate: '.compare/shots/{arg}{ext}', // only used by scripts/compare.mjs
+  fullyParallel: true, // every test has its own room
+  workers: 2,
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:5000',
