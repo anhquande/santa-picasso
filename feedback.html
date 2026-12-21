@@ -28,14 +28,7 @@
 
   <!-- Danh sách góp ý -->
   <section id="tabList" class="pane">
-    <div class="filters">
-      <input id="q" type="search" autocomplete="off" data-ph="searchPh">
-      <div id="typeChips" class="chips"></div>
-      <div class="selRow">
-        <select id="stSel" aria-label="Status"></select>
-        <select id="sortSel" aria-label="Sort"></select>
-      </div>
-    </div>
+    <div id="feedback-filters-root" class="filters"></div>
     <p id="count" class="count"></p>
     <div id="feedback-list-root" class="list"></div>
   </section>
@@ -70,12 +63,8 @@
 <!-- Chi tiết một góp ý -->
 <div id="dlg" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox"><div id="dlgBody"></div></div></div>
 <!-- Đăng nhập người kiểm duyệt (dùng chung mật khẩu trang quản trị) -->
-<div id="pwDlg" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox small">
-  <h2 data-t="modLogin"></h2>
-  <input id="pwIn" type="password" data-ph="modPw">
-  <p id="pwErr" class="msg err"></p>
-  <div class="btnRow"><button id="pwOk" class="big" data-t="modOk"></button><button id="pwNo" class="big ghost" data-t="close"></button></div>
-</div></div>
+<div id="feedback-moderator-portal"></div>
+<div id="feedback-views-root" hidden></div>
 
 </body>
 </html>

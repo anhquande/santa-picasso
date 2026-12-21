@@ -447,21 +447,6 @@
     document.title = 'Santa Picasso · ' + t('title').replace(/^\S+\s/, '');
     document.querySelectorAll('[data-t]').forEach((e: any) => (e.textContent = t(e.dataset.t)));
     document.querySelectorAll('[data-ph]').forEach((e: any) => (e.placeholder = t(e.dataset.ph)));
-    $('typeChips').innerHTML = [['', t('allTypes')], ...TYPES.map((ty) => [ty, typeLbl(ty)]), ['mine', t('mine')]]
-      .map(([v, l]) => `<button data-v="${v}" class="chip${S.type === v ? ' on' : ''}">${esc(l)}</button>`)
-      .join('');
-    $('stSel').innerHTML =
-      `<option value="">${esc(t('allStatus'))}</option>` +
-      STATUSES.map((s) => `<option value="${s}">${esc(stLbl(s))}</option>`).join('');
-    $('stSel').value = S.status;
-    $('sortSel').innerHTML = ['new', 'votes', 'upd']
-      .map((v) => `<option value="${v}">${esc(t('sort' + v[0].toUpperCase() + v.slice(1)))}</option>`)
-      .join('');
-    $('sortSel').value = S.sort;
-    $('typePick').innerHTML = TYPES.map(
-      (ty) =>
-        `<button type="button" data-v="${ty}" class="tp tp-${ty}${S.newType === ty ? ' on' : ''}"><span class="tpI">${ICON[ty]}</span><b>${esc(t('t_' + ty))}</b><small>${esc(t('h_' + ty))}</small></button>`,
-    ).join('');
     $('fStatus').innerHTML = STATUSES.map((s) => `<option value="${s}">${esc(stLbl(s))}</option>`).join('');
     $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
     window.dispatchEvent(
@@ -469,7 +454,32 @@
         detail: {
           lang,
           labels: { list: t('tabList'), map: t('tabMap'), new: t('tabNew') },
-          modLogin: t('modLogin'),
+          filterLabels: {
+            search: t('searchPh'),
+            allTypes: t('allTypes'),
+            types: TYPES.map((type) => ({ value: type, label: typeLbl(type) })),
+            mine: t('mine'),
+            allStatus: t('allStatus'),
+            statuses: STATUSES.map((status) => ({ value: status, label: stLbl(status) })),
+            sorts: ['new', 'votes', 'upd'].map((sort) => ({
+              value: sort,
+              label: t('sort' + sort[0].toUpperCase() + sort.slice(1)),
+            })),
+          },
+          typeChoices: TYPES.map((type) => ({
+            value: type,
+            icon: ICON[type],
+            label: t('t_' + type),
+            hint: t('h_' + type),
+          })),
+          newType: S.newType,
+          moderatorDialog: {
+            title: t('modLogin'),
+            password: t('modPw'),
+            submit: t('modOk'),
+            wrong: t('modBad'),
+            close: t('close'),
+          },
         },
       }),
     );
@@ -544,83 +554,79 @@
       );
       return;
     }
+    window.dispatchEvent(new CustomEvent('feedback-filters-state', { detail: S }));
     // ✨ vừa hoàn thành (3 cái mới nhất)
     const shipped = ideas
       .filter((x) => x.status === 'done')
       .sort((a, b) => (b.sAt || b.t) - (a.sAt || a.t))
       .slice(0, 3);
     $('shipped').classList.toggle('hidden', !shipped.length);
-    $('shipList').innerHTML = shipped
-      .map(
-        (x) =>
-          `<button class="ship" data-open="${esc(x.id)}"><span>✅</span><b>${esc(x.title)}</b><small>${esc(fmtDate(x.sAt || x.t))}</small></button>`,
-      )
-      .join('');
     // danh sách
     const l = filtered();
     $('count').textContent = l.length === 1 ? t('count1') : t('count', { n: l.length });
     window.dispatchEvent(
       new CustomEvent('feedback-ideas-list-update', {
         detail: {
-          items: l.map((x) => ({
-            id: x.id,
-            type: x.type,
-            status: x.status,
-            title: x.title,
-            body: x.body || '',
-            typeLabel: typeLbl(x.type),
-            statusLabel: stLbl(x.status),
-            date: fmtDate(x.t),
-            author: x.name ? t('by', { name: x.name }) : '',
-            hasReply: !!x.reply,
-            votes: nVotes(x),
-            voted: !!(x.votes && x.votes[VOTER]),
-            voteTitle: t(x.votes && x.votes[VOTER] ? 'voted' : 'vote'),
-          })),
+          items: l.map(viewIdea),
           emptyMessage: l.length ? '' : t(ideas.length ? 'noMatch' : 'empty'),
         },
       }),
     );
     // lộ trình: mỗi trạng thái một cột, nhiều bình chọn ở trên
     const col = (s) => ideas.filter((x) => x.status === s).sort((a, b) => nVotes(b) - nVotes(a) || b.t - a.t);
-    $('board').innerHTML = FLOW.map((s) => {
-      const c = col(s);
-      return `<div class="col st-${s}"><div class="colHead"><span class="colI">${ICON[s]}</span><b>${esc(t('s_' + s))}</b><span class="colN">${c.length}</span><small>${esc(t('d_' + s))}</small></div>
-        <div class="colBody">${c.length ? c.map((x) => card(x, true)).join('') : `<p class="empty sm">${esc(t('mapEmpty'))}</p>`}</div></div>`;
-    }).join('');
     const rej = col('rejected');
     $('rejToggle').classList.toggle('hidden', !rej.length);
     $('rejToggle').textContent = S.rejOpen ? t('rejHide') : t('rejShow', { n: rej.length });
     $('rejList').classList.toggle('hidden', !S.rejOpen || !rej.length);
-    $('rejList').innerHTML = rej.map((x) => card(x, true)).join('');
+    window.dispatchEvent(
+      new CustomEvent('feedback-ideas-views-update', {
+        detail: {
+          shipped: shipped.map((idea) => ({ id: idea.id, title: idea.title, date: fmtDate(idea.sAt || idea.t) })),
+          columns: FLOW.map((status) => ({
+            status,
+            icon: ICON[status],
+            title: t('s_' + status),
+            hint: t('d_' + status),
+            items: col(status).map(viewIdea),
+          })),
+          rejected: rej.map(viewIdea),
+          mapEmpty: t('mapEmpty'),
+        },
+      }),
+    );
     similar();
     if (S.open) openItem(S.open, true);
+  }
+  function viewIdea(x) {
+    return {
+      id: x.id,
+      type: x.type,
+      status: x.status,
+      title: x.title,
+      body: x.body || '',
+      typeLabel: typeLbl(x.type),
+      statusLabel: stLbl(x.status),
+      date: fmtDate(x.t),
+      author: x.name ? t('by', { name: x.name }) : '',
+      hasReply: !!x.reply,
+      votes: nVotes(x),
+      voted: !!(x.votes && x.votes[VOTER]),
+      voteTitle: t(x.votes && x.votes[VOTER] ? 'voted' : 'vote'),
+    };
   }
   $('rejToggle').onclick = () => {
     S.rejOpen = !S.rejOpen;
     render();
   };
-  $('q').oninput = () => {
-    S.q = $('q').value;
+  window.addEventListener('feedback-filter-request', (e: any) => {
+    const { field, value } = e.detail;
+    if (field === 'q') S.q = value;
+    else if (field === 'type') S.type = value;
+    else if (field === 'status') S.status = value;
+    else if (field === 'sort') S.sort = value;
+    else return;
     render();
-  };
-  $('typeChips').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    S.type = b.dataset.v;
-    $('typeChips')
-      .querySelectorAll('button')
-      .forEach((x) => x.classList.toggle('on', x === b));
-    render();
-  };
-  $('stSel').onchange = () => {
-    S.status = $('stSel').value;
-    render();
-  };
-  $('sortSel').onchange = () => {
-    S.sort = $('sortSel').value;
-    render();
-  };
+  });
 
   /* ---------- Bình chọn và mở chi tiết (mọi nơi trên trang) ---------- */
   async function toggleVote(id) {
@@ -650,7 +656,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeItem();
-      $('pwDlg').classList.add('hidden');
+      window.dispatchEvent(new CustomEvent('feedback-moderator-close'));
     }
     if (e.key === 'Enter' && (e.target as any).matches && (e.target as any).matches('article[data-open]'))
       openItem((e.target as any).dataset.open);
@@ -750,17 +756,14 @@
   };
 
   /* ---------- Gửi góp ý ---------- */
-  $('typePick').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    S.newType = b.dataset.v;
-    $('typePick')
-      .querySelectorAll('button')
-      .forEach((x) => x.classList.toggle('on', x === b));
+  window.addEventListener('feedback-new-type-request', (e: any) => {
+    if (!TYPES.includes(e.detail)) return;
+    S.newType = e.detail;
+    window.dispatchEvent(new CustomEvent('feedback-new-type-change', { detail: S.newType }));
     $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
     $('fMsg').textContent = '';
     $('fTitle').focus();
-  };
+  });
   $('fName').value = localStorage.getItem('santa-name') || '';
   // Gợi ý góp ý giống nhau khi gõ tiêu đề: bình chọn thay vì gửi trùng
   function similar() {
@@ -808,9 +811,6 @@
       $('fTitle').value = '';
       $('fBody').value = '';
       S.newType = '';
-      $('typePick')
-        .querySelectorAll('button')
-        .forEach((x) => x.classList.remove('on'));
       msg('fSent', true);
       similar();
       S.type = '';
@@ -837,28 +837,15 @@
     $('fModSt').classList.toggle('hidden', !isMod());
     window.dispatchEvent(new CustomEvent('feedback-moderator-change', { detail: isMod() }));
   }
-  window.addEventListener('feedback-moderator-request', () => {
-    if (isMod()) return;
-    $('pwIn').value = '';
-    $('pwErr').textContent = '';
-    $('pwDlg').classList.remove('hidden');
-    setTimeout(() => $('pwIn').focus(), 30);
-  });
-  $('pwNo').onclick = () => $('pwDlg').classList.add('hidden');
-  $('pwOk').onclick = async () => {
-    if (window.ADMIN_HASH && (await sha($('pwIn').value)) === window.ADMIN_HASH) {
+  window.addEventListener('feedback-moderator-login', async (e: any) => {
+    const ok = !!window.ADMIN_HASH && (await sha(e.detail)) === window.ADMIN_HASH;
+    if (ok) {
       sessionStorage.setItem('santa-admin', window.ADMIN_HASH);
-      $('pwDlg').classList.add('hidden');
       paintMod();
       render();
-    } else {
-      $('pwErr').textContent = t('modBad');
-      $('pwIn').select();
     }
-  };
-  $('pwIn').onkeydown = (e) => {
-    if (e.key === 'Enter') $('pwOk').click();
-  };
+    window.dispatchEvent(new CustomEvent('feedback-moderator-login-result', { detail: { ok } }));
+  });
   $('modOut').onclick = () => {
     sessionStorage.removeItem('santa-admin');
     paintMod();
