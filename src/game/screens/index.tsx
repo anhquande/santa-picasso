@@ -8,14 +8,17 @@ import { AdminScreen } from './AdminScreen';
 import { AlbumScreen } from './AlbumScreen';
 import { HelpScreen } from './HelpScreen';
 import { HomeScreen } from './HomeScreen';
+import { PlayScreen } from './PlayScreen';
 import { resetSettings, SettingsScreen } from './SettingsScreen';
 import { setWaiting, WaitScreen } from './WaitScreen';
 
 const SCREENS: Record<string, ComponentType> = {
   admin: AdminScreen,
   album: AlbumScreen,
+  guide: PlayScreen,
   help: HelpScreen,
   home: HomeScreen,
+  player: PlayScreen,
   settings: SettingsScreen,
   wait: WaitScreen,
 };

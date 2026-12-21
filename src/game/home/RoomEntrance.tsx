@@ -5,6 +5,7 @@ import { Rich } from '../../ui/Rich';
 import { useRoom } from '../../ui/room-store';
 import { type Team } from '../album/saved-games';
 import { freeAvatar, ProfileForm, type Players, type Profile } from '../ProfileForm';
+import { enterAsDrawer, enterAsGuide } from '../play/enter-team';
 import { useT } from '../texts';
 import { DeadRoom } from './DeadRoom';
 
@@ -152,7 +153,7 @@ function TeamEntrance({ room, game, onError }: Props) {
                 type="button"
                 className="chBtn"
                 disabled={busy || taken}
-                onClick={() => void enter(startPlayer, letter)}
+                onClick={() => void enter(enterAsDrawer, letter)}
               >
                 {t(taken ? 'chTaken' : 'roleDraw')}
               </button>
@@ -161,7 +162,7 @@ function TeamEntrance({ room, game, onError }: Props) {
                   type="button"
                   className="chBtn guide"
                   disabled={busy}
-                  onClick={() => void enter(startGuide, letter)}
+                  onClick={() => void enter(enterAsGuide, letter)}
                 >
                   {t('roleGuide')}
                   {guides > 0 && <small> ({guides})</small>}

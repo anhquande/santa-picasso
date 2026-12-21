@@ -25,8 +25,11 @@ function read(room: string, path: string, onChange: () => void) {
   };
 }
 
-// undefined until the value has arrived, null when there is none
-export function useRoom<T>(room: string, path: string) {
-  const subscribe = useCallback((onChange: () => void) => read(room, path, onChange), [room, path]);
+// undefined until the value has arrived (or without a path), null when there is none
+export function useRoom<T>(room: string, path: string | null) {
+  const subscribe = useCallback(
+    (onChange: () => void) => (path === null ? () => {} : read(room, path, onChange)),
+    [room, path],
+  );
   return useSyncExternalStore(subscribe, () => entries.get(`${room}/${path}`)?.value as T | null | undefined);
 }
