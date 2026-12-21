@@ -11,47 +11,7 @@
 </head>
 <body>
 <!-- Trang góp ý cộng đồng + lộ trình (FEAT-08). Độc lập với trò chơi: không cần vào phòng.
-     Dữ liệu: ideas/<key> trong Realtime Database (xem js/feedback.js và database.rules.json). -->
-<div class="snow" aria-hidden="true"></div>
-<header class="top">
-  <a class="backGame" href="./" data-t="backGame"></a>
-  <div id="feedback-header-controls-root" class="topR"></div>
-</header>
-<main class="wrap">
-  <h1 data-t="title"></h1>
-  <p class="sub" data-t="sub"></p>
-  <div id="modBar" class="modBar hidden"><span data-t="modOn"></span><button id="modOut" class="linkBtn" data-t="modOff"></button></div>
-
-  <section id="shipped" class="shipped hidden"><div id="shipList" class="shipList"></div></section>
-
-  <nav id="feedback-tabs-root" class="tabs" role="tablist"></nav>
-
-  <!-- Danh sách góp ý -->
-  <section id="tabList" class="pane">
-    <div id="feedback-filters-root" class="filters"></div>
-    <p id="count" class="count"></p>
-    <div id="feedback-list-root" class="list"></div>
-  </section>
-
-  <!-- Lộ trình: mỗi trạng thái một cột -->
-  <section id="tabMap" class="pane hidden">
-    <div id="board" class="board"></div>
-    <button id="rejToggle" class="linkBtn hidden"></button>
-    <div id="rejList" class="list rejList hidden"></div>
-  </section>
-
-  <!-- Gửi góp ý -->
-  <section id="tabNew" class="pane hidden">
-    <div id="feedback-form-root"></div>
-  </section>
-  <p id="netErr" class="msg err"></p>
-</main>
-
-<!-- Chi tiết một góp ý (React portal) -->
-<div id="feedback-detail-portal"></div>
-<!-- Đăng nhập người kiểm duyệt (dùng chung mật khẩu trang quản trị) -->
-<div id="feedback-moderator-portal"></div>
-<div id="feedback-views-root" hidden></div>
-
+     React vẽ toàn bộ trang (src/feedback/). Dữ liệu: ideas/<key> trong Realtime Database (xem database.rules.json). -->
+<div id="root"></div>
 </body>
 </html>

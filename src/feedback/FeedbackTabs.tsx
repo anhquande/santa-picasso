@@ -1,58 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useT } from './texts';
 
-type Tab = 'list' | 'map' | 'new';
-type TabLabels = Record<Tab, string>;
+const TABS = { list: 'tabList', map: 'tabMap', new: 'tabNew' } as const;
+export type Tab = keyof typeof TABS;
+export const isTab = (value: string | null): value is Tab => value === 'list' || value === 'map' || value === 'new';
 
-const DEFAULT_LABELS: TabLabels = {
-  list: '🗣️ All ideas',
-  map: '🗺️ Roadmap',
-  new: '✍️ Share an idea',
-};
-
-const TABS: Tab[] = ['list', 'map', 'new'];
-
-function initialTab(): Tab {
-  const requested = new URLSearchParams(location.search).get('tab');
-  return requested === 'map' || requested === 'new' ? requested : 'list';
-}
-
-export function FeedbackTabs({ onReady }: { onReady: () => void }) {
-  const [activeTab, setActiveTab] = useState<Tab>(initialTab);
-  const [labels, setLabels] = useState<TabLabels>(DEFAULT_LABELS);
-
-  useEffect(() => {
-    const onTabChange = (event: Event) => {
-      const tab = (event as CustomEvent<Tab>).detail;
-      if (TABS.includes(tab)) setActiveTab(tab);
-    };
-    const onLanguageChange = (event: Event) => {
-      setLabels((event as CustomEvent<{ labels: TabLabels }>).detail.labels);
-    };
-
-    window.addEventListener('feedback-tab-change', onTabChange);
-    window.addEventListener('feedback-language-change', onLanguageChange);
-    onReady();
-    return () => {
-      window.removeEventListener('feedback-tab-change', onTabChange);
-      window.removeEventListener('feedback-language-change', onLanguageChange);
-    };
-  }, []);
-
+export function FeedbackTabs({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
+  const t = useT();
   return (
-    <>
-      {TABS.map((tab) => (
+    <nav className="tabs" role="tablist">
+      {(Object.keys(TABS) as Tab[]).map((tab) => (
         <button
           key={tab}
           type="button"
           data-tab={tab}
           role="tab"
-          className={`${tab === 'new' ? 'tabNew ' : ''}${activeTab === tab ? 'on' : ''}`.trim()}
-          aria-selected={activeTab === tab}
-          onClick={() => window.dispatchEvent(new CustomEvent<Tab>('feedback-tab-request', { detail: tab }))}
+          className={`${tab === 'new' ? 'tabNew ' : ''}${active === tab ? 'on' : ''}`.trim()}
+          aria-selected={active === tab}
+          onClick={() => onSelect(tab)}
         >
-          {labels[tab]}
+          {t(TABS[tab])}
         </button>
       ))}
-    </>
+    </nav>
   );
 }

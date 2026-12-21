@@ -1,105 +1,82 @@
 import { useEffect, useRef, useState } from 'react';
-import { IdeaCardView, type IdeaCard } from './FeedbackIdeaList';
+import { getLang } from '../ui/useLang';
+import { IdeaCard } from './IdeaCard';
+import {
+  ICON,
+  isType,
+  similarIdeas,
+  STATUSES,
+  statusLabel,
+  TYPES,
+  VOTER,
+  type Idea,
+  type IdeasNet,
+  type IdeaType,
+  type NewIdea,
+  type Status,
+} from './ideas';
+import { useT, type TextKey } from './texts';
 
-type Choice = { value: string; label: string; icon?: string; hint?: string };
-type FormLabels = {
-  type: string;
-  title: string;
-  titlePlaceholder: string;
-  body: string;
-  bodyPlaceholder: string;
-  bodyBugPlaceholder: string;
-  name: string;
-  namePlaceholder: string;
-  send: string;
-  moderatorStatus: string;
-  similar: string;
-};
-type FormResult = { message: string; ok?: boolean; reset?: boolean; focusTitle?: boolean };
+const SEND_GAP = 30_000; // ms between two ideas of one browser
 
-const DEFAULT_LABELS: FormLabels = {
-  type: '1️⃣ What is it about?',
-  title: '2️⃣ Title',
-  titlePlaceholder: 'Write a short title',
-  body: '3️⃣ Tell us more',
-  bodyPlaceholder: 'Describe your idea',
-  bodyBugPlaceholder: 'What happened?',
-  name: '4️⃣ Your name (optional)',
-  namePlaceholder: 'Your name',
-  send: '📨 Send',
-  moderatorStatus: 'Status',
-  similar: 'Maybe someone already said it? Vote for it instead:',
+type Props = {
+  active: boolean; // the tab is shown; the form keeps its text while it is hidden
+  ideas: Idea[];
+  net: IdeasNet | null;
+  moderator: boolean;
+  onSent: (id: string) => void;
 };
 
-export function FeedbackForm({ onReady }: { onReady: () => void }) {
-  const [type, setType] = useState(new URLSearchParams(location.search).get('type') || '');
+export function FeedbackForm({ active, ideas, net, moderator, onSent }: Props) {
+  const t = useT();
+  const [type, setType] = useState<IdeaType | ''>(() => {
+    const wanted = new URLSearchParams(location.search).get('type');
+    return isType(wanted) ? wanted : '';
+  });
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [name, setName] = useState(() => localStorage.getItem('santa-name') || '');
-  const [status, setStatus] = useState('submitted');
-  const [moderator, setModerator] = useState(false);
+  const [status, setStatus] = useState<Status>('submitted');
   const [sending, setSending] = useState(false);
-  const [message, setMessage] = useState<{ text: string; ok: boolean }>({ text: '', ok: false });
-  const [labels, setLabels] = useState(DEFAULT_LABELS);
-  const [types, setTypes] = useState<Choice[]>([]);
-  const [statuses, setStatuses] = useState<Choice[]>([]);
-  const [similar, setSimilar] = useState<IdeaCard[]>([]);
+  const [message, setMessage] = useState<TextKey | ''>('');
+  const typesRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const similar = similarIdeas(ideas, title);
 
   useEffect(() => {
-    const onLanguageChange = (event: Event) => {
-      const detail = (event as CustomEvent<any>).detail;
-      setTypes(detail.typeChoices);
-      setStatuses(detail.filterLabels.statuses);
-      setLabels({
-        type: detail.formLabels.type,
-        title: detail.formLabels.title,
-        titlePlaceholder: detail.formLabels.titlePlaceholder,
-        body: detail.formLabels.body,
-        bodyPlaceholder: detail.formLabels.bodyPlaceholder,
-        bodyBugPlaceholder: detail.formLabels.bodyBugPlaceholder,
-        name: detail.formLabels.name,
-        namePlaceholder: detail.formLabels.namePlaceholder,
-        send: detail.formLabels.send,
-        moderatorStatus: detail.formLabels.moderatorStatus,
-        similar: detail.formLabels.similar,
-      });
-    };
-    const onTypeChange = (event: Event) => setType((event as CustomEvent<string>).detail);
-    const onModeratorChange = (event: Event) => setModerator((event as CustomEvent<boolean>).detail);
-    const onSimilar = (event: Event) => setSimilar((event as CustomEvent<IdeaCard[]>).detail);
-    const onResult = (event: Event) => {
-      const result = (event as CustomEvent<FormResult>).detail;
+    if (active && !type) typesRef.current?.querySelector('button')?.focus();
+  }, [active]); // only when the tab opens, not when the type is reset after sending
+
+  const send = async () => {
+    const cleanTitle = title.trim().replace(/\s+/g, ' ');
+    if (!type) return setMessage('fNeedType');
+    if (cleanTitle.length < 3) {
+      setMessage('fNeedTitle');
+      titleRef.current?.focus();
+      return;
+    }
+    const lastSent = Number(localStorage.getItem('santa-idea-at')) || 0;
+    if (!moderator && Date.now() - lastSent < SEND_GAP) return setMessage('fWait');
+    if (!net) return setMessage('fErr');
+    setSending(true);
+    try {
+      const idea: NewIdea = { type, title: cleanTitle, by: VOTER, lang: getLang(), status: 'submitted' };
+      if (body.trim()) idea.body = body.trim();
+      if (name.trim()) idea.name = name.trim();
+      const id = await net.addIdea(idea);
+      if (moderator && status !== 'submitted') await net.updateIdea(id, { status });
+      localStorage.setItem('santa-idea-at', String(Date.now()));
+      setType('');
+      setTitle('');
+      setBody('');
+      setMessage('fSent');
+      onSent(id);
+    } catch (error) {
+      setMessage('fErr');
+      console.warn(error);
+    } finally {
       setSending(false);
-      setMessage({ text: result.message, ok: !!result.ok });
-      if (result.reset) {
-        setTitle('');
-        setBody('');
-        setType('');
-        setSimilar([]);
-      }
-      if (result.focusTitle) titleRef.current?.focus();
-    };
-
-    window.addEventListener('feedback-language-change', onLanguageChange);
-    window.addEventListener('feedback-new-type-change', onTypeChange);
-    window.addEventListener('feedback-moderator-change', onModeratorChange);
-    window.addEventListener('feedback-form-similar-update', onSimilar);
-    window.addEventListener('feedback-form-result', onResult);
-    onReady();
-    return () => {
-      window.removeEventListener('feedback-language-change', onLanguageChange);
-      window.removeEventListener('feedback-new-type-change', onTypeChange);
-      window.removeEventListener('feedback-moderator-change', onModeratorChange);
-      window.removeEventListener('feedback-form-similar-update', onSimilar);
-      window.removeEventListener('feedback-form-result', onResult);
-    };
-  }, [onReady]);
-
-  const chooseType = (value: string) => {
-    setType(value);
-    setMessage({ text: '', ok: false });
-    window.dispatchEvent(new CustomEvent<string>('feedback-new-type-request', { detail: value }));
+    }
   };
 
   return (
@@ -109,90 +86,86 @@ export function FeedbackForm({ onReady }: { onReady: () => void }) {
       autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
-        setSending(true);
-        window.dispatchEvent(
-          new CustomEvent('feedback-form-submit', {
-            detail: { type, title, body, name, status },
-          }),
-        );
+        void send();
       }}
     >
-      <p className="lbl">{labels.type}</p>
-      <div id="typePick" className="typePick">
-        {types.map((choice) => (
+      <p className="lbl">{t('fType')}</p>
+      <div ref={typesRef} id="typePick" className="typePick">
+        {TYPES.map((choice) => (
           <button
-            key={choice.value}
+            key={choice}
             type="button"
-            className={`tp tp-${choice.value}${type === choice.value ? ' on' : ''}`}
-            aria-pressed={type === choice.value}
-            onClick={() => chooseType(choice.value)}
+            className={`tp tp-${choice}${type === choice ? ' on' : ''}`}
+            aria-pressed={type === choice}
+            onClick={() => {
+              setType(choice);
+              setMessage('');
+              titleRef.current?.focus();
+            }}
           >
-            <span className="tpI">{choice.icon}</span>
-            <b>{choice.label}</b>
-            <small>{choice.hint}</small>
+            <span className="tpI">{ICON[choice]}</span>
+            <b>{t(`t_${choice}`)}</b>
+            <small>{t(`h_${choice}`)}</small>
           </button>
         ))}
       </div>
       <label className="lbl" htmlFor="fTitle">
-        {labels.title}
+        {t('fTitle')}
       </label>
       <input
         ref={titleRef}
         id="fTitle"
         maxLength={120}
-        placeholder={labels.titlePlaceholder}
+        placeholder={t('fTitlePh')}
         value={title}
-        onChange={(event) => {
-          setTitle(event.target.value);
-          window.dispatchEvent(new CustomEvent<string>('feedback-form-title-change', { detail: event.target.value }));
-        }}
+        onChange={(event) => setTitle(event.target.value)}
       />
       {similar.length > 0 && (
         <div className="similar">
-          <p>{labels.similar}</p>
+          <p>{t('similar')}</p>
           {similar.map((idea) => (
-            <IdeaCardView key={idea.id} idea={idea} compact />
+            <IdeaCard key={idea.id} idea={idea} compact />
           ))}
         </div>
       )}
       <label className="lbl" htmlFor="fBody">
-        {labels.body}
+        {t('fBody')}
       </label>
       <textarea
         id="fBody"
         maxLength={3000}
         rows={6}
-        placeholder={type === 'bug' ? labels.bodyBugPlaceholder : labels.bodyPlaceholder}
+        placeholder={t(type === 'bug' ? 'fBodyPhBug' : 'fBodyPh')}
         value={body}
         onChange={(event) => setBody(event.target.value)}
       />
       <label className="lbl" htmlFor="fName">
-        {labels.name}
+        {t('fName')}
       </label>
       <input
         id="fName"
         maxLength={40}
-        placeholder={labels.namePlaceholder}
+        placeholder={t('fNamePh')}
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
       {moderator && (
         <div>
           <label className="lbl" htmlFor="fStatus">
-            {labels.moderatorStatus}
+            {t('modStatus')}
           </label>
-          <select id="fStatus" value={status} onChange={(event) => setStatus(event.target.value)}>
-            {statuses.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
+          <select id="fStatus" value={status} onChange={(event) => setStatus(event.target.value as Status)}>
+            {STATUSES.map((choice) => (
+              <option key={choice} value={choice}>
+                {statusLabel(t, choice)}
               </option>
             ))}
           </select>
         </div>
       )}
-      <p className={`msg${message.text ? (message.ok ? ' ok' : ' err') : ''}`}>{message.text}</p>
+      <p className={`msg${message && (message === 'fSent' ? ' ok' : ' err')}`}>{message && t(message)}</p>
       <button type="submit" className="big" disabled={sending}>
-        {labels.send}
+        {t('fSend')}
       </button>
     </form>
   );

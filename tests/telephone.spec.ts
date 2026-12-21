@@ -42,6 +42,8 @@ test('Telephone: three players finish their stories', async ({ browser }) => {
   await expect(story.locator('img[src^="data:image/"]')).toHaveCount(1);
   for (const p of players) await expect(p.page.locator('#hostStory')).toBeVisible();
   await expect(host.locator('#stAlbum')).toBeVisible({ timeout: 20_000 });
+  // The log scrolls down smoothly; a screenshot during the last pixels would differ from run to run.
+  await story.evaluate((e) => e.scrollTo({ top: e.scrollHeight, behavior: 'instant' }));
   await shot(host, 'telephone-host-story');
   await party.close();
 });
