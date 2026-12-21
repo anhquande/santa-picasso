@@ -2,6 +2,7 @@ const $ = (id: string): any => document.getElementById(id);
 const show = (id: any) => {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id));
   document.body.dataset.screen = id;
+  UI.setScreen(id); // màn hình đã chuyển sang React (src/game/screens/)
   setTitle();
   placeLang(id);
 };

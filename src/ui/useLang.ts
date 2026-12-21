@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 export const LANGS = ['en', 'de', 'fr', 'vi'] as const;
 export type Lang = (typeof LANGS)[number];
+export const LOCALE: Record<Lang, string> = { en: 'en-GB', vi: 'vi-VN', de: 'de-DE', fr: 'fr-FR' }; // for dates
 
 const isLang = (code: string | null): code is Lang => LANGS.some((lang) => lang === code);
 
