@@ -572,6 +572,7 @@
       new CustomEvent('feedback-ideas-views-update', {
         detail: {
           shipped: shipped.map((idea) => ({ id: idea.id, title: idea.title, date: fmtDate(idea.sAt || idea.t) })),
+          shippedTitle: t('shipped'),
           columns: FLOW.map((status) => ({
             status,
             icon: ICON[status],

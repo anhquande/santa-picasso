@@ -13,13 +13,14 @@ type RoadmapColumn = {
   items: IdeaCard[];
 };
 type ViewsUpdate = {
+  shippedTitle: string;
   shipped: ShippedIdea[];
   columns: RoadmapColumn[];
   rejected: IdeaCard[];
   mapEmpty: string;
 };
 
-const EMPTY: ViewsUpdate = { shipped: [], columns: [], rejected: [], mapEmpty: '' };
+const EMPTY: ViewsUpdate = { shippedTitle: '', shipped: [], columns: [], rejected: [], mapEmpty: '' };
 
 function renderPortal(id: string, content: ReactNode) {
   const target = document.getElementById(id);
@@ -40,13 +41,16 @@ export function FeedbackViewsApp({ onReady }: { onReady: () => void }) {
     <>
       {renderPortal(
         'shipList',
-        views.shipped.map((idea) => (
-          <button key={idea.id} className="ship" data-open={idea.id}>
-            <span>✅</span>
-            <b>{idea.title}</b>
-            <small>{idea.date}</small>
-          </button>
-        )),
+        <>
+          <h2>{views.shippedTitle}</h2>
+          {views.shipped.map((idea) => (
+            <button key={idea.id} className="ship" data-open={idea.id}>
+              <span>✅</span>
+              <b>{idea.title}</b>
+              <small>{idea.date}</small>
+            </button>
+          ))}
+        </>,
       )}
       {renderPortal(
         'board',
