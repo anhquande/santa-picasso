@@ -63,6 +63,16 @@ export type SavedGame = {
   note?: string;
 };
 
+// null when the game does not exist
+export async function loadGame(room: string, id: string): Promise<AnyGame | null> {
+  const saved = await net.get(room, `history/${id}`);
+  if (!saved) return null;
+  // In test mode (LocalNet) an empty part is stored as null; Firebase leaves it out.
+  const game: AnyGame = JSON.parse(JSON.stringify(saved, (_, value) => value ?? undefined));
+  if (!game.play) Santa.learn(game.custom);
+  return game;
+}
+
 export const when = (time?: number) =>
   time ? new Date(time).toLocaleString(LOCALE[I18N.lang as Lang], { dateStyle: 'medium', timeStyle: 'short' }) : '–';
 

@@ -6,6 +6,7 @@ import { buildZip } from '../album/export-zip';
 import { safeName, savePicture } from '../album/files';
 import {
   clapsOf,
+  loadGame,
   resultText,
   roundOf,
   storyOf,
@@ -67,11 +68,10 @@ export function AlbumScreen() {
     navSet('album', `?album=${room}&s=${id}`);
     setGame(null);
     setError(null);
-    net.get(room, `history/${id}`).then(
-      (saved: AnyGame | null) => {
+    loadGame(room, id).then(
+      (saved) => {
         if (!active) return;
         if (!saved) return setError('');
-        if (!saved.play) Santa.learn(saved.custom);
         setGame(saved);
       },
       (problem: Error) => active && setError(problem.message),
