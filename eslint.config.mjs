@@ -29,6 +29,27 @@ export default [
     },
   },
   {
+    files: ['**/*.tsx'],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: {
+        requireConfigFile: false,
+        sourceType: 'module',
+        babelOptions: {
+          plugins: [
+            '@babel/plugin-syntax-jsx',
+            ['@babel/plugin-syntax-typescript', { isTSX: true, disallowAmbiguousJSXLike: false }],
+          ],
+        },
+      },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      'no-undef': 'off',
+      'no-unused-vars': 'off',
+    },
+  },
+  {
     files: ['**/*.ts'],
     rules: {
       // The Babel parser handles TypeScript syntax but does not provide TS-aware variable usage checks.

@@ -468,6 +468,11 @@
     $('fStatus').innerHTML = STATUSES.map((s) => `<option value="${s}">${esc(stLbl(s))}</option>`).join('');
     $('fBody').placeholder = t(S.newType === 'bug' ? 'fBodyPhBug' : 'fBodyPh');
     $('modBtn').title = t('modLogin');
+    window.dispatchEvent(
+      new CustomEvent('feedback-language-change', {
+        detail: { list: t('tabList'), map: t('tabMap'), new: t('tabNew') },
+      }),
+    );
     render();
   }
   $('langs').onclick = (e) => {
@@ -481,10 +486,7 @@
   /* ---------- Thẻ tab ---------- */
   function setTab(tab, push?) {
     S.tab = tab;
-    document.querySelectorAll('.tabs button').forEach((b: any) => {
-      b.classList.toggle('on', b.dataset.tab === tab);
-      b.setAttribute('aria-selected', b.dataset.tab === tab);
-    });
+    window.dispatchEvent(new CustomEvent('feedback-tab-change', { detail: tab }));
     $('tabList').classList.toggle('hidden', tab !== 'list');
     $('tabMap').classList.toggle('hidden', tab !== 'map');
     $('tabNew').classList.toggle('hidden', tab !== 'new');
@@ -497,10 +499,7 @@
     }
     if (tab === 'new' && !S.newType) setTimeout(() => $('typePick').querySelector('button')?.focus(), 30);
   }
-  (document.querySelector('.tabs') as any).onclick = (e) => {
-    const b = e.target.closest('button');
-    if (b) setTab(b.dataset.tab, true);
-  };
+  window.addEventListener('feedback-tab-request', (e: any) => setTab(e.detail, true));
 
   /* ---------- Thẻ một góp ý ---------- */
   function voteBtn(x) {

@@ -3,6 +3,9 @@
   // checked together as one shared scope, exactly like the browser runs them. Loose for now; steps 3-4 turn on strict.
   "compilerOptions": {
     "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "noEmit": true,
     "allowJs": true,
@@ -12,5 +15,5 @@
     "noImplicitAny": false,
     "types": []
   },
-  "include": ["src/**/*.ts", "types/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "types/**/*.d.ts"]
 }

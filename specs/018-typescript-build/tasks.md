@@ -53,7 +53,7 @@
 - [x] T023 Move `js/*.js` → `src/*.ts`, `js/app/*.js` → `src/app/*.ts` (global scripts; `src/qrcode.js` stays JavaScript, third-party), update the build (HTML and loader keep naming the output files `js/...`)
 - [x] T024 [P] `types/globals.d.ts`: shared globals, `window` fields, Firebase compat namespace (types from `firebase@13.4.0`)
 - [x] T025 `tsconfig.json`: TS sources, `noImplicitAny: false`; fix type errors without behaviour changes
-- [x] T026 Smoke test green; `scripts/compare-output.mjs` shows the type-stripped sources equal the old JavaScript (28/30 files identical, 2 with deliberate equivalent edits); docs updated
+- [x] T026 Smoke test green; the one-time comparison showed the type-stripped sources equal the old JavaScript (28/30 files identical, 2 with deliberate equivalent edits); docs updated
 
 ## Step 3: Strict, part 1 (PR 3)
 

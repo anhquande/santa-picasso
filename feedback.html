@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="/css/feedback.scss">
-<script type="module" src="/src/feedback-entry.ts"></script>
+<script type="module" src="/src/feedback-entry.tsx"></script>
 </head>
 <body>
 <!-- Trang góp ý cộng đồng + lộ trình (FEAT-08). Độc lập với trò chơi: không cần vào phòng.
@@ -24,11 +24,7 @@
 
   <section id="shipped" class="shipped hidden"><h2 data-t="shipped"></h2><div id="shipList" class="shipList"></div></section>
 
-  <nav class="tabs" role="tablist">
-    <button data-tab="list" role="tab" data-t="tabList"></button>
-    <button data-tab="map" role="tab" data-t="tabMap"></button>
-    <button data-tab="new" role="tab" class="tabNew" data-t="tabNew"></button>
-  </nav>
+  <nav id="feedback-tabs-root" class="tabs" role="tablist"></nav>
 
   <!-- Danh sách góp ý -->
   <section id="tabList" class="pane">

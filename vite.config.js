@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import { transform } from 'esbuild';
+import react from '@vitejs/plugin-react';
 
 function classicScriptsPlugin() {
   return {
@@ -117,6 +118,7 @@ export default defineConfig({
   appType: 'mpa',
   publicDir: false,
   plugins: [
+    react(),
     classicScriptsPlugin(),
     buildInfoPlugin(),
     {
