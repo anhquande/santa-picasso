@@ -49,3 +49,10 @@ export function useLeaveGuard(question: string | null) {
 
 // The page before must not join the room again by itself.
 export const rememberLeaving = () => sessionStorage.setItem('santa-noauto', '1');
+
+// ⬅
+export function leaveRoom() {
+  if (leaveGuard && !leaveGuard()) return;
+  leaveGuard = null;
+  navBack();
+}

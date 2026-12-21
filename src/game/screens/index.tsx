@@ -8,8 +8,10 @@ import { AdminScreen } from './AdminScreen';
 import { AlbumScreen } from './AlbumScreen';
 import { HelpScreen } from './HelpScreen';
 import { HomeScreen } from './HomeScreen';
+import { getPlay, playerLabel } from '../play/play-store';
 import { PlayScreen } from './PlayScreen';
 import { resetSettings, SettingsScreen } from './SettingsScreen';
+import { StoryScreen } from './StoryScreen';
 import { setWaiting, WaitScreen } from './WaitScreen';
 
 const SCREENS: Record<string, ComponentType> = {
@@ -18,10 +20,13 @@ const SCREENS: Record<string, ComponentType> = {
   guide: PlayScreen,
   help: HelpScreen,
   home: HomeScreen,
+  hostStory: StoryScreen,
   player: PlayScreen,
   settings: SettingsScreen,
   wait: WaitScreen,
 };
+
+const TELEPHONE = ['wait', 'player', 'guide', 'hostStory'];
 
 let current = '';
 const readers = new Set<() => void>();
@@ -39,14 +44,17 @@ export const screenActions = {
   setConnected,
   showHome,
   setWaiting,
+  playerLabel,
 };
 
 export function Screens() {
   const id = useSyncExternalStore(subscribe, () => current);
-  const Screen = SCREENS[id];
+  // A player of Telephone goes through several screens, which are drawn by one component.
+  const telephone = getPlay()?.kind === 'telephone' && TELEPHONE.includes(id);
+  const Screen = telephone ? PlayScreen : SCREENS[id];
   if (!Screen) return null;
   return (
-    <ErrorBoundary key={id}>
+    <ErrorBoundary key={telephone ? 'telephone' : id}>
       <Screen />
     </ErrorBoundary>
   );

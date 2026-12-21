@@ -41,9 +41,9 @@ export function HelpButton({ id, className = '' }: { id: string; className?: str
   );
 }
 
-type TimerProps = { id: string; running: boolean; paused?: boolean; remain?: number; endsAt?: number };
+export type Clock = { running: boolean; paused?: boolean; remain?: number; endsAt?: number };
 
-export function RoundTimer({ id, running, paused, remain, endsAt }: TimerProps) {
+export function RoundTimer({ id, running, paused, remain, endsAt }: Clock & { id: string }) {
   const [now, setNow] = useState(() => net.now());
   const ticking = running && !paused;
   useEffect(() => {
