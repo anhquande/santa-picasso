@@ -5,10 +5,10 @@
 Game party cho 2–4 đội (mỗi đội một iPad, chọn số đội ở phòng chờ): một người vẽ trên laptop/iPad nhưng không được nhìn hình mẫu, đồng đội nhìn hình mẫu trên máy dẫn (C) và mô tả để người đó vẽ theo.
 Hết giờ, máy C trình chiếu từng bài, đo tiếng vỗ tay của cả phòng bằng micro, đội được vỗ tay to hơn thắng round.
 
-Mã nguồn là HTML/CSS/JavaScript (đang chuyển dần sang TypeScript, xem `specs/018-typescript-build/`). Một lệnh build tạo bản thu gọn trong `dist/`; GitHub Actions deploy bản build lên Firebase Hosting và GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
+Mã nguồn dùng HTML, SCSS và TypeScript. Vite chạy dev server và tạo bản build trong `dist/`; GitHub Actions deploy bản build lên Firebase Hosting và GitHub Pages. Firebase Realtime Database dùng để nối các máy với nhau.
 
 ## Chơi thử ngay (không cần Firebase)
-Mở https://santa-picasso.web.app, hoặc trên máy mình chạy `npm install` một lần rồi `npm run dev` (xem phần *Phát triển* bên dưới) và mở `http://localhost:5000`. Mã nguồn trong `src/` phải build mới chạy được, không mở thẳng `index.html` của repo được nữa.
+Mở https://santa-picasso.web.app, hoặc đặt `window.FIREBASE_CONFIG = null` trong `src/config.ts`, chạy Vite theo phần *Phát triển* bên dưới rồi mở `http://localhost:5000`. Chế độ này lưu dữ liệu trong localStorage của trình duyệt; để kết nối nhiều thiết bị, hãy cấu hình Firebase và chạy Database Emulator. Không mở `index.html` trực tiếp từ ổ đĩa.
 Mở thêm 2 tab: tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã phòng, chọn Đội A / Đội B.
 
 ## Chơi thật qua mạng: cấu hình Firebase (miễn phí, gói Spark)
@@ -16,7 +16,7 @@ Mở thêm 2 tab: tab 1 bấm **Tạo phòng mới**, tab 2 và 3 nhập mã ph�
 2. Menu **Build → Realtime Database → Create database** → chọn vị trí (vd. Singapore `asia-southeast1`) → *Start in locked mode*.
 3. Tab **Rules**: dán nội dung file `database.rules.json` → **Publish**.
 4. **Project settings (⚙️) → Your apps → Web (</>)** → đặt tên app → copy object `firebaseConfig`.
-5. Mở `js/config.js`, thay `window.FIREBASE_CONFIG = null;` bằng config vừa copy (phải có `databaseURL`).
+5. Mở `src/config.ts`, thay `window.FIREBASE_CONFIG` bằng config vừa copy (phải có `databaseURL`).
 
 > Các khoá Firebase web không phải bí mật, đưa lên GitHub được. Rules ở trên cho phép ai biết mã phòng thì ghi vào phòng đó, đủ dùng cho tiệc. Thỉnh thoảng có thể xoá nhánh `rooms` trong console để dọn dữ liệu cũ.
 
@@ -53,7 +53,7 @@ Sau khi cài xong (phần trên), mỗi lần chơi chỉ cần:
 - **Windows**: bấm đúp `start-local.bat`
 - **macOS / Linux**: mở Terminal trong thư mục repo, chạy `./start-local.sh`
 
-Script sẽ kiểm tra Node, Java, firebase-tools và bản build trong `offline/` (chưa có thì báo cách chạy `update`), in ra phiên bản build đang dùng, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này, không cần sửa `js/config.js`.
+Script sẽ kiểm tra Node, Java, firebase-tools và bản build trong `offline/` (chưa có thì báo cách chạy `update`), in ra phiên bản build đang dùng, tự tìm IP LAN của laptop, in ra link cho máy C và iPad, chạy Emulator, rồi tự mở trình duyệt ở `http://localhost:5000/?lan=<IP>` (máy C). Mã QR cho iPad tự dùng IP này; cấu hình Emulator nằm trong `src/config.ts`.
 Dừng bằng **Ctrl+C**: dữ liệu phòng được lưu vào `emulator-data/` và nạp lại ở lần chạy sau.
 Vẫn cần làm bước IP tĩnh và mở cổng tường lửa bên dưới.
 
@@ -91,23 +91,40 @@ Bấm nút 🔐 ở thanh bên trái, nhập mật khẩu (mặc định `dvf202
 - Cần Rules có `"rooms": { ".read": true, ... }` (đã có trong `database.rules.json`).
 - Mật khẩu chỉ là khoá nhẹ, được kiểm tra trong trình duyệt. Ai biết cách có thể đọc hoặc xoá dữ liệu phòng trực tiếp qua Firebase.
 - 📌 **Lưu phòng**: bấm 📌 Lưu ở cột cuối để giữ phòng (và album các ván đã chơi) mãi mãi. Phòng không được lưu sẽ tự xoá 24 giờ sau lần dùng cuối (trừ khi đang có người online). Việc dọn phòng chạy khi mở trang quản trị và khi máy C tạo phòng mới. Các phòng tạo trước khi có tính năng này được tự đánh dấu 📌.
-- Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `js/config.js`.
+- Đổi mật khẩu: chạy `echo -n 'matkhaumoi' | shasum -a 256` rồi thay giá trị `ADMIN_HASH` trong `src/config.ts`.
 
 ## 💡 Trang góp ý & lộ trình
 
 `https://santa-picasso.web.app/feedback` (hoặc `feedback.html`): ai cũng gửi được báo lỗi, ý tưởng, cải tiến hay nhận xét mà không cần vào phòng; xem góp ý của mọi người, tìm, lọc, bình chọn (mỗi trình duyệt 1 phiếu) và xem lộ trình (Mới gửi → Đang xem xét → Đã lên kế hoạch → Đang phát triển → Đang kiểm thử → Đã hoàn thành, hoặc Không triển khai). Bấm 🔐 trên trang, nhập mật khẩu quản trị để đổi trạng thái, trả lời hoặc xoá. Mật khẩu này chỉ khoá trong trình duyệt (như trang quản trị), chưa phải bảo mật thật.
 
-## Phát triển: build và chạy thử
+## Phát triển: chạy, build và kiểm tra
 
-Cần Node.js 20+ và Java 21+ (cho Emulator).
+Cần Node.js 20+ để chạy Vite và các công cụ build. Java 21+ chỉ cần khi chạy Firebase Emulator.
+
+```sh
+npm install
+npm run dev
 ```
-npm install          # một lần: TypeScript, esbuild, Playwright (chỉ dùng lúc build, trình duyệt không tải gì từ npm)
-npm run dev          # build bản dev vào dist/, tự build lại và tải lại trang khi sửa file; Emulator ở http://localhost:5000
-npm run typecheck    # kiểm lỗi kiểu
-npm run build        # bản thật: thu gọn, tên file có mã hash (không cần sửa ?v= bằng tay nữa)
-npm run test:smoke   # build rồi chạy smoke test (4 trò, 4 ngôn ngữ) trên Emulator
+
+Mở `http://localhost:5000` để chơi; trang góp ý chạy tại `http://localhost:5000/feedback.html`. Vite biên dịch SCSS và TypeScript khi cần, phục vụ file nguồn trực tiếp và tự cập nhật trang khi sửa file. `npm run dev` chỉ chạy Vite, không tự khởi động Firebase Emulator.
+
+Để dùng Database Emulator (cần Java 21+), mở terminal thứ hai và chạy:
+
+```sh
+npx firebase-tools@15 emulators:start --project santa-picasso --only database
 ```
-Mỗi pull request được GitHub Actions kiểm tra (`.github/workflows/ci.yml`: type-check, build, smoke test). Nên đặt job **checks** là *required status check* cho `main` (Settings → Branches).
+
+Emulator Database dùng cổng `9000`; giữ terminal này mở trong lúc phát triển. Nếu chỉ cần thử cục bộ trong một trình duyệt, có thể đặt `window.FIREBASE_CONFIG = null` trong `src/config.ts`; game sẽ dùng `localStorage`, không cần Emulator.
+
+Các lệnh thường dùng:
+
+```sh
+npm run typecheck    # kiểm tra kiểu TypeScript
+npm run build        # build production vào dist/
+npm run test:smoke   # build rồi chạy smoke test với Firebase Emulator
+```
+
+`npm run test:smoke` tự khởi động Emulator cho bài test. Mỗi pull request được GitHub Actions kiểm tra (`.github/workflows/ci.yml`: type-check, build, smoke test). Nên đặt job **checks** là *required status check* cho `main` (Settings → Branches).
 
 ## Tự động deploy (GitHub Action)
 Workflow `.github/workflows/deploy.yml` chạy mỗi khi có code mới trên `main`: build một lần rồi đưa **cùng bản build** lên ba nơi:
@@ -214,17 +231,17 @@ Cũng có trong phần ❓ Hướng dẫn của game (bước cuối).
 Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Spec Kit dành cho developer](docs/spec-kit-workflow.md). Tài liệu mô tả từng bước làm việc trong Claude Code, các lệnh `/speckit-*`, ví dụ nhạc nền cho Activity và sơ đồ workflow.
 
 ## Cấu trúc
-- `index.html`, `css/style.css`
-- Mã nguồn nằm trong `src/` (TypeScript, `src/app/` cho luồng trò chơi); khi build, mỗi file thành `js/<tên>-<hash>.js` trong `dist/`. Các dòng dưới đây ghi tên cũ `js/...`, tương ứng với `src/...ts`.
-- `js/santa.js`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
-- `js/custom.js`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
-- `js/words.js`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
-- `js/wordlist.js`: đọc bộ từ riêng (YAML/JSON) từ URL hoặc file; `words/sample.yaml`: file mẫu
-- `js/board.js`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
-- `js/applause.js`: đo âm lượng bằng Web Audio
-- `js/net.js`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
+- `index.html`, `feedback.html`, `css/style.scss`, `css/feedback.scss`
+- Mã nguồn TypeScript nằm trong `src/` (`src/app/` cho luồng trò chơi); `vite.config.js` cấu hình dev server và build vào `dist/`.
+- `src/santa.ts`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
+- `src/custom.ts`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
+- `src/words.ts`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
+- `src/wordlist.ts`: đọc bộ từ riêng (YAML/JSON) từ URL hoặc file; `words/sample.yaml`: file mẫu
+- `src/board.ts`: bảng vẽ (Pointer Events, hỗ trợ lực nhấn bút)
+- `src/applause.ts`: đo âm lượng bằng Web Audio
+- `src/net.ts`: đồng bộ phòng (Firebase thật, Firebase Emulator hoặc localStorage)
 - `js/vendor/`: Firebase SDK 13.4.0 (compat); `fonts/`: font Baloo 2; chép sẵn để chạy offline
 - `firebase.json`, `.firebaserc`: cấu hình Firebase Hosting (phục vụ `dist/`) và Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
-- `package.json`, `tsconfig.json`, `scripts/build.mjs` (build), `scripts/dev.mjs` (`npm run dev`), `scripts/package-offline.mjs` (gói offline), `tests/smoke.spec.ts` (smoke test)
+- `package.json`, `package-lock.json`, `tsconfig.json`, `scripts/package-offline.mjs` (gói offline), `tests/smoke.spec.ts` (smoke test)
 - `dist/` (bản build) và `offline/` (bản build tải về laptop) không đưa lên git
 - `js/app/`: luồng trò chơi cho máy C và máy A/B, chia thành nhiều file nhỏ (`core.js`, `host.js`, `drawer.js`, `activity.js`, `album.js`, ...); `js/app/loader.js` nạp các file theo đúng thứ tự
