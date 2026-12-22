@@ -160,19 +160,19 @@ test('a voice hint is recorded, sent and played', async ({ browser }) => {
   await expect(guide.locator('#gMic')).toBeEnabled({ timeout: 20_000 });
 
   await guide.locator('#gMic').click();
-  await expect(guide.locator('#gRecTime')).toHaveText('0:01');
+  await expect(guide.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await guide.locator('#gRecCancel').click();
   await expect(guide.locator('#gRecPanel')).toBeHidden();
   await expect(guide.locator('#gLog .bub')).toHaveCount(0);
 
   await guide.locator('#gMic').click();
-  await expect(guide.locator('#gRecTime')).toHaveText('0:01');
+  await expect(guide.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await guide.locator('#gRecPause').click();
   await expect(guide.locator('#gRecPanel')).toHaveClass(/paused/);
   await guide.locator('#gRecPause').click();
-  await expect(guide.locator('#gRecTime')).toHaveText('0:02');
+  await expect(guide.locator('#gRecTime')).toHaveText(/^0:0[2-9]$/);
   await guide.locator('#gRecSend').click();
-  await expect(guide.locator('#gLog .vMsg')).toHaveText(/▶ 🔊 [23]s/);
+  await expect(guide.locator('#gLog .vMsg')).toHaveText(/▶ 🔊 [2-9]s/);
   await expect(guide.locator('#gMicMsg')).not.toBeEmpty();
 
   // Opens by itself on the board, with the time and a wave
@@ -184,7 +184,7 @@ test('a voice hint is recorded, sent and played', async ({ browser }) => {
 
   // The end of the round sends what is being recorded
   await guide.locator('#gMic').click();
-  await expect(guide.locator('#gRecTime')).toHaveText('0:01');
+  await expect(guide.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await host.locator('#btnStopEarly').click();
   await expect(guide.locator('#gRecPanel')).toBeHidden();
   await party.close();

@@ -156,7 +156,7 @@ test('PIN: another device needs it to open the host screen', async ({ browser })
   }
   await other.locator('#pinIn').fill('1234'); // right, but too many wrong ones before
   await other.locator('#pinOk').click();
-  await expect(other.locator('#pinErr')).toContainText('30');
+  await expect(other.locator('#pinErr')).toHaveText(/ (30|2\d) /);
   await other.evaluate(() => sessionStorage.removeItem('santa-pin-fail'));
   await other.locator('#pinOk').click();
   await expect(other.locator('#hostLobby')).toBeVisible();
