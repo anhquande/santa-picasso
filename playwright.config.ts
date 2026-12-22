@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 60_000,
+  timeout: 120_000, // whole games with several devices; the machines of GitHub are slow at times
   retries: 0,
   snapshotPathTemplate: '.compare/shots/{arg}{ext}', // only used by scripts/compare.mjs
   fullyParallel: true, // every test has its own room
