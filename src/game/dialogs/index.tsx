@@ -7,10 +7,12 @@ import { GameInfoDialog, getRoomInfo, setRoomInfo, type GameInfo } from './GameI
 import { BlockedMessage, NoticeMessage } from './Messages';
 import { MicDialog, type Meter } from './MicDialog';
 import { NoticeDialog } from './NoticeDialog';
+import { OtherGameDialog, type OtherGame } from './OtherGameDialog';
 import { PinDialog, type PinAnswer, type PinQuestion } from './PinDialog';
 import { ProfileDialog, type ProfileQuestion } from './ProfileDialog';
 import { QrDialog, type QrLink } from './QrDialog';
 import { RoomSwitchDialog } from './RoomSwitchDialog';
+import { type GameKind } from '../host/games';
 import { type Profile } from '../ProfileForm';
 import { isAdmin } from '../../ui/admin';
 import { closeAllLayers, closeLayer, openLayer } from '../../ui/layers';
@@ -36,6 +38,9 @@ export const dialogs = {
   // The saved name and avatar, null when cancelled
   profile: (question: ProfileQuestion) =>
     openLayer<Profile>('profile', (close) => <ProfileDialog {...question} onDone={(saved) => close(saved || null)} />),
+  // null when cancelled
+  otherGame: (question: OtherGame) =>
+    openLayer<GameKind | null>('otherGame', (close) => <OtherGameDialog {...question} onAnswer={close} />),
   switchRoom: (room: string) =>
     openLayer('switchRoom', (close) => <RoomSwitchDialog room={room} onClose={() => close(true)} />),
 

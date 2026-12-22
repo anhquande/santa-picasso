@@ -8,7 +8,7 @@ import { type Players } from '../ProfileForm';
 import { ACT_AGES, ACT_WORDS } from '../../words';
 import { chStory, chainN } from './telephone';
 import { avsOf } from './people';
-import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo } from './kinds';
+import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo, keptOf } from './kinds';
 import { actCardsOk, actModeOf } from './cards';
 import {
   ACT_BZ_BAN,
@@ -166,6 +166,7 @@ export function referee(room: string, o: Options = {}) {
       cmdV && onCmd();
       actCheck();
       blkCheck();
+      archive(); // the device that led at the end of the game may have gone before it was saved
     } else {
       clearTimeout(actPickTm);
       clearTimeout(actAutoTm);
@@ -205,16 +206,14 @@ export function referee(room: string, o: Options = {}) {
   async function again() {
     if (isChain(game)) {
       await net.set(room, 'chain', null);
-      return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...(game.cfg ? { cfg: game.cfg } : {}) });
+      return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...keptOf(game) });
     }
     await Promise.all(['act', 'stream'].map((k) => net.set(room, k, null).catch(() => {})));
     return net.set(room, 'game', {
       phase: 'lobby',
       play: 'activity',
       ...(game.played ? { played: game.played, lang: game.lang } : {}),
-      ...(game.hostPlay === false ? { hostPlay: false } : {}),
-      ...(game.wl ? { wl: game.wl } : {}),
-      ...(game.cfg ? { cfg: game.cfg } : {}),
+      ...keptOf(game),
     });
   }
 
@@ -244,7 +243,7 @@ export function referee(room: string, o: Options = {}) {
       endsAt: net.now() + tDesc * 1000,
       done: 0,
       gameId: newId(),
-      ...(game.cfg ? { cfg: game.cfg } : {}),
+      ...keptOf(game),
     });
   }
   // chỉ theo dõi cờ "xong" của bước đang chơi (không tải tranh / giọng nói)

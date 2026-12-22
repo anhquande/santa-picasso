@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, waiting for Quan's approval
+**Status**: Approved by Quan (project thread, 2026-12-22), implemented in the same pull request
 
 **Input**: Quan, 2026-12-22 (translated from Vietnamese): "I created a room for Activity. After one game, on the screen where one can play again, I chose another game, Telephone, and it made a different room code. I want it to keep the same code, so that the people who are in the room do not have to scan a code for another room. They stay in the room and it changes to the other game."
 

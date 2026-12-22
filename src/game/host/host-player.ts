@@ -40,6 +40,7 @@ export function hostPlayer(room: string) {
   let busy = false;
   let ownId = false; // two tabs of the browser are two players
   let latest: Players = {};
+  let latestGame: HostGame = {};
 
   const enter = async (inLobby: boolean) => {
     if (!ownId) await uniqueTabId();
@@ -55,8 +56,9 @@ export function hostPlayer(room: string) {
     stopPresence = net.presence(room, `${path}/online`);
   };
 
-  return async (game: HostGame, players: Players) => {
+  const update = async (game: HostGame, players: Players) => {
     latest = players;
+    latestGame = game;
     if (busy || !game.phase) return;
     const inLobby = game.phase === 'lobby';
     const plays = isAct(game) && (inLobby ? game.hostPlay !== false : !!game.ring?.includes(DEVICE_ID));
@@ -67,10 +69,12 @@ export function hostPlayer(room: string) {
       } finally {
         busy = false;
       }
+      if (latestGame !== game) await update(latestGame, latest); // another game was chosen in the meantime
     } else if (!plays && stopPresence && inLobby) {
       stopPresence();
       stopPresence = null;
       await net.set(room, `players/${DEVICE_ID}`, null).catch(() => {});
     }
   };
+  return update;
 }

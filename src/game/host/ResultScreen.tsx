@@ -8,6 +8,7 @@ import { resultOf } from './applause';
 import { Confetti } from './Confetti';
 import { type HostGame, type HostTeams } from './game';
 import { saveGame } from './host-store';
+import { OtherGameButton } from './OtherGameButton';
 import { backToLobby } from './start';
 import { net } from '../session/connection';
 import { teamName, teamsOf, topTeams, totalClaps, zeroScores } from '../rules/teams';
@@ -92,6 +93,7 @@ export function ResultScreen({ room, watch, game, teams }: Props) {
             {final ? t('playAgain') : t('nextRound', { r: round + 1 })}
           </button>
         )}
+        {final && !watch && <OtherGameButton room={room} play={game.play} />}
         {final && archive && (
           <button id="btnAlbum" type="button" className="big secondary" onClick={() => openAlbum(room, archive)}>
             {t('albumBtn')}
