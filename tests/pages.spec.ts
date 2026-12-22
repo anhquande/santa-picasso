@@ -1,7 +1,7 @@
 // Pages next to the games: help, settings (pictures), admin.
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN_HASH } from '../src/config';
-import { appReady, createRoom, Party, shot } from './helpers';
+import { covers, appReady, createRoom, Party, shot } from './helpers';
 
 // Logs in without the password: the page compares this hash only.
 async function openAdmin(page: Page) {
@@ -13,6 +13,7 @@ async function openAdmin(page: Page) {
 }
 
 test('help: steps, keys, language, back', async ({ browser }) => {
+  covers('001 FR-015', '014 US2 FR-006');
   const party = new Party(browser);
   const { page } = await party.device();
   await page.goto('/');
@@ -97,6 +98,7 @@ test('settings: choosing pictures', async ({ browser }) => {
 });
 
 test('admin: rooms, keep, saved games, notes, delete', async ({ browser }) => {
+  covers('009 FR-010', '011 US1 US2 FR-001 FR-002 FR-003 FR-004 FR-009 FR-010');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const admin = (await party.device()).page;

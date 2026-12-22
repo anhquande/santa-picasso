@@ -1,7 +1,7 @@
 // Ideas page (feedback.html): send, vote, search, filter, moderate, reject, delete, languages.
 // The ideas of all tests share one list, so every test uses its own words in the titles.
 import { expect, test, type Page } from '@playwright/test';
-import { Party, shot, setAdminPassword } from './helpers';
+import { covers, Party, shot, setAdminPassword } from './helpers';
 
 const PASSWORD = 'test-moderator';
 let words = 0;
@@ -26,6 +26,7 @@ async function send(page: Page, type: string, title: string, body = '') {
 }
 
 test('ideas page: send, find, vote and open an idea', async ({ browser }) => {
+  covers('012 US1 US2 FR-001 FR-004 FR-007 FR-008');
   const party = new Party(browser);
   const { page: anna } = await party.device('Anna');
   const { page: ben } = await party.device('Ben');
@@ -95,6 +96,7 @@ test('ideas page: send, find, vote and open an idea', async ({ browser }) => {
 });
 
 test('ideas page: sorting by votes', async ({ browser }) => {
+  covers('012 FR-004');
   const party = new Party(browser);
   const { page: anna } = await party.device('Anna');
   const { page: ben } = await party.device('Ben');
@@ -114,6 +116,7 @@ test('ideas page: sorting by votes', async ({ browser }) => {
 });
 
 test('ideas page: form checks and similar ideas', async ({ browser }) => {
+  covers('012 US1 FR-002 FR-003');
   const party = new Party(browser);
   const { page } = await party.device('Anna');
   const w = word();
@@ -152,6 +155,7 @@ test('ideas page: form checks and similar ideas', async ({ browser }) => {
 });
 
 test('ideas page: moderator answers, rejects and deletes', async ({ browser }) => {
+  covers('012 US2 FR-005 FR-006 FR-007 FR-009 FR-012');
   const party = new Party(browser);
   const { page: mod } = await party.device('Mod');
   const { page: anna } = await party.device('Anna');
@@ -212,6 +216,7 @@ test('ideas page: moderator answers, rejects and deletes', async ({ browser }) =
 });
 
 test('ideas page: four languages', async ({ browser }) => {
+  covers('012 FR-011');
   const party = new Party(browser);
   const { page } = await party.device('Anna');
   await openIdeas(page, '?tab=new&type=feature');

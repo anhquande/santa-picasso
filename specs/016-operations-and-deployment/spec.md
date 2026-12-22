@@ -63,6 +63,7 @@ A maintainer pushes a change to the main branch or manually starts the deploymen
 - **FR-009**: The local start scripts MUST print their console messages in English.
 - **FR-010**: The local start scripts MUST serve a ready-made build downloaded beforehand with `start-local update` (into `offline/`), print its version and commit, and never need the build tools (see specs/018-typescript-build).
 - **FR-011**: Every pull request MUST run the type-check, the build and the smoke test in GitHub Actions.
+- **FR-012**: The test run of a pull request MUST publish a report on its GitHub Actions summary page: the result of every test, and for every requirement in specs 001 to 016 which tests check it or that none does.
 
 ### Key Entities *(include if feature involves data)*
 

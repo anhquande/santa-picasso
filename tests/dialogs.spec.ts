@@ -1,8 +1,9 @@
 // The small dialogs of the game page: invitation, how to play, notices, feedback, password, PIN, closed room.
 import { expect, test } from '@playwright/test';
-import { appReady, createRoom, joinSolo, Party, shot, setAdminPassword } from './helpers';
+import { covers, appReady, createRoom, joinSolo, Party, shot, setAdminPassword } from './helpers';
 
 test('dialogs of a room: invitation, how to play, notice, block, close', async ({ browser }) => {
+  covers('001 FR-002 FR-009', '010 US2 FR-006 FR-007 FR-008', '014 US2 FR-005');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
@@ -88,6 +89,7 @@ test('dialogs of a room: invitation, how to play, notice, block, close', async (
 });
 
 test('dialogs of the home page: feedback, admin password', async ({ browser }) => {
+  covers('013 US1 FR-001 FR-002 FR-003 FR-004 FR-005 FR-006', '011 FR-011');
   const party = new Party(browser);
   const { page } = await party.device();
   await setAdminPassword(page, 'test-admin');
@@ -128,6 +130,7 @@ test('dialogs of the home page: feedback, admin password', async ({ browser }) =
 });
 
 test('PIN: another device needs it to open the host screen', async ({ browser }) => {
+  covers('001 FR-006 FR-007');
   const party = new Party(browser);
   const host = (await party.device()).page;
   await host.goto('/');

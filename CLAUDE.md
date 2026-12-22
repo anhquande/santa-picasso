@@ -24,6 +24,8 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 - New RTDB paths go into `database.rules.json`; online, emulator and test mode (LocalNet) must all work.
 - Every visible text in all 4 languages (`src/i18n/<language>.ts`).
 - No `?v=` stamps: `npm run build` gives JS/CSS content-hashed names. Run `npm run typecheck`, `npm run build` and `npm run test:smoke` before a PR (CI runs them too). The tests play all four games; `npm run test:compare -- <commit>` compares screenshots with an older commit.
+- Every test names the requirements it checks: `covers('005 FR-001')` as its first line (`tests/helpers.ts`). `tests/spec-report.ts` turns that into a report (results, spec -> tests, requirements without a test): `test-results/spec-report.md`, and the "Summary" page of the CI run. A new or changed requirement gets a test, or stays listed as untested.
+- `npm run record [-- activity]` films the walkthroughs in `tests/walkthrough/` (one per game, steps carry the spec ids) to `recordings/*.mp4`; needs ffmpeg. The films are not committed.
 - Deploy = merge to `main` (`.github/workflows/deploy.yml`: Firebase Hosting, GitHub Pages, offline package); no manual `firebase deploy`. The offline laptop gets the build with `start-local update`.
 - README is in Vietnamese (setup for online and offline modes).
 

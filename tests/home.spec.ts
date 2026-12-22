@@ -1,6 +1,6 @@
 // The home page and the ways into a room: code, link, recent rooms, name and avatar, closed rooms.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, createRoom, Party, shot } from './helpers';
+import { covers, appReady, createRoom, Party, shot } from './helpers';
 
 // Writes into the database of the running page.
 const write = (page: Page, room: string, values: Record<string, unknown>) =>
@@ -13,6 +13,7 @@ const write = (page: Page, room: string, values: Record<string, unknown>) =>
   );
 
 test('home: profile, room code, recent rooms, likes', async ({ browser }) => {
+  covers('001 US1 US2 FR-001 FR-003 FR-004 FR-008 FR-012', '014 US1 FR-002 FR-011 FR-013');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'hall');
@@ -91,6 +92,7 @@ test('home: profile, room code, recent rooms, likes', async ({ browser }) => {
 });
 
 test('links with a team, and the form without one', async ({ browser }) => {
+  covers('001 US1 FR-003 FR-004 FR-017', '003 FR-010');
   const party = new Party(browser);
   const room = await createRoom((await party.device()).page, 'online');
   const { page } = await party.device('Anna');
@@ -133,6 +135,7 @@ test('links with a team, and the form without one', async ({ browser }) => {
 });
 
 test('waiting for the start: a name that is taken, and taking back a place', async ({ browser }) => {
+  covers('004 FR-013', '010 US1 FR-005', '014 US3 FR-007 FR-008 FR-009');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
@@ -204,6 +207,7 @@ const CLOSED = {
 };
 
 test('closed rooms show their results and lead to another room', async ({ browser }) => {
+  covers('001 US2 FR-010 FR-011');
   const party = new Party(browser);
   const next = await createRoom((await party.device()).page, 'hall');
   const { page } = await party.device('Anna');

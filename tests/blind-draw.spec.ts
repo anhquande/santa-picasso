@@ -1,6 +1,6 @@
 // Blind Draw in person: two teams, one round, claps typed in by hand (the test devices have no microphone).
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, inkOf, Party, shot } from './helpers';
+import { covers, createRoom, draw, inkOf, Party, shot } from './helpers';
 
 async function judge(host: Page, claps: number) {
   await expect(host.locator('#hostReveal')).toBeVisible({ timeout: 20_000 });
@@ -12,6 +12,7 @@ async function judge(host: Page, claps: number) {
 }
 
 test('Blind Draw: two teams play one round to the result', async ({ browser }) => {
+  covers('002 US1 US2 FR-002 FR-003 FR-004 FR-005 FR-009 FR-012', '009 FR-001 FR-003', '006 FR-010');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'hall');
