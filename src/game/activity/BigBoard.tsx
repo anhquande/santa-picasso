@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRoom } from '../../ui/room-store';
 import { openAlbum } from '../album/open-album';
-import { type ActivityGame } from '../album/saved-games';
+import { type ActivityGame, type Clip } from '../album/saved-games';
 import { AnswerList, type Answer } from '../AnswerList';
 import { ChatLog } from '../chat/ChatLog';
 import { newKey } from '../chat/messages';
@@ -19,6 +19,11 @@ import { Road } from './Road';
 import { VoiceStage } from './Stage';
 import { FinalRanking, TurnResult } from './TurnResult';
 import { type Description } from './useDescription';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { curRef } from '../rules/referee';
+import { chAv, chColor } from '../rules/people';
+import { avList, fmt, imgSrc } from '../browser';
 
 export type Role = 'player' | 'host' | 'watch';
 type Props = {
@@ -101,10 +106,10 @@ export function BigBoard({ room, role, game, turn, guesses, blocked, description
               </div>
               {isHost && (
                 <div className="bzBtns">
-                  <button type="button" className="big green" onClick={() => curRef.buzz(true)}>
+                  <button type="button" className="big green" onClick={() => curRef?.buzz(true)}>
                     {t('bzOk')}
                   </button>
-                  <button type="button" className="big bzNo" onClick={() => curRef.buzz(false)}>
+                  <button type="button" className="big bzNo" onClick={() => curRef?.buzz(false)}>
                     {t('bzNo')}
                   </button>
                 </div>
@@ -202,7 +207,7 @@ function FinalButtons({ room, game, isHost }: { room: string; game: ActivityLive
   return (
     <div className="hostBtns">
       {(isHost || leads) && (
-        <button id="actAgain" type="button" className="big" onClick={() => curRef.again()}>
+        <button id="actAgain" type="button" className="big" onClick={() => curRef?.again()}>
           {t('playAgain')}
         </button>
       )}
@@ -215,7 +220,7 @@ function FinalButtons({ room, game, isHost }: { room: string; game: ActivityLive
   );
 }
 
-type SavedTurn = { res?: Omit<Answer, 'n' | 'img' | 'voice'>; img?: string; v?: unknown };
+type SavedTurn = { res?: Omit<Answer, 'n' | 'img' | 'voice'>; img?: string; v?: Record<string, Clip> };
 
 function Answers({ room, game, me }: { room: string; game: ActivityLive; me?: string }) {
   const turns = useRoom<Record<string, SavedTurn>>(room, 'act');

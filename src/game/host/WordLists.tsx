@@ -16,6 +16,8 @@ import {
   TOPICS,
   type WordDeck,
 } from './word-lists';
+import { net } from '../session/connection';
+import { WordList } from '../../wordlist';
 
 const ADDRESS = 'santa-wl-url';
 const MIX = 'santa-wl-mix';

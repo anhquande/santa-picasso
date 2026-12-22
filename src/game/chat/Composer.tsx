@@ -9,6 +9,7 @@ import {
   type RecordingState,
   type VoiceMessage,
 } from './recorder';
+import { bgmMute } from '../browser';
 
 const MAX_TEXT = 200;
 

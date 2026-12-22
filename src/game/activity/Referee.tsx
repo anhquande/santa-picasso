@@ -5,6 +5,12 @@ import { WordIn } from '../WordIn';
 import { AgeTag } from './Cards';
 import { translations, type ActivityLive, type CardWord, type LiveTurn } from './game';
 import { useNow } from './hooks';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { isBlk } from '../session/blocked';
+import { curRef } from '../rules/referee';
+import { chAvName, chColor, chName } from '../rules/people';
+import { actNextLeft } from '../rules/answers';
 
 type Props = { room: string; game: ActivityLive; turn: LiveTurn };
 
@@ -23,7 +29,7 @@ export function RefereeButtons({ room, game, turn }: Props) {
     net.update(room, 'game', { turn: { ...turn, ...change } });
   };
   const skip = () => {
-    if (running) curRef.finish(null);
+    if (running) curRef?.finish(null);
     else net.set(room, `act/t${n}/pick`, 1);
   };
   return (
@@ -46,12 +52,12 @@ export function RefereeButtons({ room, game, turn }: Props) {
             id="actCheat"
             type="button"
             className="ghost actCheat"
-            onClick={() => confirm(t('actCheatQ', { name: chName(game, drawer) })) && curRef.cheat()}
+            onClick={() => confirm(t('actCheatQ', { name: chName(game, drawer) })) && curRef?.cheat()}
           >
             {t('actCheat')}
           </button>
         )}
-        <button id="actEnd" type="button" className="ghost" onClick={() => confirm(t('actEndQ')) && curRef.end()}>
+        <button id="actEnd" type="button" className="ghost" onClick={() => confirm(t('actEndQ')) && curRef?.end()}>
           {t('actEnd')}
         </button>
       </div>
@@ -73,7 +79,7 @@ function NextButton({ game, turn }: { game: ActivityLive; turn: LiveTurn }) {
       disabled={going}
       onClick={() => {
         setPressed(true);
-        curRef.next();
+        curRef?.next();
       }}
     >
       {t(game.champ ? 'actSeeChamp' : 'actNextTurn')}
@@ -116,7 +122,7 @@ function PeekButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
 
 function SecretWord({ game }: { game: ActivityLive }) {
   const t = useT();
-  const word: CardWord | null = curRef.cur();
+  const word: CardWord | null = curRef?.cur() || null;
   const [, ...others] = (word?.w || '')
     .split('|')
     .map((one) => one.trim())
@@ -161,7 +167,7 @@ export function JudgeButtons({ game, turn }: { game: ActivityLive; turn: LiveTur
           key={id}
           type="button"
           style={{ '--c': chColor(game, id) } as React.CSSProperties}
-          onClick={() => curRef.finish(id)}
+          onClick={() => curRef?.finish(id)}
         >
           ✔ {chAvName(game, id)}
         </button>

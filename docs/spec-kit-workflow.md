@@ -66,7 +66,7 @@ Ví dụ cho nhạc nền Activity:
 /speckit-specify Thêm nhạc nền cho Activity. Người chơi chọn một bài từ playlist có sẵn khi tạo game và có thể đổi bài trong lúc chơi. Đổi nhạc không được làm thay đổi lượt, timer, từ hoặc điểm.
 ```
 
-Sau lệnh, kiểm tra thư mục mới dưới `specs/`. Spec cần mô tả user stories có ưu tiên, acceptance scenarios, edge cases, functional requirements, success criteria và assumptions. Đọc cả `checklists/requirements.md` nếu skill đã tạo file đó. Chưa bắt đầu sửa `js/app.js` ở bước này.
+Sau lệnh, kiểm tra thư mục mới dưới `specs/`. Spec cần mô tả user stories có ưu tiên, acceptance scenarios, edge cases, functional requirements, success criteria và assumptions. Đọc cả `checklists/requirements.md` nếu skill đã tạo file đó. Chưa bắt đầu sửa `src/` ở bước này.
 
 ### 2. Làm rõ hành vi bằng `/speckit-clarify`
 

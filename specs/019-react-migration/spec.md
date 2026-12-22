@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Approved by Quan (project thread, 2026-12-21)
+**Status**: Implemented on 2026-12-22 (approved by Quan on 2026-12-21); the test on real devices (T030) is open
 
 **Input**: Quan: "hãy tiếp tục refractor để dùng React trong toàn bộ dự án" (continue the refactor so the whole project uses React).
 

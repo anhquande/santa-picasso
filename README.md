@@ -179,7 +179,7 @@ Nút “Bắt đầu” chỉ bật khi mỗi đội có máy vẽ và ít nhấ
 - Người đó vẽ từ vừa chọn (mặc định 90 giây). Những người còn lại xem tranh trực tiếp trên máy mình và gõ đáp án.
 - Máy tự chấm (không phân biệt hoa thường, dấu, khoảng trắng). Đáp án hợp lệ nhưng máy không nhận ra thì người dẫn bấm ✔ tên người đó ở máy C.
 - Ai đoán đúng trước thì đi lên số ô bằng số điểm của từ; người vẽ cũng được đi (tắt được ở phòng chờ). Ai về đích trước (mặc định 15 ô) thì thắng.
-- Kho từ có sẵn cho cả 4 ngôn ngữ (`js/words.js`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
+- Kho từ có sẵn cho cả 4 ngôn ngữ (`src/words.ts`), theo ngôn ngữ của máy C lúc bắt đầu. Các bức vẽ được lưu vào 📸 Album.
 
 ### 🧒 Nhóm tuổi
 Mỗi từ có ghi nhóm tuổi nhỏ nhất hợp với nó: 4–6, 7–9, 10–12, 13–15 hoặc 16+ (từ hợp với nhóm đó và mọi nhóm lớn hơn). Ở phòng chờ Activity, ô **🧒 Nhóm tuổi** cho chọn một hoặc nhiều nhóm (có **Chọn tất cả**; mặc định chọn tất cả); các nhóm đã chọn hiện thành chip trên ô. Chỉ những thẻ hợp với ít nhất một nhóm đã chọn được chia. Nếu còn quá ít từ thì dùng cả bộ.
@@ -235,7 +235,7 @@ Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Sp
 
 ## Cấu trúc
 - `index.html`, `feedback.html`, `css/style.scss`, `css/feedback.scss`
-- Mã nguồn TypeScript nằm trong `src/` (`src/app/` cho luồng trò chơi); `vite.config.js` cấu hình dev server và build vào `dist/`.
+- Mã nguồn TypeScript và React nằm trong `src/`: `src/game/` là trang trò chơi (màn hình, hộp thoại, luật chơi trong `rules/`, kết nối phòng trong `session/`), `src/feedback/` là trang góp ý, `src/ui/` là phần dùng chung; `vite.config.js` cấu hình dev server và build vào `dist/`.
 - `src/santa.ts`: 8 tư thế ông già Noel vẽ bằng SVG, 8 hình có cảnh nền, và bộ ảnh tự thêm
 - `src/custom.ts`: lưu ảnh tự thêm vào `assets/custom/` (File System Access API)
 - `src/words.ts`: kho từ cho chế độ Activity (VI/EN/DE/FR, 3 mức điểm)
@@ -247,4 +247,3 @@ Khi thêm tính năng hoặc thay đổi hành vi hiện có, xem [quy trình Sp
 - `firebase.json`, `.firebaserc`: cấu hình Firebase Hosting (phục vụ `dist/`) và Emulator (Database 9000, Hosting 5000, UI 4000, lắng nghe 0.0.0.0)
 - `package.json`, `package-lock.json`, `tsconfig.json`, `scripts/package-offline.mjs` (gói offline), `tests/smoke.spec.ts` (smoke test)
 - `dist/` (bản build) và `offline/` (bản build tải về laptop) không đưa lên git
-- `js/app/`: luồng trò chơi cho máy C và máy A/B, chia thành nhiều file nhỏ (`core.js`, `host.js`, `drawer.js`, `activity.js`, `album.js`, ...); `js/app/loader.js` nạp các file theo đúng thứ tự

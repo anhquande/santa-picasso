@@ -1,6 +1,8 @@
 // The player with the card judges the answers: who guessed it, give up, and "was the spoken answer right?"
 import { useT } from '../texts';
 import { type ActivityLive, type Guess, type LiveTurn } from './game';
+import { isBlk } from '../session/blocked';
+import { chAvName, chColor } from '../rules/people';
 
 export type Command = { k: 'ok'; by: string; auto?: true } | { k: 'skip' | 'bzOk' | 'bzNo' };
 type Send = (command: Command) => void;

@@ -2,11 +2,20 @@
 import { type Player } from '../ProfileForm';
 import { leaveRoom } from './hooks';
 import { startPlay, startReferee, type PlayerPlay } from './play-store';
+import { answerPing, checkName, guardSlot, myGen, savePid, watchSlot } from '../session/slots';
+import { enterRoom } from '../session/room';
+import { DEVICE_ID, uniqueTabId } from '../session/device';
+import { net } from '../session/connection';
+import { assertOpen } from '../session/closed';
+import { AVATARS } from '../rules/people';
+import { navPush, navSet } from '../navigation';
+import { wakeLock } from '../browser';
+import { I18N } from '../../i18n';
 
 const MAX_NAME = 20;
 
 async function enterAsPlayer(room: string, wantedName: string, wantedAvatar: string | null) {
-  if (!(await net.get(room, 'game'))) throw new Error(t_('roomNotFound', { room }));
+  if (!(await net.get(room, 'game'))) throw new Error(I18N.t('roomNotFound', { room }));
   await assertOpen(room);
   await uniqueTabId();
   await guardSlot(room, DEVICE_ID);
@@ -21,13 +30,12 @@ async function enterAsPlayer(room: string, wantedName: string, wantedAvatar: str
 
   (history.state?.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
   const stopPresence = net.presence(room, `${path}/online`);
-  watchSlot(room, DEVICE_ID, () => stopPresence);
+  watchSlot(room, DEVICE_ID, stopPresence);
   answerPing(room, DEVICE_ID);
   savePid(room, DEVICE_ID, myGen(room));
   document.body.classList.add('chainP');
-  document.getElementById('btnHome')!.onclick = leaveRoom;
   wakeLock();
-  setRoomChip(room);
+  enterRoom(room);
   startReferee(room);
   return { name, avatar };
 }

@@ -15,6 +15,12 @@ import { useT } from '../texts';
 import { DescribeStep } from './DescribeStep';
 import { DrawStep } from './DrawStep';
 import { currentStep, strokesOf, type LiveTelephone } from './game';
+import { followGame } from '../session/slots';
+import { DEVICE_ID, purgeStale } from '../session/device';
+import { chColor } from '../rules/people';
+import { CH_MIN } from '../rules/kinds';
+import { show } from '../page';
+import { setGameRole } from '../dialogs/GameInfoDialog';
 
 export function TelephonePlay(play: PlayerPlay) {
   const { room, name, avatar } = play;
@@ -41,7 +47,7 @@ export function TelephonePlay(play: PlayerPlay) {
 
   useLeaveGuard(phase === 'chain' && ring.includes(DEVICE_ID) ? t('leaveChain') : null);
   useEffect(() => {
-    if (loadedGame && !followGame(room, 'chain', loadedGame)) setHelpCtx(loadedGame, 'solo');
+    if (loadedGame && !followGame(room, 'chain', loadedGame)) setGameRole(loadedGame, 'solo');
   }, [room, loadedGame]);
   useEffect(() => purgeStale('santa-chain:', strokesOf(room)), [room]);
   useEffect(() => {

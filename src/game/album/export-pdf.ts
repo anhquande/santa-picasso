@@ -17,6 +17,11 @@ import {
 import { fileName } from './export-zip';
 import { makePdf, safeName, type PdfPage, type SavedFile } from './files';
 import { clapsOf, resultText, roundOf, teamsIn, when, winnersOf, type HallGame } from './saved-games';
+import { teamName, topTeams } from '../rules/teams';
+import { drawQr } from '../qr';
+import { SITE, SITE_URL } from '../browser';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
 
 type Context = CanvasRenderingContext2D;
 const WIDTH = 1684;

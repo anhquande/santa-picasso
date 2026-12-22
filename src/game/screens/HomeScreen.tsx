@@ -10,6 +10,13 @@ import { RecentRooms } from '../room/RecentRooms';
 import { useRoomCode } from '../room/room-code';
 import { openRoom } from '../host/open-room';
 import { useT } from '../texts';
+import { forgetHost, readLast } from '../session/recent-rooms';
+import { loadProfile } from '../session/device';
+import { net } from '../session/connection';
+import { isClosed } from '../session/closed';
+import { teamsOf } from '../rules/teams';
+import { navPush } from '../navigation';
+import { Santa } from '../../santa';
 
 export function HomeScreen() {
   const t = useT();
@@ -145,7 +152,7 @@ function ResumeRoom() {
     if (!room) return;
     let active = true;
     void (async () => {
-      const [game, teams] = await Promise.all([net.get(room, 'game'), net.get(room, 'teams')]);
+      const [game, teams] = await Promise.all([net.get<Game>(room, 'game'), net.get<Teams>(room, 'teams')]);
       if (!game || (await isClosed(room))) forgetHost(room);
       else if (active) setLast({ room, game, teams: teams || {} });
     })().catch(() => {}); // not readable now: not offered

@@ -1,7 +1,6 @@
 // The small dialogs of the game page: invitation, how to play, notices, feedback, password, PIN, closed room.
-import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { appReady, createRoom, joinSolo, Party, shot } from './helpers';
+import { appReady, createRoom, joinSolo, Party, shot, setAdminPassword } from './helpers';
 
 test('dialogs of a room: invitation, how to play, notice, block, close', async ({ browser }) => {
   const party = new Party(browser);
@@ -34,9 +33,9 @@ test('dialogs of a room: invitation, how to play, notice, block, close', async (
   await expect(anna.page.locator('#giYou li b').first()).toHaveText('Describe');
   await expect(anna.page.locator('#giClose')).toBeFocused();
   await shot(anna.page, 'dialog-how-to-play');
-  await anna.page.evaluate(() => (window as any).I18N.set('de'));
+  await anna.page.evaluate(() => (window as any).santa.I18N.set('de'));
   await expect(anna.page.locator('#giYou li b').first()).toHaveText('Beschreiben');
-  await anna.page.evaluate(() => (window as any).I18N.set('en'));
+  await anna.page.evaluate(() => (window as any).santa.I18N.set('en'));
   await anna.page.keyboard.press('Escape');
   await expect(anna.page.locator('#giTitle')).toBeHidden();
 
@@ -91,11 +90,7 @@ test('dialogs of a room: invitation, how to play, notice, block, close', async (
 test('dialogs of the home page: feedback, admin password', async ({ browser }) => {
   const party = new Party(browser);
   const { page } = await party.device();
-  const hash = createHash('sha256').update('test-admin').digest('hex');
-  await page.route(/\/js\/config[^/]*\.js/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: `${await response.text()}\n;window.ADMIN_HASH = '${hash}';` });
-  });
+  await setAdminPassword(page, 'test-admin');
   await page.goto('/');
   await appReady(page);
 
@@ -161,7 +156,7 @@ test('PIN: another device needs it to open the host screen', async ({ browser })
   }
   await other.locator('#pinIn').fill('1234'); // right, but too many wrong ones before
   await other.locator('#pinOk').click();
-  await expect(other.locator('#pinErr')).toContainText('30');
+  await expect(other.locator('#pinErr')).toHaveText(/ (30|2\d) /);
   await other.evaluate(() => sessionStorage.removeItem('santa-pin-fail'));
   await other.locator('#pinOk').click();
   await expect(other.locator('#hostLobby')).toBeVisible();

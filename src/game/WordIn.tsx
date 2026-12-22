@@ -1,6 +1,7 @@
 // A word in the language of this device, large, and in the other languages in small letters
 import { Fragment } from 'react';
 import { type Lang } from '../ui/useLang';
+import { I18N } from '../i18n';
 
 type Props = {
   words: Partial<Record<Lang, string>>;

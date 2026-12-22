@@ -14,6 +14,11 @@ import { BoardScreen } from './layout';
 import { AfterGame } from './parts';
 import { type TeamPlay } from './play-store';
 import { forgetStrokes, savedStrokes, saveStrokes } from './strokes';
+import { followGame } from '../session/slots';
+import { DEVICE_ID, purgeStale } from '../session/device';
+import { net } from '../session/connection';
+import { isOnline, teamName, teamsOf, topTeams, totalClaps } from '../rules/teams';
+import { setGameRole } from '../dialogs/GameInfoDialog';
 
 const LIVE_EVERY = 700; // ms
 
@@ -38,7 +43,7 @@ export function TeamDrawer({ room, team, stopPresence }: TeamPlay) {
   }, [device, stopPresence]);
   useLeaveGuard(replaced || phase === 'final' ? null : t('leaveBoard'));
   useEffect(() => {
-    if (loadedGame && !followGame(room, 'team', loadedGame)) setHelpCtx(loadedGame, 'draw');
+    if (loadedGame && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'draw');
   }, [room, loadedGame]);
 
   const prefix = strokesOf(room, team);

@@ -1,6 +1,8 @@
 // The rooms this device has been in, as buttons. Rooms that are gone or closed are forgotten.
 import { useEffect, useState } from 'react';
 import { useT, type TextKey } from '../texts';
+import { forgetRoom, readRecent } from '../session/recent-rooms';
+import { net } from '../session/connection';
 
 type Row = { room: string; game: { play?: string; phase?: string } };
 type Props = { id: string; skip?: string; onPick: (room: string) => void };

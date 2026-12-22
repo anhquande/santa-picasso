@@ -1,6 +1,14 @@
-// The saved games of a room: rooms/<room>/history/<id>, written by src/app/archive.ts
+// The saved games of a room: rooms/<room>/history/<id>, written by src/game/album/archive.ts
 import { LOCALE, type Lang } from '../../ui/useLang';
 import { type PictureId } from '../SantaPicture';
+import { actTurns } from './archive';
+import { net } from '../session/connection';
+import { chWho } from '../rules/telephone';
+import { ALL_TEAMS, teamName } from '../rules/teams';
+import { chName } from '../rules/people';
+import { actBonusTag } from '../rules/answers';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
 
 export type Team = { name?: string; nameIdx?: number };
 type Base = { at?: number };

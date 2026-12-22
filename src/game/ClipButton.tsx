@@ -1,5 +1,6 @@
 // Recordings of Activity: descriptions and spoken answers. One plays at a time; new ones wait in a queue.
 import { useSyncExternalStore, type ReactNode } from 'react';
+import { SILENT_WAV } from './browser';
 
 type Clip = { id: string; voice: string };
 

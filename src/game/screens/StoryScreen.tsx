@@ -9,6 +9,11 @@ import { StoryLog } from '../StoryLog';
 import { pauseVoices, playVoices } from '../story-voice';
 import { type LiveTelephone } from '../telephone/game';
 import { useT } from '../texts';
+import { curRoom, hostingRoom } from '../session/room';
+import { entMsgs, stDwell, stTypeMs } from '../rules/telephone';
+import { curRef } from '../rules/referee';
+import { chColor, chName } from '../rules/people';
+import { SITE_URL } from '../browser';
 
 const NEXT_STORY = 3000; // ms
 
@@ -141,7 +146,7 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
           </button>
         )}
         {phase === 'final' && mayRestart && (
-          <button id="stAgain" type="button" className="big" onClick={() => curRef.again()}>
+          <button id="stAgain" type="button" className="big" onClick={() => curRef?.again()}>
             {t('playAgain')}
           </button>
         )}

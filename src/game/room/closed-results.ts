@@ -9,10 +9,17 @@ import {
   type ActivityGame,
   type HallGame,
   type Result,
+  type Team,
   type TelephoneGame,
 } from '../album/saved-games';
 import { type PictureId } from '../SantaPicture';
+import { type ActivityLive } from '../activity/game';
+import { type TeamGame } from '../play/game';
+import { net } from '../session/connection';
+import { isOnline, teamsOf } from '../rules/teams';
+import { isAct, isChain } from '../rules/kinds';
 
+type LiveGame = Omit<TeamGame, 'phase'> & Pick<ActivityLive, 'turn'> & { phase?: string };
 type Round = { number: number; pose?: PictureId | null; result: Result };
 export type ClosedResults =
   | { kind: 'none' }
@@ -31,28 +38,30 @@ export type ClosedResults =
 const hasResult = (letters: string[], result?: Result | null) => !!result && letters.some((letter) => letter in result);
 
 async function read(room: string): Promise<ClosedResults> {
-  const game = await net.get(room, 'game');
+  const game = await net.get<LiveGame>(room, 'game');
   if (!game) return { kind: 'none' };
   if (!game.phase || game.phase === 'lobby') return game.archive ? readSaved(room, game.archive) : { kind: 'none' };
   const done = game.phase === 'final';
   if (isAct(game)) {
     const results = await Promise.all(
-      Array.from({ length: game.turn?.n || 0 }, (_, index) => net.get(room, `act/t${index + 1}/res`).catch(() => null)),
+      Array.from({ length: game.turn?.n || 0 }, (_, index) =>
+        net.get<Omit<Answer, 'n'>>(room, `act/t${index + 1}/res`).catch(() => null),
+      ),
     );
     const answers = results.flatMap((result, index) => (result ? [{ ...result, n: index + 1 }] : []));
-    return { kind: 'activity', done, game, answers };
+    return { kind: 'activity', done, game: game as ActivityGame, answers };
   }
-  if (isChain(game)) return { kind: 'telephone', done: done || game.phase === 'show', game };
+  if (isChain(game)) return { kind: 'telephone', done: done || game.phase === 'show', game: game as TelephoneGame };
   const letters: string[] = teamsOf(game);
   const order: PictureId[] = game.order || [];
-  const rounds = Object.entries((game.results || {}) as Record<string, Result>)
+  const rounds = Object.entries(game.results || {})
     .filter(([number, result]) => Number(number) > 0 && hasResult(letters, result))
     .map(([key, result]) => {
       const number = Number(key);
       return { number, pose: order[(number - 1) % order.length], result };
     })
     .sort((a, b) => a.number - b.number);
-  const teams = (await net.get(room, 'teams')) || {};
+  const teams = (await net.get<Record<string, Team>>(room, 'teams')) || {};
   return { kind: 'teams', done, online: isOnline(game), letters, teams, scores: game.scores || {}, rounds };
 }
 

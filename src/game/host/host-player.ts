@@ -2,6 +2,11 @@
 import { dialogs } from '../dialogs';
 import { freeAvatar, type Player, type Players } from '../ProfileForm';
 import { type HostGame } from './game';
+import { DEVICE_ID, loadProfile, uniqueTabId } from '../session/device';
+import { net } from '../session/connection';
+import { nameKey, nameTaken } from '../rules/people';
+import { isAct } from '../rules/kinds';
+import { I18N } from '../../i18n';
 
 export const HOST_PLAYS = 'santa-host-play'; // '0': did not play the last time
 

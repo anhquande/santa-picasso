@@ -5,6 +5,7 @@ import { type Result } from '../album/saved-games';
 import { type TextKey } from '../texts';
 import { type HostGame } from './game';
 import { getMeter } from './host-store';
+import { net } from '../session/connection';
 
 export type Message = { key: TextKey; params?: Record<string, string | number> };
 export type Live = {

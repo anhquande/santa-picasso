@@ -13,6 +13,10 @@ import {
   type HostTeams,
 } from './game';
 import { drawerUrl, guideUrl, invitation } from './links';
+import { net } from '../session/connection';
+import { isOnline, splitAvatar, teamName, teamsOf } from '../rules/teams';
+import { copyText } from '../browser';
+import { I18N } from '../../i18n';
 
 type Props = { room: string; watch: boolean; game: HostGame; teams: HostTeams; blocked: Blocked };
 

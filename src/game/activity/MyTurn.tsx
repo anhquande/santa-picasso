@@ -8,6 +8,9 @@ import { DrawTurn } from './DrawTurn';
 import { type ActivityLive, type Card, type CardWord, type Guess, type LiveTurn } from './game';
 import { BuzzQuestion, JudgeQuestion, type Command } from './Judge';
 import { type Description } from './useDescription';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { actForms, actMatch } from '../rules/answers';
 
 const REFEREE_FIRST = 1500; // ms
 

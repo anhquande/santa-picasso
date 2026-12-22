@@ -20,7 +20,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      // These scripts share globals at runtime across files.
+      // TypeScript checks the names.
       'no-undef': 'off',
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-redeclare': 'off',
@@ -54,13 +54,6 @@ export default [
     rules: {
       // The Babel parser handles TypeScript syntax but does not provide TS-aware variable usage checks.
       'no-unused-vars': 'off',
-    },
-  },
-  {
-    files: ['src/**/*.{js,ts}'],
-    rules: {
-      // Some application globals (such as net) are assigned by another classic script.
-      'no-unassigned-vars': 'off',
     },
   },
   {

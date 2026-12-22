@@ -10,6 +10,9 @@ import {
 } from './album/saved-games';
 import { playVoices } from './story-voice';
 import { useT } from './texts';
+import { entChars, entMsgs, stTypeOut } from './rules/telephone';
+import { chAv, chColor, chName } from './rules/people';
+import { imgSrc } from './browser';
 
 type Props = {
   game: TelephoneGame;

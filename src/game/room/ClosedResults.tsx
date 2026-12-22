@@ -3,6 +3,9 @@ import { clapsOf, winnersOf, type Result } from '../album/saved-games';
 import { AnswerList } from '../AnswerList';
 import { useT } from '../texts';
 import { readClosedResults, type ClosedResults as Results } from './closed-results';
+import { teamName, topTeams } from '../rules/teams';
+import { chAvName } from '../rules/people';
+import { Santa } from '../../santa';
 
 type TeamResults = Extract<Results, { kind: 'teams' }>;
 type ActivityResults = Extract<Results, { kind: 'activity' }>;

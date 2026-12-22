@@ -7,6 +7,19 @@ import { HOST_PLAYS } from './host-player';
 import { showWatchLink } from './links';
 import { openPlayers } from './PlayersDialog';
 import { openReadmit } from './ReadmitDialog';
+import { setCurRoom, setHostingRoom } from '../session/room';
+import { forgetHost, rememberHost } from '../session/recent-rooms';
+import { watchNotice } from '../session/notice';
+import { hostPinOk, pinHash, savePin } from '../session/host-pin';
+import { net } from '../session/connection';
+import { deadLink, roomGone, roomShut, watchClosed } from '../session/closed';
+import { ALL_TEAMS, zeroScores } from '../rules/teams';
+import { referee, setCurRef } from '../rules/referee';
+import { show } from '../page';
+import { navPush, navSet } from '../navigation';
+import { REF, genCode } from '../browser';
+import { cleanupRooms } from '../admin';
+import { I18N } from '../../i18n';
 
 export type GameKind = 'hall' | 'online' | 'chain' | 'activity';
 const CLEAN_UP_AFTER = 3000; // ms
@@ -64,38 +77,24 @@ async function enter(room: string, watch: boolean) {
   (here ? navSet : navPush)('host', `?${query}=${room}`);
   if (watch) {
     document.body.classList.add('spectator');
-    document.getElementById('watchBadge')!.classList.remove('hidden');
     watchNotice(room);
   } else {
     rememberHost(room);
     net.presence(room, 'host/online');
     net.set(room, 'seen', net.now()).catch(() => {});
-    hostingRoom = room;
+    setHostingRoom(room);
   }
-  curRoom = room;
+  setCurRoom(room);
   watchClosed(room, !watch);
-  connectMenu(room, watch);
-  curRef = referee(room, { host: !watch, watch, fx: { beep: watch ? () => {} : beep, cheer } });
+  setCurRef(referee(room, { host: !watch, watch, fx: { beep: watch ? () => {} : beep, cheer } }));
   setHost({ room, watch });
   // The page before stays until the game is here. HostScreen then goes on to the screen of the game.
   await new Promise<void>((resolve) => net.on(room, 'game', () => resolve()));
   show('hostLobby');
 }
 
-// The buttons at the side of the page
-function connectMenu(room: string, watch: boolean) {
-  const onClick = (id: string, action: () => void) => {
-    document.getElementById(id)!.onclick = action;
-  };
-  onClick('btnHome', leaveRoom);
-  if (watch) return;
-  onClick('sideWatch', () => showWatchLink(room));
-  onClick('btnMic', () => void dialogs.micTest(getMeter()));
-  onClick('btnNotice', () => void dialogs.sendNotice(room));
-  onClick('btnPlayers', () => void openPlayers(room));
-  onClick('btnRejoin', () => void openReadmit(room));
-  onClick('btnCloseRoom', () => {
-    if (roomShut || !confirm(I18N.t('closeRoomQ', { room }))) return;
-    net.update(room, '', { closed: { at: net.now() }, judge: null }).catch((error: Error) => alert(error.message));
-  });
+// 🚪
+export function closeRoom(room: string) {
+  if (roomShut || !confirm(I18N.t('closeRoomQ', { room }))) return;
+  net.update(room, '', { closed: { at: net.now() }, judge: null }).catch((error: Error) => alert(error.message));
 }

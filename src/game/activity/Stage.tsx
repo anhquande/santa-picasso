@@ -3,6 +3,7 @@ import { ClipButton, clipSeconds, clips, usePlayingClip } from '../ClipButton';
 import { useT } from '../texts';
 import { fullName, type ActivityLive, type LiveTurn } from './game';
 import { type Description, type Recording } from './useDescription';
+import { chAv, chColor } from '../rules/people';
 
 type Props = { game: ActivityLive; turn: LiveTurn; description: Description };
 

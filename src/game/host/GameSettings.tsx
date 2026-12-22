@@ -11,6 +11,8 @@ import { chooseGame, type GameKind } from './open-room';
 import { type SettingsProps } from './settings';
 import { WordLists } from './WordLists';
 import { type WordDeck } from './word-lists';
+import { DEVICE_ID } from '../session/device';
+import { nTeams, zeroScores } from '../rules/teams';
 
 type Props = SettingsProps & { room: string; game: HostGame; players: Players };
 

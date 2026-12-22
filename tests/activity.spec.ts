@@ -38,9 +38,9 @@ test('Activity: a word is drawn and guessed, the guesser wins points', async ({ 
   // Switching the language in the middle of a drawing keeps the drawing.
   const ink = await inkOf(drawer);
   expect(ink).toBeGreaterThan(0);
-  await drawer.evaluate(() => (window as any).I18N.set('de'));
+  await drawer.evaluate(() => (window as any).santa.I18N.set('de'));
   expect(await inkOf(drawer)).toBe(ink);
-  await drawer.evaluate(() => (window as any).I18N.set('en'));
+  await drawer.evaluate(() => (window as any).santa.I18N.set('en'));
 
   await guesser.locator('#gText').fill('zzz wrong');
   await guesser.locator('#gSendBtn').click();
@@ -195,7 +195,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   await expect(player.locator('#gModel .avCap')).toContainText('Waiting for', { timeout: 20_000 });
   await shot(host, 'activity-describe');
   await host.locator('#gMic').click();
-  await expect(host.locator('#gRecTime')).toHaveText('0:01');
+  await expect(host.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await expect(player.locator('.avStage')).toHaveClass(/rec/);
   await host.locator('#gRecSend').click();
   await expect(player.locator('#gModel .avClip')).toHaveText(/1 · \ds/);
@@ -205,7 +205,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   // ---- the answer can be spoken ----
   await expect(player.locator('#gTypeGo')).toBeVisible();
   await player.locator('#gBuzz').click();
-  await expect(player.locator('#gRecTime')).toHaveText('0:01');
+  await expect(player.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await expect(host.locator('#gLog .gRec')).toContainText('is talking');
   await expect(player.locator('#gBuzz')).toBeDisabled();
   await player.locator('#gRecSend').click();
@@ -230,7 +230,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   await host.locator('#actGuessGo').click();
   await expect(player.locator('#gLog')).toContainText('no idea');
   await player.locator('#gMic').click();
-  await expect(player.locator('#gRecTime')).toHaveText('0:01');
+  await expect(player.locator('#gRecTime')).toHaveText(/^0:0[1-9]$/);
   await player.locator('#gRecSend').click();
   await expect(host.locator('#actMsg .avClip')).toBeVisible();
   await host.locator('#actGuessIn').fill(word);

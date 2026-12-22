@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { type Lang } from '../../ui/useLang';
 import { type HostGame } from './game';
 import { saveGame } from './host-store';
+import { chSecs, isAct } from '../rules/kinds';
+import { ACT_AGE_GROUPS, ageSel } from '../rules/ages';
+import { I18N } from '../../i18n';
 
 export type GameConfig = {
   tDesc?: number; // seconds

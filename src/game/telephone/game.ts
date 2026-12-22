@@ -1,6 +1,8 @@
 // A running game of Telephone as the players read it
 import { type TelephoneGame } from '../album/saved-games';
 import { type ChatMessage } from '../chat/messages';
+import { DEVICE_ID } from '../session/device';
+import { chStory, entMsgs } from '../rules/telephone';
 
 export type LiveTelephone = Partial<Omit<TelephoneGame, 'play'>> & {
   play?: string;
@@ -39,8 +41,8 @@ export function currentStep(room: string, game: LiveTelephone): Step | null {
   };
 }
 
-export const messagesOf = (entry: unknown): ChatMessage[] =>
-  entMsgs(entry).map(({ k, ...message }: Omit<ChatMessage, 'key'> & { k: string }) => ({ ...message, key: k }));
+export const messagesOf = (entry: Parameters<typeof entMsgs>[0]): ChatMessage[] =>
+  entMsgs(entry).map(({ k, ...message }) => ({ ...message, key: k }));
 
 // The strokes of a step in the browser's storage
 export const strokesOf = (room: string) => `santa-chain:${room}:`;

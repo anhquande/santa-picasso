@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type LiveTurn } from './game';
+import { net } from '../session/connection';
 
 // The time of the server, read again and again while it is needed
 export function useNow(active: boolean, every = 250): number {

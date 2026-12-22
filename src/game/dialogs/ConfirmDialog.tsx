@@ -1,5 +1,6 @@
 import { Dialog } from '../../ui/Dialog';
 import { useText, useT, type Text } from '../texts';
+import { I18N } from '../../i18n';
 
 export type Question = { title: Text; text: Text; yes?: Text; danger?: boolean };
 type Props = Question & { onAnswer: (yes: boolean) => void };

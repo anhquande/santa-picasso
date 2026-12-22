@@ -1,6 +1,8 @@
 // The map of Activity: a snowy field with a winding road from the start (bottom left) up to the castle. The map is
 // drawn once per game; after that only the pawns move, one stone at a time. React does not touch what is inside.
 import { type ActivityLive } from './game';
+import { isBlk } from '../session/blocked';
+import { chAv, chColor, chName, hostTagT } from '../rules/people';
 
 type Point = [number, number];
 

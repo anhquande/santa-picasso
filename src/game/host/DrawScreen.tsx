@@ -10,6 +10,11 @@ import { Countdown, togglePause } from './Countdown';
 import { hasDrawer, type Blocked, type HostGame, type HostTeams } from './game';
 import { saveGame } from './host-store';
 import { readmitTeam } from './links';
+import { net } from '../session/connection';
+import { isOnline, revealSeq, teamName, teamsOf } from '../rules/teams';
+import { imgSrc } from '../browser';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
 
 type Props = { room: string; watch: boolean; game: HostGame; teams: HostTeams; blocked: Blocked };
 type Drawings = Record<string, string> | null;

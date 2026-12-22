@@ -8,16 +8,12 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="/css/style.scss">
-<script type="module" src="/src/vite-entry.ts"></script>
+<script type="module" src="/src/game/start.tsx"></script>
 </head>
 <body>
-<div id="modeBanner" class="banner hidden"></div>
-<div id="netBadge" class="netBadge hidden" data-i18n="offline"></div>
-<div id="blkBadge" class="blkBadge hidden" data-i18n="plStBlocked"></div>
 <div class="snow" aria-hidden="true"></div>
-<aside id="appSide" class="appSide"><button id="btnHome" class="homeNavBtn" data-i18n-title="homeTitle"><span class="arw">⬅</span> <span data-i18n="homeBtn"></span></button><button id="sideWatch" class="watchBtn sideWatch" data-i18n-title="watchBtn"><span class="eye">👀</span><span data-i18n="watchShort"></span></button><div class="sideTop"><div id="watchBadge" class="watchBadge hidden" data-i18n-title="watchBadge"><span class="eye">👀</span><span data-i18n="watchShort"></span></div></div><div id="sideBottom" class="sideBottom"><button id="btnCloseRoom" class="closeNavBtn hostOnly" data-i18n-title="closeRoomTip" aria-label="Close room">🚪</button><button id="btnNotice" class="ntNavBtn hostOnly" data-i18n-title="ntNavTip" aria-label="Announce">📣</button><button id="btnPlayers" class="plNavBtn hostOnly" data-i18n-title="plNavTip" aria-label="Players">👥</button><button id="btnRejoin" class="rjNavBtn hostOnly" data-i18n-title="rjNavTip" aria-label="Rejoin">📱</button><button id="btnMic" class="micNavBtn hostOnly" data-i18n-title="micTest" aria-label="Microphone">🎤</button><button id="btnFeedback" class="gearBtn fbNavBtn" data-i18n-title="fbTitle" aria-label="Feedback">💬</button><button id="btnHelp" class="gearBtn helpBtn" data-i18n-title="helpTitle" aria-label="Help">❓</button><button id="btnSettings" class="gearBtn" data-i18n-title="settingsTitle" aria-label="Settings">⚙️</button><button id="btnAdmin" class="adminBtn" data-i18n-title="adminTitle" aria-label="Admin">🔐</button></div></aside>
 
-<!-- Màn hình, hộp thoại và thông báo: React (src/ui/bridge.tsx) -->
+<!-- Everything else: React (src/game/start.tsx) -->
 <div id="ui"></div>
 
 </body>

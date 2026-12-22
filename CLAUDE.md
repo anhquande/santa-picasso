@@ -3,10 +3,10 @@
 Project notes for Claude. Read them before working on this repo.
 
 ## Project
-Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, Telephone, Activity). Plain static HTML/CSS/JavaScript, Firebase Realtime Database links the devices, UI in VI / EN / DE / FR. Hosted on Firebase Hosting (https://santa-picasso.web.app) and GitHub Pages.
+Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, Telephone, Activity). Static web app in TypeScript and React, Firebase Realtime Database links the devices, UI in VI / EN / DE / FR. Hosted on Firebase Hosting (https://santa-picasso.web.app) and GitHub Pages.
 
 ## Where things are written down
-- `.specify/memory/constitution.md`: the rules every change must follow (version 2.1.0: TypeScript with one build step, React for the UI, no CDN, online/offline, 4 languages, hashed file names instead of `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first. Until `specs/019-react-migration` is implemented, the transition note of principle I applies (the game page is not React yet).
+- `.specify/memory/constitution.md`: the rules every change must follow (version 2.1.1: TypeScript with one build step, React for the UI, no CDN, online/offline, 4 languages, hashed file names instead of `?v=`, deploy via GitHub Actions, spec-driven workflow). Read it first.
 - `specs/000-baseline/spec.md`: shared project context and runtime constraints.
 - `specs/000-baseline/implementation-notes.md`: the old detailed notes (ids, RTDB paths, i18n keys, Quan's decisions). Use them when planning; the specs win where they differ.
 - `specs/README.md`: catalog of current app and operations behavior. Read the relevant as-built spec before changing a feature.
@@ -20,7 +20,7 @@ Santa Picasso is a Christmas party drawing game (Blind Draw, Blind Draw Online, 
 - When a change alters behavior already described by an as-built spec, update that spec in the same PR. Update the baseline when shared project context changes.
 
 ## Rules for every change (details in the constitution)
-- One build (`npm run build` → `dist/`), React as the only UI framework (specs/019-react-migration), other browser libraries only with an approved plan, no external CDN assets: everything must load offline. React components are `.tsx` modules (`src/feedback/` is the ideas page, `src/ui/` the shared parts, `src/game/` the moved parts of the game page; old scripts open them through `window.UI`, see `src/ui/bridge.tsx`); the rest of `src/` is TypeScript global scripts (no import/export, one shared scope; shared globals in `types/globals.d.ts`) until it is moved; the HTML and the loader name the output files `js/...`. `src/qrcode.js` is third-party JavaScript.
+- One build (`npm run build` → `dist/`), React as the only UI framework, other browser libraries only with an approved plan, no external CDN assets: everything must load offline. All code is ES modules: `src/game/` is the game page (entry `start.tsx`; `rules/` = game rules and referee, `session/` = this device and its room), `src/feedback/` the ideas page, `src/ui/` the shared parts. `window.santa` (`net`, `I18N`) exists for the tests and the console only. `src/qrcode.js` is third-party JavaScript.
 - New RTDB paths go into `database.rules.json`; online, emulator and test mode (LocalNet) must all work.
 - Every visible text in all 4 languages (`src/i18n/<language>.ts`).
 - No `?v=` stamps: `npm run build` gives JS/CSS content-hashed names. Run `npm run typecheck`, `npm run build` and `npm run test:smoke` before a PR (CI runs them too). The tests play all four games; `npm run test:compare -- <commit>` compares screenshots with an older commit.

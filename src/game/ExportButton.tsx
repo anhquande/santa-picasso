@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { saveFile, type SavedFile } from './album/files';
+import { isMobile } from './browser';
 
 const made = new Map<string, SavedFile>(); // by cacheKey: the same file is made only once
 export function forgetFiles(prefix: string) {

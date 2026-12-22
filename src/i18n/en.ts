@@ -1,5 +1,5 @@
 // English texts of the game (see src/i18n.ts).
-const TEXTS_EN = {
+export const TEXTS_EN = {
   ideasLink: '💡 Ideas & roadmap',
   ideasMore: '💡 See everyone’s ideas, vote and follow the roadmap',
   ideasAdm: '💡 Open the community ideas page (set roadmap status)',
@@ -1026,4 +1026,5 @@ const TEXTS_EN = {
     'Jumping with a balloon next to a street lamp on a snowy night, with one pine tree',
   ],
 };
-(window.I18N_TEXTS = window.I18N_TEXTS || {}).en = TEXTS_EN;
+
+export default TEXTS_EN;

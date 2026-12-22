@@ -27,6 +27,14 @@ import { SantaPicture } from '../SantaPicture';
 import { StoryLog } from '../StoryLog';
 import { useT } from '../texts';
 import { VoiceClips } from '../VoiceClips';
+import { net } from '../session/connection';
+import { teamName } from '../rules/teams';
+import { chAvName, chName } from '../rules/people';
+import { LANG_FLAG } from '../rules/answers';
+import { navBack, navSet } from '../navigation';
+import { imgSrc } from '../browser';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
 
 type Entry = SavedGame & { id: string };
 type ViewProps<Game> = { room: string; id: string; game: Game; note?: string; onError: (error: Error) => void };
@@ -46,8 +54,8 @@ export function AlbumScreen() {
 
   useEffect(() => {
     let active = true;
-    net.get(room, 'historyIdx').then(
-      (index: Record<string, SavedGame> | null) => {
+    net.get<Record<string, SavedGame>>(room, 'historyIdx').then(
+      (index) => {
         if (!active) return;
         const entries = Object.entries(index || {})
           .map(([key, entry]) => ({ ...entry, id: key }))

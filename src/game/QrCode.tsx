@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { qrcode } from '../qrcode';
 
 const MARGIN = 2 / 6; // of a dot
 

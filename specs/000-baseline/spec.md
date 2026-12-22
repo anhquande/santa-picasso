@@ -10,7 +10,7 @@ Santa Picasso is a browser-based party drawing game. A host runs a room on a sha
 
 ## Shared project context
 
-- The app is a static HTML, CSS, and JavaScript project (moving to TypeScript, specs/018-typescript-build). One build (`npm run build`, Vite) minifies it into `dist/` with content-hashed file names; browsers load only the build and nothing from npm or a CDN.
+- The app is a static web app in TypeScript with React as its only UI framework. One build (`npm run build`, Vite) minifies it into `dist/` with content-hashed file names; browsers load only the build and nothing from npm or a CDN.
 - The game can use a hosted online service, an offline local network, or a same-browser local test mode. See [Online, Offline, and Local Test Modes](../015-connection-modes/spec.md).
 - The interface supports Vietnamese, English, German, and French.
 - The host and participant screens share one room and selected game. Individual game rules and role behavior are captured in their feature specifications.
@@ -29,9 +29,9 @@ Santa Picasso is a browser-based party drawing game. A host runs a room on a sha
 
 ## Code and operations map
 
-- `index.html` contains the game screens; `js/app/` (classic scripts loaded in order by `js/app/loader.js`) coordinates rooms, game flows, host actions, administration, and archives.
-- `js/board.js` contains the drawing board; `js/custom.js` manages custom reference pictures; `js/wordlist.js` reads Activity word decks.
-- `js/net.js` selects and synchronizes the connection mode; `src/i18n/` provides the main game's translations; `src/feedback/` (React) is the standalone ideas page.
+- `src/game/` (React components and ES modules, entry `start.tsx`) contains the game page: screens, dialogs, game rules (`rules/`), and what a device knows about its room (`session/`).
+- `src/board.ts` contains the drawing board; `src/custom.ts` manages custom reference pictures; `src/wordlist.ts` reads Activity word decks.
+- `src/net.ts` selects and synchronizes the connection mode; `src/i18n/` provides the main game's translations; `src/feedback/` (React) is the standalone ideas page.
 - `database.rules.json` contains database rules; `firebase.json` and the platform start scripts support local hosting; the deployment workflow publishes the hosted game.
 
 ## How to use this baseline

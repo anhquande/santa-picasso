@@ -11,6 +11,9 @@ import { forgetStrokes, savedStrokes, saveStrokes } from '../play/strokes';
 import { useT } from '../texts';
 import { messagesOf, strokesOf, type LiveTelephone, type Step } from './game';
 import { useStepEnd } from './useStepEnd';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { chInput } from '../rules/telephone';
 
 type Props = {
   room: string;

@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { useT } from '../texts';
 import { CardFront, CardScene } from './Cards';
 import { type ActivityLive, type Card, type LiveTurn } from './game';
+import { net } from '../session/connection';
+import { actDescOnly, actMixed } from '../rules/cards';
+import { micOk } from '../browser';
 
 const TURNS_OVER = 700; // ms, the animation of the chosen word
 const NO_ANSWER = 6000; // the referee does not deal a card: the pile can be touched again

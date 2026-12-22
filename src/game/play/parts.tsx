@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { dialogs } from '../dialogs';
 import { useT } from '../texts';
 import { rememberLeaving } from './hooks';
+import { net } from '../session/connection';
+import { navBack, setLeaveGuard } from '../navigation';
+import { SITE_URL, fmt } from '../browser';
+import { albumUrl } from '../album/archive';
 
 export function RoomChip({ room }: { room: string }) {
   const t = useT();
@@ -79,7 +83,7 @@ export function HoldBackButton() {
         return;
       }
       setHolding(false);
-      leaveGuard = null;
+      setLeaveGuard(null);
       rememberLeaving();
       navBack();
     });
@@ -147,7 +151,6 @@ export function FullscreenButton() {
 }
 
 // After the last round: album, a room of one's own, feedback, another room.
-// The clicks on the last two are handled in src/app/admin.ts by their class.
 export function AfterGame({ room, archive }: { room: string; archive?: string }) {
   const t = useT();
   return (
@@ -162,11 +165,11 @@ export function AfterGame({ room, archive }: { room: string; archive?: string })
         {t('hostOwn')}
       </a>
       <br />
-      <button type="button" className="albLink fbOpen">
+      <button type="button" className="albLink fbOpen" onClick={() => void dialogs.feedback()}>
         {t('fbShort')}
       </button>
       <br />
-      <button type="button" className="albLink roomOther">
+      <button type="button" className="albLink" onClick={() => void dialogs.switchRoom(room)}>
         {t('roomOther')}
       </button>
     </>

@@ -1,19 +1,17 @@
-// The moved screens. show() in src/app/core.ts says which screen is on; its component exists only while it is
-// shown, so its timers and listeners stop with it.
-import { useSyncExternalStore, type ComponentType } from 'react';
-import { flushSync } from 'react-dom';
+// The screens of the game page. show() says which one is on (src/game/page.ts); its component exists only while
+// it is shown, so its timers and listeners stop with it.
+import { type ComponentType } from 'react';
 import { ErrorBoundary } from '../../ui/ErrorMessage';
-import { setConnected, showHome } from '../home/home-store';
 import { HostScreen } from '../host/HostScreen';
-import { getHost, getHostTitle } from '../host/host-store';
-import { openRoom } from '../host/open-room';
+import { getHost } from '../host/host-store';
+import { useScreen } from '../page';
 import { AdminScreen } from './AdminScreen';
 import { AlbumScreen } from './AlbumScreen';
 import { HelpScreen } from './HelpScreen';
 import { HomeScreen } from './HomeScreen';
-import { getPlay, playerLabel } from '../play/play-store';
+import { getPlay } from '../play/play-store';
 import { PlayScreen } from './PlayScreen';
-import { resetSettings, SettingsScreen } from './SettingsScreen';
+import { SettingsScreen } from './SettingsScreen';
 
 const SCREENS: Record<string, ComponentType> = {
   admin: AdminScreen,
@@ -32,29 +30,8 @@ const SEVERAL: Record<string, string[]> = {
   activity: ['wait', 'player', 'guide', 'hostAct'],
 };
 
-let current = '';
-const readers = new Set<() => void>();
-function subscribe(onChange: () => void) {
-  readers.add(onChange);
-  return () => readers.delete(onChange);
-}
-
-export const screenActions = {
-  setScreen(id: string) {
-    current = id;
-    flushSync(() => readers.forEach((reader) => reader()));
-  },
-  resetSettings,
-  setConnected,
-  showHome,
-  playerLabel,
-  openRoom,
-  getHost,
-  getHostTitle,
-};
-
 export function Screens() {
-  const id = useSyncExternalStore(subscribe, () => current);
+  const id = useScreen();
   const kind = getHost() ? 'host' : getPlay()?.kind || '';
   const several = kind === 'host' || !!SEVERAL[kind]?.includes(id);
   const Screen = kind === 'host' ? HostScreen : several ? PlayScreen : SCREENS[id];

@@ -4,6 +4,8 @@ import { type ActivityGame, type Turn } from './album/saved-games';
 import { useT } from './texts';
 import { VoiceClips } from './VoiceClips';
 import { WordIn } from './WordIn';
+import { chAvName } from './rules/people';
+import { LANG_FLAG, actBonusTag } from './rules/answers';
 
 export type Answer = Turn & { wx?: Partial<Record<Lang, string>> }; // wx: the word in the other languages
 

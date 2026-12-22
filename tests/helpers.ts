@@ -1,6 +1,8 @@
 // Shared helpers of the Playwright tests: one browser context = one device (own storage, own player).
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { ADMIN_HASH } from '../src/config';
 
 export type Lang = 'vi' | 'en' | 'de' | 'fr';
 export type Game = 'hall' | 'online' | 'chain' | 'activity';
@@ -80,13 +82,17 @@ export async function newContext(browser: Browser, lang: Lang, name?: string) {
   return ctx;
 }
 
-// The app parts load after the page (js/app/loader.js); wait until the last one has run.
+// The page is shown before the database is connected.
 export const appReady = (page: Page) =>
-  page.waitForFunction(
-    () => document.body.dataset.ready || typeof (window as any).renderGames === 'function', // the second: before 019 step 7
-    null,
-    { timeout: 20_000 },
-  );
+  page.waitForFunction(() => document.body.dataset.ready, null, { timeout: 20_000 });
+
+// The real admin password is not in the sources: this page gets the hash of a test password.
+export const setAdminPassword = (page: Page, password: string) =>
+  page.route(/\/js\/[^/]*\.js/, async (route) => {
+    const response = await route.fetch();
+    const hash = createHash('sha256').update(password).digest('hex');
+    await route.fulfill({ response, body: (await response.text()).replaceAll(ADMIN_HASH, hash) });
+  });
 
 export async function createRoom(page: Page, game: Game): Promise<string> {
   await page.goto('/');

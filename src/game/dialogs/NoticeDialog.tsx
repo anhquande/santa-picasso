@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { useRoom } from '../../ui/room-store';
 import { useT, useTexts } from '../texts';
+import { NT_MAX } from '../session/notice';
+import { net } from '../session/connection';
+import { isMobile } from '../browser';
 
 type Notice = { id: string; text: string; at: number; seen?: Record<string, true> };
 

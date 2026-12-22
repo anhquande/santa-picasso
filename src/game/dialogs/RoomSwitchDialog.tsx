@@ -5,13 +5,16 @@ import { Rich } from '../../ui/Rich';
 import { RecentRooms } from '../room/RecentRooms';
 import { goToRoom, useRoomCode } from '../room/room-code';
 import { useT } from '../texts';
+import { readRecent } from '../session/recent-rooms';
+import { leaveGuard, setLeaveGuard } from '../navigation';
+import { isMobile } from '../browser';
 
 export function RoomSwitchDialog({ room, onClose }: { room: string; onClose: () => void }) {
   const t = useT();
   const code = useRoomCode((next) => {
     onClose();
     if (leaveGuard && !leaveGuard()) return; // in the middle of a game: asks first
-    leaveGuard = null;
+    setLeaveGuard(null);
     goToRoom(next);
   }, room);
   useEffect(() => {

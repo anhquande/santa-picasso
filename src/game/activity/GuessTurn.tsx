@@ -16,6 +16,10 @@ import { useFreshCard, useNow } from './hooks';
 import { VoiceStage } from './Stage';
 import { type Description } from './useDescription';
 import { useAlive, useSpeaking } from './useVoiceRoom';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { chAvName } from '../rules/people';
+import { imgSrc, micOk } from '../browser';
 
 const REFEREE_ANSWERS = 4000; // ms
 

@@ -6,6 +6,10 @@ import { type Player, type Players } from '../ProfileForm';
 import { useT, type TextKey } from '../texts';
 import { setBlocked } from './blocking';
 import { playersIn, shortName, type Blocked, type HostGame, type HostTeams } from './game';
+import { DEVICE_ID } from '../session/device';
+import { teamName, teamsOf } from '../rules/teams';
+import { chAv, chColor } from '../rules/people';
+import { isSolo } from '../rules/kinds';
 
 export const openPlayers = (room: string) =>
   openLayer('players', (close) => <PlayersDialog room={room} onClose={() => close(true)} />);

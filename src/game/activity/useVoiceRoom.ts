@@ -1,5 +1,6 @@
 // The voice of a player during a turn: tells the others who is speaking. Nothing is sent once the turn is over.
 import { useEffect, useRef } from 'react';
+import { net } from '../session/connection';
 
 export function useSpeaking(room: string, path: string, value: object) {
   return (on: boolean) => {

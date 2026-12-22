@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { useT, useText, type Text } from '../texts';
+import { qrSvg } from '../qr';
+import { copyText } from '../browser';
 
 export type QrLink = { title: Text; hint: Text; url: string; invitation?: () => string }; // with copy and share buttons
 

@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useNow } from '../activity/hooks';
 import { beep } from '../beep';
 import { type HostGame } from './game';
+import { net } from '../session/connection';
+import { fmt } from '../browser';
 
 const LAST_SECONDS = 10_000; // ms; the clock turns yellow
 

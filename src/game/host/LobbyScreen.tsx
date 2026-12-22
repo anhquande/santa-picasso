@@ -10,6 +10,9 @@ import { PlayerList } from './PlayerList';
 import { type SettingsProps } from './settings';
 import { startGame } from './start';
 import { TeamCards } from './TeamCards';
+import { myPin } from '../session/host-pin';
+import { isOnline, teamsOf } from '../rules/teams';
+import { ACT_MIN, CH_MIN, isAct, isSolo } from '../rules/kinds';
 
 type Props = SettingsProps & {
   room: string;

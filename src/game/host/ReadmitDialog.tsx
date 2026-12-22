@@ -6,6 +6,10 @@ import { type Players } from '../ProfileForm';
 import { useT } from '../texts';
 import { playersIn, type HostGame, type HostTeams } from './game';
 import { readmitPlayer, readmitTeam } from './links';
+import { DEVICE_ID } from '../session/device';
+import { teamName, teamsOf } from '../rules/teams';
+import { chAv, chColor, chName } from '../rules/people';
+import { isSolo } from '../rules/kinds';
 
 export const openReadmit = (room: string) =>
   openLayer('readmit', (close) => <ReadmitDialog room={room} onClose={() => close(true)} />);

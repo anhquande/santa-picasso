@@ -13,6 +13,13 @@ import { guessesOf, type ActivityLive } from './game';
 import { GuessTurn } from './GuessTurn';
 import { MyTurn } from './MyTurn';
 import { useDescription } from './useDescription';
+import { followGame } from '../session/slots';
+import { curRoom, hostingRoom } from '../session/room';
+import { DEVICE_ID } from '../session/device';
+import { chColor } from '../rules/people';
+import { ACT_MIN, isAct } from '../rules/kinds';
+import { show } from '../page';
+import { setGameRole } from '../dialogs/GameInfoDialog';
 
 export function ActivityPlay() {
   const play = getPlay();
@@ -95,7 +102,7 @@ function PlayerRules({ room, game, playing }: RulesProps) {
   const t = useT();
   useLeaveGuard(playing ? t('leaveChain') : null);
   useEffect(() => {
-    if (game && !followGame(room, 'act', game)) setHelpCtx(game, 'solo');
+    if (game && !followGame(room, 'act', game)) setGameRole(game, 'solo');
   }, [room, game]);
   return null;
 }

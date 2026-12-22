@@ -4,6 +4,8 @@ import { useRoom } from '../../ui/room-store';
 import { clips } from '../ClipButton';
 import { LiveVoice, type LiveStream } from '../chat/live-voice';
 import { isSpeaking } from './game';
+import { net } from '../session/connection';
+import { bgmMute } from '../browser';
 
 export type Recording = { k: string; voice: string; dur?: number; at?: number; sid?: string };
 export type Description = { recordings: Recording[]; speaking: boolean };

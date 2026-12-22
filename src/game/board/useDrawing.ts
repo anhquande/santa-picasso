@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BLACK, MARKER, type BoardCanvas, type Brush } from './board';
 import { StickerEditor } from './sticker-editor';
+import { Board } from '../../board';
 
 export type Tool = 'brush' | 'eraser' | 'fill' | 'select';
 type Options = {
@@ -29,7 +30,7 @@ export function useDrawing({ enabled, onChange, onDraw }: Options) {
   // Layout effects: the canvas is ready for the effects of the game that uses it.
   useLayoutEffect(() => {
     const element = canvas.current!;
-    const created: BoardCanvas = new Board(element);
+    const created: BoardCanvas = new Board(element) as unknown as BoardCanvas;
     created.onchange = () => calls.current.onChange();
     created.onpen = () => setPenSeen(true);
     board.current = created;

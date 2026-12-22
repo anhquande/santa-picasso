@@ -9,6 +9,11 @@ import { Confetti } from './Confetti';
 import { type HostGame, type HostTeams } from './game';
 import { saveGame } from './host-store';
 import { backToLobby } from './start';
+import { net } from '../session/connection';
+import { teamName, teamsOf, topTeams, totalClaps, zeroScores } from '../rules/teams';
+import { imgSrc } from '../browser';
+import { archiveGame } from '../album/archive';
+import { Fireworks } from '../../fireworks';
 
 type Props = { room: string; watch: boolean; game: HostGame; teams: HostTeams };
 
@@ -154,5 +159,8 @@ function TeamResult({ team, name, medal, versus, picture, points, claps, won, fi
 
 const emptyPicture = (text: string) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><text x="200" y="160" text-anchor="middle" font-size="24">${esc(text)}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><text x="200" y="160" text-anchor="middle" font-size="24">${escapeXml(text)}</text></svg>`,
   )}`;
+
+const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapeXml = (text: string) => text.replace(/[&<>"]/g, (character) => ENTITIES[character]);

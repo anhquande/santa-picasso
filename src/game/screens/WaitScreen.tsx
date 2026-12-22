@@ -7,6 +7,12 @@ import { dialogs } from '../dialogs';
 import { useLeads } from '../play/play-store';
 import { type Players } from '../ProfileForm';
 import { useT, useTexts } from '../texts';
+import { isBlk } from '../session/blocked';
+import { curRef } from '../rules/referee';
+import { CH_COLORS } from '../rules/people';
+import { isAct, isChain } from '../rules/kinds';
+import { actCardsOk } from '../rules/cards';
+import { Santa } from '../../santa';
 
 type Waiting = {
   room: string;
@@ -100,7 +106,7 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
     if (!curRef?.hostAway()) return;
     setStarting(true);
     try {
-      await (isChain(game) ? curRef.startChain() : curRef.startAct());
+      await (isChain(game) ? curRef?.startChain() : curRef?.startAct());
     } catch (problem) {
       console.warn('start', problem);
     }

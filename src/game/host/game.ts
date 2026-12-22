@@ -5,6 +5,7 @@ import { type RoomTeam, type TeamGame } from '../play/game';
 import { type LiveTelephone } from '../telephone/game';
 import { type GameConfig } from './settings';
 import { type ListSummary } from './word-lists';
+import { AVATARS } from '../rules/people';
 
 export type HostGame = Omit<TeamGame, 'phase'> &
   Pick<LiveTelephone, 'ring' | 'names' | 'avs' | 'steps' | 'step' | 'out' | 'up'> &
