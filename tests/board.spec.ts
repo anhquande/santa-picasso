@@ -6,7 +6,9 @@ import { createRoom, draw, fakeMicrophone, inkOf, Party, shot } from './helpers'
 const pixels = (page: Page) =>
   page.locator('#board').evaluate((canvas: HTMLCanvasElement) => {
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
-    return data.reduce((hash, value) => (hash * 31 + value) | 0, 7);
+    let hash = 7;
+    for (const pixel of new Uint32Array(data.buffer)) hash = (hash * 31 + pixel) | 0;
+    return hash;
   });
 
 async function drag(page: Page, from: Locator, dx: number, dy: number) {

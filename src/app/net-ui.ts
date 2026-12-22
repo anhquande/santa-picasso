@@ -15,14 +15,6 @@ if (net.mode === 'local') {
   b.classList.remove('hidden');
   b.setAttribute('data-i18n', 'localMode');
   I18N.apply();
-} else {
-  // icon nhỏ cạnh tên đội / mã phòng: 🌐 Firebase thật, 🏠 Emulator trên laptop (offline)
-  document.querySelectorAll('.modeIcon').forEach((el) => {
-    el.textContent = net.emu ? '🏠' : '🌐';
-    el.setAttribute('data-i18n-title', net.emu ? 'modeOffline' : 'modeOnline');
-    el.classList.remove('hidden');
-  });
-  I18N.apply();
 }
 // Mã QR vẽ thẳng lên canvas (poster, PDF)
 function drawQr(x: any, url: any, px: any, py: any, size: any) {

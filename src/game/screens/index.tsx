@@ -4,6 +4,9 @@ import { useSyncExternalStore, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import { ErrorBoundary } from '../../ui/ErrorMessage';
 import { setConnected, showHome } from '../home/home-store';
+import { HostScreen } from '../host/HostScreen';
+import { getHost, getHostTitle } from '../host/host-store';
+import { openRoom } from '../host/open-room';
 import { AdminScreen } from './AdminScreen';
 import { AlbumScreen } from './AlbumScreen';
 import { HelpScreen } from './HelpScreen';
@@ -11,7 +14,6 @@ import { HomeScreen } from './HomeScreen';
 import { getPlay, playerLabel } from '../play/play-store';
 import { PlayScreen } from './PlayScreen';
 import { resetSettings, SettingsScreen } from './SettingsScreen';
-import { StoryScreen } from './StoryScreen';
 
 const SCREENS: Record<string, ComponentType> = {
   admin: AdminScreen,
@@ -19,14 +21,12 @@ const SCREENS: Record<string, ComponentType> = {
   guide: PlayScreen,
   help: HelpScreen,
   home: HomeScreen,
-  hostAct: PlayScreen,
-  hostStory: StoryScreen,
   player: PlayScreen,
   settings: SettingsScreen,
   wait: PlayScreen,
 };
 
-// These games go through several screens, which are drawn by one component. The host of Activity has no play.
+// These games go through several screens, which are drawn by one component.
 const SEVERAL: Record<string, string[]> = {
   telephone: ['wait', 'player', 'guide', 'hostStory'],
   activity: ['wait', 'player', 'guide', 'hostAct'],
@@ -48,13 +48,16 @@ export const screenActions = {
   setConnected,
   showHome,
   playerLabel,
+  openRoom,
+  getHost,
+  getHostTitle,
 };
 
 export function Screens() {
   const id = useSyncExternalStore(subscribe, () => current);
-  const kind = getPlay()?.kind || 'activity';
-  const several = !!SEVERAL[kind]?.includes(id);
-  const Screen = several ? PlayScreen : SCREENS[id];
+  const kind = getHost() ? 'host' : getPlay()?.kind || '';
+  const several = kind === 'host' || !!SEVERAL[kind]?.includes(id);
+  const Screen = kind === 'host' ? HostScreen : several ? PlayScreen : SCREENS[id];
   if (!Screen) return null;
   return (
     <ErrorBoundary key={several ? kind : id}>

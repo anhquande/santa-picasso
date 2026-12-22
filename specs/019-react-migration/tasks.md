@@ -43,8 +43,8 @@
 - [x] T021 [US1] Home, profile, team choice, room switch, waiting screen
 - [x] T022 [US2] Drawing board, guide, chat, voice; Quan tests on the iPad before the merge
 - [x] T023 [US1] Telephone and Activity on the player side, card pile; the big board of Activity
-- [ ] T024 [US1] Host lobby
-- [ ] T025 [US3] Host game views, reveal, result, player lists; referee takeover tested
+- [x] T024 [US1] Host lobby
+- [x] T025 [US3] Host game views, reveal, result, player lists; referee takeover tested
 
 ## Step 11: Finish
 

@@ -1,0 +1,101 @@
+// Opens a room on this device as the host or as a spectator
+import { beep } from '../beep';
+import { dialogs } from '../dialogs';
+import { leaveRoom } from '../play/hooks';
+import { cheer, getMeter, saveGame, setHost } from './host-store';
+import { HOST_PLAYS } from './host-player';
+import { showWatchLink } from './links';
+import { openPlayers } from './PlayersDialog';
+import { openReadmit } from './ReadmitDialog';
+
+export type GameKind = 'hall' | 'online' | 'chain' | 'activity';
+const CLEAN_UP_AFTER = 3000; // ms
+
+const didNotPlay = () => {
+  try {
+    return localStorage.getItem(HOST_PLAYS) === '0';
+  } catch {
+    return false;
+  }
+};
+
+export async function createRoom(kind: GameKind, pin: string) {
+  const room: string = genCode();
+  const hash: string = pinHash(room, pin);
+  const teams: string[] = ALL_TEAMS;
+  const names = [...Array(I18N.teamNameCount()).keys()].sort(() => Math.random() - 0.5);
+  await net.set(room, '', {
+    created: net.now(),
+    pin: hash,
+    game: {
+      phase: 'lobby',
+      teamCount: 2,
+      scores: zeroScores(2),
+      ...(kind === 'hall' ? {} : { play: kind }),
+      ...(didNotPlay() ? { hostPlay: false } : {}),
+    },
+    teams: Object.fromEntries(teams.map((team, index) => [team, { nameIdx: names[index % names.length] }])),
+    ...(REF ? { ref: REF } : {}),
+  });
+  savePin(room, hash, pin);
+  await enter(room, false);
+  setTimeout(() => cleanupRooms().catch(() => {}), CLEAN_UP_AFTER); // old rooms that nobody has kept
+}
+
+export async function openRoom(room: string, watch = false) {
+  if (await roomGone(room)) {
+    if (!watch) forgetHost(room);
+    return deadLink(room);
+  }
+  if (!watch && !(await hostPinOk(room))) return;
+  await enter(room, watch);
+}
+
+// Another game in the lobby
+export const chooseGame = (kind: GameKind) =>
+  saveGame({
+    play: kind === 'hall' ? null : kind,
+    ...(kind === 'activity' ? { hostPlay: didNotPlay() ? false : null } : {}),
+  });
+
+async function enter(room: string, watch: boolean) {
+  const query = watch ? 'watch' : 'host';
+  const here = history.state?.scr === 'host' || new URLSearchParams(location.search).get(query);
+  (here ? navSet : navPush)('host', `?${query}=${room}`);
+  if (watch) {
+    document.body.classList.add('spectator');
+    document.getElementById('watchBadge')!.classList.remove('hidden');
+    watchNotice(room);
+  } else {
+    rememberHost(room);
+    net.presence(room, 'host/online');
+    net.set(room, 'seen', net.now()).catch(() => {});
+    hostingRoom = room;
+  }
+  curRoom = room;
+  watchClosed(room, !watch);
+  connectMenu(room, watch);
+  curRef = referee(room, { host: !watch, watch, fx: { beep: watch ? () => {} : beep, cheer } });
+  setHost({ room, watch });
+  // The page before stays until the game is here. HostScreen then goes on to the screen of the game.
+  await new Promise<void>((resolve) => net.on(room, 'game', () => resolve()));
+  show('hostLobby');
+}
+
+// The buttons at the side of the page
+function connectMenu(room: string, watch: boolean) {
+  const onClick = (id: string, action: () => void) => {
+    document.getElementById(id)!.onclick = action;
+  };
+  onClick('btnHome', leaveRoom);
+  if (watch) return;
+  onClick('sideWatch', () => showWatchLink(room));
+  onClick('btnMic', () => void dialogs.micTest(getMeter()));
+  onClick('btnNotice', () => void dialogs.sendNotice(room));
+  onClick('btnPlayers', () => void openPlayers(room));
+  onClick('btnRejoin', () => void openReadmit(room));
+  onClick('btnCloseRoom', () => {
+    if (roomShut || !confirm(I18N.t('closeRoomQ', { room }))) return;
+    net.update(room, '', { closed: { at: net.now() }, judge: null }).catch((error: Error) => alert(error.message));
+  });
+}
