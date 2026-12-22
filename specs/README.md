@@ -21,6 +21,8 @@ These are as-built specifications for app and operations behavior present in the
 | [015 Connection modes](015-connection-modes/spec.md) | Same-browser testing, hosted online play, and offline local-network play |
 | [016 Operations and deployment](016-operations-and-deployment/spec.md) | Start the local offline service and deploy the hosted app |
 
+Proposed improvements (specs 021 to 026, not implemented yet) are listed with their order and dependencies in the [improvement roadmap](../docs/improvement-roadmap.md) (Vietnamese).
+
 Implementation detail (element ids, database paths, i18n keys, constants, the reasons behind Quan's decisions) is kept in [000-baseline/implementation-notes.md](000-baseline/implementation-notes.md); the specs win where they differ.
 
 These files are current-state documentation, not implementation plans. Future behavior changes should update the affected spec and use the normal Spec Kit flow for plans and tasks.
