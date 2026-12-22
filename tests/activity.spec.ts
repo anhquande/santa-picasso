@@ -2,6 +2,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createRoom, draw, fakeMicrophone, inkOf, joinSolo, Party, shot, type Device } from './helpers';
 
+// While the card flies in and turns over, a click can hit its back.
+const cardTurned = (page: Page) =>
+  page.waitForFunction(() => {
+    const card = document.querySelector('.cd-deal .cdMove');
+    return card?.getAnimations({ subtree: true }).every(({ playState }) => playState === 'finished');
+  });
+
 test('Activity: a word is drawn and guessed, the guesser wins points', async ({ browser }) => {
   const party = new Party(browser);
   const host = (await party.device('Hana')).page; // the host has a name, so the game does not ask for one
@@ -23,6 +30,7 @@ test('Activity: a word is drawn and guessed, the guesser wins points', async ({ 
   const d = (await cardOf(0).count()) ? 0 : 1;
   const drawer = players[d].page;
   const guesser = players[1 - d].page;
+  await cardTurned(drawer);
   await cardOf(d).click();
 
   const wordBar = drawer.locator('#actWordBar');
@@ -66,6 +74,7 @@ async function turnOf(players: Device[]) {
   return { drawer: players[drawer], guesser: players[1 - drawer] };
 }
 const pickWord = async (page: Page, index: number) => {
+  await cardTurned(page);
   await page.locator('.cd-deal button.actPick').nth(index).click();
   await expect(page.locator('#actWordBar')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#actWordBar')).toHaveText(/🃏/, { timeout: 20_000 });
@@ -189,6 +198,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   const cards = host.locator('.cd-deal button.actPick');
   await expect(cards).toHaveCount(3, { timeout: 20_000 });
   await expect(player.locator('#hostAct')).toBeVisible();
+  await cardTurned(host);
   await cards.first().click();
   await expect(host.locator('#guide .avWordW')).toBeVisible({ timeout: 20_000 });
   await expect(host.locator('#guide .avRules li').first()).toBeVisible();
