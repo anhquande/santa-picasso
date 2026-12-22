@@ -293,6 +293,7 @@ test('Blind Draw: three teams, two rounds, a spectator claps, once more', async 
 });
 
 test('Telephone goes on without the host: a player leads and starts again', async ({ browser }) => {
+  test.setTimeout(150_000); // three steps of 15 seconds run out
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
