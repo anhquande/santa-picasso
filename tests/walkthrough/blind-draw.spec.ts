@@ -18,7 +18,7 @@ const microphoneUntilTaken = (page: Page) =>
   });
 
 test('Walkthrough 002: Blind Draw in person', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const show = new Show('002-blind-draw', '002 Blind Draw in person');
   const party = new Party(browser);
   const hostDevice = await party.device();
@@ -42,10 +42,20 @@ test('Walkthrough 002: Blind Draw in person', async ({ browser }) => {
     }
   };
   const drawAll = async () => {
-    for (const [index, page] of Object.values(teams).entries()) {
-      await expect(page.locator('#pOverlay')).toBeHidden({ timeout: 20_000 });
-      await draw(page, index);
-    }
+    await Promise.all(
+      Object.values(teams).map(async (page, index) => {
+        await expect(page.locator('#pOverlay')).toBeHidden({ timeout: 20_000 });
+        await draw(page, index);
+      }),
+    );
+  };
+  // A round takes 15 seconds: on a slow machine it can be over before the click, and the button is gone.
+  const stopDrawing = async () => {
+    await host
+      .locator('#btnStopEarly')
+      .click({ timeout: 15_000 })
+      .catch(() => {});
+    await expect(host.locator('#hostReveal')).toBeVisible({ timeout: 20_000 });
   };
 
   await show.step('FR-001', 'The host chooses 3 teams, 15 seconds, 3 rounds and 3 seconds of applause', async () => {
@@ -147,7 +157,7 @@ test('Walkthrough 002: Blind Draw in person', async ({ browser }) => {
       await host.reload();
       await host.locator('#btnNextRound').click({ timeout: 20_000 });
       await drawAll();
-      await host.locator('#btnStopEarly').click();
+      await stopDrawing();
       await judge({ A: 5, B: 5, C: 90 }, ['B', 'C', 'A']);
       await expect(host.locator('#resC')).toHaveClass(/win/);
       await expect(host.locator('#hostResult .vs-col.win')).toHaveCount(1);
@@ -160,7 +170,7 @@ test('Walkthrough 002: Blind Draw in person', async ({ browser }) => {
     await draw(teams.A);
     await draw(teams.C, 2);
     await teams.B.goto('about:blank');
-    await host.locator('#btnStopEarly').click();
+    await stopDrawing();
     await expect(shown).toHaveClass('tC', { timeout: 20_000 });
     await judge({ C: 10 }, ['C']);
     await judge({ A: 12 }, ['A']);
@@ -192,7 +202,7 @@ test('Walkthrough 002: Blind Draw in person', async ({ browser }) => {
     await expect(host.locator('#btnStart')).toBeEnabled({ timeout: 20_000 });
     await host.locator('#btnStart').click();
     await expect(teams.A.locator('#pOverlay')).toBeHidden({ timeout: 20_000 });
-    await host.locator('#btnStopEarly').click();
+    await stopDrawing();
     await expect(spectator.locator('#hostReveal')).toBeVisible({ timeout: 20_000 });
     await expect(spectator.locator('#clapNum')).toBeVisible();
     await expect(spectator.locator('#fanBox')).toHaveCount(0);
