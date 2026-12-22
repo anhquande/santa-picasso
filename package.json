@@ -9,8 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
-    "format": "prettier --write src scripts tests types css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
-    "format:check": "prettier --check src scripts tests types css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
+    "format": "prettier --write src scripts tests css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
+    "format:check": "prettier --check src scripts tests css vite.config.js playwright.config.ts eslint.config.mjs package.json package-lock.json tsconfig.json",
     "build": "vite build",
     "dev": "vite",
     "test:smoke": "npm run build && npx --yes firebase-tools@15 emulators:exec --project santa-picasso --only database,hosting \"npx playwright test\"",
