@@ -1,33 +1,42 @@
 // Report after a test run: the results, and which requirement of specs/ is checked by which test. A test names its
 // requirements with covers() (tests/helpers.ts), a walkthrough with the ids of its steps. Written to
-// test-results/spec-report.md, and on GitHub to the "Summary" page of the run.
+// test-results/spec-report.md, and on GitHub to the "Summary" page of the run. With SPEC_BASE=<commit> (CI: main) the
+// run fails when a requirement is new or changed since that commit and has neither a test nor a reason.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter';
+import { isByHand, readReasons, readSpecs, unchecked, type Requirement, type Sources, type Spec } from './spec-rules';
 
-type Requirement = { id: string; text: string; tests: TestCase[] };
-type Spec = { number: string; title: string; dir: string; requirements: Map<string, Requirement> };
+type Covered = Requirement & { tests: TestCase[]; reason?: string };
 
-// These described how the code was rebuilt, once. They have nothing that a test of the game could check.
-const REBUILDS = ['017', '018', '019'];
+const REASONS = 'specs/checked-by-hand.md';
+const SPEC = /^specs\/(\d{3})-[^/]+\/spec\.md$/;
 
-function readSpecs(root: string) {
-  const specs = new Map<string, Spec>();
-  for (const dir of fs.readdirSync(path.join(root, 'specs')).sort()) {
-    const file = path.join(root, 'specs', dir, 'spec.md');
-    const number = dir.slice(0, 3);
-    if (!/^\d{3}-/.test(dir) || REBUILDS.includes(number) || !fs.existsSync(file)) continue;
-    const text = fs.readFileSync(file, 'utf8');
-    const requirements = new Map<string, Requirement>();
-    const add = (id: string, words: string) => requirements.set(id, { id, text: words, tests: [] });
-    for (const [, n, words] of text.matchAll(/^### User Story (\d+) - (.+?)(?: \(Priority.*)?$/gm))
-      add(`US${n}`, words);
-    for (const [, id, words] of text.matchAll(/^- \*\*(FR-\d+)\*\*: (.+)$/gm)) add(id, words);
-    const title = /^# Feature Specification: (.+)$/m.exec(text)?.[1] || dir;
-    if (requirements.size) specs.set(number, { number, title, dir, requirements });
-  }
-  return specs;
+function sourcesNow(root: string): Sources {
+  const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+  const files = fs.readdirSync(path.join(root, 'specs')).map((dir) => `specs/${dir}/spec.md`);
+  return {
+    specs: files
+      .filter((file) => SPEC.test(file) && fs.existsSync(path.join(root, file)))
+      .sort()
+      .map((file) => ({ number: SPEC.exec(file)![1], text: read(file) })),
+    reasons: fs.existsSync(path.join(root, REASONS)) ? read(REASONS) : '',
+  };
+}
+
+// The same files in another commit. An unknown commit throws: the check must not pass without checking.
+function sourcesOf(root: string, commit: string): Sources {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const files = git('ls-tree', '-r', '--name-only', commit, 'specs/').split('\n');
+  return {
+    specs: files
+      .filter((file) => SPEC.test(file))
+      .map((file) => ({ number: SPEC.exec(file)![1], text: git('show', `${commit}:${file}`) })),
+    reasons: files.includes(REASONS) ? git('show', `${commit}:${REASONS}`) : '',
+  };
 }
 
 const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/\s+/g, ' ');
@@ -48,9 +57,12 @@ export default class SpecReport implements Reporter {
   }
 
   onEnd(result: FullResult): { status?: FullResult['status'] } | undefined {
-    const specs = readSpecs(this.root);
+    const now = sourcesNow(this.root);
+    const { specs, errors } = readSpecs(now.specs);
+    const { reasons, errors: wrongReasons } = readReasons(now.reasons, specs);
+    const problems = new Set([...errors, ...wrongReasons]);
     const tests = this.suite.allTests();
-    const unknown = new Set<string>();
+    const covered = new Map<string, TestCase[]>();
     const without: TestCase[] = [];
     for (const test of tests) {
       const notes = [...test.annotations, ...test.results.flatMap(({ annotations }) => annotations)];
@@ -63,40 +75,68 @@ export default class SpecReport implements Reporter {
             number = word;
             continue;
           }
-          const requirement = specs.get(number)?.requirements.get(word);
-          if (!requirement) unknown.add(`${number} ${word}`);
-          else if (!requirement.tests.includes(test)) requirement.tests.push(test);
+          const key = `${number} ${word}`;
+          if (!specs.get(number)?.requirements.has(word))
+            problems.add(`"${test.title}" names ${key}, which is not in specs/.`);
+          else if (test.outcome() !== 'skipped') covered.set(key, [...new Set([...(covered.get(key) || []), test])]);
         }
       }
     }
+    const base = process.env.SPEC_BASE;
+    if (base)
+      for (const problem of unchecked(now, sourcesOf(this.root, base), new Set(covered.keys()))) problems.add(problem);
 
-    const report = this.write(specs, tests, without, result);
+    const report = this.write(specs, covered, reasons, [...problems], tests, without, result);
     const file = path.join(this.root, 'test-results', 'spec-report.md');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, report);
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
     console.log(`\nWhich spec is checked by which test: ${path.relative(process.cwd(), file)}`);
-    if (!unknown.size) return;
-    console.error(`These requirements are named by a test, but are not in specs/: ${[...unknown].join(', ')}`);
+    if (!problems.size) return;
+    console.error(`Problems with the requirements:\n${[...problems].map((one) => `  ${one}`).join('\n')}`);
+    console.error(`Name a requirement with covers() in a test that checks it, or give a reason in ${REASONS}.`);
     return { status: 'failed' };
   }
 
-  private write(specs: Map<string, Spec>, tests: TestCase[], without: TestCase[], result: FullResult) {
+  private write(
+    specs: Map<string, Spec>,
+    covered: Map<string, TestCase[]>,
+    reasons: Map<string, string>,
+    problems: string[],
+    tests: TestCase[],
+    without: TestCase[],
+    result: FullResult,
+  ) {
     const count = (outcome: keyof typeof ICONS) => tests.filter((test) => test.outcome() === outcome).length;
     const failed = tests.filter((test) => test.outcome() === 'unexpected');
-    const rules = ({ requirements }: Spec) => [...requirements.values()].filter(({ id }) => id.startsWith('FR'));
-    const all = [...specs.values()];
-    const share = (some: Requirement[]) => {
+    const every = ({ number, requirements }: Spec): Covered[] =>
+      [...requirements.values()].map((one) => {
+        const key = `${number} ${one.id}`;
+        const reason = reasons.get(key);
+        return { ...one, tests: covered.get(key) || [], reason: isByHand(reason) ? reason : undefined };
+      });
+    const rules = (spec: Spec) => every(spec).filter(({ id }) => id.startsWith('FR'));
+    const all = [...specs.values()].filter(({ inForce }) => inForce);
+    const planned = [...specs.values()].filter(({ inForce }) => !inForce);
+    const share = (some: Covered[]) => {
       const tested = some.filter((one) => one.tests.length).length;
       return `${tested}/${some.length} (${some.length ? Math.round((tested / some.length) * 100) : 0}%)`;
     };
-    const state = ({ tests: own }: Requirement) => (!own.length ? '⬜' : own.every(passed) ? '✅' : '❌');
+    const state = ({ tests: own, reason }: Covered) =>
+      own.length ? (own.every(passed) ? '✅' : '❌') : reason ? '✋' : '⬜';
+    const ids = (spec: Spec, wanted: string) =>
+      rules(spec)
+        .filter((one) => state(one) === wanted)
+        .map(({ id }) => id)
+        .join(', ') || '–';
 
     const parts = [
-      `# ${result.status === 'passed' ? '✅' : '❌'} Test report`,
+      `# ${result.status === 'passed' && !problems.length ? '✅' : '❌'} Test report`,
       `**${count('expected')} passed · ${count('unexpected')} failed · ${count('flaky')} flaky · ` +
         `${count('skipped')} skipped** in ${Math.round(result.duration / 1000)} s`,
     ];
+    if (problems.length)
+      parts.push('## Problems with the requirements', problems.map((one) => `- ${cell(one)}`).join('\n'));
     if (failed.length) {
       parts.push('## Failed tests');
       for (const test of failed) {
@@ -111,29 +151,24 @@ export default class SpecReport implements Reporter {
     parts.push(
       '## Specs and their tests',
       `**${share(all.flatMap(rules))} of the requirements (FR) are named by at least one test.** ` +
-        '✅ all its tests pass, ❌ one of them failed, ⬜ no test.',
+        '✅ all its tests pass, ❌ one of them failed, ✋ checked by hand, ⬜ no test.',
       table(
-        ['Spec', 'With a test', 'Failed', 'Without a test'],
+        ['Spec', 'With a test', 'Failed', 'By hand', 'Without a test'],
         all.map((spec) => [
           `${spec.number} ${cell(spec.title)}`,
           share(rules(spec)),
-          rules(spec)
-            .filter((one) => state(one) === '❌')
-            .map(({ id }) => id)
-            .join(', ') || '–',
-          rules(spec)
-            .filter((one) => !one.tests.length)
-            .map(({ id }) => id)
-            .join(', ') || '–',
+          ids(spec, '❌'),
+          ids(spec, '✋'),
+          ids(spec, '⬜'),
         ]),
       ),
     );
     for (const spec of all) {
-      const rows = [...spec.requirements.values()].map((one) => [
+      const rows = every(spec).map((one) => [
         state(one),
         one.id,
         cell(one.text),
-        one.tests.map((test) => `${icon(test)} ${nameOf(test)}`).join('<br>') || '–',
+        one.tests.map((test) => `${icon(test)} ${nameOf(test)}`).join('<br>') || cell(one.reason || '–'),
       ]);
       const head = `<summary><b>${spec.number} ${cell(spec.title)}</b>: ${share(rules(spec))}</summary>`;
       parts.push(`<details>${head}\n\n${table(['', 'Id', 'Requirement', 'Tests'], rows)}\n\n</details>`);
@@ -150,6 +185,7 @@ export default class SpecReport implements Reporter {
       '## All tests',
       `<details><summary>${tests.length} tests</summary>\n\n${list}\n\n</details>`,
       `Tests that name no requirement: ${without.map(nameOf).join('; ') || 'none'}.`,
+      `Planned specs, not counted yet: ${planned.map(({ number, title }) => `${number} ${cell(title)}`).join('; ') || 'none'}.`,
       'Specs 017 to 019 (how the code was rebuilt) are left out.',
     );
     return `${parts.join('\n\n')}\n`;
