@@ -38,5 +38,3 @@ $('btnHelp').onclick = () => {
   navPush('help');
   show('help');
 };
-$('gHelp').onclick = roomHelp;
-$('pHelp').onclick = roomHelp; // bảng vẽ: ❓ ở góc trên bên phải (Quan)

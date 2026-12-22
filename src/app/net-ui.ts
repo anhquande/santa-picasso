@@ -24,8 +24,6 @@ if (net.mode === 'local') {
   });
   I18N.apply();
 }
-const hostOwnLink = () =>
-  `<br><a class="albLink hostOwn" target="_blank" rel="noopener" href="${SITE_URL}?ref=final">${esc(t_('hostOwn'))}</a><br><button class="albLink fbOpen">${esc(t_('fbShort'))}</button><br><button class="albLink roomOther">${esc(t_('roomOther'))}</button>`;
 // Mã QR vẽ thẳng lên canvas (poster, PDF)
 function drawQr(x: any, url: any, px: any, py: any, size: any) {
   try {

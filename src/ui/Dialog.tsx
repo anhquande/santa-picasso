@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 type Props = {
+  id?: string;
   onClose: () => void;
   easyClose?: boolean; // Escape and a click next to the dialog close it
   labelledBy?: string;
@@ -9,7 +10,7 @@ type Props = {
 };
 
 // Dark backdrop with a dialog on it.
-export function Dialog({ onClose, easyClose = true, labelledBy, alert = false, children }: Props) {
+export function Dialog({ id, onClose, easyClose = true, labelledBy, alert = false, children }: Props) {
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;
@@ -25,6 +26,7 @@ export function Dialog({ onClose, easyClose = true, labelledBy, alert = false, c
 
   return (
     <div
+      id={id}
       className="modal"
       role={alert ? 'alertdialog' : 'dialog'}
       aria-modal="true"

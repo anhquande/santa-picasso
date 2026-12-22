@@ -1,7 +1,7 @@
-// Telephone: this device becomes a player with a name and an avatar
+// Telephone and Activity: this device becomes a player with a name and an avatar
 import { type Player } from '../ProfileForm';
 import { leaveRoom } from './hooks';
-import { startPlay, startReferee } from './play-store';
+import { startPlay, startReferee, type PlayerPlay } from './play-store';
 
 const MAX_NAME = 20;
 
@@ -32,6 +32,11 @@ async function enterAsPlayer(room: string, wantedName: string, wantedAvatar: str
   return { name, avatar };
 }
 
-export async function enterTelephone(room: string, name: string, avatar: string | null) {
-  startPlay({ kind: 'telephone', room, ...(await enterAsPlayer(room, name, avatar)) });
+export async function enterGame(
+  kind: PlayerPlay['kind'],
+  room: string,
+  wantedName: string,
+  wantedAvatar: string | null,
+) {
+  startPlay({ kind, room, ...(await enterAsPlayer(room, wantedName, wantedAvatar)) });
 }

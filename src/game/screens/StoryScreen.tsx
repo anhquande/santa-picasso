@@ -1,11 +1,9 @@
 // Telephone: the stories at the end. Every device (big screen, players, spectators) plays them by itself, like a chat:
 // "... is typing", the message, time to read it, the next step, the next story.
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { useRoom } from '../../ui/room-store';
+import { openAlbum } from '../album/open-album';
 import { type Message, type Story, type StoryStep, type TelephoneGame } from '../album/saved-games';
-import { dialogs } from '../dialogs';
 import { getPlay, useLeads } from '../play/play-store';
 import { StoryLog } from '../StoryLog';
 import { pauseVoices, playVoices } from '../story-voice';
@@ -91,12 +89,6 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
     if (!paused) pauseVoices();
     setPaused(!paused);
   };
-  const openAlbum = () => {
-    const url: string = albumUrl(curRoom, archive);
-    if (isPlayer) window.open(url, '_blank');
-    else void dialogs.qr({ title: () => t_('albumTitle'), hint: () => t_('albumHint'), url });
-  };
-
   return (
     <section id="hostStory" className="screen">
       <div className="stBar">
@@ -154,7 +146,7 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
           </button>
         )}
         {phase === 'final' && archive && (
-          <button id="stAlbum" type="button" className="big secondary" onClick={openAlbum}>
+          <button id="stAlbum" type="button" className="big secondary" onClick={() => openAlbum(curRoom, archive)}>
             {t('albumBtn')}
           </button>
         )}
@@ -164,7 +156,6 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
           </a>
         )}
       </div>
-      {isPlayer && createPortal(<LanguageSwitch />, document.getElementById('sideBottom')!)}
     </section>
   );
 }

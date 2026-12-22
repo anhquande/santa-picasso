@@ -179,3 +179,16 @@ export async function downloaded(page: Page, click: () => Promise<void>) {
   if (COMPARE) expect.soft(fs.readFileSync(await download.path())).toMatchSnapshot(name);
   return name;
 }
+
+// A tone in place of the microphone. Call it before the page is opened.
+export const fakeMicrophone = (page: Page) =>
+  page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const tone = context.createOscillator();
+      const target = context.createMediaStreamDestination();
+      tone.connect(target);
+      tone.start();
+      return target.stream;
+    };
+  });

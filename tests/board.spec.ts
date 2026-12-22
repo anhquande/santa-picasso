@@ -1,6 +1,6 @@
 // The drawing board of Blind Draw Online: tools, stickers, chat, live picture, loading the page again.
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { createRoom, draw, inkOf, Party, shot } from './helpers';
+import { createRoom, draw, fakeMicrophone, inkOf, Party, shot } from './helpers';
 
 // Hash of the pixels of the board; equal drawings have the same
 const pixels = (page: Page) =>
@@ -147,17 +147,7 @@ test('a voice hint is recorded, sent and played', async ({ browser }) => {
   const room = await createRoom(host, 'online');
   const drawer = (await party.device('Anna')).page;
   const guide = (await party.device('Gina')).page;
-  // A tone in place of the microphone
-  await guide.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext();
-      const tone = context.createOscillator();
-      const target = context.createMediaStreamDestination();
-      tone.connect(target);
-      tone.start();
-      return target.stream;
-    };
-  });
+  await fakeMicrophone(guide);
   const others = [(await party.device('Ben')).page, (await party.device('Gus')).page];
   await drawer.goto(`/?room=${room}&team=A&auto=1`);
   await guide.goto(`/?room=${room}&team=A&role=guide&auto=1`);

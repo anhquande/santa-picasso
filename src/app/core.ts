@@ -6,18 +6,15 @@ const show = (id: any) => {
   setTitle();
   placeLang(id);
 };
-// Chọn ngôn ngữ: bảng vẽ đặt ở thanh trên (cạnh ⛶), các màn hình khác ở thanh menu (Quan)
+// Chọn ngôn ngữ ở thanh menu; bảng vẽ, máy gợi ý và màn chờ có nút riêng ở thanh trên (src/ui/LanguageSwitch.tsx)
+let sideLang: any = null;
 function placeLang(id: any) {
-  const ls = $('langSwitch');
-  if (!ls || ls.closest('#ui')) return; // màn hình React tự có nút chọn ngôn ngữ
-  const dest =
-    id === 'player'
-      ? document.querySelector('#player .tools')
-      : id === 'guide'
-        ? document.querySelector('#guide .gTop')
-        : $('sideBottom');
-  if (ls.parentNode !== dest) id === 'player' ? dest.insertBefore(ls, $('bFull')) : dest.appendChild(ls);
-} // thanh bên trái dùng chung: bảng màu chỉ hiện ở màn hình vẽ
+  sideLang = sideLang || $('sideBottom').querySelector('#langSwitch');
+  if (['player', 'guide', 'wait'].includes(id)) return sideLang.remove();
+  if (sideLang.isConnected) return;
+  $('sideBottom').appendChild(sideLang);
+  sideLang.querySelectorAll('button').forEach((b: any) => b.classList.toggle('on', b.dataset.lang === I18N.lang));
+}
 // Tiêu đề tab trình duyệt theo từng màn hình (chỉ trang chủ ghi "Santa Picasso")
 function setTitle() {
   const id = document.body.dataset.screen || 'home',
@@ -157,22 +154,7 @@ const SILENT_WAV = (() => {
   b.fill(128, 44);
   return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b));
 })();
-// Một tin nhắn gợi ý dạng bong bóng chat (chữ hoặc giọng nói) + giờ gửi
 const imgSrc = (u: any) => (typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''); // chỉ nhận ảnh data URL (dữ liệu do máy khác ghi)
-const chatBubble = (m: any, cls: any, vHtml?: any) =>
-  `<div class="bub ${cls}">` +
-  (m.who ? `<b class="gName">${esc(m.who)}</b>` : '') +
-  (m.img
-    ? `<img class="bImg" src="${imgSrc(m.img)}" alt="">`
-    : m.voice
-      ? vHtml
-        ? vHtml(m)
-        : `<button class="vMsg" data-k="${esc(m.k)}">▶ 🔊 ${Math.round(m.dur || 1)}s</button>`
-      : `<span>${esc(m.text || '')}</span>`) +
-  (m.at
-    ? `<span class="bTime">${new Date(m.at).toLocaleTimeString(I18N.lang, { hour: '2-digit', minute: '2-digit' })}</span>`
-    : '') +
-  '</div>';
 // Activity: người vẽ thả emoji (Quan). Chỉ emoji, không gõ chữ, để không lộ đáp án.
 // Lưu cùng chỗ với lượt đoán: act/t<n>/g/<k> = {by, emo, at} (không có text nên không bao giờ bị chấm là đoán đúng)
 // Nhóm tuổi của thẻ (Quan, FEAT-03): 4 = 4–6, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+. Mỗi từ có a = nhóm nhỏ nhất hợp với nó
@@ -201,47 +183,5 @@ const actAgeOk = (sel: any, a: any, b: any) => {
   return sel.some((g: any) => g >= lo && g <= hi);
 };
 const actBankN = (b: any) => [1, 2, 3].reduce((n, p) => n + (b[p] || []).length, 0);
-const ageTag = (a: any, b: any) => {
-  if (!a) return '';
-  const lo = ageGrp(+a),
-    hi = b ? ageHi(ageGrp(+b)) : null;
-  const txt = hi ? `${lo}–${hi}` : `${lo}+`;
-  return `<i class="agTag" title="${esc(hi ? t_('ageTipR', { a: lo, b: hi }) : t_('ageTip', { a: lo }))}">${txt}</i>`;
-};
 const ACT_EMOS = ['💩', '🤡', '🙈', '🤪', '💀', '🐔', '😜', '🎉', '😤', '😱'];
-const actGuessBub = (g: any, x: any) =>
-  x.emo
-    ? `<div class="bub in emo"><b class="gName" style="color:${chColor(g, x.by)}">✏️ ${esc(chAvName(g, x.by))}</b><span class="bEmo" title="${esc((t_('actEmos') || {})[x.emo] || '')}">${esc(x.emo)}</span></div>`
-    : `<div class="bub in${x.rec ? ' gRec' : ''}"><b class="gName" style="color:${chColor(g, x.by)}">${esc(chAvName(g, x.by))}</b>${actGuessBody(x)}</div>`;
-/* 🙋 Nói đáp án (Quan): người đoán ghi âm câu trả lời rồi gửi, trò chơi không dừng. Lúc đang ghi: act/t<n>/g/r_<máy> = {by, rec: true, at}
-   (mọi máy thấy "… đang nói"), gửi xong: act/t<n>/g/<k> = {by, voice, dur, at} (không có text nên không tự chấm; người vẽ / tả hoặc chủ phòng chấm tay) */
-const actGuessBody = (x: any) =>
-  x.rec
-    ? `<span class="gRecL">🎙️ ${esc(t_('actGuessRec'))}<i></i><i></i><i></i></span>`
-    : x.voice
-      ? avGuessClip(x)
-      : `<span>${esc(x.text || '')}</span>`;
-const avGuessClip = (x: any) => {
-  const k = 'g:' + x.k;
-  AVP.src[k] = x.voice;
-  return `<button type="button" class="avClip gAv" data-k="${esc(k)}"><i class="avPl">▶</i> 🗣️ ${Math.max(1, Math.round(x.dur || 1))}s</button>`;
-};
-// bỏ dấu "đang nói" cũ (máy tắt giữa chừng)
-const actGsLive: any = (list: any) => (list || []).filter((x: any) => !x.rec || net.now() - (x.at || 0) < 75000);
-// emoji mới của người vẽ bay lên to trên tranh (mỗi emoji một lần, chỉ khi vừa gửi)
-function actEmoPop(box: any, list: any) {
-  let seen = box._emoSeen || (box._emoSeen = new Set());
-  if (seen.size > 300) seen = box._emoSeen = new Set((list || []).filter((x: any) => x.emo).map((x: any) => x.k)); // không giữ mãi khoá của mọi lượt (emoji cũ không bay lại)
-  (list || []).forEach((x: any) => {
-    if (!x.emo || seen.has(x.k)) return;
-    seen.add(x.k);
-    if (Math.abs(net.now() - (x.at || 0)) > 5000) return;
-    const e = document.createElement('span');
-    e.className = 'emoPop';
-    e.textContent = x.emo;
-    e.style.left = 15 + Math.random() * 70 + '%';
-    box.appendChild(e);
-    setTimeout(() => e.remove(), 2600);
-  });
-}
 UI.setScreen('home'); // hiện ngay khi có chữ; UI.setConnected() (main.ts) khi đã nối cơ sở dữ liệu

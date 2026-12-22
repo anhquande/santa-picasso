@@ -2,34 +2,19 @@
 import { useSyncExternalStore } from 'react';
 
 export type TeamPlay = { kind: 'draw' | 'guide'; room: string; team: string; stopPresence: () => void };
-export type PlayerPlay = { kind: 'telephone'; room: string; name: string; avatar: string | null };
+type Player = { room: string; name: string; avatar: string | null };
+export type PlayerPlay = ({ kind: 'telephone' } | { kind: 'activity' }) & Player;
 export type Play = TeamPlay | PlayerPlay;
 
 let play: Play | null = null;
 export const getPlay = () => play;
 
-export const labelOf = ({ name, avatar }: PlayerPlay) => (avatar ? `${avatar} ` : '') + name;
+export const labelOf = ({ name, avatar }: Pick<PlayerPlay, 'name' | 'avatar'>) => (avatar ? `${avatar} ` : '') + name;
 // For the title of the browser tab
 export const playerLabel = () => (play && 'name' in play ? labelOf(play) : '');
 
-// The screens of Activity still come from index.html and the old scripts. The same ids must not be on the page
-// twice, so the old elements go when a new screen takes over.
-const OLD_PARTS = [
-  'player',
-  'guide',
-  'drawActs',
-  'palette',
-  'bSticker',
-  'bSelect',
-  'bFill',
-  'bEraser',
-  'stickerTray',
-  'langSwitch',
-];
-
 export function startPlay(next: Play) {
   play = next;
-  OLD_PARTS.forEach((id) => document.getElementById(id)?.remove());
   show(next.kind === 'guide' ? 'guide' : 'player');
 }
 
