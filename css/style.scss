@@ -381,10 +381,6 @@ button:disabled {
   position: relative;
   overflow: hidden;
 }
-.revealTitle {
-  font-size: clamp(22px, 4.5vh, 36px);
-  margin: 0;
-}
 .revealLayout {
   display: flex;
   gap: 24px;
@@ -1099,19 +1095,6 @@ button.linkBtn.light {
 .sideCol .palette {
   align-self: auto;
 }
-.langSlot #langSwitch {
-  position: static;
-  flex-direction: column;
-  gap: 4px;
-}
-.langSlot #langSwitch button {
-  background: rgba(255, 255, 255, 0.35);
-  font-size: 13px;
-  padding: 3px 10px;
-}
-.langSlot #langSwitch button.on {
-  background: #fff;
-}
 @media (orientation: portrait) {
   .sideCol {
     justify-content: flex-start;
@@ -1217,12 +1200,6 @@ button.linkBtn.light {
   background: rgba(255, 255, 255, 0.2);
   padding: 2px 16px;
   border-radius: 999px;
-}
-.manualOnly {
-  display: none;
-}
-#hostReveal.micFail .manualOnly {
-  display: inline-block;
 }
 #langSwitch button {
   min-width: 44px;
@@ -1547,20 +1524,8 @@ button.small {
 .watchBadge .eye {
   font-size: 30px;
 }
-body.spectator #btnStart,
-body.spectator .settings,
 body.spectator .hostOnly,
-body.spectator .dice,
-body.spectator .qrBtn,
-body.spectator #btnPause,
-body.spectator #btnStopEarly,
-body.spectator #btnNewPic,
-body.spectator #btnMeasure,
-body.spectator .manual,
-body.spectator #btnNextTeam,
-body.spectator #btnNextRound,
-body.spectator .watchBtn,
-body.spectator [data-i18n='renameHint'] {
+body.spectator .watchBtn {
   display: none !important;
 }
 body.spectator .teamNameEdit {
@@ -1914,16 +1879,6 @@ body[data-screen]:not([data-screen='home']):not([data-screen='settings']):not([d
     font-size: clamp(48px, min(8vw, 15vh), 130px);
   }
 }
-.startHint {
-  margin: 0;
-  font-weight: 800;
-  color: #fff59d;
-  min-height: 0;
-  text-align: center;
-}
-.startHint:empty {
-  display: none;
-}
 
 .micTest {
   display: flex;
@@ -1932,18 +1887,6 @@ body[data-screen]:not([data-screen='home']):not([data-screen='settings']):not([d
   gap: 4px;
   width: 100%;
   max-width: 320px;
-}
-.micTestBtn {
-  background: #fff;
-  color: var(--purple);
-  border: 3px solid var(--purple);
-  font-size: 16px;
-  padding: 5px 16px;
-  box-shadow: none;
-  text-shadow: none;
-}
-.micTestBtn:disabled {
-  opacity: 0.6;
 }
 .micBar {
   width: 100%;
@@ -2661,10 +2604,6 @@ body:not([data-screen='player']) .stickerTool {
   margin: 0;
   font-weight: 700;
 }
-#pMsg #btnReclaim {
-  margin-top: 14px;
-  font-size: 18px;
-}
 /* 👆 công cụ chọn hình dán */
 .selectTool {
   display: block;
@@ -3220,10 +3159,6 @@ body[data-screen^='host'] .homeNavBtn {
   pointer-events: none;
 }
 /* ===== Chế độ chơi online: 2 máy mỗi đội (✏️ máy vẽ + 🗣️ máy gợi ý) ===== */
-#hostLobby:not(.online) .onlineOnly,
-#hostDraw:not(.online) .onlineOnly {
-  display: none !important;
-}
 .liveThumb {
   height: clamp(40px, 8vh, 80px);
   aspect-ratio: 4/3;
@@ -5300,87 +5235,6 @@ b.actBig {
   text-align: center;
   color: var(--ink);
 }
-.gamePick {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 14px;
-}
-.gameGrp {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-radius: 20px;
-  padding: 10px;
-}
-.gameGrp.hall {
-  background: #fff3df;
-  border: 3px solid #f5b942;
-}
-.gameGrp.online {
-  background: #e9efff;
-  border: 3px solid #7c9bff;
-}
-.grpHead {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 0 4px;
-}
-.grpHead b {
-  font-size: 19px;
-}
-.grpHead small {
-  color: #666;
-  font-size: 13px;
-  line-height: 1.25;
-}
-.gameTile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  text-align: left;
-  background: #fff;
-  color: var(--ink);
-  border-radius: 16px;
-  padding: 10px 14px;
-  box-shadow: 0 4px 0 rgba(42, 35, 80, 0.15);
-  border: 2px solid transparent;
-}
-.gameTile b {
-  font-size: clamp(18px, 2.4vh, 22px);
-  line-height: 1.15;
-}
-.gameTile small {
-  font-size: 14px;
-  font-weight: 500;
-  color: #555;
-  line-height: 1.3;
-}
-.gameTile:hover {
-  border-color: var(--gold);
-  transform: translateY(-1px);
-}
-.gameGrp.hall .gameTile {
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-.gameGrp.hall .gameTile b {
-  font-size: clamp(22px, 3vh, 28px);
-}
-.gameGrp.hall .gameTile small {
-  font-size: 15px;
-}
-@media (max-width: 700px) {
-  .gamePick {
-    grid-template-columns: 1fr;
-  }
-  .gameGrp.hall .gameTile {
-    flex: none;
-  }
-}
 #home:not(.joining) .logoSvg svg {
   height: min(15vh, 130px);
 }
@@ -5397,16 +5251,6 @@ b.actBig {
   #hostCard {
     gap: 8px;
   }
-  .gameTile {
-    padding: 8px 12px;
-  }
-  .gameTile small {
-    font-size: 13px;
-  }
-  .gameGrp {
-    gap: 6px;
-    padding: 8px;
-  }
 }
 #home {
   overflow-y: auto;
@@ -5418,9 +5262,6 @@ b.actBig {
   }
   #home:not(.joining) .logoTitle {
     font-size: 34px;
-  }
-  .gameTile small {
-    font-size: 13px;
   }
 }
 
@@ -5774,25 +5615,6 @@ b.actBig {
   cursor: not-allowed;
 }
 /* ẩn / hiện theo chế độ */
-#hostLobby:not(.online) .onlineOnly {
-  display: none !important;
-}
-#hostLobby:not(.chain) .chainOnly,
-#hostLobby:not(.act) .actOnly,
-#hostLobby:not(.solo) .soloOnly {
-  display: none !important;
-}
-#hostLobby.solo .teamOnly,
-#hostLobby.solo .joinBox,
-#hostLobby.solo .onlineOnly {
-  display: none !important;
-}
-#hostLobby:not(.solo) .chainBox {
-  display: none;
-}
-body.spectator .teamCount {
-  display: none;
-}
 body.spectator .lobbyMain {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -9369,9 +9191,6 @@ body[data-screen^='host']:not(.spectator) .rjNavBtn {
 body[data-screen^='host']:not(.spectator) .closeNavBtn {
   display: inline-block;
 }
-#closedModal {
-  z-index: 90;
-}
 .closedBox {
   display: flex;
   flex-direction: column;
@@ -9812,9 +9631,6 @@ body[data-screen^='host']:not(.spectator) .plNavBtn {
   background: #fff;
   color: var(--ink);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-}
-.ageList.hidden {
-  display: none;
 }
 .settings .ageOpt {
   display: flex;

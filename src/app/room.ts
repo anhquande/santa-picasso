@@ -46,7 +46,6 @@ function watchClosed(room: any, host?: any) {
       arch = await net.get(room, 'game/archive');
     } catch (e) {}
     UI.closeAll();
-    document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
     UI.roomClosed({ room, mine: !!host, archive: arch });
   });
 }

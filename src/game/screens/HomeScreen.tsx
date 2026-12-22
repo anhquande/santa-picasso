@@ -8,6 +8,7 @@ import { RoomEntrance } from '../home/RoomEntrance';
 import { type Profile } from '../ProfileForm';
 import { RecentRooms } from '../room/RecentRooms';
 import { useRoomCode } from '../room/room-code';
+import { openRoom } from '../host/open-room';
 import { useT } from '../texts';
 
 export function HomeScreen() {
@@ -157,7 +158,7 @@ function ResumeRoom() {
   const letters: string[] = teamsOf(game);
   return (
     <div id="resumeBox" className="resumeBox">
-      <button id="btnResume" type="button" className="big green" onClick={() => void startHost(room, true)}>
+      <button id="btnResume" type="button" className="big green" onClick={() => void openRoom(room)}>
         {t('resumeRoom', { room })}
       </button>
       <div id="resumeInfo" className="resumeInfo">

@@ -1,12 +1,4 @@
 /* ---- Hồ sơ người chơi (Quan): tên + avatar, lưu trên máy này để lần sau vào phòng không phải hỏi lại ---- */
-// Lựa chọn "Chủ phòng cũng chơi" lần trước của máy này (Quan): '0' = không chơi, dùng cho phòng mới.
-const hostPlayOff = () => {
-  try {
-    return localStorage.getItem('santa-host-play') === '0';
-  } catch (e) {
-    return false;
-  }
-};
 const loadProfile = () => {
   try {
     const name = (localStorage.getItem('santa-name') || '').trim(),

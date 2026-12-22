@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { useLang } from '../../ui/useLang';
 import { dialogs } from '../dialogs';
+import { createRoom, type GameKind as GameId } from '../host/open-room';
 import { useT, type TextKey } from '../texts';
 
-type GameId = 'hall' | 'online' | 'chain' | 'activity';
 type Tile = {
   id: GameId;
   icon: string;
@@ -77,7 +77,7 @@ export function GameChooser() {
 
   const create = async (id: GameId) => {
     const pin = await dialogs.pin(null);
-    if (pin) await startHost(genCode(), false, false, id, pin);
+    if (pin) await createRoom(id, pin);
   };
   const like = (id: GameId) => {
     const on = !liked.includes(id);

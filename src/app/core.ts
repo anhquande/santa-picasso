@@ -19,10 +19,10 @@ function placeLang(id: any) {
 function setTitle() {
   const id = document.body.dataset.screen || 'home',
     g = (x: any) => (document.getElementById(x) || {}).textContent || '';
-  const rn = (document.querySelector('.rNum') || {}).textContent || '',
+  const host = UI.getHostTitle(),
     p: any = {
-      room: id === 'album' ? new URLSearchParams(location.search).get('album') : g('roomCode'),
-      r: rn,
+      room: id === 'album' ? new URLSearchParams(location.search).get('album') : UI.getHost()?.room || '',
+      r: host.round,
       team: g(id === 'guide' ? 'gTeam' : 'pTeam'),
     };
   const chP = document.body.classList.contains('chainP') && (id === 'player' || id === 'guide' || id === 'wait');
@@ -36,7 +36,7 @@ function setTitle() {
         hostLobby: 'ttlLobby',
         hostDraw: 'ttlDraw',
         hostReveal: 'ttlReveal',
-        hostResult: g('btnNextRound') === I18N.t('playAgain') ? 'ttlFinal' : 'ttlResult',
+        hostResult: host.final ? 'ttlFinal' : 'ttlResult',
         settings: 'ttlSettings',
         help: 'ttlHelp',
         player: 'ttlPlayer',

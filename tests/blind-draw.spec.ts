@@ -24,7 +24,7 @@ test('Blind Draw: two teams play one round to the result', async ({ browser }) =
   await expect(host.locator('#btnStart')).toBeEnabled();
   await shot(host, 'hall-host-lobby');
   await host.locator('#btnStart').click();
-  await expect(host.locator('#modelSvg svg, #modelSvg img').first()).toBeVisible();
+  await expect(host.locator('.model svg, .model img').first()).toBeVisible();
 
   await expect(teams.A.locator('#pOverlay')).toBeHidden();
   await draw(teams.A);

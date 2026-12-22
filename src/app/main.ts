@@ -187,8 +187,8 @@ UI.setConnected();
         })
         .catch((e) => UI.showHome({ name: 'room', room, message: e.message }));
     } else UI.showHome({ name: 'room', room, message: replaced === room ? t_('rjReplaced') : '' });
-  } else if (params.get('watch')) startHost(params.get('watch')!.toUpperCase(), true, true);
-  else if (params.get('host')) startHost(params.get('host')!.toUpperCase(), true);
+  } else if (params.get('watch')) UI.openRoom(params.get('watch')!.toUpperCase(), true);
+  else if (params.get('host')) UI.openRoom(params.get('host')!.toUpperCase());
   else if (params.get('room')) {
     const room = params.get('room')!.toUpperCase(),
       t = params.get('team')!,

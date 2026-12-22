@@ -37,17 +37,5 @@
         .get()
         .then((s: any) => s.val());
   await CustomPics.useCloud(net);
-  await load([
-    'net-ui',
-    'referee',
-    'host',
-    'drawer',
-    'telephone',
-    'activity',
-    'join',
-    'settings',
-    'admin',
-    'archive',
-    'main',
-  ]);
+  await load(['net-ui', 'referee', 'drawer', 'telephone', 'activity', 'join', 'settings', 'admin', 'archive', 'main']);
 })();
