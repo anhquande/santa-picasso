@@ -72,6 +72,7 @@ export async function archiveChain(room: string, game: RefereeGame) {
     ring: game.ring,
     names: game.names,
     avs: game.avs || null,
+    host: game.host || null,
     steps: game.steps || N,
     chain,
   });

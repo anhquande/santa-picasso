@@ -217,6 +217,8 @@ export function referee(room: string, o: Options = {}) {
     });
   }
 
+  const hostIn = (ring: string[]) => ring.find((id) => players[id]?.host) || null; // the host plays too
+
   /* ----- Tam sao thất bản ----- */
   async function startChainGame(config?: GameConfig) {
     const ring = playersIn(players)
@@ -236,6 +238,7 @@ export function referee(room: string, o: Options = {}) {
       ring,
       names,
       avs: avsOf(ring, players),
+      host: hostIn(ring),
       steps: ring.length,
       step: 0,
       tDesc,
@@ -330,7 +333,7 @@ export function referee(room: string, o: Options = {}) {
       ring,
       names,
       avs: avsOf(ring, players),
-      host: ring.find((id) => players[id] && players[id].host) || null,
+      host: hostIn(ring),
       pos: Object.fromEntries(ring.map((id) => [id, 0])),
       goal: Math.max(5, Math.min(40, Math.trunc(Number(c.goal)) || 15)),
       tDraw: chSecs(c.actDraw, 90),

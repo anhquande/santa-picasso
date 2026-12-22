@@ -12,7 +12,9 @@ type Saved<T> = T | null | undefined;
 const someoneThere = (players: Saved<Players>, teams: Saved<HostTeams>) =>
   Object.entries(players || {}).some(([id, player]) => player?.online && !player.host && id !== DEVICE_ID) ||
   Object.values(teams || {}).some(
-    (team) => (team?.online && team.device !== DEVICE_ID) || Object.values(team?.guides || {}).includes(true),
+    (team) =>
+      (team?.online && team.device !== DEVICE_ID) ||
+      Object.entries(team?.guides || {}).some(([id, online]) => online === true && id !== DEVICE_ID),
   );
 const mayGoOn = (game: Saved<HostGame>, closed: unknown) =>
   !closed && (game?.phase === 'lobby' || game?.phase === 'final');

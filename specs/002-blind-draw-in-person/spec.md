@@ -81,6 +81,7 @@ People who are not drawing can open a spectator link to follow the host screen a
 - **FR-011**: Results MUST identify ties clearly and show each team's score so that an equal result is understandable.
 - **FR-012**: Player devices MUST show every team’s claps after a round and every team’s rounds won at the end, with their own team marked.
 - **FR-013**: When teams share the top, the result MUST say so in words and fit all pictures on the screen.
+- **FR-014**: The host MAY pick a team in the lobby and describe for it; the team card MUST then show the host's name. The host cannot draw on the shared screen.
 
 ### Key Entities *(include if feature involves data)*
 

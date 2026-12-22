@@ -15,6 +15,7 @@ type BoardProps = {
   room: string;
   clock: Clock;
   embedded?: boolean; // on the page of the host: nothing to leave
+  hostTools?: ReactNode; // the same, with buttons of the host
   banner?: ReactNode; // in the top bar
   buttons?: ReactNode;
   drawing: Drawing;
@@ -27,7 +28,8 @@ export function BoardScreen({
   who,
   room,
   clock,
-  embedded,
+  hostTools,
+  embedded = !!hostTools,
   banner,
   buttons,
   drawing,
@@ -44,6 +46,7 @@ export function BoardScreen({
         <ModeIcon />
         {!embedded && <RoomChip room={room} />}
         <RoundTimer id="pTimer" {...clock} />
+        {hostTools}
         {banner}
         <div className="tools">
           {buttons}
@@ -78,6 +81,7 @@ type GuideProps = {
   room: string;
   clock: Clock;
   embedded?: boolean;
+  hostTools?: ReactNode;
   className?: string;
   children: ReactNode; // the panes on the left
   status: ReactNode;
@@ -93,7 +97,8 @@ export function GuideScreen(props: GuideProps) {
     role,
     room,
     clock,
-    embedded,
+    hostTools,
+    embedded = !!hostTools,
     className = '',
     children,
     status,
@@ -118,6 +123,7 @@ export function GuideScreen(props: GuideProps) {
         <ModeIcon />
         {!embedded && <RoomChip room={room} />}
         <RoundTimer id="gTimer" {...clock} />
+        {hostTools}
         <HelpButton id="gHelp" />
         <LanguageSwitch />
       </div>

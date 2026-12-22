@@ -1,5 +1,5 @@
 // Telephone: describes the picture of the player before, or in the first step a picture of one's own idea
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Rich } from '../../ui/Rich';
 import { type Story, type StoryStep } from '../album/saved-games';
 import { Bubble, ChatLog } from '../chat/ChatLog';
@@ -23,9 +23,10 @@ type Props = {
   story: Story | null;
   who: Who;
   onDone: () => void;
+  hostTools?: ReactNode; // on the page of the host
 };
 
-export function DescribeStep({ room, game, step, story, who, onDone }: Props) {
+export function DescribeStep({ room, game, step, story, who, onDone, hostTools }: Props) {
   const t = useT();
   const { paused } = game;
   const [finishing, setFinishing] = useState(false);
@@ -64,6 +65,7 @@ export function DescribeStep({ room, game, step, story, who, onDone }: Props) {
       who={who}
       role={t('chRoleDesc')}
       room={room}
+      hostTools={hostTools}
       clock={{ running: true, paused, remain: game.remain, endsAt: game.endsAt }}
       status={<Rich text={t(paused ? 'pausedP' : first ? 'chIdeaHelp' : 'chSeeHelp')} />}
       chatTitle={t('chMyDesc')}

@@ -4,8 +4,9 @@ import { dialogs } from '../dialogs';
 import { type Players } from '../ProfileForm';
 import { useT, type TextKey } from '../texts';
 import { AgeField } from './AgeField';
-import { type HostGame } from './game';
+import { withAvatar, type HostGame, type HostTeams } from './game';
 import { editHostPlayer, HOST_PLAYS } from './host-player';
+import { editSeat, playerOf, seatOf, takeSeat, type Seat } from './host-seat';
 import { saveGame } from './host-store';
 import { type GameKind } from './games';
 import { chooseGame } from './open-room';
@@ -13,9 +14,10 @@ import { type SettingsProps } from './settings';
 import { WordLists } from './WordLists';
 import { type WordDeck } from './word-lists';
 import { DEVICE_ID } from '../session/device';
-import { nTeams, zeroScores } from '../rules/teams';
+import { isChain } from '../rules/kinds';
+import { isOnline, nTeams, teamName, teamsOf, zeroScores } from '../rules/teams';
 
-type Props = SettingsProps & { room: string; game: HostGame; players: Players };
+type Props = SettingsProps & { room: string; game: HostGame; players: Players; teams: HostTeams };
 
 export function GameSettings(props: Props) {
   const t = useT();
@@ -89,9 +91,94 @@ function CheckField({ id, label, checked, onChange }: CheckProps) {
   );
 }
 
+type HostPlaysProps = { room: string; game: HostGame; players: Players };
+
+// Activity and Telephone: the host is a player on this device
+function HostPlays({ room, game, players }: HostPlaysProps) {
+  const t = useT();
+  const plays = game.hostPlay !== false;
+  const me = plays && players[DEVICE_ID];
+  return (
+    <>
+      <CheckField
+        id="actHostPlay"
+        label="actHostPlay"
+        checked={plays}
+        onChange={(on) => {
+          try {
+            localStorage.setItem(HOST_PLAYS, on ? '1' : '0');
+          } catch {
+            // no storage
+          }
+          void saveGame({ hostPlay: on ? null : false });
+        }}
+      />
+      <div id="actMe" className="actMe">
+        {me && me.name && (
+          <>
+            <span>
+              {t('actMeAs', { who: (me.av ? `${me.av} ` : '') + me.name })}{' '}
+              <small className="hostTag">({t('hostTag')})</small>
+            </span>{' '}
+            <button type="button" className="linkBtn" onClick={() => void editHostPlayer(room, players)}>
+              {t('hostEdit')}
+            </button>
+          </>
+        )}
+      </div>
+      {plays && isChain(game) && <p className="hostSecret">{t('hostSecret')}</p>}
+    </>
+  );
+}
+
+// Blind Draw: the host plays in a team
+function HostSeat({ room, game, teams }: { room: string; game: HostGame; teams: HostTeams }) {
+  const t = useT();
+  const seat = seatOf(teams);
+  const me = seat && playerOf(teams, seat);
+  const online: boolean = isOnline(game);
+  const letters: string[] = teamsOf(game);
+  const taken = (team: string) => !!teams[team]?.online && !!teams[team].device && teams[team].device !== DEVICE_ID;
+  const option = (role: Seat['role'], team: string) => (
+    <option key={role + team} value={`${role}:${team}`} disabled={role === 'draw' && taken(team)}>
+      {role === 'draw' ? '✏️' : '🗣️'} {teamName(teams, team)}
+    </option>
+  );
+  return (
+    <>
+      <label className="hostSeat">
+        <span>{t('actHostPlay')}</span>{' '}
+        <select
+          id="hostSeat"
+          value={seat ? `${seat.role}:${seat.team}` : ''}
+          onChange={(event) => {
+            const [role, team] = event.target.value.split(':');
+            void takeSeat(room, teams, team ? { team, role: role as Seat['role'] } : null);
+          }}
+        >
+          <option value="">{t('hostSeatNo')}</option>
+          {online && <optgroup label={t('roleDraw')}>{letters.map((team) => option('draw', team))}</optgroup>}
+          <optgroup label={t(online ? 'roleGuide' : 'hostDescribes')}>
+            {letters.map((team) => option('guide', team))}
+          </optgroup>
+        </select>
+      </label>
+      {seat?.role === 'draw' && <p className="hostSecret">{t('hostSecret')}</p>}
+      {seat && me && (
+        <div id="hostMe" className="actMe">
+          <span>{t('actMeAs', { who: withAvatar(me) })}</span>{' '}
+          <button type="button" className="linkBtn" onClick={() => void editSeat(room, teams, seat)}>
+            {t('hostEdit')}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 const TEAM_COUNTS = [2, 3, 4];
 
-function BlindDrawSettings({ game, settings, changeTeam }: Props) {
+function BlindDrawSettings({ room, game, teams, settings, changeTeam }: Props) {
   const t = useT();
   const { minutes, rounds, measure, fans } = settings;
   return (
@@ -112,6 +199,7 @@ function BlindDrawSettings({ game, settings, changeTeam }: Props) {
           ))}
         </span>
       </div>
+      <HostSeat {...{ room, game, teams }} />
       <NumberField
         id="setDur"
         label="setDur"
@@ -141,7 +229,7 @@ function BlindDrawSettings({ game, settings, changeTeam }: Props) {
   );
 }
 
-const TelephoneSettings = ({ settings, changeSolo }: Props) => (
+const TelephoneSettings = ({ room, game, players, settings, changeSolo }: Props) => (
   <>
     <Seconds
       id="chDescT"
@@ -155,6 +243,7 @@ const TelephoneSettings = ({ settings, changeSolo }: Props) => (
       value={settings.drawSeconds}
       onChange={(value) => changeSolo({ drawSeconds: value })}
     />
+    <HostPlays {...{ room, game, players }} />
   </>
 );
 
@@ -162,8 +251,6 @@ function ActivitySettings({ room, game, players, settings, changeSolo }: Props) 
   const t = useT();
   const deck = useRoom<WordDeck>(room, 'deck');
   const { turnSeconds, goal, both, hints, draw, describe, say, ages } = settings;
-  const plays = game.hostPlay !== false;
-  const me = plays && players[DEVICE_ID];
   const cardChosen = draw || describe;
   return (
     <>
@@ -182,32 +269,7 @@ function ActivitySettings({ room, game, players, settings, changeSolo }: Props) 
         onChange={(value) => changeSolo({ goal: value })}
       />
       <CheckField id="actBoth" label="actBothL" checked={both} onChange={(on) => changeSolo({ both: on })} />
-      <CheckField
-        id="actHostPlay"
-        label="actHostPlay"
-        checked={plays}
-        onChange={(on) => {
-          try {
-            localStorage.setItem(HOST_PLAYS, on ? '1' : '0');
-          } catch {
-            // no storage
-          }
-          void saveGame({ hostPlay: on ? null : false });
-        }}
-      />
-      <div id="actMe" className="actMe">
-        {me && me.name && (
-          <>
-            <span>
-              {t('actMeAs', { who: (me.av ? `${me.av} ` : '') + me.name })}{' '}
-              <small className="hostTag">({t('hostTag')})</small>
-            </span>{' '}
-            <button type="button" className="linkBtn" onClick={() => void editHostPlayer(room, players)}>
-              {t('hostEdit')}
-            </button>
-          </>
-        )}
-      </div>
+      <HostPlays {...{ room, game, players }} />
       <CheckField id="actHints" label="actHintsL" checked={hints} onChange={(on) => changeSolo({ hints: on })} />
       <div className={`actCards${cardChosen ? '' : ' none'}`} role="group" aria-labelledby="actCardsL">
         <span id="actCardsL" className="actCardsL">

@@ -21,7 +21,7 @@ These are as-built specifications for app and operations behavior present in the
 | [015 Connection modes](015-connection-modes/spec.md) | Same-browser testing, hosted online play, and offline local-network play |
 | [016 Operations and deployment](016-operations-and-deployment/spec.md) | Start the local offline service and deploy the hosted app |
 
-Behavior changes with their own spec, plan and tasks: [027 Keep the room code when switching games](027-keep-room-code/spec.md).
+Behavior changes with their own spec, plan and tasks: [027 Keep the room code when switching games](027-keep-room-code/spec.md), [028 The host plays too in every game](028-host-plays-everywhere/spec.md).
 
 Implementation detail (element ids, database paths, i18n keys, constants, the reasons behind Quan's decisions) is kept in [000-baseline/implementation-notes.md](000-baseline/implementation-notes.md); the specs win where they differ.
 

@@ -11,7 +11,7 @@ import {
 import { playVoices } from './story-voice';
 import { useT } from './texts';
 import { entChars, entMsgs, stTypeOut } from './rules/telephone';
-import { chAv, chColor, chName } from './rules/people';
+import { chAv, chColor, chName, hostTagT } from './rules/people';
 import { imgSrc } from './browser';
 
 type Props = {
@@ -90,7 +90,7 @@ const Entry = ({ game, author, step, action, className, children }: EntryProps) 
       <span className="stAv" style={{ background: chColor(game, author) }}>
         {chAv(game, author)}
       </span>
-      <b>{chName(game, author)}</b> <span className="stAct">{action}</span>
+      <b>{chName(game, author) + hostTagT(game, author)}</b> <span className="stAct">{action}</span>
     </div>
     <div className="stBody">{children}</div>
   </div>

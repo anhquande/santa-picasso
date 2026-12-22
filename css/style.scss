@@ -6970,6 +6970,40 @@ body:not([data-screen='player']) .drawActs {
 .actMe .linkBtn {
   font-weight: 800;
 }
+// The host plays too: buttons in the top bar, and the reminder in the lobby
+.hostTools {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.hostTool {
+  padding: 4px 10px;
+  font-size: 18px;
+  background: #fff;
+  color: var(--ink);
+}
+.settings label.hostSeat {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+#hostSeat {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid var(--gold);
+  border-radius: 14px;
+}
+.hostSecret {
+  margin: 0;
+  font-size: 0.9em;
+  font-weight: 700;
+}
 .pfHostNote {
   margin: 4px 0 0;
   font-size: 0.9em;

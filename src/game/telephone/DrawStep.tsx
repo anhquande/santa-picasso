@@ -24,9 +24,10 @@ type Props = {
   cover: ReactNode; // instead of the drawing
   counting: boolean; // the clock runs
   onDone: (key: string) => void;
+  hostTools?: ReactNode; // on the page of the host
 };
 
-export function DrawStep({ room, game, who, step, story, cover, counting, onDone }: Props) {
+export function DrawStep({ room, game, who, step, story, cover, counting, onDone, hostTools }: Props) {
   const t = useT();
   const { paused } = game;
   const [sending, setSending] = useState(false);
@@ -82,6 +83,7 @@ export function DrawStep({ room, game, who, step, story, cover, counting, onDone
     <BoardScreen
       who={who}
       room={room}
+      hostTools={hostTools}
       clock={{ running: counting, paused, remain: game.remain, endsAt: game.endsAt }}
       buttons={
         step && (

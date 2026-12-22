@@ -1,11 +1,11 @@
-// Activity: the host plays too, as rooms/<room>/players/<this device>. Off in the lobby with game.hostPlay = false.
+// Activity and Telephone: the host plays too, as rooms/<room>/players/<this device>. Off in the lobby with game.hostPlay = false.
 import { dialogs } from '../dialogs';
 import { freeAvatar, type Player, type Players } from '../ProfileForm';
 import { type HostGame } from './game';
 import { DEVICE_ID, loadProfile, uniqueTabId } from '../session/device';
 import { net } from '../session/connection';
 import { nameKey, nameTaken } from '../rules/people';
-import { isAct } from '../rules/kinds';
+import { isSolo } from '../rules/kinds';
 import { I18N } from '../../i18n';
 
 export const HOST_PLAYS = 'santa-host-play'; // '0': did not play the last time
@@ -61,7 +61,7 @@ export function hostPlayer(room: string) {
     latestGame = game;
     if (busy || !game.phase) return;
     const inLobby = game.phase === 'lobby';
-    const plays = isAct(game) && (inLobby ? game.hostPlay !== false : !!game.ring?.includes(DEVICE_ID));
+    const plays = isSolo(game) && (inLobby ? game.hostPlay !== false : !!game.ring?.includes(DEVICE_ID));
     if (plays && !stopPresence) {
       busy = true;
       try {

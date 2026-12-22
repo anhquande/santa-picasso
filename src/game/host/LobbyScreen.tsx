@@ -56,7 +56,7 @@ export function LobbyScreen({ room, watch, game, teams, players, blocked, ...set
         <div className="lobbySide">
           {!watch && (
             <>
-              <GameSettings {...{ room, game, players }} {...settingsProps} />
+              <GameSettings {...{ room, game, players, teams }} {...settingsProps} />
               <div className="lobbyBtns">
                 <button
                   id="btnInvite"

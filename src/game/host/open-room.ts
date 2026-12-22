@@ -74,7 +74,7 @@ export async function openRoom(room: string, watch = false) {
 export const chooseGame = (kind: GameKind) =>
   saveGame({
     play: kind === 'hall' ? null : kind,
-    ...(kind === 'activity' ? { hostPlay: didNotPlay() ? false : null } : {}),
+    ...(kind === 'activity' || kind === 'chain' ? { hostPlay: didNotPlay() ? false : null } : {}),
   });
 
 // The finished game goes into the album first. Without a connection nobody waits for ever.

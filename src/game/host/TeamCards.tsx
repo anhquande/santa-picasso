@@ -1,7 +1,8 @@
 // The lobby of Blind Draw: a card per team with its name and QR codes
 import { useEffect, useRef, useState } from 'react';
 import { QrCode } from '../QrCode';
-import { useT } from '../texts';
+import { type Player } from '../ProfileForm';
+import { useT, type Translate } from '../texts';
 import {
   guidesOf,
   hasDrawer,
@@ -76,6 +77,9 @@ function TeamCard({ room, watch, game, teams, blocked, team, number }: Props & {
           <div id={`st${team}`} className={`st${joined ? ' on' : ''}`}>
             <DrawerStatus team={stored} joined={joined} />
           </div>
+          {!online && guidesOf(stored, blocked).length > 0 && (
+            <GuideStatus id={`gst${team}`} team={stored} blocked={blocked} />
+          )}
         </div>
         {online && (
           <div className="qrCell guideCell">
@@ -100,9 +104,12 @@ function TeamCard({ room, watch, game, teams, blocked, team, number }: Props & {
   );
 }
 
+const nameOf = (player: Player | undefined, t: Translate) =>
+  withAvatar(player) + (player?.host ? ` (${t('hostTag')})` : '');
+
 function DrawerStatus({ team, joined }: { team?: HostTeam; joined: boolean }) {
   const t = useT();
-  const who = withAvatar(team?.who);
+  const who = nameOf(team?.who, t);
   if (joined) return <>{who ? `✏️ ${who}` : t('connected')}</>;
   if (team?.online) return <>{(who && `${who} · `) + t('plStBlocked')}</>;
   return <>{t('notJoined')}</>;
@@ -114,7 +121,7 @@ function GuideStatus({ id, team, blocked }: { id: string; team?: HostTeam; block
   const names = guides.map((guide) => team?.gwho?.[guide]).filter((who) => shortName(who));
   let text = t('notJoined');
   if (names.length) {
-    text = `🗣️ ${names.map(withAvatar).join(', ')}`;
+    text = `🗣️ ${names.map((who) => nameOf(who, t)).join(', ')}`;
     if (guides.length > names.length) text += ` +${guides.length - names.length}`;
   } else if (guides.length) text = t('guidesOn', { n: guides.length });
   return (

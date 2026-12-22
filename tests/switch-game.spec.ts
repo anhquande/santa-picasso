@@ -49,16 +49,16 @@ test('all games one after the other in one room, from the final screens', async 
   await expect(spectator.locator('#hostAct')).toBeVisible();
   for (const page of [anna.page, spectator]) await expect(page.locator('#btnOtherGame')).toHaveCount(0);
 
-  // ---- Telephone: the players follow by themselves, the host does not play ----
+  // ---- Telephone: everybody follows, the host plays here too ----
   await otherGame(host, room, 'chain');
   expect(await savedGames(host, room)).toEqual(['activity']);
-  await expect(host.locator('#chainN')).toHaveText('3', { timeout: 20_000 });
-  await expect(host.locator('#chainPlayers')).not.toContainText('Hana');
+  await expect(host.locator('#chainN')).toHaveText('4', { timeout: 20_000 });
+  await expect(host.locator('#chainPlayers')).toContainText('Hana');
   for (const { page, name } of players) {
     await expect(page.locator('#wait #wHi')).toContainText(name);
     expect(page.url()).toContain(`join=${room}`);
   }
-  await expect(spectator.locator('#hostLobby #chainN')).toHaveText('3');
+  await expect(spectator.locator('#hostLobby #chainN')).toHaveText('4');
   await host.locator('#btnStart').click();
   await expect(anna.page.locator('#guide')).toBeVisible({ timeout: 20_000 });
   await finish(host, room);
@@ -116,6 +116,9 @@ test('the list of games goes on in the room while somebody is there', async ({ b
   await expect(host.locator('#playSel')).toHaveValue('chain', { timeout: 20_000 });
   await expect(host.locator('#roomCode')).toHaveText(room);
   await expect(anna.page.locator('#wait #wHi')).toContainText('Anna', { timeout: 20_000 });
+  await expect(host.locator('#chainN')).toHaveText('2');
+  await expect(host.locator('#chainPlayers')).toContainText('Hana');
+  await host.locator('#actHostPlay').uncheck();
   await expect(host.locator('#chainN')).toHaveText('1');
   await expect(host.locator('#chainPlayers')).not.toContainText('Hana');
   expect(await savedGames(host, room)).toEqual(['activity']);
