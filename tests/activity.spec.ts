@@ -232,6 +232,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   // ---- the host guesses on the big screen ----
   const card = player.locator('.cd-deal button.actPick');
   await expect(card).toHaveCount(3, { timeout: 20_000 });
+  await cardTurned(player);
   await card.nth(1).click();
   await expect(player.locator('#guide .avWordW')).toBeVisible({ timeout: 20_000 });
   const word = (await player.locator('.avWordW').textContent())!.split(' (')[0].trim();
