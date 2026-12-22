@@ -1,5 +1,7 @@
+import { type Clip } from './album/saved-games';
+import { type Maybe } from './maybe';
 import { net } from './session/connection';
-export const fmt = (ms: any) => {
+export const fmt = (ms = 0) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
@@ -28,7 +30,7 @@ export const SILENT_WAV = (() => {
   const n = 400,
     b = new Uint8Array(44 + n),
     v = new DataView(b.buffer),
-    w = (o: any, s: any) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+    w = (o: number, s: string) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
   w(0, 'RIFF');
   v.setUint32(4, 36 + n, true);
   w(8, 'WAVEfmt ');
@@ -44,7 +46,7 @@ export const SILENT_WAV = (() => {
   b.fill(128, 44);
   return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b));
 })();
-export const imgSrc = (u: any) =>
+export const imgSrc = (u: unknown) =>
   typeof u === 'string' && /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '';
 
 /* ================= Điều hướng ================= */
@@ -54,13 +56,13 @@ export const genCode = () => {
   for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
   return s;
 };
-export const noEmoji = (s: any) => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
-export function countPlay(p: any) {
+export const noEmoji = (s: string) => s.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+export function countPlay(p: string) {
   net.bumpStat(p, 'plays', 1).catch(() => {});
 }
 
 // Sao chép chữ: clipboard API (HTTPS / localhost), nếu không được thì dùng ô chữ ẩn (trang http trong mạng LAN)
-export async function copyText(txt: any) {
+export async function copyText(txt: string) {
   try {
     await navigator.clipboard.writeText(txt);
     return true;
@@ -90,17 +92,17 @@ export async function wakeLock() {
 /* Nhạc nền (Quan, làm sau): chỗ để tắt nhạc khi cần nghe tiếng nói. bgmMute(lý do, bật/tắt) giữ danh sách lý do;
    nhạc nền sau này chỉ cần nghe sự kiện 'santa-bgm' (detail.mute) hoặc hỏi window.santaBgmMuted() trước khi phát. */
 const BGM_WHY = new Set();
-export function bgmMute(why: any, on: any) {
+export function bgmMute(why: string, on: boolean) {
   const was = BGM_WHY.size > 0;
   on ? BGM_WHY.add(why) : BGM_WHY.delete(why);
   const now = BGM_WHY.size > 0;
   if (now !== was) window.dispatchEvent(new CustomEvent('santa-bgm', { detail: { mute: now, why: [...BGM_WHY] } }));
 }
-export const avList = (v: any) =>
+export const avList = (v: Maybe<Record<string, Maybe<Clip>>>) =>
   Object.values(v || {})
-    .filter((m: any) => m && m.voice)
-    .sort((a: any, b: any) => (a.at || 0) - (b.at || 0))
-    .map((m: any) => ({ voice: m.voice, dur: m.dur || null, at: m.at || null }));
+    .flatMap((m) => (m?.voice ? [m] : []))
+    .sort((a, b) => (a.at || 0) - (b.at || 0))
+    .map((m): Clip => ({ voice: m.voice, ...(m.dur ? { dur: m.dur } : {}), ...(m.at ? { at: m.at } : {}) }));
 export const micOk = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 document.addEventListener('visibilitychange', () => {
   if (wakeWant && document.visibilityState === 'visible') wakeLock();

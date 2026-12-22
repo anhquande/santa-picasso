@@ -49,7 +49,7 @@
 ## Step 11: Finish
 
 - [x] T026 [US5] Remaining scripts to modules; delete `src/app/`, the loader, the bridge and `types/globals.d.ts`
-- [ ] T027 [US6] No `any` for room, player and game data
+- [x] T027 [US6] No `any` for room, player and game data
 - [x] T028 [US1] Final size against SC-003; smaller Firebase library if needed
 - [ ] T029 Docs (FR-015), transition note removed from the constitution
 - [ ] T030 [US4] Quickstart 4 and 5 by Quan

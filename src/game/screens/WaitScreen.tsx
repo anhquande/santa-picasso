@@ -106,7 +106,7 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
     if (!curRef?.hostAway()) return;
     setStarting(true);
     try {
-      await (isChain(game) ? curRef.startChain() : curRef.startAct());
+      await (isChain(game) ? curRef?.startChain() : curRef?.startAct());
     } catch (problem) {
       console.warn('start', problem);
     }

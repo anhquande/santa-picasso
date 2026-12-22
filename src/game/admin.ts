@@ -1,3 +1,4 @@
+import { type ListedRoom } from '../net';
 import { net } from './session/connection';
 import { ALL_TEAMS } from './rules/teams';
 import { show } from './page';
@@ -6,13 +7,13 @@ import { dialogs } from './dialogs';
 import { params } from './browser';
 
 // Phòng rác: trống (không ai online), vẫn ở phòng chờ, không 📌 và chưa có ván nào lưu trong album
-export const isJunk = (r: any) =>
+export const isJunk = (r: ListedRoom) =>
   !isActive(r) && (r.phase === 'lobby' || r.closed) && !r.keep && !Object.keys(r.hist || {}).length;
-export const isActive = (r: any) =>
+export const isActive = (r: ListedRoom) =>
   !!(
     (r.host && r.host.online) ||
-    (r.teams && ALL_TEAMS.some((t) => r.teams[t] && r.teams[t].online)) ||
-    Object.values(r.players || {}).some((p: any) => p && p.online)
+    ALL_TEAMS.some((t) => r.teams?.[t]?.online) ||
+    Object.values(r.players || {}).some((p) => p?.online)
   );
 
 // Lưu phòng theo đăng ký: admin bấm 📌 để giữ phòng (và các ván đã lưu của nó) mãi mãi.
@@ -21,11 +22,11 @@ export const isActive = (r: any) =>
 // Phòng tạo trước khi có tính năng này (LEGACY_BEFORE) được tự đánh dấu 📌 để không mất ảnh của các bữa tiệc cũ.
 export const KEEP_HOURS = 24;
 const LEGACY_BEFORE = Date.UTC(2026, 11, 15, 2);
-const lastUse = (r: any) =>
-  Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map((v: any) => v.at || 0));
-export const expiresAt = (r: any) => lastUse(r) + KEEP_HOURS * 3600e3;
-export async function cleanupRooms(rooms?: any) {
-  rooms = rooms || (await net.listRooms());
+const lastUse = (r: ListedRoom) =>
+  Math.max(r.created || 0, r.seen || 0, ...Object.values(r.hist || {}).map((v) => v.at || 0));
+export const expiresAt = (r: ListedRoom) => lastUse(r) + KEEP_HOURS * 3600e3;
+export async function cleanupRooms(listed?: ListedRoom[]) {
+  const rooms = listed || (await net.listRooms());
   const gone = [];
   for (const r of rooms) {
     if (r.keep || isActive(r)) continue;
@@ -36,7 +37,7 @@ export async function cleanupRooms(rooms?: any) {
     }
     if (net.now() < expiresAt(r)) continue;
     // đọc lại ngay trước khi xoá (admin vừa 📌 ở máy khác, hoặc lần đọc danh sách bị lỗi)
-    const [keep, seen]: any = await Promise.all([net.get(r.code, 'keep'), net.get(r.code, 'seen')]);
+    const [keep, seen] = await Promise.all([net.get<boolean>(r.code, 'keep'), net.get<number>(r.code, 'seen')]);
     if (keep || net.now() < expiresAt({ ...r, seen })) continue;
     await net.removeRoom(r.code);
     gone.push(r.code);

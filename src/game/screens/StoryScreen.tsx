@@ -146,7 +146,7 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
           </button>
         )}
         {phase === 'final' && mayRestart && (
-          <button id="stAgain" type="button" className="big" onClick={() => curRef.again()}>
+          <button id="stAgain" type="button" className="big" onClick={() => curRef?.again()}>
             {t('playAgain')}
           </button>
         )}

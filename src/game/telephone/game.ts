@@ -41,8 +41,8 @@ export function currentStep(room: string, game: LiveTelephone): Step | null {
   };
 }
 
-export const messagesOf = (entry: unknown): ChatMessage[] =>
-  entMsgs(entry).map(({ k, ...message }: Omit<ChatMessage, 'key'> & { k: string }) => ({ ...message, key: k }));
+export const messagesOf = (entry: Parameters<typeof entMsgs>[0]): ChatMessage[] =>
+  entMsgs(entry).map(({ k, ...message }) => ({ ...message, key: k }));
 
 // The strokes of a step in the browser's storage
 export const strokesOf = (room: string) => `santa-chain:${room}:`;

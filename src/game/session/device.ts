@@ -40,7 +40,7 @@ export const uniqueTabId = () =>
 
 // Nét vẽ lưu tạm trong localStorage (để tải lại trang không mất tranh) của các phòng cũ: xoá khi vào phòng khác,
 // nếu không sau vài buổi chơi localStorage (~5 MB) đầy và việc lưu tạm âm thầm hỏng
-export const purgeStale = (pre: any, keep: any) => {
+export const purgeStale = (pre: string, keep: string) => {
   try {
     Object.keys(localStorage)
       .filter((k) => k.startsWith(pre) && !k.startsWith(keep))
@@ -58,7 +58,7 @@ export const loadProfile = () => {
     return null;
   }
 };
-export const saveProfile = (name: any, av: any) => {
+export const saveProfile = (name: string, av: string | null) => {
   try {
     localStorage.setItem('santa-name', name);
     if (av) localStorage.setItem('santa-av', av);

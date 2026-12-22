@@ -8,8 +8,11 @@ import { I18N } from '../../i18n';
 
 export type Words = Partial<Record<Lang, string>>;
 
+// The answer that was right: "lang" and "form" are missing when the drawer accepted another text (hand)
+export type Got = { text?: string; lang?: Lang | null; form?: string | null; voice?: boolean; hand?: boolean };
+
 export type LiveTurn = Partial<Omit<Turn, 'voice' | 'img' | 'got'>> & {
-  got?: { text?: string; lang?: Lang; form?: string; voice?: boolean };
+  got?: Got;
   state?: 'card' | 'draw' | 'done';
   out?: string[]; // blocked when the turn began: they wait for the next one
   left?: number; // cards that nobody has seen
@@ -45,7 +48,8 @@ export type ActivityLive = Partial<Omit<ActivityGame, 'play' | 'turns' | 'champ'
   archive?: string;
 };
 
-export type CardWord = { w: string; p: number; x?: Words; a?: number; b?: number }; // p: level, a and b: ages
+type WordHint = { cat?: string | Words | null; tip?: Words | null };
+export type CardWord = { w: string; p: number; x?: Words; a?: number; b?: number; h?: WordHint }; // p: level, a and b: ages, h: only with a word list
 export type Card = { c: CardWord[]; k?: number; left?: number; prev?: CardWord[] }; // k: how often it was swapped
 export type Guess = {
   k: string;

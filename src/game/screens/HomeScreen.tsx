@@ -152,7 +152,7 @@ function ResumeRoom() {
     if (!room) return;
     let active = true;
     void (async () => {
-      const [game, teams] = await Promise.all([net.get(room, 'game'), net.get(room, 'teams')]);
+      const [game, teams] = await Promise.all([net.get<Game>(room, 'game'), net.get<Teams>(room, 'teams')]);
       if (!game || (await isClosed(room))) forgetHost(room);
       else if (active) setLast({ room, game, teams: teams || {} });
     })().catch(() => {}); // not readable now: not offered

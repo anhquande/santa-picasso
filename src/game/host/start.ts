@@ -16,8 +16,8 @@ const emptyRoom = (room: string, paths: string[]) =>
 
 export async function startGame(game: HostGame, settings: Settings) {
   wakeLock();
-  if (isChain(game)) await curRef.startChain(configOf(settings));
-  else if (isAct(game)) await curRef.startAct(configOf(settings));
+  if (isChain(game)) await curRef?.startChain(configOf(settings));
+  else if (isAct(game)) await curRef?.startAct(configOf(settings));
   else await startBlindDraw(game, settings);
 }
 

@@ -1,5 +1,6 @@
 // The QR code or link of a team (?room=<room>&team=<team>&role=guide): a welcome, then the board or the guide's
 // screen. Without a valid team in the address: a small form with team and role.
+import { type TeamGame } from '../play/game';
 import { useEffect, useState } from 'react';
 import { Rich } from '../../ui/Rich';
 import { type Team } from '../album/saved-games';
@@ -37,7 +38,7 @@ export function JoinForm({ link }: { link: TeamLink }) {
     if (!code) return setError(t('enterRoom'));
     setBusyTeam(false);
     // Telephone and Activity have no teams: asks for the name instead
-    if (isSolo(await net.get(code, 'game').catch(() => null))) {
+    if (isSolo(await net.get<TeamGame>(code, 'game').catch(() => null))) {
       history.replaceState(history.state, '', `?join=${code}`);
       return showHome({ name: 'room', room: code });
     }
@@ -53,8 +54,8 @@ export function JoinForm({ link }: { link: TeamLink }) {
   useEffect(() => {
     if (!fromLink) return;
     let active = true;
-    net.get(link.room, 'teams').then(
-      (loaded: Record<string, Team> | null) => active && setTeams(loaded),
+    net.get<Record<string, Team>>(link.room, 'teams').then(
+      (loaded) => active && setTeams(loaded),
       () => {},
     );
     return () => {

@@ -1,3 +1,4 @@
+import { type Maybe } from '../maybe';
 import { useSyncExternalStore } from 'react';
 import { hostingRoom } from './room';
 import { ntDing } from './notice';
@@ -9,33 +10,33 @@ import { dialogs } from '../dialogs';
    Chỉ máy chủ phòng (máy C, không phải khán giả) ghi rooms/<room>/blocked/<id> = {at, name}; bỏ chặn = xoá. Nằm ngoài game nên giữ qua
    tải lại trang, mất mạng / vào lại và "Chơi lại". Người bị chặn vẫn ở trong phòng và xem như khán giả; điểm và lịch sử giữ nguyên.
    Trọng tài bỏ qua họ (không vẽ / tả, không đoán, không ghi điểm). Bỏ chặn: chơi lại từ lượt / bước sau (turn.out / game.out = ai đang bị chặn
-   lúc lượt / bước bắt đầu). BLK = bản sao trên máy này; watchBlocked(room, cb) báo mọi thay đổi (cb(mới, cũ)). */
-let BLK: any = {};
+   lúc lượt / bước bắt đầu). BLK = bản sao trên máy này; watchBlocked(room, cb) báo mọi thay đổi. */
+type BlockedList = Record<string, { at?: number; name?: string }>;
+let BLK: BlockedList = {};
 let blkRoom = '';
-let blkOff: any = null;
-const blkCbs = new Set<any>();
-export const isBlk = (id: any) => !!(id && BLK[id]);
-export function watchBlocked(room: any, cb: any) {
-  if (cb) blkCbs.add(cb);
+let blkOff: (() => void) | null = null;
+const blkCbs = new Set<() => void>();
+export const isBlk = (id: Maybe<string>) => !!(id && BLK[id]);
+export function watchBlocked(room: string, cb: () => void) {
+  blkCbs.add(cb);
   if (blkRoom === room) {
-    if (cb) cb(BLK, BLK);
-    return () => blkCbs.delete(cb);
+    cb();
+    return () => void blkCbs.delete(cb);
   }
   if (blkOff) blkOff();
   blkRoom = room;
   BLK = {};
-  blkOff = net.on(room, 'blocked', (v: any) => {
-    const old = BLK;
+  blkOff = net.on(room, 'blocked', (v: BlockedList | null) => {
     BLK = v || {};
     blkCbs.forEach((f) => {
       try {
-        f(BLK, old);
+        f();
       } catch (e) {
         console.warn('blocked', e);
       }
     });
   });
-  return () => blkCbs.delete(cb);
+  return () => void blkCbs.delete(cb);
 }
 
 // Máy người chơi: báo "bạn đã thành khán giả" / "bạn được chơi lại" (mỗi lần đổi một lần; tải lại trang khi vẫn bị chặn thì nhắc lại một lần)
@@ -48,7 +49,7 @@ function subscribe(onChange: () => void) {
 }
 export const useBlockedMe = () => useSyncExternalStore(subscribe, () => blockedMe);
 
-export function watchBlockedMe(room: any) {
+export function watchBlockedMe(room: string) {
   if (!room || blkMeRoom === room || room === hostingRoom) return;
   blkMeRoom = room;
   const key = 'santa-blk:' + room,
@@ -59,13 +60,13 @@ export function watchBlockedMe(room: any) {
         return '';
       }
     };
-  const put = (v: any) => {
+  const put = (v: string) => {
     try {
       v ? sessionStorage.setItem(key, v) : sessionStorage.removeItem(key);
     } catch (e) {}
   };
-  const pop = (on: any) => {
-    dialogs.showBlocked(!!on);
+  const pop = (on: boolean) => {
+    dialogs.showBlocked(on);
     ntDing();
   };
   watchBlocked(room, () => {

@@ -16,7 +16,7 @@ import { nameTaken } from '../rules/people';
 import { isAct, isSolo } from '../rules/kinds';
 
 type Game = { play?: string; phase?: string; ring?: string[]; archive?: string; teamCount?: number };
-type LiveTeam = Team & { online?: boolean; device?: string };
+type LiveTeam = Team & { online?: boolean; device?: string; guides?: Record<string, boolean> };
 type Teams = Record<string, LiveTeam>;
 type Blocked = Record<string, unknown>;
 
@@ -71,9 +71,9 @@ function PlayerEntrance({ room, game, onError }: Props) {
     if (!loaded || decided.current) return;
     decided.current = true;
     // A new tab of a browser that was in this room before: takes its old id again
-    const saved: { id: string } | null = people[DEVICE_ID] ? null : savedPid(room);
+    const saved = people[DEVICE_ID] ? null : savedPid(room);
     const old = saved ? people[saved.id] : null;
-    if (old?.name && !old.host) adoptPid(room, saved);
+    if (saved && old?.name && !old.host) adoptPid(room, saved);
     const me = people[DEVICE_ID];
     if (!noAuto && me?.name) return enter(me.name, me.av || null);
     if (!noAuto && profile && !nameTaken(people, profile.name, DEVICE_ID))
@@ -96,7 +96,7 @@ function PlayerEntrance({ room, game, onError }: Props) {
       onSubmit={enter}
       onReclaim={async (id) => {
         const player = await reclaimSlot(room, id);
-        enter(player.name, player.av || null);
+        enter(player.name!, player.av || null);
       }}
     />
   );

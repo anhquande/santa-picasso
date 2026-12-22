@@ -5,7 +5,7 @@ import { watchBlockedMe } from './blocked';
 
 // The room this device plays in, and the room it hosts
 export let curRoom = '';
-export function enterRoom(room: any) {
+export function enterRoom(room: string) {
   curRoom = room;
   rememberRoom(room);
   watchClosed(room);

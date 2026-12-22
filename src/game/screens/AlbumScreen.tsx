@@ -54,8 +54,8 @@ export function AlbumScreen() {
 
   useEffect(() => {
     let active = true;
-    net.get(room, 'historyIdx').then(
-      (index: Record<string, SavedGame> | null) => {
+    net.get<Record<string, SavedGame>>(room, 'historyIdx').then(
+      (index) => {
         if (!active) return;
         const entries = Object.entries(index || {})
           .map(([key, entry]) => ({ ...entry, id: key }))

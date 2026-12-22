@@ -4,15 +4,17 @@ import { net } from './connection';
 import { dialogs } from '../dialogs';
 
 /* ---- 📣 Thông báo của chủ phòng (Quan, FEAT-04) ----
-   Máy chủ (không phải khán giả) bấm 📣 (UI.sendNotice) -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
-   (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện tin trên mọi màn hình (UI.showNotice), kêu "ting"
+   Máy chủ (không phải khán giả) bấm 📣 (dialogs.sendNotice) -> ghi rooms/<room>/notice = {id, text, at}. Mọi máy khác trong phòng
+   (bảng vẽ, máy gợi ý, màn chờ, khán giả; không phải bảng vẽ nhúng của máy chủ) hiện tin trên mọi màn hình (dialogs.showNotice), kêu "ting"
    và rung; bấm OK thì ghi notice/seen/<DEVICE_ID> để máy chủ đếm "đã xem". Tin mới ghi đè cả nút nên "seen" tự xoá.
    Chỉ hiện tin trong NT_FRESH và mỗi tin một lần mỗi tab (sessionStorage santa-nt:<room>). */
 export const NT_MAX = 200;
 const NT_FRESH = 10 * 60 * 1000;
+type Notice = { id: string; text: string; at?: number };
+let sound: AudioContext | null = null;
 let ntRoom = '';
-let ntOff: any = null;
-let ntCur: any = null;
+let ntOff: (() => void) | null = null;
+let ntCur: Notice | null = null;
 export function ntDing() {
   try {
     navigator.vibrate && navigator.vibrate([120, 80, 120]);
@@ -20,7 +22,7 @@ export function ntDing() {
   try {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
-    const ac = ((ntDing as any).ac = (ntDing as any).ac || new C());
+    const ac = (sound ??= new C());
     if (ac.state === 'suspended') ac.resume();
     [880, 1320].forEach((f, i) => {
       const o = ac.createOscillator(),
@@ -36,12 +38,12 @@ export function ntDing() {
     });
   } catch (e) {}
 }
-export function watchNotice(room: any) {
+export function watchNotice(room: string) {
   if (!net || !room || room === ntRoom || room === hostingRoom) return;
   if (ntOff) ntOff();
   ntRoom = room;
   const key = 'santa-nt:' + room;
-  ntOff = net.on(room, 'notice', (v: any) => {
+  ntOff = net.on<Partial<Notice>>(room, 'notice', (v) => {
     if (!v || !v.id || !v.text) {
       ntCur = null;
       dialogs.hideNotice();
@@ -53,12 +55,13 @@ export function watchNotice(room: any) {
       seen = sessionStorage.getItem(key) || '';
     } catch (e) {}
     if (v.id === seen || net.now() - (v.at || 0) > NT_FRESH) return;
-    ntCur = v;
+    const { id } = v;
+    ntCur = { id, text: v.text, at: v.at };
     dialogs.showNotice(String(v.text).slice(0, NT_MAX)).then((ok) => {
       if (!ok) return; // chủ phòng đã xoá hoặc gửi tin mới
       ntCur = null;
       try {
-        sessionStorage.setItem(key, v.id);
+        sessionStorage.setItem(key, id);
       } catch (e) {}
       net.set(room, `notice/seen/${DEVICE_ID}`, true).catch(() => {});
     });

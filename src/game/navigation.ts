@@ -8,11 +8,11 @@ import { showHome } from './home/home-store';
    nên nút ⬅ trong app, nút Back của trình duyệt và vuốt lùi trên iPad/điện thoại đều về đúng trang trước.
    Mở thẳng từ link (không có trang trước trong app) thì Back về trang chủ. */
 const navDepth = () => (history.state && history.state.d) || 0;
-export const navPush = (scr: any, url?: any) =>
+export const navPush = (scr: string, url?: string) =>
   history.pushState({ scr, d: navDepth() + 1 }, '', url == null ? location.href : url);
-export const navSet = (scr: any, url: any) =>
+export const navSet = (scr: string, url?: string) =>
   history.replaceState({ scr, d: navDepth() }, '', url == null ? location.href : url);
-export let leaveGuard: any = null;
+export let leaveGuard: (() => boolean) | null = null;
 let navLeaving = false;
 let navUndo = false;
 

@@ -1,10 +1,12 @@
 import { hostingRoom } from './room';
 import { netKind } from './connection';
 
+type Recent = { room: string; k: string; t: number }; // k: the mode of the database, t: when
+
 /* ================= Quay lại phòng đã tạo ================= */
 // Máy C nhớ phòng cuối cùng mình tạo/mở (theo từng chế độ: Firebase thật, emulator, thử nghiệm)
 const LAST_HOST = 'santa-last-host';
-export const readLast = () => {
+export const readLast = (): Recent | null => {
   try {
     const v = JSON.parse(localStorage.getItem(LAST_HOST)!);
     return v && v.room && v.k === netKind() ? v : null;
@@ -12,12 +14,12 @@ export const readLast = () => {
     return null;
   }
 };
-export function rememberHost(room: any) {
+export function rememberHost(room: string) {
   try {
     localStorage.setItem(LAST_HOST, JSON.stringify({ room, k: netKind(), t: Date.now() }));
   } catch (e) {}
 }
-export function forgetHost(room: any) {
+export function forgetHost(room: string) {
   const v = readLast();
   if (v && v.room === room)
     try {
@@ -30,7 +32,7 @@ export function forgetHost(room: any) {
    Trang chủ và hộp "Đổi phòng" hiện chúng thành nút bấm một chạm; phòng đã bị xoá thì tự quên. */
 const RECENT = 'santa-rooms';
 const RECENT_MAX = 6;
-export const readRecent = () => {
+export const readRecent = (): Recent[] => {
   try {
     const a = JSON.parse(localStorage.getItem(RECENT)!);
     return Array.isArray(a) ? a.filter((v) => v && v.room && v.k === netKind()) : [];
@@ -38,24 +40,24 @@ export const readRecent = () => {
     return [];
   }
 };
-function writeRecent(fn: any) {
+function writeRecent(fn: (rooms: Recent[]) => Recent[]) {
   try {
     let all = JSON.parse(localStorage.getItem(RECENT)!);
     if (!Array.isArray(all)) all = [];
-    localStorage.setItem(RECENT, JSON.stringify(fn(all.filter((v: any) => v && v.room))));
+    localStorage.setItem(RECENT, JSON.stringify(fn(all.filter((v: Recent) => v && v.room))));
   } catch (e) {}
 }
-export function rememberRoom(room: any) {
+export function rememberRoom(room: string) {
   const k = netKind();
   if (!room || !k || room === hostingRoom) return;
-  writeRecent((all: any) => {
+  writeRecent((all) => {
     const mine = [{ room, k, t: Date.now() }]
-      .concat(all.filter((v: any) => v.k === k && v.room !== room))
+      .concat(all.filter((v) => v.k === k && v.room !== room))
       .slice(0, RECENT_MAX);
-    return mine.concat(all.filter((v: any) => v.k !== k));
+    return mine.concat(all.filter((v) => v.k !== k));
   });
 }
-export const forgetRoom = (room: any) => {
+export const forgetRoom = (room: string) => {
   const k = netKind();
-  writeRecent((all: any) => all.filter((v: any) => !(v.k === k && v.room === room)));
+  writeRecent((all) => all.filter((v) => !(v.k === k && v.room === room)));
 };

@@ -11,8 +11,9 @@ import { ADMIN_HASH } from '../../config';
    Không biết PIN: "🎮 Mình chỉ vào chơi" mở ?join=<room>, hoặc Thôi về trang chủ. Người chơi / khán giả (?join=, ?room=, ?watch=) không cần PIN.
    Phòng cũ chưa có PIN thì mở như trước. Chỉ là khoá ở phía trình duyệt (rules của Firebase vẫn cho ghi phòng), đủ để
    người chơi không tự thành người dẫn chỉ bằng link. */
+type SavedPin = { h: string; p?: string; t: number }; // the hash, the PIN if it was typed here, when
 const HOST_PINS = 'santa-host-pins';
-export function pinHash(room: any, pin: any) {
+export function pinHash(room: string, pin: string) {
   // cyrb53: crypto.subtle không có trên http trong mạng LAN
   const str = `santa-pin:${room}:${pin}`;
   let h1 = 0xdeadbeef,
@@ -26,15 +27,15 @@ export function pinHash(room: any, pin: any) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return 'c53:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
-const readPins = () => {
+const readPins = (): Record<string, SavedPin> => {
   try {
     return JSON.parse(localStorage.getItem(HOST_PINS)!) || {};
   } catch (e) {
     return {};
   }
 };
-export const myPin = (room: any) => readPins()[netKind() + ':' + room] || null;
-export function savePin(room: any, h: any, pin?: any) {
+export const myPin = (room: string) => readPins()[netKind() + ':' + room] || null;
+export function savePin(room: string, h: string, pin?: string) {
   try {
     const all = readPins();
     all[netKind() + ':' + room] = { h, ...(pin ? { p: pin } : {}), t: Date.now() };
@@ -43,7 +44,7 @@ export function savePin(room: any, h: any, pin?: any) {
       JSON.stringify(
         Object.fromEntries(
           Object.entries(all)
-            .sort((a, b) => ((b[1] as any).t || 0) - ((a[1] as any).t || 0))
+            .sort((a, b) => (b[1].t || 0) - (a[1].t || 0))
             .slice(0, 30),
         ),
       ),
@@ -52,7 +53,7 @@ export function savePin(room: any, h: any, pin?: any) {
 }
 
 // true = được mở màn hình người dẫn của phòng này. false = đã chuyển đi (vào chơi / trang chủ)
-export async function hostPinOk(room: any) {
+export async function hostPinOk(room: string) {
   let h,
     bad = false;
   try {

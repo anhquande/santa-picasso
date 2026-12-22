@@ -30,7 +30,7 @@ async function enterAsPlayer(room: string, wantedName: string, wantedAvatar: str
 
   (history.state?.scr === 'chain' ? navSet : navPush)('chain', `?join=${room}`);
   const stopPresence = net.presence(room, `${path}/online`);
-  watchSlot(room, DEVICE_ID, () => stopPresence);
+  watchSlot(room, DEVICE_ID, stopPresence);
   answerPing(room, DEVICE_ID);
   savePid(room, DEVICE_ID, myGen(room));
   document.body.classList.add('chainP');

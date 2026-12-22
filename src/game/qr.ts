@@ -1,7 +1,7 @@
 import { qrcode } from '../qrcode';
 
 // Mã QR vẽ thẳng lên canvas (poster, PDF)
-export function drawQr(x: any, url: any, px: any, py: any, size: any) {
+export function drawQr(x: CanvasRenderingContext2D, url: string, px: number, py: number, size: number) {
   try {
     const q = qrcode(0, 'M');
     q.addData(url);
@@ -16,7 +16,7 @@ export function drawQr(x: any, url: any, px: any, py: any, size: any) {
         if (q.isDark(r, c)) x.fillRect(px + (c + 2) * s, py + (r + 2) * s, Math.ceil(s), Math.ceil(s));
   } catch (e) {}
 }
-export const qrSvg = (url: any) => {
+export const qrSvg = (url: string) => {
   try {
     const q = qrcode(0, 'M');
     q.addData(url);
