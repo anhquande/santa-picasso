@@ -208,7 +208,7 @@ function writeRecent(fn: any) {
 }
 function rememberRoom(room: any) {
   const k = netKind();
-  if (!room || !k || document.body.classList.contains('actHost')) return;
+  if (!room || !k || room === hostingRoom) return;
   writeRecent((all: any) => {
     const mine = [{ room, k, t: Date.now() }]
       .concat(all.filter((v: any) => v.k === k && v.room !== room))

@@ -12,7 +12,6 @@ import { getPlay, playerLabel } from '../play/play-store';
 import { PlayScreen } from './PlayScreen';
 import { resetSettings, SettingsScreen } from './SettingsScreen';
 import { StoryScreen } from './StoryScreen';
-import { setWaiting, WaitScreen } from './WaitScreen';
 
 const SCREENS: Record<string, ComponentType> = {
   admin: AdminScreen,
@@ -20,13 +19,18 @@ const SCREENS: Record<string, ComponentType> = {
   guide: PlayScreen,
   help: HelpScreen,
   home: HomeScreen,
+  hostAct: PlayScreen,
   hostStory: StoryScreen,
   player: PlayScreen,
   settings: SettingsScreen,
-  wait: WaitScreen,
+  wait: PlayScreen,
 };
 
-const TELEPHONE = ['wait', 'player', 'guide', 'hostStory'];
+// These games go through several screens, which are drawn by one component. The host of Activity has no play.
+const SEVERAL: Record<string, string[]> = {
+  telephone: ['wait', 'player', 'guide', 'hostStory'],
+  activity: ['wait', 'player', 'guide', 'hostAct'],
+};
 
 let current = '';
 const readers = new Set<() => void>();
@@ -43,18 +47,17 @@ export const screenActions = {
   resetSettings,
   setConnected,
   showHome,
-  setWaiting,
   playerLabel,
 };
 
 export function Screens() {
   const id = useSyncExternalStore(subscribe, () => current);
-  // A player of Telephone goes through several screens, which are drawn by one component.
-  const telephone = getPlay()?.kind === 'telephone' && TELEPHONE.includes(id);
-  const Screen = telephone ? PlayScreen : SCREENS[id];
+  const kind = getPlay()?.kind || 'activity';
+  const several = !!SEVERAL[kind]?.includes(id);
+  const Screen = several ? PlayScreen : SCREENS[id];
   if (!Screen) return null;
   return (
-    <ErrorBoundary key={telephone ? 'telephone' : id}>
+    <ErrorBoundary key={several ? kind : id}>
       <Screen />
     </ErrorBoundary>
   );

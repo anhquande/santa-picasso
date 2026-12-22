@@ -42,14 +42,12 @@
     'referee',
     'host',
     'drawer',
-    'guide',
     'telephone',
     'activity',
     'join',
     'settings',
     'admin',
     'archive',
-    'activity-board',
     'main',
   ]);
 })();

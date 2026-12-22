@@ -425,9 +425,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
         for (let i = 0; i < 30; i++) setTimeout(spawnClapRes, i * 60);
       },
     },
-    onGuesses: () => {
-      if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct();
-    },
   });
   curRef = R;
   // cài đặt ở phòng chờ -> game.cfg, để người chơi bấm Bắt đầu / Chơi lại khi máy C đã tắt vẫn dùng đúng cài đặt
@@ -556,7 +553,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     renderTeams();
     plPaint();
     if (game.phase === 'chain') renderChain();
-    if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) renderAct();
   });
   net.on(room, 'chain', (v: any) => {
     chain = v || {};
@@ -679,189 +675,26 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
   $('chSkip').onclick = () => {
     if (game.phase === 'chain') save({ endsAt: net.now(), paused: false });
   };
-  // ===== Activity trên máy C: chọn thẻ, chấm đáp án, đi trên bàn cờ =====
-  let actStream: any = null,
-    actAll: any = null,
-    actAllOff: any = null;
-  net.on(room, 'stream/act', (v: any) => {
-    actStream = v;
-    if (isAct(game) && game.phase === 'act') renderAct();
-  });
-  watchPile(net, room, () => game);
   const actKey = (w: any) => String(w).split('|')[0].trim().toLowerCase();
   async function startActGame() {
     wakeLock();
     return R.startAct(hostCfg());
   }
-  // FEAT-10: bấm tay thì đếm ngược dừng ngay (nhãn không còn số giây) cho tới khi lượt mới về
-  let actNextGo = '';
-  const actNextKey = () => (game.gameId || '') + ':' + ((game.turn || {}).n || 0);
-  $('actNext').onclick = () => {
-    if (watch) return;
-    actNextGo = actNextKey();
-    actNextLbl();
-    R.next();
-  };
-  function actNextLbl() {
-    const t = game.turn || {},
-      b = $('actNext'),
-      go = !!t.go || actNextGo === actNextKey();
-    const s = t.state === 'done' && !go ? actNextLeft(t) : null,
-      txt = t_(game.champ ? 'actSeeChamp' : 'actNextTurn') + (s != null ? ` (${s}s)` : '');
-    if (b.textContent !== txt) b.textContent = txt;
-    b.classList.toggle('counting', s != null);
-    b.disabled = go;
-  }
-  // Chủ phòng kết thúc sớm: lượt đang dở không tính, ai dẫn đầu bàn cờ lúc này thì thắng (hòa thì cùng thắng)
-  $('actEnd').onclick = () => {
-    if (watch || !isAct(game) || game.phase !== 'act' || !confirm(t_('actEndQ'))) return;
-    R.end();
-  };
-  $('actSkip').onclick = () => {
-    const t = game.turn || {};
-    if (t.state === 'draw') R.finish(null);
-    else if (t.state === 'card') net.set(room, `act/t${t.n}/pick`, 1);
-  };
-  $('actBuzz').onclick = (e: any) => {
-    const b = e.target.closest('[data-bz]');
-    if (b && !watch) R.buzz(b.dataset.bz === 'ok');
-  };
-  $('actPause').onclick = () => {
-    const t = game.turn || {};
-    if (t.state !== 'draw' || t.buzz) return;
-    save({
-      turn: t.paused
-        ? { ...t, paused: null, endsAt: net.now() + (t.remain || 0) }
-        : { ...t, paused: true, remain: Math.max(0, t.endsAt - net.now()) },
-    });
-  };
-  $('actMark').onclick = (e: any) => {
-    const b = e.target.closest('[data-id]');
-    if (b) R.finish(b.dataset.id);
-  };
-  $('actCheat').onclick = () => {
-    const t = game.turn || {};
-    if (
-      watch ||
-      !isAct(game) ||
-      game.phase !== 'act' ||
-      t.cheat ||
-      !confirm(t_('actCheatQ', { name: chName(game, t.drawer) }))
-    )
-      return;
-    R.cheat();
-  };
-  $('actAgain').onclick = () => R.again();
-  $('actAlbum').onclick = () => $('btnAlbum').onclick();
-  // 👁 Đáp án cho trọng tài (Quan: phải thấy đáp án mới chấm được ai đúng, ai sai, ai ăn gian). Giữ nút thì hiện từ, thả ra là ẩn,
-  // vì máy C thường chiếu lên màn hình lớn. Không có khi chủ phòng cũng đang đoán lượt này (khán giả cũng không).
-  const canPeek = () => {
-    const t = game.turn || {};
-    return (
-      !watch &&
-      isAct(game) &&
-      game.phase === 'act' &&
-      t.state === 'draw' &&
-      (t.drawer === DEVICE_ID || !(game.ring || []).includes(DEVICE_ID))
-    );
-  };
-  function peekHtml() {
-    const cur = R.cur();
-    if (!cur) return `<div class="pkHead">${esc(t_('actPeekNone'))}</div>`;
-    const ws = String(cur.w)
-        .split('|')
-        .map((x) => x.trim())
-        .filter(Boolean),
-      alts = ws.slice(1);
-    return (
-      `<div class="pkHead">${esc(t_('actPeekHead'))}</div>` +
-      actAnsWord({ word: ws[0], wx: actWx(cur, game.lang) }, game.lang, 'actBig') +
-      (alts.length ? `<small class="pkAlt">${esc(t_('actPeekAlt'))} ${esc(alts.join(', '))}</small>` : '') +
-      `<div class="pkPts">${'⭐'.repeat(cur.p || 1)}${ageTag(cur.a, cur.b)}</div>`
-    );
-  }
-  const peek = (on: any) => {
-    on = on && canPeek();
-    const b = $('actPeekBox');
-    if (on) b.innerHTML = peekHtml();
-    b.classList.toggle('hidden', !on);
-    $('actPeek').classList.toggle('on', on);
-  };
-  $('actPeek').addEventListener('pointerdown', (e: any) => {
-    e.preventDefault();
-    try {
-      $('actPeek').setPointerCapture(e.pointerId);
-    } catch (_) {}
-    peek(true);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    $('actPeek').addEventListener(ev, () => peek(false));
-  $('actPeek').addEventListener('keydown', (e: any) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      peek(true);
-    }
-  });
-  $('actPeek').addEventListener('keyup', () => peek(false));
-  $('actPeek').addEventListener('blur', () => peek(false));
-  $('actPeek').addEventListener('contextmenu', (e: any) => e.preventDefault());
-  setInterval(() => {
-    const t = game.turn || {};
-    if (isAct(game) && game.phase === 'act' && t.state === 'done') actNextLbl();
-    if (!isAct(game) || game.phase !== 'act' || t.state !== 'draw') return;
-    if (t.paused) {
-      $('actTimer').textContent = '⏸ ' + fmt(t.remain);
-      return;
-    }
-    const left: any = t.endsAt - net.now();
-    $('actTimer').textContent = '⏱ ' + fmt(left);
-    $('actTimer').classList.toggle('warn', left < 10000);
-  }, 250);
-  // Chủ phòng cũng chơi (Quan): gõ đáp án ngay trên màn hình bàn cờ
-  $('actGuess').onsubmit = (e: any) => {
-    e.preventDefault();
-    const t = game.turn || {},
-      v = $('actGuessIn').value.trim();
-    if (
-      !v ||
-      watch ||
-      game.phase !== 'act' ||
-      t.state !== 'draw' ||
-      t.paused ||
-      t.drawer === DEVICE_ID ||
-      !(game.ring || []).includes(DEVICE_ID)
-    )
-      return;
-    const at: any = net.now();
-    $('actGuessIn').value = '';
-    net
-      .set(room, `act/t${t.n}/g/${at.toString(36) + Math.random().toString(36).slice(2, 6)}`, {
-        by: DEVICE_ID,
-        text: v.slice(0, 60),
-        at,
-      })
-      .catch(() => {});
-  };
   // Máy C là một người chơi Activity (players/<DEVICE_ID>, tên + avatar đã lưu trên máy). Bật / tắt ở phòng chờ (game.hostPlay = false: không chơi).
-  // Đến lượt chủ phòng vẽ: bảng vẽ của startAct (chạy kèm trong trang này) thay cho màn hình bàn cờ, xong lượt thì quay lại.
   let hpStop: any = null,
     hpBusy = false,
-    hpStarted = false,
+    hpNamed = false,
     playersIn = false;
   const hostPlays = () =>
     !watch && isAct(game) && (game.phase === 'lobby' ? game.hostPlay !== false : (game.ring || []).includes(DEVICE_ID));
-  const hostDraws = () =>
-    hostPlays() &&
-    game.phase === 'act' &&
-    (game.turn || {}).drawer === DEVICE_ID &&
-    ['card', 'draw'].includes((game.turn || {}).state);
   async function hostPlayer() {
     if (watch || hpBusy || !playersIn || !game.phase) return;
     const want = hostPlays();
     if (want && !hpStop) {
       hpBusy = true;
       try {
-        if (!hpStarted) await uniqueTabId();
+        if (!hpNamed) await uniqueTabId();
+        hpNamed = true;
         let me = players[DEVICE_ID],
           ask = false;
         if (!me || !me.name) {
@@ -882,15 +715,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
         // Chưa từng lưu tên trên máy này: hỏi tên + avatar ngay (Quan), không thì chủ phòng chỉ là "Chủ phòng"
         if (ask && game.phase === 'lobby') setTimeout(editMe, 300);
         hpStop = net.presence(room, `players/${DEVICE_ID}/online`);
-        if (!hpStarted) {
-          hpStarted = true;
-          startAct(room, me.name, me.av, {
-            back: () => {
-              show('hostAct');
-              renderAct();
-            },
-          }).catch((e) => console.warn('host player', e));
-        }
       } finally {
         hpBusy = false;
       }
@@ -1232,60 +1056,6 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     st.classList.toggle('bad', bad);
   }
 
-  function renderAct() {
-    if (!isAct(game) || !game.ring) return;
-    const t = game.turn || {},
-      final = game.phase === 'final';
-    // kết thúc: cột bên phải thành danh sách đáp án (tranh + từ + ai đoán đúng) thay cho các lượt đoán
-    if (final && !actAllOff)
-      actAllOff = net.on(room, 'act', (v: any) => {
-        actAll = v || {};
-        if (game.phase === 'final') renderAct();
-      });
-    else if (!final && actAllOff) {
-      actAllOff();
-      actAllOff = null;
-      actAll = null;
-    }
-    actVoiceSync(room, game, 'host', () => !watch && (game.turn || {}).drawer !== DEVICE_ID, renderAct);
-    actView(beep).render(game, R.guesses(), actStream, { ans: actAll });
-    // chấm tay: không có người vẽ và không có chính máy C (khi chủ phòng cũng chơi)
-    const mark =
-      t.state === 'draw' && !final
-        ? `<div class="actMarkL">${esc(t_('actMarkL'))}</div>` +
-          game.ring
-            .filter((id: any) => id !== t.drawer && id !== DEVICE_ID && !isBlk(id) && !(t.out || []).includes(id))
-            .map(
-              (id: any) =>
-                `<button data-id="${esc(id)}" style="--c:${chColor(game, id)}">✔ ${esc(chAvName(game, id))}</button>`,
-            )
-            .join('')
-        : '';
-    if ($('actMark').dataset.h !== mark) {
-      $('actMark').dataset.h = mark;
-      $('actMark').innerHTML = mark;
-    }
-    $('actPause').classList.toggle('hidden', t.state !== 'draw' || final || !!t.buzz);
-    $('actPause').textContent = t_(t.paused ? 'resume' : 'pause');
-    $('actSkip').classList.toggle('hidden', !(t.state === 'draw' || t.state === 'card') || final);
-    $('actNext').classList.toggle('hidden', t.state !== 'done' || final);
-    actNextLbl();
-    $('actEnd').classList.toggle('hidden', final);
-    $('actCheat').classList.toggle(
-      'hidden',
-      final || !!t.cheat || !(t.state === 'draw' || (t.state === 'done' && t.winner)),
-    );
-    const pk = canPeek();
-    $('actPeek').classList.toggle('hidden', !pk);
-    if (!pk && !$('actPeekBox').classList.contains('hidden')) peek(false);
-    // chủ phòng cũng chơi: ô đoán ngay dưới các lượt đoán (người vẽ là người khác)
-    const canGuess = !watch && !final && t.state === 'draw' && t.drawer !== DEVICE_ID && game.ring.includes(DEVICE_ID);
-    $('actGuess').classList.toggle('hidden', !canGuess);
-    $('actGuessIn').disabled = $('actGuessGo').disabled = !!t.paused;
-    $('actAgain').classList.toggle('hidden', !final);
-    $('actAlbum').classList.toggle('hidden', !(final && game.archive));
-  }
-
   function renderTeams() {
     // Chỉ cho bắt đầu khi tất cả các đội đã vào phòng
     const T = teamsOf(game),
@@ -1399,8 +1169,8 @@ async function startHost(room: any, resume: any, watch?: any, play?: any, pin?: 
     } else if (isChain(game) && (game.phase === 'show' || game.phase === 'final')) {
       show('hostStory'); // src/game/screens/StoryScreen.tsx
     } else if (isAct(game) && (game.phase === 'act' || game.phase === 'final')) {
-      if (!hostDraws()) show('hostAct');
-      renderAct();
+      // src/game/activity/ActivityPlay.tsx: lúc chủ phòng vẽ / tả thì tự đổi sang màn player / guide
+      if (!['hostAct', 'player', 'guide'].includes(document.body.dataset.screen!)) show('hostAct');
     } else if (game.phase === 'drawing' || game.phase === 'collect') {
       show('hostDraw');
       const pose = game.order[(game.round - 1) % game.order.length];

@@ -1,5 +1,7 @@
 // Records one voice message from the microphone, with pause, a wave of the volume, and optionally the live stream
-// of Activity (liveEnc and LIVE_MS in src/app/voice.ts).
+// of Activity (live-voice.ts).
+import { liveEncoder, PIECE_MS } from './live-voice';
+
 const MAX_SECONDS = 60;
 const MAX_BYTES = 640_000; // sent earlier when the message would get too big for the database (base64: × 4/3)
 const MAX_CHARS = 900_000;
@@ -56,7 +58,7 @@ function streamLive(context: AudioContext, stream: MediaStream, target: LiveTarg
   context.createMediaStreamSource(stream).connect(processor);
   processor.connect(silence);
   silence.connect(context.destination);
-  const encoder = liveEnc(context.sampleRate);
+  const encoder = liveEncoder(context.sampleRate);
   processor.onaudioprocess = ({ inputBuffer }) => {
     if (active()) encoder.add(inputBuffer.getChannelData(0));
   };
@@ -65,7 +67,7 @@ function streamLive(context: AudioContext, stream: MediaStream, target: LiveTarg
     const piece = encoder.take();
     if (piece) target.push(pieces++, piece);
   };
-  const timer = setInterval(flush, LIVE_MS);
+  const timer = setInterval(flush, PIECE_MS);
   return () => {
     clearInterval(timer);
     flush();

@@ -65,7 +65,6 @@ function referee(room: any, o: any = {}) {
   const R: any = {
     lead,
     stop,
-    guesses: () => actGuesses,
     startAct: startActGame,
     startChain: startChainGame,
     again,
@@ -534,7 +533,6 @@ function referee(room: any, o: any = {}) {
           .map(([k, m]) => ({ k, ...(m as any) }))
           .sort((a, b) => (a.at || 0) - (b.at || 0));
         actCheck();
-        if (o.onGuesses) o.onGuesses();
       }),
     );
     actPickTimer();

@@ -14,23 +14,37 @@ type BoardProps = {
   who: Who;
   room: string;
   clock: Clock;
-  buttons?: ReactNode; // in the top bar
+  embedded?: boolean; // on the page of the host: nothing to leave
+  banner?: ReactNode; // in the top bar
+  buttons?: ReactNode;
   drawing: Drawing;
   chat: 'none' | 'folded' | 'open';
   cover: ReactNode; // over the board while nobody may draw
   children?: ReactNode; // the chat
 };
 
-export function BoardScreen({ who, room, clock, buttons, drawing, chat, cover, children }: BoardProps) {
+export function BoardScreen({
+  who,
+  room,
+  clock,
+  embedded,
+  banner,
+  buttons,
+  drawing,
+  chat,
+  cover,
+  children,
+}: BoardProps) {
   const t = useT();
   return (
     <section id="player" className="screen">
       <div className="pTop">
-        <HoldBackButton />
+        {!embedded && <HoldBackButton />}
         <Label id="pTeam" {...who} />
         <ModeIcon />
-        <RoomChip room={room} />
+        {!embedded && <RoomChip room={room} />}
         <RoundTimer id="pTimer" {...clock} />
+        {banner}
         <div className="tools">
           {buttons}
           {drawing.penSeen && (
@@ -63,6 +77,7 @@ type GuideProps = {
   role: string;
   room: string;
   clock: Clock;
+  embedded?: boolean;
   className?: string;
   children: ReactNode; // the panes on the left
   status: ReactNode;
@@ -73,20 +88,35 @@ type GuideProps = {
 };
 
 export function GuideScreen(props: GuideProps) {
-  const { who, role, room, clock, className = '', children, status, answers, chat, chatTitle, mayTalk } = props;
+  const {
+    who,
+    role,
+    room,
+    clock,
+    embedded,
+    className = '',
+    children,
+    status,
+    answers,
+    chat,
+    chatTitle,
+    mayTalk,
+  } = props;
   const t = useT();
   return (
     <section id="guide" className={`screen ${className}`}>
       <div className="pTop gTop">
-        <button id="gBack" type="button" className="pBack" title={t('back')} aria-label="Back" onClick={leaveRoom}>
-          ⬅
-        </button>
+        {!embedded && (
+          <button id="gBack" type="button" className="pBack" title={t('back')} aria-label="Back" onClick={leaveRoom}>
+            ⬅
+          </button>
+        )}
         <Label id="gTeam" {...who} />
         <span id="gRole" className="gRole">
           {role}
         </span>
         <ModeIcon />
-        <RoomChip room={room} />
+        {!embedded && <RoomChip room={room} />}
         <RoundTimer id="gTimer" {...clock} />
         <HelpButton id="gHelp" />
         <LanguageSwitch />

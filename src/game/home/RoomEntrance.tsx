@@ -6,7 +6,7 @@ import { useRoom } from '../../ui/room-store';
 import { type Team } from '../album/saved-games';
 import { freeAvatar, ProfileForm, type Players, type Profile } from '../ProfileForm';
 import { enterAsDrawer, enterAsGuide } from '../play/enter-team';
-import { enterTelephone } from '../play/enter-player';
+import { enterGame } from '../play/enter-player';
 import { useT } from '../texts';
 import { DeadRoom } from './DeadRoom';
 
@@ -54,7 +54,7 @@ function PlayerEntrance({ room, game, onError }: Props) {
   const enter = (name: string, avatar: string | null) => {
     setBusy(true);
     onError('');
-    (isAct(game) ? startAct : enterTelephone)(room, name, avatar).catch((problem: Error) => {
+    enterGame(isAct(game) ? 'activity' : 'telephone', room, name, avatar).catch((problem: Error) => {
       onError(problem.message);
       setForm({ name, avatar });
       setBusy(false);

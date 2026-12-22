@@ -3,6 +3,7 @@ import { type Lang } from '../ui/useLang';
 import { type ActivityGame, type Turn } from './album/saved-games';
 import { useT } from './texts';
 import { VoiceClips } from './VoiceClips';
+import { WordIn } from './WordIn';
 
 export type Answer = Turn & { wx?: Partial<Record<Lang, string>> }; // wx: the word in the other languages
 
@@ -12,28 +13,6 @@ type Props = {
   pictures?: boolean;
   me?: string; // id of the player on this device
 };
-
-// The word in the language of this device, large, and the other languages in small letters
-function Word({ answer: { word, wx = {} }, gameLang }: { answer: Answer; gameLang?: Lang }) {
-  const lang: Lang = I18N.lang;
-  const shown = wx[lang] ? lang : gameLang;
-  const others = Object.entries(wx).filter(([code, text]) => code !== shown && text);
-  return (
-    <>
-      <b className="actAnsW">{wx[lang] || word || (gameLang && wx[gameLang]) || '?'}</b>
-      {others.length > 0 && (
-        <small className="actAnsO">
-          {others.map(([code, text], index) => (
-            <span key={code}>
-              {index > 0 && ' · '}
-              <i>{code.toUpperCase()}</i> {text}
-            </span>
-          ))}
-        </small>
-      )}
-    </>
-  );
-}
 
 export function AnswerList({ game, answers, pictures = false, me }: Props) {
   const t = useT();
@@ -48,7 +27,13 @@ export function AnswerList({ game, answers, pictures = false, me }: Props) {
           <span className="actAnsBy">
             {t(mode === 'voice' ? 'actDescribed' : 'actDrew', { name: chAvName(game, drawer) })}
           </span>
-          <Word answer={answer} gameLang={game.lang} />
+          <WordIn
+            words={answer.wx || {}}
+            fallback={game.lang}
+            word={answer.word}
+            className="actAnsW"
+            others="actAnsO"
+          />
           {!!voice?.length && <VoiceClips prefix={`a${n}`} clips={voice} small />}
           <span className="actAnsR">
             {winner ? (

@@ -1,7 +1,6 @@
 // Telephone and Activity: the waiting screen until the host presses "Start". Made to be fun for children: snow,
 // a dancing Santa, a gag every few seconds, and avatars that do something silly when they are touched.
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { Rich } from '../../ui/Rich';
 import { dialogs } from '../dialogs';
@@ -20,17 +19,6 @@ type Waiting = {
   onBack: () => void;
 };
 
-let waiting: Waiting | null = null;
-const readers = new Set<() => void>();
-export function setWaiting(next: Waiting) {
-  waiting = next;
-  flushSync(() => readers.forEach((reader) => reader()));
-}
-function subscribe(onChange: () => void) {
-  readers.add(onChange);
-  return () => readers.delete(onChange);
-}
-
 const GAGS = ['dance', 'slip', 'melt', 'toot', 'gift', 'sneeze'] as const;
 const MOVES = ['spin', 'jump', 'squash', 'shake', 'flip'];
 const GAG_EVERY = 2600; // ms
@@ -42,12 +30,6 @@ function play(element: HTMLElement, name: string, others: string[] = []) {
   element.classList.remove(name, ...others);
   void element.offsetWidth;
   element.classList.add(name);
-}
-
-// Activity: the data comes from the old script
-export function WaitScreen() {
-  const info = useSyncExternalStore(subscribe, () => waiting);
-  return info && <WaitRoom {...info} />;
 }
 
 export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }: Waiting) {

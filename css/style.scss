@@ -6832,13 +6832,6 @@ body[data-screen='player'] #btnHelp {
 .chP.me {
   outline: 3px solid #ffd34d;
 }
-body.actP #hostAct .hostOnly,
-body.actP #hostAct .actGuess {
-  display: none !important;
-}
-body.actHost #pBack {
-  display: none !important;
-}
 
 /* Activity: gợi ý dần (chủ đề, rồi câu gợi ý) — máy C, người đoán */
 .actHint {
@@ -8298,7 +8291,6 @@ body[data-screen='wait'] #appSide {
   background: #f4f3ff;
   border-top: 2px solid #e6e2ff;
 }
-.emoBar.hidden,
 .pChat.min .emoBar {
   display: none;
 }
@@ -8417,9 +8409,6 @@ body[data-screen='wait'] #appSide {
 .wRoom.roomChip b {
   color: #ffe27a;
 }
-body.actHost .roomChip {
-  display: none !important;
-}
 @media (max-width: 620px) {
   .pTop .roomChip .rcSw {
     display: none;
@@ -8457,10 +8446,6 @@ body.actHost .roomChip {
   color: #cfc6ff;
 }
 
-/* Trọng tài (Quan: máy host chỉ để tạo phòng): máy người chơi đang làm trọng tài khi máy C tắt thấy nút Chơi lại */
-body.refLead #hostAct #actAgain:not(.hidden) {
-  display: inline-block !important;
-}
 #wStart {
   margin: 4px auto 0;
 }
@@ -8606,9 +8591,6 @@ body.refLead #hostAct #actAgain:not(.hidden) {
 }
 #guide.actDesc .gMicL {
   display: inline;
-}
-body.actHost #gBack {
-  display: none;
 }
 /* người đoán / máy C: người tả nhấp nháy khi đang nói, các đoạn tả bên dưới */
 .avStage {
