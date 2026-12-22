@@ -1,17 +1,23 @@
+import { net } from '../session/connection';
+import { chainN } from '../rules/telephone';
+import { teamsOf } from '../rules/teams';
+import { avList, imgSrc } from '../browser';
+import { Net } from '../../net';
+
 /* ================= Album: xem lại ván đã chơi và tải tranh ================= */
 // Khi ván sang màn chung cuộc, máy C chép tranh + kết quả vào rooms/<mã>/history/<id> (dữ liệu đầy đủ)
 // và rooms/<mã>/historyIdx/<id> (tóm tắt nhỏ để liệt kê). Mỗi phòng giữ vài ván gần nhất.
 // "Chơi lại" xoá drawings của ván đang chơi nhưng không đụng tới history.
 // Firebase / Emulator: giữ mọi ván (mỗi ván ~0,5–1 MB, gói miễn phí có 1 GB). Chế độ thử: localStorage chỉ có ~5 MB nên giữ 2 ván
 const HIST_KEEP: any = () => (net.mode === 'local' ? 2 : Infinity);
-const albumUrl = (room: any, id: any) => Net.shareUrl(`album=${room}` + (id ? `&s=${id}` : ''));
+export const albumUrl = (room: any, id: any) => Net.shareUrl(`album=${room}` + (id ? `&s=${id}` : ''));
 const asList = (v: any) =>
   Array.isArray(v)
     ? v
     : v && typeof v === 'object'
       ? Object.entries(v).reduce((a: any, [k, x]) => ((a[k] = x), a), [])
       : [];
-async function archiveGame(room: any, game: any, teams: any) {
+export async function archiveGame(room: any, game: any, teams: any) {
   const T = teamsOf(game),
     rounds = game.round || 0;
   const drawings: any = asList(await net.get(room, 'drawings'));
@@ -54,8 +60,9 @@ async function pruneHist(room: any) {
       }
     } catch (e) {}
 }
+
 // Tam sao thất bản: lưu mọi câu chuyện (tranh + chữ + giọng nói) vào album
-async function archiveChain(room: any, game: any) {
+export async function archiveChain(room: any, game: any) {
   const chain: any = (await net.get(room, 'chain')) || {},
     id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     at: any = net.now(),
@@ -73,8 +80,9 @@ async function archiveChain(room: any, game: any) {
   await pruneHist(room);
   return id;
 }
+
 // Activity: mỗi lượt một bức vẽ + từ + ai đoán đúng, và vị trí cuối trên bàn cờ
-async function archiveAct(room: any, game: any) {
+export async function archiveAct(room: any, game: any) {
   await new Promise((r) => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
   const act: any = (await net.get(room, 'act')) || {},
     id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -109,7 +117,7 @@ async function archiveAct(room: any, game: any) {
   await pruneHist(room);
   return id;
 }
-const actTurns = (h: any) =>
+export const actTurns = (h: any) =>
   Object.entries(h.turns || {})
     .map(([k, v]) => ({ n: +k.slice(1), ...(v as any) }))
     .sort((a, b) => a.n - b.n);

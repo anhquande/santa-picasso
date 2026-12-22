@@ -9,6 +9,11 @@ import { enterAsDrawer, enterAsGuide } from '../play/enter-team';
 import { enterGame } from '../play/enter-player';
 import { useT } from '../texts';
 import { DeadRoom } from './DeadRoom';
+import { adoptPid, noAuto, reclaimSlot, savedPid } from '../session/slots';
+import { DEVICE_ID, loadProfile, saveProfile } from '../session/device';
+import { guideCount, isOnline, teamName, teamsOf } from '../rules/teams';
+import { nameTaken } from '../rules/people';
+import { isAct, isSolo } from '../rules/kinds';
 
 type Game = { play?: string; phase?: string; ring?: string[]; archive?: string; teamCount?: number };
 type LiveTeam = Team & { online?: boolean; device?: string };

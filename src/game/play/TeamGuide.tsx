@@ -16,6 +16,12 @@ import { GuideScreen } from './layout';
 import { AfterGame } from './parts';
 import { type TeamPlay } from './play-store';
 import { FinalResult, RoundResult } from './TeamDrawer';
+import { followGame } from '../session/slots';
+import { net } from '../session/connection';
+import { isOnline, teamName, teamsOf } from '../rules/teams';
+import { setGameRole } from '../dialogs/GameInfoDialog';
+import { imgSrc } from '../browser';
+import { Santa } from '../../santa';
 
 export function TeamGuide({ room, team }: TeamPlay) {
   const t = useT();
@@ -34,7 +40,7 @@ export function TeamGuide({ room, team }: TeamPlay) {
 
   useLeaveGuard(running && phase !== 'final' ? t('leaveGuide') : null);
   useEffect(() => {
-    if (loadedGame && !followGame(room, 'team', loadedGame)) setHelpCtx(loadedGame, 'guide');
+    if (loadedGame && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'guide');
   }, [room, loadedGame]);
   useMemo(() => Santa.learn(game.custom), [game.custom]);
 

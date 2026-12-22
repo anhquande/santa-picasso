@@ -9,6 +9,10 @@ import { BoardScreen } from '../play/layout';
 import { useT, useTexts, type Translate } from '../texts';
 import { topicOf, wordFor, type ActivityLive, type Guess } from './game';
 import { type TurnViewProps } from './MyTurn';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { chAvName } from '../rules/people';
+import { ACT_EMOS } from '../rules/cards';
 
 const LIVE_EVERY = 700; // ms
 

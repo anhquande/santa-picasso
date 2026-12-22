@@ -1,3 +1,4 @@
+import { Net } from '../net';
 import { useEffect, useState } from 'react';
 import { toIdeas, type Idea, type IdeasNet } from './ideas';
 
@@ -12,7 +13,7 @@ export function useIdeas() {
     let unsubscribe = () => {};
     void (async () => {
       try {
-        const connected: IdeasNet = await window.Net.create();
+        const connected: IdeasNet = await Net.create();
         if (!active) return;
         setNet(connected);
         unsubscribe = connected.onIdeas((stored, error) => {

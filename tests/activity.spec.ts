@@ -38,9 +38,9 @@ test('Activity: a word is drawn and guessed, the guesser wins points', async ({ 
   // Switching the language in the middle of a drawing keeps the drawing.
   const ink = await inkOf(drawer);
   expect(ink).toBeGreaterThan(0);
-  await drawer.evaluate(() => (window as any).I18N.set('de'));
+  await drawer.evaluate(() => (window as any).santa.I18N.set('de'));
   expect(await inkOf(drawer)).toBe(ink);
-  await drawer.evaluate(() => (window as any).I18N.set('en'));
+  await drawer.evaluate(() => (window as any).santa.I18N.set('en'));
 
   await guesser.locator('#gText').fill('zzz wrong');
   await guesser.locator('#gSendBtn').click();

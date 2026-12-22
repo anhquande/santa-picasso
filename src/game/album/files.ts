@@ -1,4 +1,5 @@
 // Files made in the browser: saving them, ZIP and PDF
+import { isMobile } from '../browser';
 export type SavedFile = { blob: Blob; name: string };
 
 export const safeName = (text: string) =>

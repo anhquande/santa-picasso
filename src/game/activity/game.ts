@@ -1,6 +1,10 @@
-// A running game of Activity as the devices read it from rooms/<room>/game. The referee (src/app/referee.ts) writes it.
+// A running game of Activity as the devices read it from rooms/<room>/game. The referee (src/game/rules/referee.ts) writes it.
 import { type ActivityGame, type Turn } from '../album/saved-games';
 import { type Lang } from '../../ui/useLang';
+import { net } from '../session/connection';
+import { chName, hostTagT } from '../rules/people';
+import { actNorm } from '../rules/answers';
+import { I18N } from '../../i18n';
 
 export type Words = Partial<Record<Lang, string>>;
 
@@ -88,5 +92,5 @@ export function wordFor(word: CardWord) {
 
 export function topicOf(topic: LiveTurn['cat']): string {
   if (topic && typeof topic === 'object') return topic[I18N.lang as Lang] || topic.en || Object.values(topic)[0] || '?';
-  return I18N.t('actCats')[topic!] || topic || '?';
+  return (I18N.texts().actCats as Record<string, string>)[topic!] || topic || '?';
 }

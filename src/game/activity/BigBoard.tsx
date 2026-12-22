@@ -19,6 +19,11 @@ import { Road } from './Road';
 import { VoiceStage } from './Stage';
 import { FinalRanking, TurnResult } from './TurnResult';
 import { type Description } from './useDescription';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { curRef } from '../rules/referee';
+import { chAv, chColor } from '../rules/people';
+import { avList, fmt, imgSrc } from '../browser';
 
 export type Role = 'player' | 'host' | 'watch';
 type Props = {

@@ -5,6 +5,8 @@ import { useT, useTexts } from '../texts';
 import { WordIn } from '../WordIn';
 import { fullName, type ActivityLive, type LiveTurn } from './game';
 import { useNow } from './hooks';
+import { chAvName } from '../rules/people';
+import { LANG_FLAG, actNextLeft } from '../rules/answers';
 
 export function TurnResult({ game, turn }: { game: ActivityLive; turn: LiveTurn }) {
   const t = useT();

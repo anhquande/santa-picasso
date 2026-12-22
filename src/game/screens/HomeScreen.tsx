@@ -10,6 +10,13 @@ import { RecentRooms } from '../room/RecentRooms';
 import { useRoomCode } from '../room/room-code';
 import { openRoom } from '../host/open-room';
 import { useT } from '../texts';
+import { forgetHost, readLast } from '../session/recent-rooms';
+import { loadProfile } from '../session/device';
+import { net } from '../session/connection';
+import { isClosed } from '../session/closed';
+import { teamsOf } from '../rules/teams';
+import { navPush } from '../navigation';
+import { Santa } from '../../santa';
 
 export function HomeScreen() {
   const t = useT();

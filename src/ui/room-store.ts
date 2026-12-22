@@ -1,5 +1,6 @@
 // Live room data for components: one database listener per path, shared by all readers, closed with the last one.
 import { useCallback, useSyncExternalStore } from 'react';
+import { net } from '../game/session/connection';
 
 type Entry = { value: unknown; readers: Set<() => void>; stop: () => void };
 const entries = new Map<string, Entry>();

@@ -5,6 +5,8 @@ import { useT } from '../texts';
 import { kept, type Live, type Message } from './applause';
 import { type HostGame } from './game';
 import { getMeter } from './host-store';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
 
 const PER_TAP = 2; // claps
 const FASTEST = 80; // ms between two taps

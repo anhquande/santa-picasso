@@ -5,6 +5,9 @@ import { setBlocked } from './blocking';
 import { type Blocked, type RoomPlayer } from './game';
 import { roomUrl } from './links';
 import { CopyButton } from './TeamCards';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { CH_COLORS } from '../rules/people';
 
 type Props = { room: string; watch: boolean; players: RoomPlayer[]; blocked: Blocked; ready: number; min: number };
 

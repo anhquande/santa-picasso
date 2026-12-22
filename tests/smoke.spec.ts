@@ -52,7 +52,7 @@ test('language: one download at the start, all four without a connection', async
   const page = await ctx.newPage();
   const texts: string[] = [];
   page.on('response', (r) => {
-    const name = /\/i18n\/(\w\w)\b/.exec(r.url());
+    const name = /\/js\/(\w\w)-\w+\.js/.exec(r.url());
     if (name) texts.push(name[1]);
   });
   await page.goto('/');

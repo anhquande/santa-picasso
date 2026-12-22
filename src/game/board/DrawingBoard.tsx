@@ -4,6 +4,7 @@ import { useT } from '../texts';
 import { BRUSHES } from './board';
 import { StickerTray } from './StickerTray';
 import { type Drawing } from './useDrawing';
+import { Board } from '../../board';
 
 const PREVIEW_SCALE = 1.4;
 

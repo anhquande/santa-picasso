@@ -1,5 +1,7 @@
 // French texts of the game (see src/i18n.ts). Same keys as en.ts, checked by TypeScript.
-const TEXTS_FR: Record<keyof typeof TEXTS_EN, unknown> = {
+import type { TEXTS_EN } from './en';
+
+export const TEXTS_FR: Record<keyof typeof TEXTS_EN, unknown> = {
   ideasLink: '💡 Idées & feuille de route',
   ideasMore: '💡 Voir les idées de tous, voter et suivre la feuille de route',
   ideasAdm: '💡 Ouvrir la page des idées (changer le statut)',
@@ -1037,4 +1039,5 @@ const TEXTS_FR: Record<keyof typeof TEXTS_EN, unknown> = {
     "Saute avec un ballon à côté d'un lampadaire par une nuit enneigée, avec un sapin",
   ],
 };
-(window.I18N_TEXTS = window.I18N_TEXTS || {}).fr = TEXTS_FR;
+
+export default TEXTS_FR;

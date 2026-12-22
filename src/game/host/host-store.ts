@@ -1,6 +1,8 @@
 // The room this device shows on the big screen: as the host, or as a spectator who only watches.
 import { useSyncExternalStore } from 'react';
 import { type Meter } from '../dialogs/MicDialog';
+import { net } from '../session/connection';
+import { Applause } from '../../applause';
 
 export type Host = { room: string; watch: boolean };
 

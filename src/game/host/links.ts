@@ -2,6 +2,11 @@
 import { type Player } from '../ProfileForm';
 import { dialogs } from '../dialogs';
 import { type HostGame, type HostTeams } from './game';
+import { net } from '../session/connection';
+import { isOnline, teamName, teamsOf } from '../rules/teams';
+import { isSolo } from '../rules/kinds';
+import { Net } from '../../net';
+import { I18N } from '../../i18n';
 
 export const roomUrl = (room: string): string => Net.shareUrl(`join=${room}`);
 export const drawerUrl = (room: string, team: string): string => Net.shareUrl(`room=${room}&team=${team}`);

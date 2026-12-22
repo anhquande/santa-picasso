@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { Rich } from '../../ui/Rich';
 import { useT, type TextKey } from '../texts';
+import { pinHash } from '../session/host-pin';
 
 const TRIES = 5; // wrong PINs in a row, then a break
 const BREAK = 30_000; // ms

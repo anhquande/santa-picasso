@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLang } from '../../ui/useLang';
 import { type ChatMessage } from './messages';
+import { imgSrc } from '../browser';
 
 type BubbleProps = {
   message: ChatMessage;

@@ -1,6 +1,7 @@
 import { Dialog } from '../../ui/Dialog';
 import { ProfileForm, type Players, type Profile } from '../ProfileForm';
 import { useT } from '../texts';
+import { saveProfile } from '../session/device';
 
 // "host": the host plays too and is a player of the room
 export type ProfileQuestion = { name?: string; av?: string | null; host?: { players: Players; knownName?: string } };

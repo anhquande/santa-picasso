@@ -1,6 +1,9 @@
 // A typed room code: what is allowed, and whether the room is open
 import { useRef, useState } from 'react';
 import { useT, type TextKey } from '../texts';
+import { forgetRoom } from '../session/recent-rooms';
+import { net } from '../session/connection';
+import { isClosed } from '../session/closed';
 
 export const cleanCode = (text: string) =>
   text

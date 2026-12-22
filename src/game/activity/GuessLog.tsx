@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useT, useTexts } from '../texts';
 import { ClipButton, clipSeconds } from '../ClipButton';
 import { type ActivityLive, type Guess } from './game';
+import { net } from '../session/connection';
+import { chAvName, chColor } from '../rules/people';
+import { I18N } from '../../i18n';
 
 export function GuessBubble({ game, guess, own = false }: { game: ActivityLive; guess: Guess; own?: boolean }) {
   const t = useT();

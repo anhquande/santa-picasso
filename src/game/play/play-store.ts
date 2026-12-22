@@ -1,5 +1,7 @@
 // What this device plays in the room. A page load belongs to one room: leaving a game loads the page again.
 import { useSyncExternalStore } from 'react';
+import { curRef, referee, setCurRef } from '../rules/referee';
+import { show } from '../page';
 
 export type TeamPlay = { kind: 'draw' | 'guide'; room: string; team: string; stopPresence: () => void };
 type Player = { room: string; name: string; avatar: string | null };
@@ -18,12 +20,12 @@ export function startPlay(next: Play) {
   show(next.kind === 'guide' ? 'guide' : 'player');
 }
 
-// While the device of the host is away, the device of a player leads the game (src/app/referee.ts). That player may
+// While the device of the host is away, the device of a player leads the game (src/game/rules/referee.ts). That player may
 // then start the game again.
 const readers = new Set<() => void>();
 export function startReferee(room: string) {
   curRef?.stop();
-  curRef = referee(room, { onLead: () => readers.forEach((reader) => reader()) });
+  setCurRef(referee(room, { onLead: () => readers.forEach((reader) => reader()) }));
 }
 function subscribe(onChange: () => void) {
   readers.add(onChange);

@@ -1,8 +1,15 @@
-// "Start" in the lobby. The referee (src/app/referee.ts) starts Telephone and Activity.
+// "Start" in the lobby. The referee (src/game/rules/referee.ts) starts Telephone and Activity.
 import { beep } from '../beep';
 import { type HostGame } from './game';
 import { getHost, getMeter } from './host-store';
 import { configOf, type Settings } from './settings';
+import { net } from '../session/connection';
+import { isOnline, nTeams, zeroScores } from '../rules/teams';
+import { curRef } from '../rules/referee';
+import { isAct, isChain } from '../rules/kinds';
+import { customMap, enabledPoses } from '../pictures';
+import { countPlay, wakeLock } from '../browser';
+import { I18N } from '../../i18n';
 
 const emptyRoom = (room: string, paths: string[]) =>
   Promise.all(paths.map((path) => net.set(room, path, null).catch(() => {})));

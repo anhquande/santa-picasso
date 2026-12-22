@@ -1,4 +1,4 @@
-// Albums of the three kinds of games, with every download. The saved games are written like src/app/archive.ts does.
+// Albums of the three kinds of games, with every download. The saved games are written like src/game/album/archive.ts does.
 import { test, expect, type Page } from '@playwright/test';
 import { appReady, downloaded, Party, shot } from './helpers';
 
@@ -9,7 +9,7 @@ async function saveGames(page: Page, room: string) {
   await appReady(page);
   await page.evaluate(
     async ([code, at]) => {
-      const net = (0, eval)('net'); // a global of the classic scripts, not a property of window
+      const { net } = (window as any).santa;
       const picture = (color: string, type = 'image/png') => {
         const canvas = document.createElement('canvas');
         canvas.width = 400;
@@ -120,7 +120,7 @@ test('album: the pictures, texts and downloads of every kind of game', async ({ 
   // The address opens the same game again; the language changes the texts
   await page.reload();
   await expect(body.locator('.actAlb')).toBeVisible();
-  await page.evaluate(() => (window as any).I18N.set('de'));
+  await page.evaluate(() => (window as any).santa.I18N.set('de'));
   await expect(body.locator('.albZip')).toContainText('Alle');
 
   await page.goto('/?album=EMPTY');

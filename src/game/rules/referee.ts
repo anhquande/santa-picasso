@@ -1,12 +1,40 @@
+import { ACT_AGES, ACT_WORDS } from '../../words';
+import { chStory, chainN } from './telephone';
+import { avsOf } from './people';
+import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo } from './kinds';
+import { actCardsOk, actModeOf } from './cards';
+import {
+  ACT_BZ_BAN,
+  ACT_NEXT_MS,
+  actGot,
+  actGuessPts,
+  actHintOf,
+  actHintPts,
+  actHintStage,
+  actMatch,
+  actTrans,
+  actWx,
+} from './answers';
+import { ACT_AGE_MIN, actAgeOk, actBankN, ageSel } from './ages';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { roomShut } from '../session/closed';
+import { isBlk, watchBlocked } from '../session/blocked';
+import { countPlay } from '../browser';
+import { archiveAct, archiveChain } from '../album/archive';
+import { I18N } from '../../i18n';
+
 /* ================= TRỌNG TÀI (Activity / Tam sao thất bản) =================
    Quan: máy host chỉ để tạo phòng, tắt đi thì game vẫn chạy. Đồng hồ, chia thẻ, chấm đáp án, gợi ý, chuyển lượt / bước và lưu album
    chạy trên "máy trọng tài". Máy C và mọi người chơi trong phòng đều chạy referee(), nhưng chỉ máy đang giữ rooms/<room>/judge = {id, host, at}
    mới tự làm (lead()). Quyền này gia hạn mỗi JUDGE_BEAT ms; máy C luôn được ưu tiên lấy lại; máy giữ quyền tắt / ngủ quá JUDGE_STALE ms
    thì một máy người chơi đang online nhận thay. Máy giữ quyền tự coi là hết quyền sớm hơn 2 giây để hai máy không cùng làm. */
-const JUDGE_BEAT = 2500,
-  JUDGE_STALE = 8000;
-let curRef: any = null; // trọng tài của trang này (người chơi: nút Bắt đầu / Chơi lại khi không có máy C)
-function referee(room: any, o: any = {}) {
+const JUDGE_BEAT = 2500;
+const JUDGE_STALE = 8000;
+export let curRef: any = null;
+
+// trọng tài của trang này (người chơi: nút Bắt đầu / Chơi lại khi không có máy C)
+export function referee(room: any, o: any = {}) {
   const me = DEVICE_ID,
     isHost = !!o.host,
     fx = o.fx || {};
@@ -334,8 +362,8 @@ function referee(room: any, o: any = {}) {
       const r = mk(fits);
       return actBankN(r.bank) >= ACT_AGE_MIN ? r : mk(() => true);
     }
-    const full = (window.ACT_WORDS || {})[game.lang] || window.ACT_WORDS.en,
-      A = window.ACT_AGES || {};
+    const full = ACT_WORDS[game.lang] || ACT_WORDS.en,
+      A = ACT_AGES;
     const bank = Object.fromEntries(
       [1, 2, 3].map((p) => [p, (full[p] || []).filter((_: any, i: any) => fits((A[p] || [])[i]))]),
     );
@@ -361,7 +389,7 @@ function referee(room: any, o: any = {}) {
       const q = [1, 2, 3].find((l) => (full[l] || []).includes(e.w));
       if (!q) return e;
       const i = full[q].indexOf(e.w),
-        a = ((window.ACT_AGES || {})[q] || [])[i];
+        a = (ACT_AGES[q] || [])[i];
       return { ...e, x: actTrans(q, i), ...(a ? { a } : {}) };
     });
   }
@@ -920,3 +948,6 @@ function referee(room: any, o: any = {}) {
   if (!o.watch) beat(); // khán giả: chỉ xem, không nhận làm trọng tài
   return R;
 }
+export const setCurRef = (value: typeof curRef) => {
+  curRef = value;
+};

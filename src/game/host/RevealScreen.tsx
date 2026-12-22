@@ -9,6 +9,9 @@ import { ClapRain } from './ClapRain';
 import { pictureOf } from './DrawScreen';
 import { type HostGame, type HostTeams } from './game';
 import { saveGame } from './host-store';
+import { net } from '../session/connection';
+import { revealSeq, teamName, teamsOf, topTeams, zeroScores } from '../rules/teams';
+import { imgSrc } from '../browser';
 
 type Props = { room: string; watch: boolean; game: HostGame; teams: HostTeams };
 

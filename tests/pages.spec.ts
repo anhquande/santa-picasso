@@ -1,12 +1,13 @@
 // Pages next to the games: help, settings (pictures), admin.
 import { expect, test, type Page } from '@playwright/test';
+import { ADMIN_HASH } from '../src/config';
 import { appReady, createRoom, Party, shot } from './helpers';
 
 // Logs in without the password: the page compares this hash only.
 async function openAdmin(page: Page) {
   await page.goto('/');
   await appReady(page);
-  await page.evaluate(() => sessionStorage.setItem('santa-admin', (window as any).ADMIN_HASH));
+  await page.evaluate((hash) => sessionStorage.setItem('santa-admin', hash), ADMIN_HASH);
   await page.locator('#btnAdmin').click();
   await expect(page.locator('#admTable tbody .code').first()).toBeVisible({ timeout: 20_000 });
 }
@@ -103,14 +104,14 @@ test('admin: rooms, keep, saved games, notes, delete', async ({ browser }) => {
   const other = await createRoom((await party.device()).page, 'online');
   // A saved game, as the end of a game writes it
   await host.evaluate(async (code) => {
-    const net = (0, eval)('net'); // a global of the classic scripts, not a property of window
+    const { net } = (window as any).santa;
     const at = net.now();
     const teams = { A: { name: 'Red <b>' }, B: { name: 'Blue' } };
     const game = { at, teamCount: 2, rounds: 1, scores: { A: 1, B: 0 }, teams };
     await net.set(code, 'history/g1', { ...game, r: { r1: { pose: 0, res: { A: { claps: 5 } } } } });
     await net.set(code, 'historyIdx/g1', game);
   }, room);
-  await host.evaluate(() => (0, eval)('net').set('ODDS', 'game', { phase: 'lobby' })); // a room with nothing in it
+  await host.evaluate(() => (window as any).santa.net.set('ODDS', 'game', { phase: 'lobby' })); // a room with nothing in it
   await openAdmin(admin);
   const row = (code: string) => admin.locator('#admTable tbody tr', { hasText: code });
   await expect(row(room).first()).toHaveClass(/\bactive\b/);

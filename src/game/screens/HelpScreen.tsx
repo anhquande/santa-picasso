@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Rich } from '../../ui/Rich';
 import { useLang, type Lang } from '../../ui/useLang';
 import { useT, useTexts } from '../texts';
+import { navBack } from '../navigation';
 
 const PICTURES = ['home', 'lobby', 'join', 'draw', 'board', 'reveal', 'result', 'watch', 'online', 'party'];
 const SAME_IN_ALL = ['party']; // one picture for every language

@@ -1,5 +1,7 @@
 // German texts of the game (see src/i18n.ts). Same keys as en.ts, checked by TypeScript.
-const TEXTS_DE: Record<keyof typeof TEXTS_EN, unknown> = {
+import type { TEXTS_EN } from './en';
+
+export const TEXTS_DE: Record<keyof typeof TEXTS_EN, unknown> = {
   ideasLink: '💡 Ideen & Fahrplan',
   ideasMore: '💡 Ideen aller ansehen, abstimmen und den Fahrplan verfolgen',
   ideasAdm: '💡 Community-Ideen öffnen (Status im Fahrplan setzen)',
@@ -1041,4 +1043,5 @@ const TEXTS_DE: Record<keyof typeof TEXTS_EN, unknown> = {
     'Springt mit einem Luftballon neben einer Straßenlaterne in einer Schneenacht, mit einer Tanne',
   ],
 };
-(window.I18N_TEXTS = window.I18N_TEXTS || {}).de = TEXTS_DE;
+
+export default TEXTS_DE;

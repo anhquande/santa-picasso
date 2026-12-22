@@ -6,7 +6,7 @@ import { appReady, createRoom, Party, shot } from './helpers';
 const write = (page: Page, room: string, values: Record<string, unknown>) =>
   page.evaluate(
     async ([code, entries]) => {
-      const net = (0, eval)('net'); // a global of the classic scripts, not a property of window
+      const { net } = (window as any).santa;
       for (const [path, value] of Object.entries(entries)) await net.set(code, path, value);
     },
     [room, values] as const,

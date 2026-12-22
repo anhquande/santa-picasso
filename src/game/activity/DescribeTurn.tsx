@@ -14,6 +14,8 @@ import { type TurnViewProps } from './MyTurn';
 import { Equalizer, RecordingButton } from './Stage';
 import { type Description } from './useDescription';
 import { useAlive, useSpeaking } from './useVoiceRoom';
+import { net } from '../session/connection';
+import { micOk } from '../browser';
 
 const JUST_NOW = 8000; // ms
 

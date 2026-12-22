@@ -16,6 +16,11 @@ import { ResultScreen } from './ResultScreen';
 import { RevealScreen } from './RevealScreen';
 import { useSettings } from './settings';
 import { TelephoneScreen } from './TelephoneScreen';
+import { isAct, isChain } from '../rules/kinds';
+import { show } from '../page';
+import { setGameRole } from '../dialogs/GameInfoDialog';
+import { setLeaveGuard } from '../navigation';
+import { Santa } from '../../santa';
 
 export function HostScreen() {
   const game = useRoom<HostGame>(getHost()!.room, 'game');
@@ -54,9 +59,9 @@ function Room({ game }: { game: HostGame }) {
   const running = !watch && !!phase && phase !== 'lobby' && phase !== 'final';
   const question = t('leaveConfirm');
   useEffect(() => {
-    leaveGuard = () => !running || confirm(question);
+    setLeaveGuard(() => !running || confirm(question));
   }, [running, question]);
-  useEffect(() => setHelpCtx(game, watch ? 'watch' : 'host'), [game, watch]);
+  useEffect(() => setGameRole(game, watch ? 'watch' : 'host'), [game, watch]);
 
   const screen = screenOf(game);
   useLayoutEffect(() => {

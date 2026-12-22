@@ -2,6 +2,10 @@
 // The list in use is stored in rooms/<room>/deck, a summary in game.wl.
 import { type Words } from '../activity/game';
 import { type TextKey } from '../texts';
+import { ACT_AGE_MIN, actAgeOk } from '../rules/ages';
+import { ACT_AGES, ACT_HINTS, ACT_WORDS } from '../../words';
+import { WordList } from '../../wordlist';
+import { I18N } from '../../i18n';
 
 export type ListWord = { p: number; w: Words; d?: Words; cat?: string | Words; a?: number; b?: number }; // p: level
 export type WordDeck = { name: string; words: ListWord[]; url?: string; mix?: string[] };
@@ -46,7 +50,7 @@ export function readyMade(url?: string) {
 
 // The built-in words (src/words.ts) in the form of a list. All languages have the same order.
 function builtInList(): WordDeck {
-  const langs: (keyof Words)[] = WordList.LANGS;
+  const langs = WordList.LANGS as (keyof Words)[];
   const words = LEVELS.flatMap((level) =>
     ((ACT_WORDS.en[level] || []) as string[]).map((_, index) => {
       const word: ListWord = { p: level, w: {} };

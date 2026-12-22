@@ -19,6 +19,12 @@ import {
   type Message,
   type TelephoneGame,
 } from './saved-games';
+import { entMsgs } from '../rules/telephone';
+import { teamName } from '../rules/teams';
+import { chName } from '../rules/people';
+import { imgSrc } from '../browser';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
 
 export const fileName = (room: string, { at }: AnyGame, extension: string) =>
   `santa-picasso-${room}-${new Date(at || Date.now()).toISOString().slice(0, 10)}.${extension}`;
@@ -84,7 +90,7 @@ async function addTelephone(zip: Zip, game: TelephoneGame, lines: string[]) {
 }
 
 async function addActivity(zip: Zip, game: ActivityGame, lines: string[]) {
-  const languages: Record<string, string> = I18N.t('langNames') || {};
+  const languages: Record<string, string> = I18N.texts().langNames;
   for (const turn of turnsOf(game)) {
     const name = safeName(chName(game, turn.drawer));
     const base = `${String(turn.n).padStart(2, '0')}-${safeName(turn.word)}-${name}`;

@@ -1,6 +1,6 @@
 /* Kho từ cho chế độ Activity: mỗi ngôn ngữ 3 mức (1 = dễ, 2 = vừa, 3 = khó), có cả danh từ và động từ.
    "a|b": a là từ hiện trên thẻ, b… là cách viết khác cũng được tính là đoán đúng. */
-window.ACT_WORDS = {
+export const ACT_WORDS: any = {
   vi: {
     1: [
       'mèo|con mèo',
@@ -325,7 +325,7 @@ window.ACT_WORDS = {
 
 /* Gợi ý dần (Quan, tuỳ chọn trong phòng chờ): cùng thứ tự với ACT_WORDS (từ thứ i của mức p ở mọi ngôn ngữ là cùng một thứ).
    cat: chủ đề (khoá i18n actCats), hiện ở 1/3 thời gian; [lang]: câu gợi ý, hiện ở 2/3 thời gian. Câu gợi ý không chứa đáp án. */
-window.ACT_HINTS = {
+export const ACT_HINTS: any = {
   cat: {
     1: [
       'animal',
@@ -731,7 +731,7 @@ window.ACT_HINTS = {
 /* Độ tuổi (Quan): nhóm tuổi nhỏ nhất hợp với từ, cùng thứ tự với ACT_WORDS. 4 = 4–6 tuổi, 7 = 7–9, 10 = 10–12, 13 = 13–15, 16 = 16+.
    Từ hợp với nhóm đó và mọi nhóm lớn hơn. Chủ phòng chọn các nhóm tuổi ở phòng chờ thì chỉ chia các từ hợp với ít nhất một nhóm đã chọn.
    Thêm từ mới thì thêm cả tuổi ở đây. */
-window.ACT_AGES = {
+export const ACT_AGES: any = {
   //  cat dog house sun tree snowman present fish car balloon star apple icecream moon flower umbrella sleep eat swim run jump laugh cry read
   1: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
   //  reindeer chimney sleigh bell sock cookie glasses airplane elephant snake rainbow cake ski football brushteeth shower cook sing dance fish ridebike snowballfight paint phone

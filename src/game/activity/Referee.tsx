@@ -5,6 +5,12 @@ import { WordIn } from '../WordIn';
 import { AgeTag } from './Cards';
 import { translations, type ActivityLive, type CardWord, type LiveTurn } from './game';
 import { useNow } from './hooks';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { isBlk } from '../session/blocked';
+import { curRef } from '../rules/referee';
+import { chAvName, chColor, chName } from '../rules/people';
+import { actNextLeft } from '../rules/answers';
 
 type Props = { room: string; game: ActivityLive; turn: LiveTurn };
 

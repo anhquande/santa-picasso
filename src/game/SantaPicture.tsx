@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { Santa } from '../santa';
 
 export type PictureId = number | string; // number: built in, text: a picture added by the host
 

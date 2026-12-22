@@ -2,7 +2,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { Rich } from '../../ui/Rich';
-import { useT, useTexts, type TextKey } from '../texts';
+import { useT, useTexts, type TextKey, type Texts } from '../texts';
 
 export type Role = 'host' | 'watch' | 'draw' | 'guide' | 'solo';
 export type GameInfo = { play: string; role: Role };
@@ -16,6 +16,8 @@ export function setRoomInfo(info: GameInfo) {
   readers.forEach((reader) => reader());
 }
 export const getRoomInfo = () => inRoom;
+export const setGameRole = (game: { play?: string | null }, role: Role) =>
+  setRoomInfo({ play: game.play || 'hall', role });
 function subscribe(onChange: () => void) {
   readers.add(onChange);
   return () => readers.delete(onChange);
@@ -29,7 +31,7 @@ const GAMES = {
 } as const satisfies Record<string, readonly TextKey[]>;
 type Play = keyof typeof GAMES;
 
-function yourPart(play: Play, role: Role): keyof typeof TEXTS_EN.howToYou_ | null {
+function yourPart(play: Play, role: Role): keyof Texts['howToYou_'] | null {
   if (role === 'watch') return play === 'hall' || play === 'online' ? 'watchClap' : 'watch';
   if (role === 'guide') return 'guide';
   if (role === 'draw') return play === 'online' ? 'onlineDraw' : 'hallDraw';

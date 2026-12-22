@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { type Drawing } from './useDrawing';
+import { Board } from '../../board';
 
 const SIZE = 96; // pixels of a picture
 const DRAG_FROM = 8; // pixels: less is a touch

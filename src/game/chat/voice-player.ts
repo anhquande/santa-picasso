@@ -1,6 +1,7 @@
 // One audio element for the voice messages of a chat: only one message plays at a time.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { type ChatMessage } from './messages';
+import { SILENT_WAV } from '../browser';
 
 export class VoicePlayer {
   open = ''; // key of the message whose player is unfolded

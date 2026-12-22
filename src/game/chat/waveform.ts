@@ -16,7 +16,7 @@ export function placeholderBars(key: string) {
 export async function readBars(key: string, voice: string) {
   const bars = known.get(key);
   if (bars) return bars;
-  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  context ??= new (window.AudioContext || window.webkitAudioContext!)();
   const data = await (await fetch(voice)).arrayBuffer();
   // With callbacks: old iPads have no promise here.
   const sound = await new Promise<AudioBuffer>((resolve, reject) => {

@@ -1,6 +1,8 @@
 // Name and avatar of a player, kept on this device for the next room
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from './texts';
+import { DEVICE_ID } from './session/device';
+import { AVATARS, avTaken, nameHolder, nameKey, nameTaken, nameTakenMsg } from './rules/people';
 
 export type Profile = { name: string; av: string | null };
 export type Player = { name?: string; av?: string; online?: boolean; host?: boolean; at?: number };

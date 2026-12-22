@@ -1,6 +1,8 @@
 // A running game of Telephone as the players read it
 import { type TelephoneGame } from '../album/saved-games';
 import { type ChatMessage } from '../chat/messages';
+import { DEVICE_ID } from '../session/device';
+import { chStory, entMsgs } from '../rules/telephone';
 
 export type LiveTelephone = Partial<Omit<TelephoneGame, 'play'>> & {
   play?: string;

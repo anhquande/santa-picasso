@@ -1,3 +1,4 @@
+/*! QR Code Generator for JavaScript, (c) 2009 Kazuhiko Arase, MIT license, http://www.d-project.com/ */
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2243,12 +2244,4 @@ var qrcode = (function () {
   };
 })();
 
-(function (factory) {
-  if (typeof define === 'function' && define.amd) {
-    define([], factory);
-  } else if (typeof exports === 'object') {
-    module.exports = factory();
-  }
-})(function () {
-  return qrcode;
-});
+export { qrcode };

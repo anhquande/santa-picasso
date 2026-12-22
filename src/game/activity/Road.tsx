@@ -4,6 +4,8 @@ import { beep } from '../beep';
 import { useT } from '../texts';
 import { type ActivityLive } from './game';
 import { RoadMap, type Walk } from './road-map';
+import { isBlk } from '../session/blocked';
+import { chAv, chColor, chName } from '../rules/people';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 

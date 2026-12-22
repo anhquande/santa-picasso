@@ -6,6 +6,10 @@ import { type Team } from '../album/saved-games';
 import { enterAsDrawer, enterAsGuide, TeamBusyError } from '../play/enter-team';
 import { useT } from '../texts';
 import { showHome } from './home-store';
+import { net } from '../session/connection';
+import { ALL_TEAMS, teamName } from '../rules/teams';
+import { isSolo } from '../rules/kinds';
+import { navBack } from '../navigation';
 
 export type TeamLink = {
   room: string;

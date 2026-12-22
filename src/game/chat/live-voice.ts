@@ -1,5 +1,6 @@
 // Activity: the voice of a describing player reaches the others while it is being recorded. It is sent in pieces of
 // 300 ms: 12 kHz, one byte per sample (mu-law), as base64.
+import { net } from '../session/connection';
 const RATE = 12_000;
 export const PIECE_MS = 300;
 const BUFFER = 0.3; // seconds of delay, for an even sound
@@ -53,7 +54,7 @@ document.addEventListener(
   'pointerdown',
   () => {
     try {
-      context ??= new (window.AudioContext || window.webkitAudioContext)();
+      context ??= new (window.AudioContext || window.webkitAudioContext!)();
       if (context.state !== 'running') context.resume().catch(() => {});
     } catch {
       // the complete recording is played instead

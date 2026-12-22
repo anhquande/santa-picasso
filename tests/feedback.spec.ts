@@ -1,8 +1,7 @@
 // Ideas page (feedback.html): send, vote, search, filter, moderate, reject, delete, languages.
 // The ideas of all tests share one list, so every test uses its own words in the titles.
-import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { Party, shot } from './helpers';
+import { Party, shot, setAdminPassword } from './helpers';
 
 const PASSWORD = 'test-moderator';
 let words = 0;
@@ -156,12 +155,7 @@ test('ideas page: moderator answers, rejects and deletes', async ({ browser }) =
   const party = new Party(browser);
   const { page: mod } = await party.device('Mod');
   const { page: anna } = await party.device('Anna');
-  // The real admin password is not in the sources: this page gets the hash of a test password.
-  const hash = createHash('sha256').update(PASSWORD).digest('hex');
-  await mod.route(/\/js\/config[^/]*\.js/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: `${await response.text()}\n;window.ADMIN_HASH = '${hash}';` });
-  });
+  await setAdminPassword(mod, PASSWORD);
   const w = word();
   const title = `Moderated ${w}`;
   await openIdeas(anna);

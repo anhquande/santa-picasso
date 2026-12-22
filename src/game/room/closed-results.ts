@@ -12,6 +12,9 @@ import {
   type TelephoneGame,
 } from '../album/saved-games';
 import { type PictureId } from '../SantaPicture';
+import { net } from '../session/connection';
+import { isOnline, teamsOf } from '../rules/teams';
+import { isAct, isChain } from '../rules/kinds';
 
 type Round = { number: number; pose?: PictureId | null; result: Result };
 export type ClosedResults =

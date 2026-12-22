@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { getLang } from '../../ui/useLang';
 import { useT } from '../texts';
+import { net } from '../session/connection';
+import { getScreen } from '../page';
+import { REF, isMobile } from '../browser';
 
 const STARS = [1, 2, 3, 4, 5];
 const AGAIN = { yes: 'fbYes', maybe: 'fbMaybe', no: 'fbNo' } as const;
@@ -34,7 +37,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
       await net.addFeedback({
         t: Date.now(),
         lang: getLang(),
-        scr: curScreen(),
+        scr: getScreen(),
         ...(stars && { stars }),
         ...(again && { again }),
         ...(words && { text: words }),

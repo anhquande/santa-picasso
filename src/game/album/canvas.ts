@@ -1,6 +1,7 @@
 // Drawing on a canvas, for the posters and the PDF pages
 import { type PictureId } from '../SantaPicture';
 import { dataUrlToBlob } from './files';
+import { Santa } from '../../santa';
 
 export const FONT = '"Baloo 2", system-ui, sans-serif';
 export const INK = '#2a2350';

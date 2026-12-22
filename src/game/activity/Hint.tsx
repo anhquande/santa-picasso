@@ -1,5 +1,6 @@
 import { useT } from '../texts';
 import { topicOf, type LiveTurn } from './game';
+import { I18N } from '../../i18n';
 
 // The hints of the turn: the topic after a third of the time, a clue after two thirds
 export function Hint({ turn }: { turn: LiveTurn }) {

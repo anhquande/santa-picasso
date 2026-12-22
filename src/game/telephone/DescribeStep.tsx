@@ -11,6 +11,10 @@ import { GuideScreen, type Who } from '../play/layout';
 import { useT } from '../texts';
 import { messagesOf, type LiveTelephone, type Step } from './game';
 import { useStepEnd } from './useStepEnd';
+import { DEVICE_ID } from '../session/device';
+import { net } from '../session/connection';
+import { chInput } from '../rules/telephone';
+import { imgSrc } from '../browser';
 
 type Props = {
   room: string;

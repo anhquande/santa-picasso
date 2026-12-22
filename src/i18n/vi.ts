@@ -1,5 +1,7 @@
 // Vietnamese texts of the game (see src/i18n.ts). Same keys as en.ts, checked by TypeScript.
-const TEXTS_VI: Record<keyof typeof TEXTS_EN, unknown> = {
+import type { TEXTS_EN } from './en';
+
+export const TEXTS_VI: Record<keyof typeof TEXTS_EN, unknown> = {
   ideasLink: '💡 Góp ý & lộ trình phát triển',
   ideasMore: '💡 Xem góp ý của mọi người, bình chọn và lộ trình',
   ideasAdm: '💡 Mở trang góp ý cộng đồng (đổi trạng thái lộ trình)',
@@ -1019,4 +1021,5 @@ const TEXTS_VI: Record<keyof typeof TEXTS_EN, unknown> = {
     'Nhảy lên cầm bóng bay, đứng cạnh cột đèn đường trong đêm tuyết, có một cây thông',
   ],
 };
-(window.I18N_TEXTS = window.I18N_TEXTS || {}).vi = TEXTS_VI;
+
+export default TEXTS_VI;

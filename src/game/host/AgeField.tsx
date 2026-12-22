@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../texts';
 import { countForAges, isUsable, type WordDeck } from './word-lists';
+import { ACT_AGE_GROUPS, ageLbl } from '../rules/ages';
 
 type Props = {
   ages: number[];

@@ -4,6 +4,11 @@ import { Rich } from '../../ui/Rich';
 import { dialogs } from '../dialogs';
 import { SantaPicture, type PictureId } from '../SantaPicture';
 import { useT, type TextKey } from '../texts';
+import { getOff, setOff } from '../pictures';
+import { navBack } from '../navigation';
+import { Santa } from '../../santa';
+import { I18N } from '../../i18n';
+import { CustomPics } from '../../custom';
 
 type GroupId = 'easy' | 'medium' | 'custom';
 type Group = { id: GroupId; ids: PictureId[] };

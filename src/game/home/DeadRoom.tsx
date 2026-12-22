@@ -5,6 +5,8 @@ import { ClosedResults } from '../room/ClosedResults';
 import { RecentRooms } from '../room/RecentRooms';
 import { goToRoom, useRoomCode } from '../room/room-code';
 import { useT } from '../texts';
+import { forgetHost, forgetRoom } from '../session/recent-rooms';
+import { isMobile, noEmoji } from '../browser';
 
 type Props = { room: string; closed: boolean; archive?: string }; // archive: id of the last saved game
 

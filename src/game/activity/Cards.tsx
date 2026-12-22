@@ -7,6 +7,9 @@ import { useRoom } from '../../ui/room-store';
 import { useT } from '../texts';
 import { WordIn } from '../WordIn';
 import { translations, type ActivityLive, type CardWord, type LiveTurn } from './game';
+import { chAvName } from '../rules/people';
+import { ageGrp, ageHi } from '../rules/ages';
+import { Santa } from '../../santa';
 
 type UsedCard = {
   n: number; // turn

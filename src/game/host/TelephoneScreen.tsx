@@ -7,6 +7,9 @@ import { useT } from '../texts';
 import { Countdown, togglePause } from './Countdown';
 import { type Blocked, type HostGame } from './game';
 import { saveGame } from './host-store';
+import { net } from '../session/connection';
+import { chStory, entHas } from '../rules/telephone';
+import { chAv, chColor, chName } from '../rules/people';
 
 type Props = { room: string; watch: boolean; game: HostGame; players: Players; blocked: Blocked };
 

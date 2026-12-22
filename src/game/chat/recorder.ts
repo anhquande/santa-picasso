@@ -96,7 +96,7 @@ export type Recording = {
 export async function startRecording({ live, onState, onLevel }: Options): Promise<Recording> {
   let context: AudioContext | null = null;
   try {
-    context = new (window.AudioContext || window.webkitAudioContext)();
+    context = new (window.AudioContext || window.webkitAudioContext!)();
     context.resume().catch(() => {});
   } catch {
     // recording works without the wave
