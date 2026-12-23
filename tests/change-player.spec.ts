@@ -1,12 +1,13 @@
 // "✏️ Change" on the waiting screen (specs/030-edit-profile-while-waiting)
 import { expect, test } from '@playwright/test';
-import { createRoom, joinSolo, Party, type Game } from './helpers';
+import { covers, createRoom, joinSolo, Party, type Game } from './helpers';
 
 for (const [game, list] of [
   ['activity', '#hostLobby'],
   ['chain', '#chainPlayers'],
 ] as [Game, string][])
   test(`change name and avatar while waiting: ${game}`, async ({ browser }) => {
+    covers(game === 'chain' ? '004 FR-017' : '005 FR-032', '014 FR-015');
     const party = new Party(browser);
     const host = (await party.device('Hana')).page;
     const room = await createRoom(host, game);

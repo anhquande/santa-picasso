@@ -1,6 +1,6 @@
 // specs/028-host-plays-everywhere: the host plays on the page of the big screen.
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, joinSolo, Party } from './helpers';
+import { covers, createRoom, draw, joinSolo, Party } from './helpers';
 
 async function describe(page: Page, text: string) {
   await expect(page.locator('#gDone')).toBeEnabled({ timeout: 20_000 });
@@ -21,6 +21,7 @@ const enter = async (page: Page, room: string, team: string, guide = false) => {
 const secrets = (page: Page) => page.locator('#hostDraw, .model, #poseName, .gPoseName, .liveThumb');
 
 test('Telephone: the host is one of three players', async ({ browser }) => {
+  covers('004 FR-015');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'chain', true);
@@ -63,6 +64,7 @@ test('Telephone: the host is one of three players', async ({ browser }) => {
 });
 
 test('Blind Draw Online: the host draws, then guides', async ({ browser }) => {
+  covers('003 FR-012');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'online');
@@ -144,6 +146,7 @@ test('Blind Draw Online: the host draws, then guides', async ({ browser }) => {
 });
 
 test('Blind Draw in the room: the host describes for a team', async ({ browser }) => {
+  covers('002 FR-014');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'hall');

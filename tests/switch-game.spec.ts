@@ -1,6 +1,6 @@
 // specs/027-keep-room-code: another game in the same room, from the final screen and from the list of games.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, createRoom, holdBack, joinSolo, Party } from './helpers';
+import { covers, appReady, createRoom, holdBack, joinSolo, Party } from './helpers';
 
 type Santa = { santa: { net: { get: (room: string, path: string) => Promise<unknown>; update: Update } } };
 type Update = (room: string, path: string, change: object) => Promise<void>;
@@ -25,6 +25,7 @@ async function otherGame(host: Page, room: string, kind: string) {
 }
 
 test('all games one after the other in one room, from the final screens', async ({ browser }) => {
+  covers('001 FR-018');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'activity');
@@ -87,6 +88,7 @@ test('all games one after the other in one room, from the final screens', async 
 });
 
 test('the list of games goes on in the room while somebody is there', async ({ browser }) => {
+  covers('001 FR-019');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'activity');

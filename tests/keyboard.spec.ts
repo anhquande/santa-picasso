@@ -1,6 +1,6 @@
 // The on-screen keyboard of an iPad or a phone: the picture and the text box stay above it.
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, joinSolo, Party, pickCard, setKeyboard } from './helpers';
+import { covers, createRoom, draw, joinSolo, Party, pickCard, setKeyboard } from './helpers';
 
 const SIZES = [
   { name: 'ipad-landscape', width: 1180, height: 746, keyboard: 420, picture: 170 },
@@ -9,8 +9,8 @@ const SIZES = [
   { name: 'phone-landscape', width: 844, height: 340, keyboard: 200, picture: 80 },
 ];
 
-async function expectFit(page: Page, others: string[] = []) {
-  const picture = page.locator('#gModel img');
+async function expectFit(page: Page, others: string[] = [], model = '#gModel img', smallest = Infinity) {
+  const picture = page.locator(model);
   for (const { name, width, height, keyboard, picture: least } of SIZES)
     await test.step(name, async () => {
       await page.setViewportSize({ width, height });
@@ -26,7 +26,7 @@ async function expectFit(page: Page, others: string[] = []) {
         expect(box.y).toBeGreaterThanOrEqual(top);
         expect(box.y + box.height).toBeLessThanOrEqual(end);
       }
-      expect((await picture.boundingBox())!.height).toBeGreaterThan(least);
+      expect((await picture.boundingBox())!.height).toBeGreaterThan(Math.min(least, smallest));
       await setKeyboard(page, 0);
       await expect(page.locator('#guide')).not.toHaveClass(/typing/);
       expect(await page.locator('#guide').boundingBox()).toEqual(before);
@@ -34,6 +34,7 @@ async function expectFit(page: Page, others: string[] = []) {
 }
 
 test('Keyboard: the drawing of Activity stays visible while typing', async ({ browser }) => {
+  covers('005 FR-031');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'activity');
@@ -67,6 +68,7 @@ test('Keyboard: the drawing of Activity stays visible while typing', async ({ br
 });
 
 test('Keyboard: the picture of Telephone stays visible while typing', async ({ browser }) => {
+  covers('004 FR-016');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
@@ -91,5 +93,31 @@ test('Keyboard: the picture of Telephone stays visible while typing', async ({ b
   }
   await expect(players[0].locator('#gModel img')).toBeVisible({ timeout: 20_000 });
   await expectFit(players[0], ['#gDone']);
+  await party.close();
+});
+
+test('Keyboard: both pictures of Blind Draw Online stay visible while typing', async ({ browser }) => {
+  covers('003 FR-013');
+  const party = new Party(browser);
+  const host = (await party.device()).page;
+  const room = await createRoom(host, 'online');
+  const [drawer, guide, ...others] = await Promise.all(
+    ['Anna', 'Gina', 'Ben', 'Gus'].map(async (name) => (await party.device(name)).page),
+  );
+  for (const [i, page] of [drawer, guide, ...others].entries())
+    await page.goto(`/?room=${room}&team=${i < 2 ? 'A' : 'B'}${i % 2 ? '&role=guide' : ''}&auto=1`);
+  await expect(host.locator('#btnStart')).toBeEnabled({ timeout: 20_000 });
+  await host.locator('#btnStart').click();
+  await expect(guide.locator('.gPoseName')).toBeVisible({ timeout: 20_000 });
+  await expect(drawer.locator('#pOverlay')).toBeHidden();
+  await draw(drawer);
+  await expect(guide.locator('#gLive')).toBeVisible({ timeout: 20_000 });
+  await expectFit(guide, ['#gLive'], '#gModel .gPicture > *', 40);
+  if (process.env.SHOTS)
+    for (const { name, width, height, keyboard } of SIZES) {
+      await guide.setViewportSize({ width, height });
+      await setKeyboard(guide, keyboard);
+      await guide.screenshot({ path: `${process.env.SHOTS}/kb-${name}.png` });
+    }
   await party.close();
 });

@@ -39,7 +39,7 @@ test('Walkthrough 005: Activity', async ({ browser }) => {
       await host.locator('#actGoal').fill(String(GOAL));
       await host.locator('#actGoal').blur();
       await host.locator('#actSay').check();
-      await expect(host.locator('#actVoice')).toBeChecked();
+      await expect(host.locator('.cardSeg input[value=both]')).toBeChecked();
       await expect(host.locator('#actHints')).toBeChecked();
       await expect(host.locator('#btnStart')).toBeDisabled();
     },
