@@ -40,14 +40,15 @@ export function useBench(room: string, game: TeamGame) {
 }
 
 // Asks before the room is left (⬅, another room, the browser's back button).
-export function useLeaveGuard(question: string | null) {
+export function useLeaveGuard(question: string | null, active = true) {
   useEffect(() => {
+    if (!active) return; // the page of the host has its own
     setLeaveGuard(() => {
       if (question && !confirm(question)) return false;
       rememberLeaving();
       return true;
     });
-  }, [question]);
+  }, [question, active]);
 }
 
 // The page before must not join the room again by itself.

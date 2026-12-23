@@ -9,7 +9,7 @@ import { type Blocked, type HostGame } from './game';
 import { saveGame } from './host-store';
 import { net } from '../session/connection';
 import { chStory, entHas } from '../rules/telephone';
-import { chAv, chColor, chName } from '../rules/people';
+import { chAv, chColor, chName, hostTagT } from '../rules/people';
 
 type Props = { room: string; watch: boolean; game: HostGame; players: Players; blocked: Blocked };
 
@@ -51,7 +51,7 @@ export function TelephoneScreen({ room, watch, game, players, blocked }: Props) 
           return (
             <div key={id} className={`chCard ${status}`} style={{ '--c': chColor(game, id) } as React.CSSProperties}>
               <span className="chAv">{chAv(game, id)}</span>
-              <b>{chName(game, id)}</b>
+              <b>{chName(game, id) + hostTagT(game, id)}</b>
               <span className="chSt">{status === 'wait' ? (step % 2 ? '✏️' : '💬') : STATUS[status]}</span>
             </div>
           );

@@ -85,6 +85,7 @@ After the last step, every device (host, players, spectators) plays the stories 
 - **FR-012**: While the game runs, the host screen MUST show each player’s progress without revealing story content.
 - **FR-013**: Player names MUST be unique within a room, and the join form MUST flag a taken name while typing and suggest a free one.
 - **FR-014**: The game MUST advance a step when every entry is done, when the remaining players are offline, or 12 seconds after time-up.
+- **FR-015**: The host MUST be able to play on the host device (on by default, the choice is shared with Activity). The host's screen MUST show the host's own step with pause and skip, and the progress once it is handed in.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -103,6 +104,6 @@ After the last step, every device (host, players, spectators) plays the stories 
 
 ## Assumptions
 
-- The host device does not play in Telephone (host play is an Activity option); it creates the room and shows progress.
+- A host who plays keeps the others from seeing the host's screen; the lobby reminds the host of it.
 - All joined players use the same room and game language is selected by the host.
 - Voice capture depends on browser microphone permission and context.

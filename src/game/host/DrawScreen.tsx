@@ -1,9 +1,6 @@
 // Blind Draw: the picture that the teams draw, the clock, and who has handed in
-import { useEffect } from 'react';
 import { useRoom } from '../../ui/room-store';
-import { beep } from '../beep';
 import { dialogs } from '../dialogs';
-import { useTimeUp } from '../play/hooks';
 import { SantaPicture, type PictureId } from '../SantaPicture';
 import { useT } from '../texts';
 import { Countdown, togglePause } from './Countdown';
@@ -11,7 +8,7 @@ import { hasDrawer, type Blocked, type HostGame, type HostTeams } from './game';
 import { saveGame } from './host-store';
 import { readmitTeam } from './links';
 import { net } from '../session/connection';
-import { isOnline, revealSeq, teamName, teamsOf } from '../rules/teams';
+import { isOnline, teamName, teamsOf } from '../rules/teams';
 import { imgSrc } from '../browser';
 import { Santa } from '../../santa';
 import { I18N } from '../../i18n';
@@ -20,14 +17,12 @@ type Props = { room: string; watch: boolean; game: HostGame; teams: HostTeams; b
 type Drawings = Record<string, string> | null;
 
 const LONG_NAME = 60; // letters
-const ALL_IN = 800; // ms until the applause when every team has handed in,
-const SOME_MISSING = 8000; // or when a device does not answer
 
 export const pictureOf = ({ order = [], round = 1 }: HostGame) => order[(round - 1) % order.length];
 
 export function DrawScreen({ room, watch, game, teams, blocked }: Props) {
   const t = useT();
-  const { phase, round = 1, totalRounds, restartId } = game;
+  const { phase, round = 1, totalRounds } = game;
   const drawing = phase === 'drawing';
   const letters: string[] = teamsOf(game);
   const online: boolean = isOnline(game);
@@ -35,19 +30,6 @@ export function DrawScreen({ room, watch, game, teams, blocked }: Props) {
   const live = useRoom<Record<string, { r: number; img: string }>>(room, online ? 'stream' : null);
   const picture = pictureOf(game);
   const name: string = Santa.name(picture);
-
-  useTimeUp(game.endsAt, drawing && !game.paused && !watch, () => {
-    beep(440, 0.6);
-    void saveGame({ phase: 'collect', collectAt: net.now() });
-  });
-  const complete = letters.every((team) => drawings?.[team]);
-  useEffect(() => {
-    if (drawing || watch) return;
-    const next = () => void saveGame({ phase: 'reveal', revealTeam: revealSeq(game, round)[0] });
-    const timer = setTimeout(next, complete ? ALL_IN : SOME_MISSING);
-    return () => clearTimeout(timer);
-  }, [drawing, watch, round, complete]);
-  useEffect(() => () => dialogs.cancelConfirm(), [drawing, round, restartId]); // "another picture?"
 
   const layout = ['drawLayout', letters.length > 2 && 'many', Santa.isWide(picture) && 'wide'].filter(Boolean);
   return (
@@ -150,7 +132,7 @@ function HostButtons({ room, game }: { room: string; game: HostGame }) {
 }
 
 // The round starts again with another picture, if possible one that has not been drawn.
-async function otherPicture(room: string, { order = [], round = 1, duration = 0 }: HostGame) {
+export async function otherPicture(room: string, { order = [], round = 1, duration = 0 }: HostGame) {
   const yes = await dialogs.confirm({
     title: () => I18N.t('newPicTitle'),
     text: () => I18N.t('newPicText'),

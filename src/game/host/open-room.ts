@@ -4,6 +4,9 @@ import { dialogs } from '../dialogs';
 import { leaveRoom } from '../play/hooks';
 import { cheer, getMeter, saveGame, setHost } from './host-store';
 import { HOST_PLAYS } from './host-player';
+import { type HostGame } from './game';
+import { type GameKind } from './games';
+import { emptyRoom } from './start';
 import { showWatchLink } from './links';
 import { openPlayers } from './PlayersDialog';
 import { openReadmit } from './ReadmitDialog';
@@ -13,7 +16,8 @@ import { watchNotice } from '../session/notice';
 import { hostPinOk, pinHash, savePin } from '../session/host-pin';
 import { net } from '../session/connection';
 import { deadLink, roomGone, roomShut, watchClosed } from '../session/closed';
-import { ALL_TEAMS, zeroScores } from '../rules/teams';
+import { keptOf } from '../rules/kinds';
+import { ALL_TEAMS, nTeams, zeroScores } from '../rules/teams';
 import { referee, setCurRef } from '../rules/referee';
 import { show } from '../page';
 import { navPush, navSet } from '../navigation';
@@ -21,8 +25,8 @@ import { REF, genCode } from '../browser';
 import { cleanupRooms } from '../admin';
 import { I18N } from '../../i18n';
 
-export type GameKind = 'hall' | 'online' | 'chain' | 'activity';
 const CLEAN_UP_AFTER = 3000; // ms
+const SAVING = 10_000; // ms
 
 const didNotPlay = () => {
   try {
@@ -58,18 +62,60 @@ export async function createRoom(kind: GameKind, pin: string) {
 export async function openRoom(room: string, watch = false) {
   if (await roomGone(room)) {
     if (!watch) forgetHost(room);
-    return deadLink(room);
+    deadLink(room);
+    return false;
   }
-  if (!watch && !(await hostPinOk(room))) return;
+  if (!watch && !(await hostPinOk(room))) return false;
   await enter(room, watch);
+  return true;
 }
 
 // Another game in the lobby
 export const chooseGame = (kind: GameKind) =>
   saveGame({
     play: kind === 'hall' ? null : kind,
-    ...(kind === 'activity' ? { hostPlay: didNotPlay() ? false : null } : {}),
+    ...(kind === 'activity' || kind === 'chain' ? { hostPlay: didNotPlay() ? false : null } : {}),
   });
+
+// The finished game goes into the album first. Without a connection nobody waits for ever.
+const gameSaved = (room: string) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, SAVING);
+    const stop = net.on<string>(room, 'game/archive', (id) => {
+      if (!id) return;
+      clearTimeout(timer);
+      resolve();
+      setTimeout(() => stop()); // "stop" is not there yet when the value is known at once
+    });
+  });
+
+// Another game after the end of one, in the same room: the devices of the players follow by themselves
+// (followGame in session/slots.ts).
+export async function switchGame(room: string, kind: GameKind) {
+  const read = () => net.get<HostGame>(room, 'game');
+  const { phase } = (await read()) || {};
+  if (phase === 'lobby') return chooseGame(kind);
+  if (phase !== 'final') return; // a game is running
+  await gameSaved(room);
+  const game = await read();
+  if (game?.phase !== 'final') return;
+  await emptyRoom(room, ['drawings', 'stream', 'chat', 'chain', 'act']);
+  const { hostPlay: _, ...kept } = keptOf(game);
+  const teamCount = nTeams(game);
+  await net.set(room, 'game', {
+    phase: 'lobby',
+    teamCount,
+    scores: zeroScores(teamCount),
+    ...kept,
+    ...(kind === 'hall' ? {} : { play: kind }),
+    ...(didNotPlay() ? { hostPlay: false } : {}),
+  });
+}
+
+// From the list of games on the home page
+export async function playInRoom(room: string, kind: GameKind) {
+  if (await openRoom(room)) await switchGame(room, kind);
+}
 
 async function enter(room: string, watch: boolean) {
   const query = watch ? 'watch' : 'host';

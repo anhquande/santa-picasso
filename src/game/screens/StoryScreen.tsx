@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRoom } from '../../ui/room-store';
 import { openAlbum } from '../album/open-album';
 import { type Message, type Story, type StoryStep, type TelephoneGame } from '../album/saved-games';
+import { OtherGameButton } from '../host/OtherGameButton';
 import { getPlay, useLeads } from '../play/play-store';
 import { StoryLog } from '../StoryLog';
 import { pauseVoices, playVoices } from '../story-voice';
@@ -150,6 +151,7 @@ function Stories({ game }: { game: LiveTelephone & TelephoneGame }) {
             {t('playAgain')}
           </button>
         )}
+        {phase === 'final' && !isPlayer && mayRestart && <OtherGameButton room={curRoom} play="chain" />}
         {phase === 'final' && archive && (
           <button id="stAlbum" type="button" className="big secondary" onClick={() => openAlbum(curRoom, archive)}>
             {t('albumBtn')}

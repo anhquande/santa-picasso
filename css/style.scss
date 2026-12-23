@@ -6423,6 +6423,41 @@ body[data-screen='guide'] .fbNavBtn {
 #joinCard {
   border-color: #7ee0a1;
 }
+.stayBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #e6f9ec;
+  color: var(--ink);
+}
+.ogGames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.ogGame {
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px;
+  border: 3px solid #eee9ff;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+}
+.ogGame:hover,
+.ogGame:focus-visible {
+  border-color: var(--gold);
+}
 .gameGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
@@ -6934,6 +6969,40 @@ body:not([data-screen='player']) .drawActs {
 }
 .actMe .linkBtn {
   font-weight: 800;
+}
+// The host plays too: buttons in the top bar, and the reminder in the lobby
+.hostTools {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.hostTool {
+  padding: 4px 10px;
+  font-size: 18px;
+  background: #fff;
+  color: var(--ink);
+}
+.settings label.hostSeat {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+#hostSeat {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid var(--gold);
+  border-radius: 14px;
+}
+.hostSecret {
+  margin: 0;
+  font-size: 0.9em;
+  font-weight: 700;
 }
 .pfHostNote {
   margin: 4px 0 0;

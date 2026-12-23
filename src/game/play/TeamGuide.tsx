@@ -23,7 +23,8 @@ import { setGameRole } from '../dialogs/GameInfoDialog';
 import { imgSrc } from '../browser';
 import { Santa } from '../../santa';
 
-export function TeamGuide({ room, team }: TeamPlay) {
+export function TeamGuide({ room, team, hostTools }: TeamPlay & { hostTools?: ReactNode }) {
+  const onHostPage = !!hostTools;
   const t = useT();
   const { quickMsgs } = useTexts();
   const loadedGame = useRoom<TeamGame>(room, 'game');
@@ -38,10 +39,10 @@ export function TeamGuide({ room, team }: TeamPlay) {
   const messages = useMessages(useRoom<Record<string, ChatMessage>>(room, running ? chat : null));
   const player = useVoicePlayer();
 
-  useLeaveGuard(running && phase !== 'final' ? t('leaveGuide') : null);
+  useLeaveGuard(running && phase !== 'final' ? t('leaveGuide') : null, !onHostPage);
   useEffect(() => {
-    if (loadedGame && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'guide');
-  }, [room, loadedGame]);
+    if (loadedGame && !onHostPage && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'guide');
+  }, [room, loadedGame, onHostPage]);
   useMemo(() => Santa.learn(game.custom), [game.custom]);
 
   const picture = running && order ? order[(round - 1) % order.length] : null;
@@ -61,6 +62,7 @@ export function TeamGuide({ room, team }: TeamPlay) {
       who={{ name: teamName(teams, team), className: team }}
       role={t('guideLbl')}
       room={room}
+      hostTools={hostTools}
       clock={{ running: phase === 'drawing', paused, remain: game.remain, endsAt: game.endsAt }}
       status={<Status {...{ room, team, teams, game, blocked, benched }} />}
       chatTitle={t('gChatTitle')}

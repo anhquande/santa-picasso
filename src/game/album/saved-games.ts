@@ -29,7 +29,8 @@ type Players = { ring: string[]; names: Record<string, string>; avs?: Record<str
 export type Message = { k: string; text?: string; voice?: string; dur?: number; at?: number };
 export type StoryStep = { by?: string; img?: string; msgs?: Record<string, Omit<Message, 'k'>> };
 export type Story = Record<string, StoryStep>; // e0, e1, ...
-export type TelephoneGame = Base & Players & { play: 'chain'; steps?: number; chain?: Record<string, Story> };
+export type TelephoneGame = Base &
+  Players & { play: 'chain'; host?: string | null; steps?: number; chain?: Record<string, Story> };
 
 export type Clip = { voice?: string; dur?: number; at?: number };
 export type Turn = {

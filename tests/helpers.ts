@@ -98,9 +98,11 @@ export const setAdminPassword = (page: Page, password: string) =>
     await route.fulfill({ response, body: (await response.text()).replaceAll(ADMIN_HASH, hash) });
   });
 
-export async function createRoom(page: Page, game: Game): Promise<string> {
+// Telephone: the host only watches unless "hostPlays" is set.
+export async function createRoom(page: Page, game: Game, hostPlays = game !== 'chain'): Promise<string> {
   await page.goto('/');
   await appReady(page);
+  if (!hostPlays) await page.evaluate(() => localStorage.setItem('santa-host-play', '0'));
   await page.locator('#btnCreate').click();
   await page.locator(`.gTile[data-p="${game}"]`).click();
   await page.locator('#pinIn').fill('1234');

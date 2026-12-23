@@ -121,5 +121,6 @@ function teamRows(game: HostGame, teams: HostTeams, blocked: Blocked, guideName:
   }
   for (const [id, player] of Object.entries(blocked || {}))
     if (!rows.has(id)) add(id, '✏️', null, player === true ? undefined : player, '?', false);
+  rows.delete(DEVICE_ID); // the host plays too
   return [...rows.values()];
 }

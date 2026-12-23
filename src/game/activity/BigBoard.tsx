@@ -7,6 +7,7 @@ import { type ActivityGame, type Clip } from '../album/saved-games';
 import { AnswerList, type Answer } from '../AnswerList';
 import { ChatLog } from '../chat/ChatLog';
 import { newKey } from '../chat/messages';
+import { OtherGameButton } from '../host/OtherGameButton';
 import { useLeads } from '../play/play-store';
 import { useT } from '../texts';
 import { CardScene, PointsFront } from './Cards';
@@ -211,6 +212,7 @@ function FinalButtons({ room, game, isHost }: { room: string; game: ActivityLive
           {t('playAgain')}
         </button>
       )}
+      {isHost && <OtherGameButton room={room} play="activity" />}
       {game.archive && (
         <button id="actAlbum" type="button" className="big secondary" onClick={() => openAlbum(room, game.archive)}>
           {t('albumBtn')}

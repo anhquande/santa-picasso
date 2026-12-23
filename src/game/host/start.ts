@@ -6,12 +6,12 @@ import { configOf, type Settings } from './settings';
 import { net } from '../session/connection';
 import { isOnline, nTeams, zeroScores } from '../rules/teams';
 import { curRef } from '../rules/referee';
-import { isAct, isChain } from '../rules/kinds';
+import { isAct, isChain, keptOf } from '../rules/kinds';
 import { customMap, enabledPoses } from '../pictures';
 import { countPlay, wakeLock } from '../browser';
 import { I18N } from '../../i18n';
 
-const emptyRoom = (room: string, paths: string[]) =>
+export const emptyRoom = (room: string, paths: string[]) =>
   Promise.all(paths.map((path) => net.set(room, path, null).catch(() => {})));
 
 export async function startGame(game: HostGame, settings: Settings) {
@@ -51,6 +51,7 @@ async function startBlindDraw(game: HostGame, { minutes, rounds, measure, fans }
     scores: zeroScores(teamCount),
     results: {},
     gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ...keptOf(game),
   });
 }
 
@@ -63,5 +64,6 @@ export async function backToLobby(room: string, game: HostGame) {
     teamCount,
     scores: zeroScores(teamCount),
     ...(isOnline(game) ? { play: 'online' } : {}),
+    ...keptOf(game),
   });
 }

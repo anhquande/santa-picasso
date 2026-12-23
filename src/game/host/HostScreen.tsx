@@ -7,16 +7,17 @@ import { type Players } from '../ProfileForm';
 import { StoryScreen } from '../screens/StoryScreen';
 import { useT } from '../texts';
 import { Confetti } from './Confetti';
-import { DrawScreen } from './DrawScreen';
 import { type Blocked, type HostGame, type HostTeams } from './game';
 import { hostPlayer } from './host-player';
+import { useHostSeat } from './host-seat';
+import { HostRound } from './HostRound';
+import { HostTelephone } from './HostTelephone';
 import { getHost, setHostTitle, useCheers } from './host-store';
 import { LobbyScreen } from './LobbyScreen';
 import { ResultScreen } from './ResultScreen';
 import { RevealScreen } from './RevealScreen';
 import { useSettings } from './settings';
-import { TelephoneScreen } from './TelephoneScreen';
-import { isAct, isChain } from '../rules/kinds';
+import { isAct, isChain, isSolo } from '../rules/kinds';
 import { show } from '../page';
 import { setGameRole } from '../dialogs/GameInfoDialog';
 import { setLeaveGuard } from '../navigation';
@@ -27,12 +28,14 @@ export function HostScreen() {
   return game ? <Room game={game} /> : null;
 }
 
+const isRound = ({ phase }: HostGame) => phase === 'drawing' || phase === 'collect';
+
 function screenOf(game: HostGame) {
   const { phase } = game;
   if (phase === 'lobby') return 'hostLobby';
   if (isAct(game)) return null; // ActivityPlay
-  if (isChain(game)) return phase === 'chain' ? 'hostChain' : 'hostStory';
-  if (phase === 'drawing' || phase === 'collect') return 'hostDraw';
+  if (isChain(game)) return phase === 'chain' ? null : 'hostStory'; // HostTelephone
+  if (isRound(game)) return null; // HostRound
   if (phase === 'reveal') return 'hostReveal';
   return phase ? 'hostResult' : null;
 }
@@ -42,10 +45,12 @@ const CHEER = 30; // emojis
 function Room({ game }: { game: HostGame }) {
   const { room, watch } = getHost()!;
   const t = useT();
-  const teams = useRoom<HostTeams>(room, 'teams') || {};
+  const loadedTeams = useRoom<HostTeams>(room, 'teams');
+  const teams = loadedTeams || {};
   const loadedPlayers = useRoom<Players>(room, 'players');
   const players = loadedPlayers || {};
   const blocked = useRoom<Blocked & object>(room, 'blocked');
+  const seat = useHostSeat(room, game, teams, watch);
   const settings = useSettings(game);
   const cheers = useCheers();
   const { phase, round, totalRounds, custom } = game;
@@ -73,12 +78,12 @@ function Room({ game }: { game: HostGame }) {
   return (
     <>
       {screen === 'hostLobby' && <LobbyScreen {...view} {...settings} players={players} />}
-      {screen === 'hostDraw' && <DrawScreen {...view} />}
+      {!isSolo(game) && isRound(game) && <HostRound {...view} teams={loadedTeams} seat={seat} />}
       {screen === 'hostReveal' && <RevealScreen {...view} />}
       {screen === 'hostResult' && <ResultScreen key={`${phase}:${round}`} {...view} />}
-      {screen === 'hostChain' && <TelephoneScreen {...view} players={players} />}
+      {isChain(game) && phase === 'chain' && <HostTelephone {...view} players={players} />}
       {screen === 'hostStory' && <StoryScreen />}
-      {!screen && phase && <ActivityPlay />}
+      {isAct(game) && !screen && phase && <ActivityPlay />}
       {cheers > 0 && <Confetti key={cheers} count={CHEER} />}
     </>
   );
