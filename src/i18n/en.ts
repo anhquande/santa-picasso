@@ -11,6 +11,8 @@ export const TEXTS_EN = {
   codeBad: 'A room code has 4–6 letters or digits, e.g. KQ7M',
   meIs: 'You are {who}',
   meEdit: '✏️ Change',
+  meSaveErr: 'Could not save. Check the connection and try again.',
+  waitEdit: '✏️ {who} is changing name and avatar. The game can start after that.',
   profHead: "👋 Room <b>{room}</b>: what's your name?",
   profNext: 'Continue ➜',
   profTitle: '👋 Your name and avatar',

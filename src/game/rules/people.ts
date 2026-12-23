@@ -90,3 +90,10 @@ export const nameTakenMsg = (players: Maybe<Players>, name: string, me: string, 
 // Người giữ tên đó (để hiện nút "↩️ Đó là mình"): không tính máy C (chủ phòng)
 export const nameHolder = (players: Maybe<Players>, name: string, me: string) =>
   Object.entries(players || {}).find(([id, p]) => id !== me && p && !p.host && nameKey(p.name) === nameKey(name));
+
+// Who is changing name and avatar on the waiting screen now: the game waits for them (Quan, spec 030). A device that is
+// gone or blocked holds nobody up.
+export const editorsIn = (players: Maybe<Players>, isBlocked: (id: string) => boolean) =>
+  Object.entries(players || {}).flatMap(([id, p]) =>
+    p?.name && p.online && p.editing && !isBlocked(id) ? [(p.av ? `${p.av} ` : '') + p.name] : [],
+  );

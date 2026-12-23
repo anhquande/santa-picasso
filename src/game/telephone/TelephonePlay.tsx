@@ -23,7 +23,7 @@ import { show } from '../page';
 import { setGameRole } from '../dialogs/GameInfoDialog';
 
 export function TelephonePlay(play: PlayerPlay) {
-  const { room, name, avatar } = play;
+  const { room } = play;
   const t = useT();
   const loadedGame = useRoom<LiveTelephone>(room, 'game');
   const game = loadedGame || {};
@@ -54,7 +54,8 @@ export function TelephonePlay(play: PlayerPlay) {
     if (phase === 'lobby') forgetStrokes(strokesOf(room));
   }, [phase, room]);
 
-  const who: Who = { name: labelOf(play), style: step ? { color: chColor(game, DEVICE_ID) } : undefined };
+  const { name = play.name, av: avatar = play.avatar } = players[DEVICE_ID] || {};
+  const who: Who = { name: labelOf({ name, avatar }), style: step ? { color: chColor(game, DEVICE_ID) } : undefined };
 
   if (waiting)
     return <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={CH_MIN} onBack={leaveRoom} />;

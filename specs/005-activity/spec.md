@@ -161,6 +161,7 @@ Everyone follows the race on a castle road map, sees a shared countdown to the n
 - **FR-028**: The host MUST be able to end the game early; the champions are the unblocked players tied at the top.
 - **FR-029**: The host view MUST show player positions on a road map that ends at a castle, with walking animation when players move.
 - **FR-030**: A correct guess sent before time-up MUST still count when the referee processes it up to two seconds late.
+- **FR-031**: The game MUST NOT start while a connected, unblocked player is changing name or avatar on the waiting screen (spec 030).
 
 ### Key Entities *(include if feature involves data)*
 

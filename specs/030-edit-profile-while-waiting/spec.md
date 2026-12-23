@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for Quan's approval
+**Status**: Approved by Quan on 2026-12-23, with one addition the same day: the game cannot start while somebody is changing name or avatar (User Story 3)
 
-**Input**: Quan, 2026-12-23: "when we can change the player name and avatar", then "write a spec about changing name and avatar"
+**Input**: Quan, 2026-12-23: "when we can change the player name and avatar", then "write a spec about changing name and avatar"; after the approval: "when the name and avatar is on editing, the game should be put in waiting and cannot start"
 
 ## What happens today
 
@@ -54,9 +54,29 @@ While changing, the player cannot take the name or the avatar of someone else in
 2. **Given** another player is called "Minh", **When** "minh" is typed and saved, **Then** the form stays open, says that the name is taken and suggests a free one.
 3. **Given** only the avatar is changed, **When** it is saved, **Then** the player's own name is not reported as taken.
 
+---
+
+### User Story 3 - The game waits for whoever is changing (Priority: P1)
+
+While a player has the form open, the game stays in the lobby and cannot be started. Everybody sees whom they are waiting for.
+
+**Why this priority**: Quan's decision. Names are fixed when the game starts, so a player in the middle of a change would play under the wrong name.
+
+**Independent Test**: With enough players in the room, open the form on one device and try to start the game on the host's device; then save and start.
+
+**Acceptance Scenarios**:
+
+1. **Given** enough players for a start, **When** one of them opens the form, **Then** "Start" is disabled and the host's lobby says who is changing name and avatar.
+2. **Given** the same moment, **When** the others look at their waiting screens, **Then** they see the same message.
+3. **Given** the last open form, **When** it is saved or left, **Then** "Start" works again at once.
+4. **Given** several players changing at the same time, **When** the message is shown, **Then** it names all of them.
+
 ### Edge Cases
 
-- **The host starts the game while the form is open**: the form closes, unsaved changes are dropped and the player is in the game with the old name and avatar.
+- **A player forgets the open form**: after 60 seconds without a tap or a key it closes without saving, so that one device cannot hold up the party.
+- **The device of a player who is changing is switched off, loses the connection or loads the page again**: it no longer holds up the game.
+- **The form is opened at the very moment the host starts**: the game wins. The form closes, unsaved changes are dropped and the player is in the game with the old name and avatar.
+- **The host's device is away and a player may start the game**: the same rule applies to that player's "Start".
 - **Two players take the same avatar or name almost at the same moment**: it is checked again when saving. The second player stays in the form and chooses another one.
 - **Someone takes the chosen avatar while the form is open**: a free one is selected instead, as in the join form.
 - **Empty name**: it cannot be saved; the form asks for a name.
@@ -80,6 +100,9 @@ While changing, the player cannot take the name or the avatar of someone else in
 - **FR-009**: Name and avatar MUST NOT be changeable from the waiting screen once the game has started.
 - **FR-010**: The button MUST be easy to hit with a finger on a phone and an iPad and MUST NOT cover the greeting, Santa or the players.
 - **FR-011**: All texts MUST exist in Vietnamese, English, German and French, and the feature MUST work online, offline and in test mode.
+- **FR-012**: Activity and Telephone MUST NOT start while a connected player who is not blocked has the form open. "Start" is disabled on the host's device and on the device of a player who may start instead.
+- **FR-013**: The host's lobby and the waiting screens of the others MUST name the players the game waits for.
+- **FR-014**: The form MUST close without saving after 60 seconds without input.
 
 ### Key Entities
 
@@ -94,6 +117,7 @@ While changing, the player cannot take the name or the avatar of someone else in
 - **SC-002**: The other devices show the change within 2 seconds.
 - **SC-003**: After any number of changes the number of players in the room is the same as before.
 - **SC-004**: No room ever starts a game with two players who took the same name or avatar through this form.
+- **SC-005**: No game starts while a connected player has the form open, and no forgotten form delays a start by more than about a minute.
 
 ## Out of scope
 
@@ -105,6 +129,7 @@ While changing, the player cannot take the name or the avatar of someone else in
 ## Assumptions
 
 - The host who plays too keeps the existing button in the lobby.
-- No new kind of data is stored: name and avatar are already saved for every player.
+- The host who plays too changes the own name on the host's device, where the form covers "Start". This needs no further rule.
+- One new detail is stored per player: whether the form is open. It is removed when the form closes.
 - Specs 027 and 028 (pull request 139) and 029 (pull request 141) touch the same screens. This change is built on top of whatever is merged first and does not depend on them.
 - With the implementation, spec 014 (Player onboarding) and the notes in the baseline are updated in the same pull request.

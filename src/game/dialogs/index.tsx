@@ -8,6 +8,7 @@ import { BlockedMessage, NoticeMessage } from './Messages';
 import { MicDialog, type Meter } from './MicDialog';
 import { NoticeDialog } from './NoticeDialog';
 import { PinDialog, type PinAnswer, type PinQuestion } from './PinDialog';
+import { PlayerDialog, type PlayerQuestion } from './PlayerDialog';
 import { ProfileDialog, type ProfileQuestion } from './ProfileDialog';
 import { QrDialog, type QrLink } from './QrDialog';
 import { RoomSwitchDialog } from './RoomSwitchDialog';
@@ -36,6 +37,10 @@ export const dialogs = {
   // The saved name and avatar, null when cancelled
   profile: (question: ProfileQuestion) =>
     openLayer<Profile>('profile', (close) => <ProfileDialog {...question} onDone={(saved) => close(saved || null)} />),
+  // The same for a player on the waiting screen, saved in the room
+  player: (question: PlayerQuestion) =>
+    openLayer('player', (close) => <PlayerDialog {...question} onClose={() => close(true)} />),
+  cancelPlayer: () => closeLayer('player'),
   switchRoom: (room: string) =>
     openLayer('switchRoom', (close) => <RoomSwitchDialog room={room} onClose={() => close(true)} />),
 

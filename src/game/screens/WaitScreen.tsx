@@ -7,9 +7,9 @@ import { dialogs } from '../dialogs';
 import { useLeads } from '../play/play-store';
 import { type Players } from '../ProfileForm';
 import { useT, useTexts } from '../texts';
-import { isBlk } from '../session/blocked';
+import { isBlk, useBlockedMe } from '../session/blocked';
 import { curRef } from '../rules/referee';
-import { CH_COLORS } from '../rules/people';
+import { CH_COLORS, editorsIn } from '../rules/people';
 import { isAct, isChain } from '../rules/kinds';
 import { actCardsOk } from '../rules/cards';
 import { Santa } from '../../santa';
@@ -90,6 +90,13 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
     };
   }, []);
 
+  // The form for name and avatar closes when the game starts or the player is blocked
+  const blocked = useBlockedMe();
+  useEffect(() => {
+    if (blocked) dialogs.cancelPlayer();
+  }, [blocked]);
+  useEffect(() => () => queueMicrotask(dialogs.cancelPlayer), []); // not while React is drawing
+
   const [starting, setStarting] = useState(false);
   const known = useRef<Set<string> | null>(null); // who was here before: the others jump in
   const people = Object.entries(players)
@@ -100,6 +107,7 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
   // The host's device is away and this one is the referee: the players start by themselves (Quan)
   useLeads();
   const lead: boolean = !!curRef?.hostAway();
+  const editors = editorsIn(players, isBlk);
   const missing = min - allowed.length;
 
   const start = async () => {
@@ -145,6 +153,17 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
         <div id="wHi" className="wHi">
           {t('waitHi', { name: (avatar ? `${avatar} ` : '') + name })}
         </div>
+        {!isBlk(me) && (
+          <button
+            id="wEdit"
+            type="button"
+            className="wEdit"
+            title={t('profTitle')}
+            onClick={() => void dialogs.player({ room, name, avatar })}
+          >
+            {t('meEdit')}
+          </button>
+        )}
         {isBlk(me) && (
           <div id="wBlk" className="wBlk">
             {t('blkWait')}
@@ -204,12 +223,17 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
         <div id="wCount" className={`wCount${missing > 0 ? '' : ' ok'}`}>
           {t('waitCount', { n: allowed.length })} · {missing > 0 ? t('waitNeed', { k: missing }) : t('waitEnough')}
         </div>
+        {editors.length > 0 && (
+          <div id="wEditing" className="wCount">
+            {t('waitEdit', { who: editors.join(', ') })}
+          </div>
+        )}
         {lead && (
           <button
             id="wStart"
             type="button"
             className="big green"
-            disabled={starting || online < min || (isAct(game) && !actCardsOk(game.cfg))}
+            disabled={starting || editors.length > 0 || online < min || (isAct(game) && !actCardsOk(game.cfg))}
             onClick={() => void start()}
           >
             {t('wStart')}

@@ -7,7 +7,7 @@ import { isUsable, type ListWord, type WordDeck } from '../host/word-lists';
 import { type Players } from '../ProfileForm';
 import { ACT_AGES, ACT_WORDS } from '../../words';
 import { chStory, chainN } from './telephone';
-import { avsOf } from './people';
+import { avsOf, editorsIn } from './people';
 import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo } from './kinds';
 import { actCardsOk, actModeOf } from './cards';
 import {
@@ -220,6 +220,7 @@ export function referee(room: string, o: Options = {}) {
 
   /* ----- Tam sao thất bản ----- */
   async function startChainGame(config?: GameConfig) {
+    if (editorsIn(players, isBlk).length) return;
     const ring = playersIn(players)
       .filter((p) => p.online && !isBlk(p.id))
       .map((p) => p.id);
@@ -312,6 +313,7 @@ export function referee(room: string, o: Options = {}) {
     if (game.wl && !isUsable(deck)) deck = await net.get<WordDeck>(room, 'deck').catch(() => null);
   }
   async function startActGame(config?: GameConfig) {
+    if (editorsIn(players, isBlk).length) return;
     // người bị chặn vẫn có quân trên bản đồ (bỏ chặn thì chơi từ lượt sau) nhưng không tính vào số người tối thiểu
     const ring = playersIn(players)
         .filter((p) => p.online)

@@ -13,6 +13,8 @@ export const TEXTS_DE: Record<keyof typeof TEXTS_EN, unknown> = {
   codeBad: 'Ein Raumcode hat 4–6 Buchstaben oder Ziffern, z. B. KQ7M',
   meIs: 'Du bist {who}',
   meEdit: '✏️ Ändern',
+  meSaveErr: 'Speichern hat nicht geklappt. Prüfe die Verbindung und versuche es noch einmal.',
+  waitEdit: '✏️ {who} ändert gerade Name und Avatar. Danach kann es losgehen.',
   profHead: '👋 Raum <b>{room}</b>: wie heißt du?',
   profNext: 'Weiter ➜',
   profTitle: '👋 Dein Name und Avatar',
