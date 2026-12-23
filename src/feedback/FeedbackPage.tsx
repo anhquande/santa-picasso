@@ -1,6 +1,7 @@
 // Community ideas and roadmap (feedback.html, specs/012-community-feedback). Independent of the game: no room needed.
 import { useEffect, useState } from 'react';
 import { isAdmin, logOut } from '../ui/admin';
+import { BackButton } from '../ui/BackButton';
 import { useLang } from '../ui/useLang';
 import { FeedbackFilters } from './FeedbackFilters';
 import { FeedbackForm } from './FeedbackForm';
@@ -73,10 +74,8 @@ export function FeedbackPage() {
   return (
     <IdeaActions value={actions}>
       <div className="snow" aria-hidden="true" />
+      <BackButton label={t('backGame')} onBack={() => location.assign('./')} />
       <header className="top">
-        <a className="backGame" href="./">
-          {t('backGame')}
-        </a>
         <FeedbackHeaderControls moderator={moderator} onLogin={() => setLoginOpen(true)} />
       </header>
       <main className="wrap">

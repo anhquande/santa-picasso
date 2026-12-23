@@ -15,6 +15,11 @@ export const labelOf = ({ name, avatar }: Pick<PlayerPlay, 'name' | 'avatar'>) =
 // For the title of the browser tab
 export const playerLabel = () => (play && 'name' in play ? labelOf(play) : '');
 
+// The player has changed name and avatar on the waiting screen
+export function renamePlay(name: string, avatar: string) {
+  if (play && 'name' in play) play = { ...play, name, avatar };
+}
+
 export function startPlay(next: Play) {
   play = next;
   show(next.kind === 'guide' ? 'guide' : 'player');

@@ -47,8 +47,8 @@ The host and participants can return to rooms they recently used, switch to anot
 - A host PIN with five failed attempts MUST trigger the current temporary wait before another attempt.
 - A participant MUST be asked before switching rooms during an active game.
 - A closed room MUST refuse new play while leaving available results readable.
-- On the player drawing board, the back button MUST be held for five seconds before leaving, so a child cannot leave by a mistaken tap.
-- Leaving a running game by the in-app or browser back action MUST ask for confirmation first.
+- In a room, players and the host's device MUST hold the back button for five seconds before leaving, so nobody leaves by a mistaken tap; no question follows ([spec 029](../029-consistent-back-button/spec.md)).
+- Leaving a running game by the browser's back action MUST ask for confirmation first.
 
 ## Requirements *(mandatory)*
 
@@ -71,6 +71,8 @@ The host and participants can return to rooms they recently used, switch to anot
 - **FR-015**: Every in-app screen MUST be a browser history entry, so the in-app Back, the browser Back, and swipe-back return to the previous screen.
 - **FR-016**: When a team drawing device is connected, that team’s join QR code MUST be blurred and its link hidden until the device disconnects.
 - **FR-017**: The player board, guide view, and waiting screen MUST show the current room code, which opens the room switcher.
+- **FR-018**: The final screen of every game MUST let the host continue with another game in the same room ([027](../027-keep-room-code/spec.md)).
+- **FR-019**: The list of games on the home page MUST continue in the host's last room while it is open, not in the middle of a game, and another device is connected; the host MAY choose a new room instead.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -90,6 +92,6 @@ The host and participants can return to rooms they recently used, switch to anot
 
 ## Assumptions
 
-- A room is one game session at a time; the host may change the selected game while the room is in its lobby.
+- A room is one game session at a time; the host may change the selected game while the room is in its lobby or when a game is over.
 - Recent-room entries are stored on the current browser and are separated by connection mode.
 - A host PIN is a lightweight access prompt in the current product, not an account-based identity system.

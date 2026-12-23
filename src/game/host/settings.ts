@@ -5,6 +5,7 @@ import { type Lang } from '../../ui/useLang';
 import { type HostGame } from './game';
 import { saveGame } from './host-store';
 import { chSecs, isAct } from '../rules/kinds';
+import { cardKindOf, kindsOf, type CardKind } from '../rules/cards';
 import { ACT_AGE_GROUPS, ageSel } from '../rules/ages';
 import { I18N } from '../../i18n';
 
@@ -31,8 +32,7 @@ type SoloSettings = {
   goal: string;
   both: boolean;
   hints: boolean;
-  describe: boolean;
-  draw: boolean;
+  cards: CardKind;
   say: boolean;
   ages: number[];
 };
@@ -68,8 +68,7 @@ function firstSettings(saved?: GameConfig): Settings {
     goal: String(cfg.goal ?? 15),
     both: cfg.both ?? true,
     hints: cfg.hints ?? true,
-    describe: cfg.voice ?? true,
-    draw: cfg.draw ?? true,
+    cards: cardKindOf(cfg),
     say: cfg.say ?? false,
     ages: 'age' in cfg || cfg.goal != null ? ageSel(cfg.age) || ACT_AGE_GROUPS : lastAges(),
   };
@@ -82,8 +81,7 @@ export const configOf = (settings: Settings): GameConfig => ({
   goal: Math.max(5, Math.min(40, parseInt(settings.goal) || 15)),
   both: settings.both,
   hints: settings.hints,
-  voice: settings.describe,
-  draw: settings.draw,
+  ...kindsOf(settings.cards),
   say: settings.say,
   lang: I18N.lang,
   age: ageSel(settings.ages),

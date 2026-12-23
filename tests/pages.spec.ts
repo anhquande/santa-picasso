@@ -35,7 +35,7 @@ test('help: steps, keys, language, back', async ({ browser }) => {
   await page.locator('#langSwitch [data-lang="en"]').click();
   await page.locator('#helpDots button').last().click();
   await expect(page.locator('#helpNext')).toBeDisabled();
-  await page.locator('#helpBack').click();
+  await page.locator('#btnBack').click();
   await expect(page.locator('#btnCreate')).toBeVisible();
   await page.goForward();
   await expect(page.locator('#helpImg')).toBeVisible();
@@ -90,7 +90,7 @@ test('settings: choosing pictures', async ({ browser }) => {
 
   await page.locator('#langSwitch [data-lang="de"]').click();
   await expect(page.locator('#poseGrid .cuEmpty')).toBeVisible();
-  await page.locator('#setBack').click();
+  await page.locator('#btnBack').click();
   await expect(page.locator('#btnCreate')).toBeVisible();
   await page.locator('#btnSettings').click();
   await expect(page.locator('#poseGrid .poseCard.off')).toHaveCount(easy);
@@ -153,7 +153,7 @@ test('admin: rooms, keep, saved games, notes, delete', async ({ browser }) => {
   await row(other).locator('.admDel').click();
   await admin.locator('#cfYes').click();
   await expect(row(other)).toHaveCount(0);
-  await admin.locator('#admBack').click();
+  await admin.locator('#btnBack').click();
   await expect(admin.locator('#btnCreate')).toBeVisible();
   await party.close();
 });

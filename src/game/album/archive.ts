@@ -60,18 +60,24 @@ async function pruneHist(room: string) {
     } catch (e) {}
 }
 
+// Two devices may save the same game when the referee changes at its end: both use the id of the game, and the first one
+// counts. Its pictures may already be gone for the second one, so ask only after reading them.
+const isSaved = async (room: string, id: string) => !!(await net.get(room, `historyIdx/${id}`));
+
 // Tam sao thất bản: lưu mọi câu chuyện (tranh + chữ + giọng nói) vào album
 export async function archiveChain(room: string, game: RefereeGame) {
   const chain = (await net.get(room, 'chain')) || {},
-    id = newKey(),
+    id = game.gameId || newKey(),
     at = net.now(),
     N = chainN(game);
+  if (await isSaved(room, id)) return id;
   await net.set(room, `history/${id}`, {
     at,
     play: 'chain',
     ring: game.ring,
     names: game.names,
     avs: game.avs || null,
+    host: game.host || null,
     steps: game.steps || N,
     chain,
   });
@@ -85,8 +91,9 @@ type SavedTurn = { res?: object; img?: string; v?: Record<string, Clip> };
 export async function archiveAct(room: string, game: RefereeGame) {
   await new Promise((r) => setTimeout(r, 1500)); // chờ bức vẽ cuối của người vẽ
   const act = (await net.get<Record<string, SavedTurn | null>>(room, 'act')) || {},
-    id = newKey(),
+    id = game.gameId || newKey(),
     at = net.now();
+  if (await isSaved(room, id)) return id;
   const turns: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(act))
     if (v?.res)

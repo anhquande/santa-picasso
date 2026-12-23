@@ -12,7 +12,7 @@ test('Activity goes on without the host: a word is picked after 30 seconds, nobo
   const players = [await party.device('Anna'), await party.device('Ben')];
   for (const p of players) await joinSolo(p, room);
   await host.locator('#actHostPlay').uncheck();
-  await host.locator('#actVoice').uncheck();
+  await host.locator('.cardSeg input[value=draw]').check();
   await host.locator('#actDrawT').fill('15');
   await host.locator('#actDrawT').blur();
   await expect(host.locator('#btnStart')).toBeEnabled();
@@ -42,7 +42,7 @@ test('Activity: a guess in the last seconds gets one point, the player at the bo
   const players = [await party.device('Anna'), await party.device('Ben')];
   for (const p of players) await joinSolo(p, room);
   await host.locator('#actHostPlay').uncheck();
-  await host.locator('#actVoice').uncheck();
+  await host.locator('.cardSeg input[value=draw]').check();
   await host.locator('#actHints').uncheck();
   await host.locator('#actDrawT').fill('30');
   await host.locator('#actDrawT').blur();

@@ -1,29 +1,28 @@
 // Telephone on the device of a player: waiting, the steps of the game (describe or draw), then the stories.
 // The component stays while the screen changes: show() is called here.
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { Rich } from '../../ui/Rich';
 import { useRoom } from '../../ui/room-store';
-import { type Story } from '../album/saved-games';
 import { type Players } from '../ProfileForm';
-import { leaveRoom, useLeaveGuard } from '../play/hooks';
+import { useLeaveGuard } from '../play/hooks';
 import { type Who } from '../play/layout';
 import { labelOf, type PlayerPlay } from '../play/play-store';
-import { forgetStrokes } from '../play/strokes';
 import { StoryScreen } from '../screens/StoryScreen';
 import { WaitRoom } from '../screens/WaitScreen';
 import { useT } from '../texts';
 import { DescribeStep } from './DescribeStep';
 import { DrawStep } from './DrawStep';
-import { currentStep, strokesOf, type LiveTelephone } from './game';
+import { type LiveTelephone } from './game';
+import { useMyStep } from './useMyStep';
 import { followGame } from '../session/slots';
-import { DEVICE_ID, purgeStale } from '../session/device';
+import { DEVICE_ID } from '../session/device';
 import { chColor } from '../rules/people';
 import { CH_MIN } from '../rules/kinds';
 import { show } from '../page';
 import { setGameRole } from '../dialogs/GameInfoDialog';
 
 export function TelephonePlay(play: PlayerPlay) {
-  const { room, name, avatar } = play;
+  const { room } = play;
   const t = useT();
   const loadedGame = useRoom<LiveTelephone>(room, 'game');
   const game = loadedGame || {};
@@ -31,11 +30,7 @@ export function TelephonePlay(play: PlayerPlay) {
   const players = useRoom<Players>(room, 'players') || {};
   const blocked = !!useRoom<Record<string, unknown>>(room, 'blocked')?.[DEVICE_ID];
   const benched = phase === 'chain' && ring.includes(DEVICE_ID) && (blocked || !!game.out?.includes(DEVICE_ID));
-  const step = benched ? null : currentStep(room, game);
-  const story = useRoom<Story>(room, step && `chain/s${step.story}`);
-  const [finished, setFinished] = useState(''); // key of the last step that was handed in
-  const done =
-    !!step && (finished === step.key || !!(story?.[`e${step.number}`] as { done?: boolean } | undefined)?.done);
+  const { step, story, done, setFinished } = useMyStep(room, game, !benched);
 
   const waiting = loadedGame !== undefined && (!phase || phase === 'lobby');
   const telling = phase === 'show' || phase === 'final';
@@ -49,15 +44,11 @@ export function TelephonePlay(play: PlayerPlay) {
   useEffect(() => {
     if (loadedGame && !followGame(room, 'chain', loadedGame)) setGameRole(loadedGame, 'solo');
   }, [room, loadedGame]);
-  useEffect(() => purgeStale('santa-chain:', strokesOf(room)), [room]);
-  useEffect(() => {
-    if (phase === 'lobby') forgetStrokes(strokesOf(room));
-  }, [phase, room]);
 
-  const who: Who = { name: labelOf(play), style: step ? { color: chColor(game, DEVICE_ID) } : undefined };
+  const { name = play.name, av: avatar = play.avatar } = players[DEVICE_ID] || {};
+  const who: Who = { name: labelOf({ name, avatar }), style: step ? { color: chColor(game, DEVICE_ID) } : undefined };
 
-  if (waiting)
-    return <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={CH_MIN} onBack={leaveRoom} />;
+  if (waiting) return <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={CH_MIN} />;
   if (telling) return <StoryScreen />;
   if (ready && step.kind === 'desc')
     return <DescribeStep key={step.key} {...{ room, game, step, story, who }} onDone={() => setFinished(step.key)} />;

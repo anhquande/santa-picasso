@@ -1,65 +1,17 @@
-// One tile per game. A click asks for the host's PIN and creates a room; ❤️ likes the game (once per device).
+// One tile per game. A click asks for the host's PIN and creates a room, or goes on in the last room while people are
+// waiting there. ❤️ likes the game (once per device).
 import { useEffect, useState } from 'react';
 import { useLang } from '../../ui/useLang';
 import { dialogs } from '../dialogs';
-import { createRoom, type GameKind as GameId } from '../host/open-room';
-import { useT, type TextKey } from '../texts';
+import { GAMES, type GameKind as GameId } from '../host/games';
+import { createRoom, playInRoom } from '../host/open-room';
+import { Rich } from '../../ui/Rich';
+import { useT } from '../texts';
+import { findWaitingRoom, useWaitingRoom } from './waiting-room';
 import { net } from '../session/connection';
-import { navBack } from '../navigation';
 import { noEmoji } from '../browser';
 
-type Tile = {
-  id: GameId;
-  icon: string;
-  badge: string;
-  inRoom?: boolean; // everyone is in one room
-  name: TextKey;
-  text: TextKey;
-  who: TextKey;
-  background: string;
-};
 type Stats = Partial<Record<GameId, { plays?: number; likes?: number }>>;
-
-// A new game: one entry here and its texts in src/i18n/
-const GAMES: Tile[] = [
-  {
-    id: 'hall',
-    icon: '🙈',
-    badge: '👏',
-    inRoom: true,
-    name: 'playHall',
-    text: 'descHall',
-    who: 'whoHall',
-    background: 'linear-gradient(135deg,#ff6b6b,#ffb443)',
-  },
-  {
-    id: 'online',
-    icon: '🙈',
-    badge: '🌐',
-    name: 'playOnline',
-    text: 'descOnline',
-    who: 'whoOnline',
-    background: 'linear-gradient(135deg,#4f7cff,#9b6bff)',
-  },
-  {
-    id: 'chain',
-    icon: '🔁',
-    badge: '✏️',
-    name: 'playChain',
-    text: 'descChain',
-    who: 'whoChain',
-    background: 'linear-gradient(135deg,#16a36a,#7bd88f)',
-  },
-  {
-    id: 'activity',
-    icon: '🃏',
-    badge: '🏆',
-    name: 'playAct',
-    text: 'descAct',
-    who: 'whoAct',
-    background: 'linear-gradient(135deg,#a259ff,#ff6fb5)',
-  },
-];
 
 const LIKED = 'santa-liked';
 const readLiked = (): GameId[] => {
@@ -76,9 +28,14 @@ export function GameChooser() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [liked, setLiked] = useState(readLiked);
   useEffect(() => net.onStats((loaded: Stats | null) => setStats(loaded || {})), []);
+  const waiting = useWaitingRoom(); // undefined while it is loading
+  const [fresh, setFresh] = useState(false); // a new room, although people are waiting
+  const stay = !!waiting && !fresh;
   const count = (number = 0) => number.toLocaleString(lang);
 
   const create = async (id: GameId) => {
+    const room = fresh ? null : waiting === undefined ? await findWaitingRoom() : waiting;
+    if (room) return playInRoom(room, id);
     const pin = await dialogs.pin(null);
     if (pin) await createRoom(id, pin);
   };
@@ -99,7 +56,19 @@ export function GameChooser() {
 
   return (
     <div className="card gamesCard" id="gamesCard">
-      <h2 className="pickHead">{t('pickGame')}</h2>
+      <h2 className="pickHead">{t(stay ? 'pickNext' : 'pickGame')}</h2>
+      {waiting && (
+        <div id="stayBox" className="stayBox">
+          {stay && (
+            <span>
+              <Rich text={t('stayInRoom')} params={{ room: waiting }} />
+            </span>
+          )}
+          <button id="btnStay" type="button" className="linkBtn" onClick={() => setFresh(!fresh)}>
+            {stay ? t('newRoomInstead') : t('stayInstead', { room: waiting })}
+          </button>
+        </div>
+      )}
       <div id="gameGrid" className="gameGrid">
         {GAMES.map(({ id, icon, badge, inRoom, name, text, who, background }) => {
           const { plays = 0, likes = 0 } = stats?.[id] || {};
@@ -148,9 +117,6 @@ export function GameChooser() {
           );
         })}
       </div>
-      <button id="btnGamesBack" type="button" className="linkBtn" onClick={() => navBack()}>
-        {t('back')}
-      </button>
     </div>
   );
 }

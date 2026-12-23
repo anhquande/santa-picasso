@@ -51,20 +51,6 @@ export function DeadRoom({ room, closed, archive }: Props) {
       </div>
       <RecentRooms id="drRecent" skip={room} onPick={(next) => void code.submit(next)} />
       <p className="drTip">{t('deadTip')}</p>
-      <button
-        type="button"
-        className="linkBtn drHome"
-        onClick={() => {
-          try {
-            sessionStorage.setItem('santa-noauto', '1');
-          } catch {
-            // no storage
-          }
-          location.assign(location.pathname);
-        }}
-      >
-        {t('closedHome')}
-      </button>
     </div>
   );
 }

@@ -7,9 +7,9 @@ import { isUsable, type ListWord, type WordDeck } from '../host/word-lists';
 import { type Players } from '../ProfileForm';
 import { ACT_AGES, ACT_WORDS } from '../../words';
 import { chStory, chainN } from './telephone';
-import { avsOf } from './people';
-import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo } from './kinds';
-import { actCardsOk, actModeOf } from './cards';
+import { avsOf, editorsIn } from './people';
+import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo, keptOf } from './kinds';
+import { actModeOf, cardKindOf, kindsOf } from './cards';
 import {
   ACT_BZ_BAN,
   ACT_NEXT_MS,
@@ -166,6 +166,7 @@ export function referee(room: string, o: Options = {}) {
       cmdV && onCmd();
       actCheck();
       blkCheck();
+      archive(); // the device that led at the end of the game may have gone before it was saved
     } else {
       clearTimeout(actPickTm);
       clearTimeout(actAutoTm);
@@ -205,21 +206,22 @@ export function referee(room: string, o: Options = {}) {
   async function again() {
     if (isChain(game)) {
       await net.set(room, 'chain', null);
-      return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...(game.cfg ? { cfg: game.cfg } : {}) });
+      return net.set(room, 'game', { phase: 'lobby', play: 'chain', ...keptOf(game) });
     }
     await Promise.all(['act', 'stream'].map((k) => net.set(room, k, null).catch(() => {})));
     return net.set(room, 'game', {
       phase: 'lobby',
       play: 'activity',
       ...(game.played ? { played: game.played, lang: game.lang } : {}),
-      ...(game.hostPlay === false ? { hostPlay: false } : {}),
-      ...(game.wl ? { wl: game.wl } : {}),
-      ...(game.cfg ? { cfg: game.cfg } : {}),
+      ...keptOf(game),
     });
   }
 
+  const hostIn = (ring: string[]) => ring.find((id) => players[id]?.host) || null; // the host plays too
+
   /* ----- Tam sao thất bản ----- */
   async function startChainGame(config?: GameConfig) {
+    if (editorsIn(players, isBlk).length) return;
     const ring = playersIn(players)
       .filter((p) => p.online && !isBlk(p.id))
       .map((p) => p.id);
@@ -237,6 +239,7 @@ export function referee(room: string, o: Options = {}) {
       ring,
       names,
       avs: avsOf(ring, players),
+      host: hostIn(ring),
       steps: ring.length,
       step: 0,
       tDesc,
@@ -244,7 +247,7 @@ export function referee(room: string, o: Options = {}) {
       endsAt: net.now() + tDesc * 1000,
       done: 0,
       gameId: newId(),
-      ...(game.cfg ? { cfg: game.cfg } : {}),
+      ...keptOf(game),
     });
   }
   // chỉ theo dõi cờ "xong" của bước đang chơi (không tải tranh / giọng nói)
@@ -312,6 +315,7 @@ export function referee(room: string, o: Options = {}) {
     if (game.wl && !isUsable(deck)) deck = await net.get<WordDeck>(room, 'deck').catch(() => null);
   }
   async function startActGame(config?: GameConfig) {
+    if (editorsIn(players, isBlk).length) return;
     // người bị chặn vẫn có quân trên bản đồ (bỏ chặn thì chơi từ lượt sau) nhưng không tính vào số người tối thiểu
     const ring = playersIn(players)
         .filter((p) => p.online)
@@ -319,7 +323,6 @@ export function referee(room: string, o: Options = {}) {
       first = ring.find((id) => !isBlk(id));
     if (ring.filter((id) => !isBlk(id)).length < ACT_MIN) return;
     const c = cfgOf(config);
-    if (!actCardsOk(c)) return;
     countPlay('activity');
     await deckReady();
     const names = Object.fromEntries(ring.map((id) => [id, String(players[id].name).slice(0, 20)]));
@@ -331,14 +334,13 @@ export function referee(room: string, o: Options = {}) {
       ring,
       names,
       avs: avsOf(ring, players),
-      host: ring.find((id) => players[id] && players[id].host) || null,
+      host: hostIn(ring),
       pos: Object.fromEntries(ring.map((id) => [id, 0])),
       goal: Math.max(5, Math.min(40, Math.trunc(Number(c.goal)) || 15)),
       tDraw: chSecs(c.actDraw, 90),
       both: c.both !== false,
       hints: c.hints !== false,
-      voice: c.voice !== false,
-      draw: c.draw !== false,
+      ...kindsOf(cardKindOf(c)),
       say: c.say === true,
       ...(game.wl && isUsable(deck) ? { wl: game.wl } : {}),
       ...(ageSel(c.age) ? { age: ageSel(c.age) } : {}),

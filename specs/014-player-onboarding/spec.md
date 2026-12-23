@@ -80,6 +80,7 @@ A player who joined an Activity or Telephone room sees a playful waiting screen 
 - **FR-012**: Game names MUST be: VI Vẽ mù / Vẽ mù online / Tam sao thất bản / Activity; EN Blind Draw / Blind Draw Online / Telephone / Activity; DE Blindes Zeichnen / Blindes Zeichnen online / Stille Post / Activity; FR Dessin à l’aveugle / Dessin à l’aveugle en ligne / Téléphone dessiné / Activity.
 - **FR-013**: The home screen MUST offer one main "Create a room" action, a room-code box, the player’s saved name and avatar, and a way back to the host’s last room while it still exists.
 - **FR-014**: The waiting screen MUST include playful animations (snow, a dancing Santa, gags about every five seconds) and tappable Santa and avatars.
+- **FR-015**: The waiting screen MUST let a player change name and avatar without leaving the room; the game cannot start meanwhile (spec 030).
 
 ### Key Entities *(include if feature involves data)*
 

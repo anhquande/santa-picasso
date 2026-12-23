@@ -3,7 +3,7 @@ import { useRoom } from '../../ui/room-store';
 import { isRunning, type TeamGame } from './game';
 import { DEVICE_ID } from '../session/device';
 import { net } from '../session/connection';
-import { leaveGuard, navBack, setLeaveGuard } from '../navigation';
+import { setLeaveGuard } from '../navigation';
 
 // Calls onEnd once when the time is over.
 export function useTimeUp(endsAt: number | undefined, running: boolean, onEnd: () => void) {
@@ -39,23 +39,17 @@ export function useBench(room: string, game: TeamGame) {
   return { blocked, benched: drawing && (blocked || missed === round) };
 }
 
-// Asks before the room is left (⬅, another room, the browser's back button).
-export function useLeaveGuard(question: string | null) {
+// Asks before the room is left (another room, the browser's back button).
+export function useLeaveGuard(question: string | null, active = true) {
   useEffect(() => {
+    if (!active) return; // the page of the host has its own
     setLeaveGuard(() => {
       if (question && !confirm(question)) return false;
       rememberLeaving();
       return true;
     });
-  }, [question]);
+  }, [question, active]);
 }
 
 // The page before must not join the room again by itself.
 export const rememberLeaving = () => sessionStorage.setItem('santa-noauto', '1');
-
-// ⬅
-export function leaveRoom() {
-  if (leaveGuard && !leaveGuard()) return;
-  setLeaveGuard(null);
-  navBack();
-}

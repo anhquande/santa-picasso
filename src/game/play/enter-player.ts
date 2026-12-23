@@ -1,6 +1,5 @@
 // Telephone and Activity: this device becomes a player with a name and an avatar
 import { type Player } from '../ProfileForm';
-import { leaveRoom } from './hooks';
 import { startPlay, startReferee, type PlayerPlay } from './play-store';
 import { answerPing, checkName, guardSlot, myGen, savePid, watchSlot } from '../session/slots';
 import { enterRoom } from '../session/room';
@@ -24,7 +23,7 @@ async function enterAsPlayer(room: string, wantedName: string, wantedAvatar: str
   const name = (wantedName || before.name || '').trim().slice(0, MAX_NAME) || '?';
   await checkName(room, DEVICE_ID, name, before);
   const avatar = [wantedAvatar, before.av].find((one) => one && AVATARS.includes(one)) || null;
-  await net.update(room, path, { name, at: before.at || net.now(), av: avatar });
+  await net.update(room, path, { name, at: before.at || net.now(), av: avatar, editing: null });
   localStorage.setItem('santa-name', name);
   if (avatar) localStorage.setItem('santa-av', avatar);
 

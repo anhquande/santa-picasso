@@ -121,7 +121,7 @@ Everyone follows the race on a castle road map, sees a shared countdown to the n
 - If automatic answer matching misses a valid answer, the host MUST be able to confirm it.
 - If a player joins after the game starts, that player MUST not enter the current game's active player ring.
 - If a blocked player is drawing when blocked, the turn MUST end and the game MUST continue to the next eligible turn.
-- If both card types are switched off in the lobby, Start MUST stay disabled and an error MUST explain why.
+- The lobby MUST NOT allow a choice without any card type. A room saved earlier with both types switched off MUST count as both switched on.
 - If only description cards are on, every turn MUST be a describe-out-loud turn, including automatic picks; a device without a microphone MUST tell the describer to speak out loud in the room.
 - The «I know!» (🙋) voice-answer button MUST stay hidden unless the host switches it on in the lobby (default off).
 - While a 🙋 answer is being judged, the turn MUST pause and typed guesses MUST not win; a wrong 🙋 answer MUST block that player's 🙋 button for 10 seconds.
@@ -152,7 +152,7 @@ Everyone follows the race on a castle road map, sees a shared countdown to the n
 - **FR-019**: Guesses MUST be accepted in any of the four languages; a guess counts when it contains the whole answer after dropping case, accents, punctuation, spaces, and leading articles.
 - **FR-020**: When hints are on, the game MUST show the topic at one third and a clue at two thirds of the drawing time, each lowering the turn value by one point, never below one.
 - **FR-021**: A correct guesser MUST receive full points within the first 15 seconds of drawing time and linearly fewer afterwards, at least one; the drawer MUST receive the card’s full value when the drawer-moves option is on.
-- **FR-022**: The host MUST be able to choose drawing cards, description cards, or both; with both, the player chooses per turn.
+- **FR-022**: The host MUST be able to choose drawing cards, description cards, or both (the default) with one control in which exactly one of the three is always chosen; with both, the player chooses per turn. (Changed by [031](../031-one-card-type/spec.md).)
 - **FR-023**: The drawer MUST be able to confirm a guesser by hand or skip the turn from the drawing board.
 - **FR-024**: The result of a right guess MUST show what the guesser typed and which language form of the answer it matched.
 - **FR-025**: The referee MUST be able to call cheating, which ends the turn with no points and reverses any moves of that turn.
@@ -161,6 +161,8 @@ Everyone follows the race on a castle road map, sees a shared countdown to the n
 - **FR-028**: The host MUST be able to end the game early; the champions are the unblocked players tied at the top.
 - **FR-029**: The host view MUST show player positions on a road map that ends at a castle, with walking animation when players move.
 - **FR-030**: A correct guess sent before time-up MUST still count when the referee processes it up to two seconds late.
+- **FR-031**: While an on-screen keyboard covers part of the screen, the guessing view MUST shrink to the area above it, so the live drawing and the text box stay visible; it returns to full size when the keyboard closes.
+- **FR-032**: The game MUST NOT start while a connected, unblocked player is changing name or avatar on the waiting screen (spec 030).
 
 ### Key Entities *(include if feature involves data)*
 

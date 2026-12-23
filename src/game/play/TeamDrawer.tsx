@@ -23,7 +23,8 @@ import { setGameRole } from '../dialogs/GameInfoDialog';
 const LIVE_EVERY = 700; // ms
 
 const strokesOf = (room: string, team: string) => `santa-strokes:${room}:${team}:`;
-export function TeamDrawer({ room, team, stopPresence }: TeamPlay) {
+export function TeamDrawer({ room, team, stopPresence, hostTools }: TeamPlay & { hostTools?: ReactNode }) {
+  const onHostPage = !!hostTools;
   const t = useT();
   const loadedGame = useRoom<TeamGame>(room, 'game');
   const game = loadedGame || {};
@@ -41,10 +42,10 @@ export function TeamDrawer({ room, team, stopPresence }: TeamPlay) {
     setReplaced(true);
     stopPresence();
   }, [device, stopPresence]);
-  useLeaveGuard(replaced || phase === 'final' ? null : t('leaveBoard'));
+  useLeaveGuard(replaced || phase === 'final' ? null : t('leaveBoard'), !onHostPage);
   useEffect(() => {
-    if (loadedGame && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'draw');
-  }, [room, loadedGame]);
+    if (loadedGame && !onHostPage && !followGame(room, 'team', loadedGame)) setGameRole(loadedGame, 'draw');
+  }, [room, loadedGame, onHostPage]);
 
   const prefix = strokesOf(room, team);
   const key = `${prefix}${gameId}:${round}`;
@@ -131,6 +132,7 @@ export function TeamDrawer({ room, team, stopPresence }: TeamPlay) {
     <BoardScreen
       who={{ name, className: team }}
       room={room}
+      hostTools={hostTools}
       clock={{
         running: phase === 'drawing' && !replaced && !benched,
         paused,

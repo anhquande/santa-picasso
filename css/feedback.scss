@@ -1,3 +1,4 @@
+@use 'back';
 /* Trang góp ý cộng đồng & lộ trình (feedback.html). Cùng màu và phông với trò chơi, nhưng cuộn được như một trang web. */
 :root {
   --ink: #2a2350;
@@ -79,21 +80,11 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 10px max(12px, 3vw);
-}
-.backGame {
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.18);
-  padding: 6px 14px;
-  border-radius: 999px;
-  text-shadow: 0 1px 0 rgba(42, 35, 80, 0.3);
-}
-.backGame:hover {
-  background: rgba(255, 255, 255, 0.3);
+  min-height: 60px;
+  padding: 10px max(12px, 3vw) 10px var(--back-room);
 }
 .topR {
+  margin-left: auto;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -845,11 +836,6 @@ select:focus,
   .tabs button {
     font-size: 16px;
     padding: 6px 12px;
-  }
-  .backGame {
-    white-space: nowrap;
-    font-size: 14px;
-    padding: 5px 10px;
   }
   .langs button {
     padding: 3px 7px;

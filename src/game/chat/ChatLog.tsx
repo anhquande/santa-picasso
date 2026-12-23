@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLang } from '../../ui/useLang';
 import { type ChatMessage } from './messages';
 import { imgSrc } from '../browser';
@@ -29,6 +29,13 @@ export function ChatLog({ id, last, children }: { id: string; last: unknown; chi
   useLayoutEffect(() => {
     ref.current!.scrollTop = ref.current!.scrollHeight;
   }, [last]);
+  // The keyboard of a tablet makes the log smaller.
+  useEffect(() => {
+    const log = ref.current!;
+    const observer = new ResizeObserver(() => (log.scrollTop = log.scrollHeight));
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div id={id} className="chatLog" ref={ref}>
       {children}

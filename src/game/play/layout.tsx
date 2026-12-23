@@ -5,8 +5,8 @@ import { DrawingBoard } from '../board/DrawingBoard';
 import { DrawingTools } from '../board/DrawingTools';
 import { type Drawing } from '../board/useDrawing';
 import { useT } from '../texts';
-import { leaveRoom } from './hooks';
-import { FullscreenButton, HelpButton, HoldBackButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
+import { FullscreenButton, HelpButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
+import { useKeyboardFit } from './useKeyboardFit';
 
 export type Who = { name: string; className?: string; style?: CSSProperties };
 
@@ -14,7 +14,8 @@ type BoardProps = {
   who: Who;
   room: string;
   clock: Clock;
-  embedded?: boolean; // on the page of the host: nothing to leave
+  embedded?: boolean; // on the page of the host: no other room to choose
+  hostTools?: ReactNode; // the same, with buttons of the host
   banner?: ReactNode; // in the top bar
   buttons?: ReactNode;
   drawing: Drawing;
@@ -27,7 +28,8 @@ export function BoardScreen({
   who,
   room,
   clock,
-  embedded,
+  hostTools,
+  embedded = !!hostTools,
   banner,
   buttons,
   drawing,
@@ -39,11 +41,11 @@ export function BoardScreen({
   return (
     <section id="player" className="screen">
       <div className="pTop">
-        {!embedded && <HoldBackButton />}
         <Label id="pTeam" {...who} />
         <ModeIcon />
         {!embedded && <RoomChip room={room} />}
         <RoundTimer id="pTimer" {...clock} />
+        {hostTools}
         {banner}
         <div className="tools">
           {buttons}
@@ -78,6 +80,7 @@ type GuideProps = {
   room: string;
   clock: Clock;
   embedded?: boolean;
+  hostTools?: ReactNode;
   className?: string;
   children: ReactNode; // the panes on the left
   status: ReactNode;
@@ -93,7 +96,8 @@ export function GuideScreen(props: GuideProps) {
     role,
     room,
     clock,
-    embedded,
+    hostTools,
+    embedded = !!hostTools,
     className = '',
     children,
     status,
@@ -103,14 +107,14 @@ export function GuideScreen(props: GuideProps) {
     mayTalk,
   } = props;
   const t = useT();
+  const aboveKeyboard = useKeyboardFit();
   return (
-    <section id="guide" className={`screen ${className}`}>
+    <section
+      id="guide"
+      className={`screen ${className}${aboveKeyboard ? ' typing' : ''}`}
+      style={aboveKeyboard || undefined}
+    >
       <div className="pTop gTop">
-        {!embedded && (
-          <button id="gBack" type="button" className="pBack" title={t('back')} aria-label="Back" onClick={leaveRoom}>
-            ⬅
-          </button>
-        )}
         <Label id="gTeam" {...who} />
         <span id="gRole" className="gRole">
           {role}
@@ -118,6 +122,7 @@ export function GuideScreen(props: GuideProps) {
         <ModeIcon />
         {!embedded && <RoomChip room={room} />}
         <RoundTimer id="gTimer" {...clock} />
+        {hostTools}
         <HelpButton id="gHelp" />
         <LanguageSwitch />
       </div>

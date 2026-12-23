@@ -20,4 +20,12 @@ export const CH_MIN = 3;
 // Chủ phòng đổi trò ở phòng chờ (vd. Activity -> Tam sao thất bản, BUG-04): máy người chơi đang chạy màn của trò cũ,
 // nên tải lại trang vào phòng (?join=) để vào đúng trò; Tam sao / Activity tự vào lại bằng tên cũ, trò chia đội thì chọn đội
 export const playKind = (g: Played) => (isChain(g) ? 'chain' : isAct(g) ? 'act' : 'team');
+// What the host has set for Activity and Telephone. It stays in the room while another game is played.
+type Kept = { cfg?: unknown; wl?: unknown; hostPlay?: boolean | null };
+export const keptOf = <T extends Kept>({ cfg, wl, hostPlay }: T) =>
+  ({
+    ...(cfg ? { cfg } : {}),
+    ...(wl ? { wl } : {}),
+    ...(hostPlay === false ? { hostPlay } : {}),
+  }) as Pick<T, 'cfg' | 'wl' | 'hostPlay'>;
 export const chSecs = (v: unknown, d: number) => Math.max(15, Math.min(600, Math.round(parseFloat(String(v)) || d)));

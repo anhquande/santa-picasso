@@ -21,8 +21,9 @@ export function watchErrors(ctx: BrowserContext) {
     p.on('pageerror', (e) => errors.push(`pageerror ${p.url()}: ${e.message}`));
     p.on('console', (m) => {
       // "Failed to load resource" names no file; failed requests are checked below with their URL.
-      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
-        errors.push(`console ${p.url()}: ${m.text()}`);
+      // "unload": the Firebase library, when a page is left soon after it was opened.
+      const known = /^Failed to load resource|^Permissions policy violation: unload/;
+      if (m.type() === 'error' && !known.test(m.text())) errors.push(`console ${p.url()}: ${m.text()}`);
     });
     p.on('response', (r) => {
       if (r.status() >= 400 && !MAY_BE_MISSING.some((x) => x.test(new URL(r.url()).pathname)))
@@ -98,9 +99,11 @@ export const setAdminPassword = (page: Page, password: string) =>
     await route.fulfill({ response, body: (await response.text()).replaceAll(ADMIN_HASH, hash) });
   });
 
-export async function createRoom(page: Page, game: Game): Promise<string> {
+// Telephone: the host only watches unless "hostPlays" is set.
+export async function createRoom(page: Page, game: Game, hostPlays = game !== 'chain'): Promise<string> {
   await page.goto('/');
   await appReady(page);
+  if (!hostPlays) await page.evaluate(() => localStorage.setItem('santa-host-play', '0'));
   await page.locator('#btnCreate').click();
   await page.locator(`.gTile[data-p="${game}"]`).click();
   await page.locator('#pinIn').fill('1234');
@@ -212,3 +215,26 @@ export const fakeMicrophone = (page: Page) =>
       return target.stream;
     };
   });
+
+// ⬅ in a room: held long enough to leave.
+export async function holdBack(page: Page, ms = 5300) {
+  const { x, y, width, height } = (await page.locator('#btnBack').boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+// Playwright has no on-screen keyboard: the visual viewport gets smaller, as in Safari on an iPad. 0 closes it.
+export const setKeyboard = (page: Page, height: number, top = 0) =>
+  page.evaluate(
+    async ([covered, offset]) => {
+      const view = window.visualViewport!;
+      Object.defineProperty(view, 'height', { configurable: true, get: () => window.innerHeight - covered });
+      Object.defineProperty(view, 'offsetTop', { configurable: true, get: () => offset });
+      view.dispatchEvent(new Event('resize'));
+      // A keyboard never opens and closes within one frame.
+      for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+    },
+    [height, top] as const,
+  );

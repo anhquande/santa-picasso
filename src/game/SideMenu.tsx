@@ -10,7 +10,6 @@ import { openPlayers } from './host/PlayersDialog';
 import { openReadmit } from './host/ReadmitDialog';
 import { navPush } from './navigation';
 import { show, useScreen } from './page';
-import { leaveRoom } from './play/hooks';
 import { resetSettings } from './screens/SettingsScreen';
 import { useT, type TextKey } from './texts';
 
@@ -45,9 +44,6 @@ export function SideMenu() {
 
   return (
     <aside id="appSide" className="appSide">
-      <button id="btnHome" type="button" className="homeNavBtn" title={t('homeTitle')} onClick={leaveRoom}>
-        <span className="arw">⬅</span> <span>{t('homeBtn')}</span>
-      </button>
       <button
         id="sideWatch"
         type="button"
