@@ -1,6 +1,6 @@
 // Albums of the three kinds of games, with every download. The saved games are written like src/game/album/archive.ts does.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, downloaded, Party, shot } from './helpers';
+import { covers, appReady, downloaded, Party, shot } from './helpers';
 
 const AT = Date.UTC(2025, 11, 24, 18, 30);
 
@@ -79,6 +79,7 @@ async function saveGames(page: Page, room: string) {
 }
 
 test('album: the pictures, texts and downloads of every kind of game', async ({ browser }) => {
+  covers('009 US1 US2 FR-003 FR-004 FR-005 FR-006 FR-007 FR-008 FR-009');
   const party = new Party(browser);
   const { page } = await party.device();
   await page.clock.setFixedTime(AT); // the ZIP files contain the time

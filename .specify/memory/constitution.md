@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version: 2.1.0 -> 2.1.1 (PATCH: transition note of principle I removed, specs/019-react-migration is implemented; paths of the source files updated)
+- Version: 2.1.1 -> 2.2.0 (MINOR: principles VI and VIII widened, new requirements need a test or a reason, specs/016 FR-013)
+- Earlier: 2.1.0 -> 2.1.1 (PATCH: transition note of principle I removed, specs/019-react-migration is implemented; paths of the source files updated)
 - Earlier: 2.0.1 -> 2.1.0 (MINOR: principle I widened, React is the UI framework)
 - Earlier: 1.1.0 -> 2.0.0 (MAJOR: principle I reversed, V replaced, II and VI widened) -> 2.0.1 (V transition note removed)
 - I. "Plain static web app, no build step" -> "TypeScript source, one build step".
@@ -32,7 +33,7 @@ Every text the user sees exists in Vietnamese, English, German and French (`src/
 iPads that already opened the game must get the new code after a change. The build gives every script and style file a name that contains a hash of its content; the HTML pages that point to them are always re-checked by the browser (no-cache). Nobody bumps a version stamp by hand.
 
 ### VI. Deploy through GitHub Actions
-Every pull request runs the type-check and the build in GitHub Actions; both must pass before merging. Pushing to `main` builds the app once and deploys that build to Firebase Hosting together with `database.rules.json` (secret `FIREBASE_SERVICE_ACCOUNT`), to GitHub Pages, and as a downloadable package for the offline laptop; all three carry the same build. Nobody builds or runs `firebase deploy` by hand for production. A change is live when it is merged to `main`.
+Every pull request runs the type-check, the build, the tests and the requirement check (principle VIII) in GitHub Actions; all must pass before merging. Pushing to `main` builds the app once and deploys that build to Firebase Hosting together with `database.rules.json` (secret `FIREBASE_SERVICE_ACCOUNT`), to GitHub Pages, and as a downloadable package for the offline laptop; all three carry the same build. Nobody builds or runs `firebase deploy` by hand for production. A change is live when it is merged to `main`.
 
 ### VII. Party-proof for kids and non-technical hosts
 The game is played at real parties, often by children, with one shared screen on a projector. Prefer big, clear controls; guard actions that are easy to hit by mistake; never lose a running game because one device drops (players can rejoin, another device can take over the referee role). Decisions Quan made after play-testing, marked "(Quan)" in the baseline, stand until a new spec changes them.
@@ -48,6 +49,8 @@ Every feature follows this order:
 
 Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip the spec; the PR says why. Existing features may be documented in as-built specs when the product owner explicitly requests that backfill. These specs record current behavior and are not proposals for implementation. When a change makes an as-built spec or baseline statement wrong, the same PR updates it.
 
+Every new or changed functional requirement in force has an automatic test that names it (`covers('005 FR-007')`) or a reason in `specs/checked-by-hand.md`. A test names a requirement only if it would fail when that requirement is broken. Requirement numbers stay fixed: they are not renumbered or used again. Older requirements without a test are listed, not blocked. Specs from 020 on count from the moment their status says `Implemented`.
+
 ## Additional Constraints
 
 - Local start scripts (`start-local.sh`, `start-local.bat`, `start-local.ps1`) print English console text. `start-local.bat` keeps CRLF line endings; `start-local.ps1` is UTF-8 with BOM (Windows PowerShell 5.1).
@@ -59,4 +62,4 @@ Small fixes (typos, wording, a style tweak, a clear one-line bug fix) may skip t
 
 This constitution overrides other habits in the repository. `CLAUDE.md` is a short guide that points here and to `specs/`. Amendments are made with `/speckit-constitution`, need Quan's approval, and bump the version: MAJOR when a principle is removed or reversed, MINOR when one is added or widened, PATCH for wording. Each plan's "Constitution Check" lists any principle the plan breaks and why; a plan that breaks one needs Quan's approval.
 
-**Version**: 2.1.1 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-22
+**Version**: 2.2.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-22

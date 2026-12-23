@@ -20,3 +20,6 @@ offline-pkg.tmp/
 *-debug.log
 .idea/
 .compare/
+
+# Films of the walkthroughs (npm run record)
+recordings/

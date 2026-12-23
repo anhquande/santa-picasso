@@ -1,8 +1,20 @@
 // Activity: draw a card, wrong and right guess, then the host ends the game.
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, fakeMicrophone, inkOf, joinSolo, Party, shot, type Device } from './helpers';
+import {
+  covers,
+  createRoom,
+  draw,
+  fakeMicrophone,
+  inkOf,
+  joinSolo,
+  Party,
+  pickCard,
+  shot,
+  type Device,
+} from './helpers';
 
 test('Activity: a word is drawn and guessed, the guesser wins points', async ({ browser }) => {
+  covers('005 US1 FR-001 FR-005 FR-007 FR-011 FR-028', '006 FR-010');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page; // the host has a name, so the game does not ask for one
   const room = await createRoom(host, 'activity');
@@ -23,7 +35,7 @@ test('Activity: a word is drawn and guessed, the guesser wins points', async ({ 
   const d = (await cardOf(0).count()) ? 0 : 1;
   const drawer = players[d].page;
   const guesser = players[1 - d].page;
-  await cardOf(d).click();
+  await pickCard(drawer, 0);
 
   const wordBar = drawer.locator('#actWordBar');
   await expect(wordBar).toHaveText(/🃏/, { timeout: 20_000 });
@@ -66,12 +78,13 @@ async function turnOf(players: Device[]) {
   return { drawer: players[drawer], guesser: players[1 - drawer] };
 }
 const pickWord = async (page: Page, index: number) => {
-  await page.locator('.cd-deal button.actPick').nth(index).click();
+  await pickCard(page, index);
   await expect(page.locator('#actWordBar')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#actWordBar')).toHaveText(/🃏/, { timeout: 20_000 });
 };
 
 test('Activity: another card, judging by hand, cheating, skipping', async ({ browser }) => {
+  covers('005 US3 US5 US6 FR-002 FR-008 FR-010 FR-017 FR-023 FR-024 FR-025 FR-026 FR-027 FR-028');
   test.setTimeout(120_000);
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
@@ -171,6 +184,7 @@ test('Activity: another card, judging by hand, cheating, skipping', async ({ bro
 });
 
 test('Activity: words are described by voice, and the host plays too', async ({ browser }) => {
+  covers('005 US2 FR-009 FR-011 FR-022');
   test.setTimeout(120_000);
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
@@ -189,7 +203,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   const cards = host.locator('.cd-deal button.actPick');
   await expect(cards).toHaveCount(3, { timeout: 20_000 });
   await expect(player.locator('#hostAct')).toBeVisible();
-  await cards.first().click();
+  await pickCard(host, 0);
   await expect(host.locator('#guide .avWordW')).toBeVisible({ timeout: 20_000 });
   await expect(host.locator('#guide .avRules li').first()).toBeVisible();
   await expect(player.locator('#gModel .avCap')).toContainText('Waiting for', { timeout: 20_000 });
@@ -222,7 +236,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   // ---- the host guesses on the big screen ----
   const card = player.locator('.cd-deal button.actPick');
   await expect(card).toHaveCount(3, { timeout: 20_000 });
-  await card.nth(1).click();
+  await pickCard(player, 1);
   await expect(player.locator('#guide .avWordW')).toBeVisible({ timeout: 20_000 });
   const word = (await player.locator('.avWordW').textContent())!.split(' (')[0].trim();
   await expect(host.locator('#actPeek')).toBeHidden();
@@ -243,6 +257,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
 });
 
 test('Activity: the host draws, a player loads the page again, and everybody plays once more', async ({ browser }) => {
+  covers('005 FR-011', '014 FR-003');
   test.setTimeout(120_000);
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;

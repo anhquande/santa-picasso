@@ -1,13 +1,14 @@
 // Smoke test (specs/018-typescript-build, SC-001): the main flows work on the page that is served,
 // with no page errors and no console errors. Runs against the Firebase emulator (localhost = emulator mode).
 import { test, expect } from '@playwright/test';
-import { appReady, createRoom, newContext, shot, watchErrors } from './helpers';
+import { covers, appReady, createRoom, newContext, shot, watchErrors } from './helpers';
 
 const GAMES = ['hall', 'online', 'chain', 'activity'] as const;
 const LANGS = ['vi', 'en', 'de', 'fr'] as const;
 
 for (const lang of LANGS) {
   test(`home screen in ${lang}`, async ({ browser }) => {
+    covers('014 FR-001 FR-009');
     const ctx = await newContext(browser, lang);
     const errors = watchErrors(ctx);
     const page = await ctx.newPage();
@@ -26,6 +27,7 @@ for (const lang of LANGS) {
 
 for (const game of GAMES) {
   test(`create a ${game} room and join it`, async ({ browser }) => {
+    covers('001 US1 FR-001 FR-014', '014 FR-001');
     const host = await newContext(browser, 'en');
     const player = await newContext(browser, 'en', `Smoke ${game}`);
     const errors = [...watchErrors(host), ...watchErrors(player)];
@@ -48,6 +50,7 @@ for (const game of GAMES) {
 }
 
 test('language: one download at the start, all four without a connection', async ({ browser }) => {
+  covers('014 FR-009');
   const ctx = await newContext(browser, 'de');
   const page = await ctx.newPage();
   const texts: string[] = [];
@@ -68,6 +71,7 @@ test('language: one download at the start, all four without a connection', async
 });
 
 test('ideas page opens', async ({ browser }) => {
+  covers('012 FR-001');
   const ctx = await newContext(browser, 'en');
   const errors = watchErrors(ctx);
   const page = await ctx.newPage();

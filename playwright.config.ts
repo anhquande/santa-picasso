@@ -9,7 +9,7 @@ export default defineConfig({
   snapshotPathTemplate: '.compare/shots/{arg}{ext}', // only used by scripts/compare.mjs
   fullyParallel: true, // every test has its own room
   workers: 2,
-  reporter: [['list']],
+  reporter: [['list'], ['./tests/spec-report.ts'], ...(process.env.CI ? [['html', { open: 'never' }] as const] : [])],
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:5000',
     ...devices['Desktop Chrome'],

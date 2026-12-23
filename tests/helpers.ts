@@ -7,6 +7,10 @@ import { ADMIN_HASH } from '../src/config';
 export type Lang = 'vi' | 'en' | 'de' | 'fr';
 export type Game = 'hall' | 'online' | 'chain' | 'activity';
 
+// The requirements of specs/ that a test checks, for tests/spec-report.ts: covers('005 US1 FR-001', '009 FR-003')
+export const covers = (...ids: string[]) =>
+  test.info().annotations.push(...ids.map((description) => ({ type: 'spec', description })));
+
 // Files the app asks for that may be missing (it handles the 404 itself).
 const MAY_BE_MISSING = [/\/assets\/custom\/manifest\.json$/, /\/build-info\.json$/];
 
@@ -153,6 +157,16 @@ export class Party {
 export async function joinSolo(device: Device, room: string) {
   await device.page.goto(`/?join=${room}`);
   await expect(device.page.locator('#wait')).toBeVisible({ timeout: 20_000 });
+}
+
+// Activity: chooses a word of the card. While the card still flies, the button can move away between press and release.
+export async function pickCard(page: Page, index: number) {
+  await expect(page.locator('.cd-deal button.actPick')).toHaveCount(3, { timeout: 20_000 });
+  await page.locator('.cd-deal').evaluate(async (scene) => {
+    const moves = scene.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    await Promise.all(moves.map((a) => a.finished.catch(() => {})));
+  });
+  await page.locator('.cd-deal button.actPick').nth(index).click();
 }
 
 // Draws a zigzag on the board, starting a little further right for every "shift".

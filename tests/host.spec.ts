@@ -1,6 +1,6 @@
 // The screens of the host: settings in the lobby, rounds with a spectator, and a game that goes on without the host.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, createRoom, draw, fakeMicrophone, joinSolo, Party, shot } from './helpers';
+import { covers, appReady, createRoom, draw, fakeMicrophone, joinSolo, Party, shot } from './helpers';
 
 const joinTeam = async (page: Page, room: string, team: string) => {
   await page.goto(`/?room=${room}&team=${team}&auto=1`);
@@ -8,6 +8,7 @@ const joinTeam = async (page: Page, room: string, team: string) => {
 };
 
 test('Lobby of Blind Draw: team names, number of teams, players, spectator', async ({ browser }) => {
+  covers('001 FR-002 FR-005 FR-013', '002 US3 FR-001', '003 FR-008 FR-009', '010 US1 FR-001 FR-008', '014 FR-009');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'hall');
@@ -96,6 +97,7 @@ test('Lobby of Blind Draw: team names, number of teams, players, spectator', asy
 });
 
 test('Lobby of Activity: the host plays, ages, word lists', async ({ browser }) => {
+  covers('005 FR-011 FR-012 FR-022', '008 US1 US2 FR-002 FR-003 FR-006 FR-008');
   const party = new Party(browser);
   const host = (await party.device('Hana')).page;
   const room = await createRoom(host, 'hall');
@@ -184,6 +186,12 @@ test('Lobby of Activity: the host plays, ages, word lists', async ({ browser }) 
 });
 
 test('Blind Draw: three teams, two rounds, a spectator claps, once more', async ({ browser }) => {
+  covers(
+    '001 FR-005',
+    '002 US1 US2 US3 FR-001 FR-003 FR-005 FR-006 FR-007 FR-008 FR-009',
+    '009 FR-003 FR-004',
+    '010 US1 FR-001',
+  );
   test.setTimeout(150_000); // six measurements
   const party = new Party(browser);
   const host = (await party.device()).page;
@@ -293,6 +301,7 @@ test('Blind Draw: three teams, two rounds, a spectator claps, once more', async 
 });
 
 test('Telephone goes on without the host: a player leads and starts again', async ({ browser }) => {
+  covers('004 US2 FR-005 FR-006 FR-009 FR-014', '014 FR-013');
   test.setTimeout(150_000); // three steps of 15 seconds run out
   const party = new Party(browser);
   const host = (await party.device()).page;

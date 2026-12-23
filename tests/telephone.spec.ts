@@ -1,6 +1,6 @@
 // Telephone: three players, all steps (idea, drawing, description), then the stories.
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, inkOf, joinSolo, Party, shot } from './helpers';
+import { covers, createRoom, draw, inkOf, joinSolo, Party, shot } from './helpers';
 
 async function describe(page: Page, text: string) {
   await expect(page.locator('#guide')).toBeVisible({ timeout: 20_000 });
@@ -17,6 +17,7 @@ async function drawStep(page: Page, shift: number) {
 }
 
 test('Telephone: three players finish their stories', async ({ browser }) => {
+  covers('004 US1 US2 US3 FR-001 FR-002 FR-003 FR-004 FR-008 FR-010 FR-011');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
@@ -93,6 +94,7 @@ test('Telephone: three players finish their stories', async ({ browser }) => {
 });
 
 test('Telephone: the stories play by themselves, and a step ends when its time is over', async ({ browser }) => {
+  covers('004 US1 US3 FR-006 FR-008 FR-011');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');

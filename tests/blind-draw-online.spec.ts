@@ -1,8 +1,9 @@
 // Blind Draw Online: a drawer and a guide per team; hints by chat, live drawing on the guide's device.
 import { test, expect } from '@playwright/test';
-import { createRoom, draw, Party, shot } from './helpers';
+import { covers, createRoom, draw, Party, shot } from './helpers';
 
 test('Blind Draw Online: hints, live drawing, end of the round', async ({ browser }) => {
+  covers('003 US1 US2 FR-001 FR-004 FR-005 FR-007 FR-011', '002 FR-011 FR-013');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'online');

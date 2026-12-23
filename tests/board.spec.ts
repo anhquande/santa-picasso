@@ -1,6 +1,6 @@
 // The drawing board of Blind Draw Online: tools, stickers, chat, live picture, loading the page again.
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { createRoom, draw, fakeMicrophone, inkOf, Party, shot } from './helpers';
+import { covers, createRoom, draw, fakeMicrophone, inkOf, Party, shot } from './helpers';
 
 // Hash of the pixels of the board; equal drawings have the same
 const pixels = (page: Page) =>
@@ -23,6 +23,7 @@ async function drag(page: Page, from: Locator, dx: number, dy: number) {
 }
 
 test('the drawing board: tools, stickers and hints', async ({ browser }) => {
+  covers('006 US1 US2 FR-001 FR-002 FR-003 FR-004 FR-005 FR-006 FR-007 FR-012', '003 FR-005 FR-007');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'online');
@@ -144,6 +145,7 @@ test('the drawing board: tools, stickers and hints', async ({ browser }) => {
 });
 
 test('a voice hint is recorded, sent and played', async ({ browser }) => {
+  covers('003 US2 FR-006 FR-007');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'online');

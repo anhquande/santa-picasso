@@ -21,6 +21,8 @@ These are as-built specifications for app and operations behavior present in the
 | [015 Connection modes](015-connection-modes/spec.md) | Same-browser testing, hosted online play, and offline local-network play |
 | [016 Operations and deployment](016-operations-and-deployment/spec.md) | Start the local offline service and deploy the hosted app |
 
+Which test checks which requirement is in the report of every CI run (Summary page) and in `test-results/spec-report.md` after a local test run. Requirements checked by hand are in [checked-by-hand.md](checked-by-hand.md).
+
 Implementation detail (element ids, database paths, i18n keys, constants, the reasons behind Quan's decisions) is kept in [000-baseline/implementation-notes.md](000-baseline/implementation-notes.md); the specs win where they differ.
 
 These files are current-state documentation, not implementation plans. Future behavior changes should update the affected spec and use the normal Spec Kit flow for plans and tasks.

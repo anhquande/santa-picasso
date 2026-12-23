@@ -1,8 +1,9 @@
 // A player who reloads the page in the middle of a game gets the place back.
 import { test, expect } from '@playwright/test';
-import { createRoom, draw, inkOf, joinSolo, Party } from './helpers';
+import { covers, createRoom, draw, inkOf, joinSolo, Party } from './helpers';
 
 test('Blind Draw: the drawing is still there after a reload', async ({ browser }) => {
+  covers('014 FR-003');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'hall');
@@ -23,6 +24,7 @@ test('Blind Draw: the drawing is still there after a reload', async ({ browser }
 });
 
 test('Telephone: a player who reloads is still the same player', async ({ browser }) => {
+  covers('014 FR-003');
   const party = new Party(browser);
   const host = (await party.device()).page;
   const room = await createRoom(host, 'chain');
