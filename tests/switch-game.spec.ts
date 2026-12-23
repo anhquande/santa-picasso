@@ -50,6 +50,14 @@ test('all games one after the other in one room, from the final screens', async 
   await expect(spectator.locator('#hostAct')).toBeVisible();
   for (const page of [anna.page, spectator]) await expect(page.locator('#btnOtherGame')).toHaveCount(0);
 
+  // A second device that saves the same game (the referee changes at its end) does not put it into the album twice.
+  const saved = () => read(host, room, 'game/archive');
+  await expect.poll(saved, { timeout: 20_000 }).toBeTruthy();
+  const first = await saved();
+  await host.evaluate((r) => (window as unknown as Santa).santa.net.update(r, 'game', { archive: null }), room);
+  await expect.poll(saved, { timeout: 20_000 }).toBe(first);
+  expect(await savedGames(host, room)).toEqual(['activity']);
+
   // ---- Telephone: everybody follows, the host plays here too ----
   await otherGame(host, room, 'chain');
   expect(await savedGames(host, room)).toEqual(['activity']);
