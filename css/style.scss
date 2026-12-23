@@ -9948,21 +9948,56 @@ body[data-screen^='host']:not(.spectator) .plNavBtn {
   font-variant-numeric: tabular-nums;
 }
 
-/* Loại thẻ Activity (Quan, FEAT-09): thẻ vẽ / thẻ tả bằng lời, phải chọn ít nhất một */
+/* Loại thẻ Activity (Quan, FEAT-09): vẽ / nói / cả hai, luôn có đúng một nút được chọn */
 .settings .actCards {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-.settings .actCards .actCardsL {
   font-size: clamp(14px, 2.1vh, 17px);
   line-height: 1.2;
 }
-.settings .actCards .chk {
-  padding-left: 14px;
+.cardSeg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
 }
-.settings .actCards.none .chk span {
-  color: #ffe0a3;
+.cardSeg label {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+.cardSeg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cardSeg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 2px 6px;
+  border-radius: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+.cardSeg input:checked + span {
+  background: #fff;
+  color: var(--ink);
+  text-shadow: none;
+}
+.cardSeg input:focus-visible + span {
+  outline: 3px solid var(--gold);
+}
+.settings .actCardsTip {
+  font-size: 13px;
+  min-height: 2.4em;
 }
 /* Link sang trang góp ý cộng đồng & lộ trình (feedback.html) */
 .ideasLink {

@@ -9,7 +9,7 @@ import { ACT_AGES, ACT_WORDS } from '../../words';
 import { chStory, chainN } from './telephone';
 import { avsOf } from './people';
 import { ACT_MIN, CH_MIN, chSecs, isAct, isChain, isSolo, keptOf } from './kinds';
-import { actCardsOk, actModeOf } from './cards';
+import { actModeOf, cardKindOf, kindsOf } from './cards';
 import {
   ACT_BZ_BAN,
   ACT_NEXT_MS,
@@ -321,7 +321,6 @@ export function referee(room: string, o: Options = {}) {
       first = ring.find((id) => !isBlk(id));
     if (ring.filter((id) => !isBlk(id)).length < ACT_MIN) return;
     const c = cfgOf(config);
-    if (!actCardsOk(c)) return;
     countPlay('activity');
     await deckReady();
     const names = Object.fromEntries(ring.map((id) => [id, String(players[id].name).slice(0, 20)]));
@@ -339,8 +338,7 @@ export function referee(room: string, o: Options = {}) {
       tDraw: chSecs(c.actDraw, 90),
       both: c.both !== false,
       hints: c.hints !== false,
-      voice: c.voice !== false,
-      draw: c.draw !== false,
+      ...kindsOf(cardKindOf(c)),
       say: c.say === true,
       ...(game.wl && isUsable(deck) ? { wl: game.wl } : {}),
       ...(ageSel(c.age) ? { age: ageSel(c.age) } : {}),

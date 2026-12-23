@@ -21,7 +21,7 @@ test('Activity: a word is drawn and guessed, the guesser wins points', async ({ 
   const players = [await party.device('Anna'), await party.device('Ben')];
   for (const p of players) await joinSolo(p, room);
   await host.locator('#actHostPlay').uncheck();
-  await host.locator('#actVoice').uncheck(); // drawing cards only
+  await host.locator('.cardSeg input[value=draw]').check(); // drawing cards only
   await expect(host.locator('#btnStart')).toBeEnabled();
   await shot(host, 'activity-host-lobby');
   await host.locator('#btnStart').click();
@@ -92,7 +92,7 @@ test('Activity: another card, judging by hand, cheating, skipping', async ({ bro
   const players = [await party.device('Anna'), await party.device('Ben <b>')];
   for (const p of players) await joinSolo(p, room);
   await host.locator('#actHostPlay').uncheck();
-  await host.locator('#actVoice').uncheck();
+  await host.locator('.cardSeg input[value=draw]').check();
   await expect(host.locator('#btnStart')).toBeEnabled();
   await host.locator('#btnStart').click();
 
@@ -194,7 +194,7 @@ test('Activity: words are described by voice, and the host plays too', async ({ 
   await fakeMicrophone(anna.page);
   await joinSolo(anna, room);
   const player = anna.page;
-  await host.locator('#actCardDraw').uncheck(); // describing cards only
+  await host.locator('.cardSeg input[value=voice]').check(); // describing cards only
   await host.locator('#actSay').check();
   await expect(host.locator('#btnStart')).toBeEnabled({ timeout: 20_000 });
   await host.locator('#btnStart').click();
