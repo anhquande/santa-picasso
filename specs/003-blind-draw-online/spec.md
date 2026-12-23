@@ -63,6 +63,7 @@ Guides send written descriptions, quick prompts, or short voice messages to help
 - **FR-010**: An occupied drawer slot MUST not be silently taken by another device.
 - **FR-011**: The online mode MUST use the same reveal, applause or manual scoring, and result rules as in-person Blind Draw.
 - **FR-012**: The host MAY play on the host device as the drawer or a guide of one team. During the round the host's screen MUST then show only what that role may see, with the host's buttons; it is the shared screen again for the reveal.
+- **FR-013**: While an on-screen keyboard covers part of the screen, the guide view MUST shrink to the area above it, so both pictures and the text box stay visible; it returns to full size when the keyboard closes.
 
 ### Key Entities *(include if feature involves data)*
 

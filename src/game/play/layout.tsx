@@ -6,6 +6,7 @@ import { DrawingTools } from '../board/DrawingTools';
 import { type Drawing } from '../board/useDrawing';
 import { useT } from '../texts';
 import { FullscreenButton, HelpButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
+import { useKeyboardFit } from './useKeyboardFit';
 
 export type Who = { name: string; className?: string; style?: CSSProperties };
 
@@ -106,8 +107,13 @@ export function GuideScreen(props: GuideProps) {
     mayTalk,
   } = props;
   const t = useT();
+  const aboveKeyboard = useKeyboardFit();
   return (
-    <section id="guide" className={`screen ${className}`}>
+    <section
+      id="guide"
+      className={`screen ${className}${aboveKeyboard ? ' typing' : ''}`}
+      style={aboveKeyboard || undefined}
+    >
       <div className="pTop gTop">
         <Label id="gTeam" {...who} />
         <span id="gRole" className="gRole">
