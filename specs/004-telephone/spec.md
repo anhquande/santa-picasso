@@ -87,6 +87,7 @@ After the last step, every device (host, players, spectators) plays the stories 
 - **FR-014**: The game MUST advance a step when every entry is done, when the remaining players are offline, or 12 seconds after time-up.
 - **FR-015**: The host MUST be able to play on the host device (on by default, the choice is shared with Activity). The host's screen MUST show the host's own step with pause and skip, and the progress once it is handed in.
 - **FR-016**: While an on-screen keyboard covers part of the screen, the describing view MUST shrink to the area above it, so the received picture, the text box and Done stay visible; it returns to full size when the keyboard closes.
+- **FR-017**: The game MUST NOT start while a connected, unblocked player is changing name or avatar on the waiting screen (spec 030).
 
 ### Key Entities *(include if feature involves data)*
 

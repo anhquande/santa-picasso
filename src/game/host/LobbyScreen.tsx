@@ -12,6 +12,7 @@ import { startGame } from './start';
 import { TeamCards } from './TeamCards';
 import { myPin } from '../session/host-pin';
 import { isOnline, teamsOf } from '../rules/teams';
+import { editorsIn } from '../rules/people';
 import { ACT_MIN, CH_MIN, isAct, isSolo } from '../rules/kinds';
 
 type Props = SettingsProps & {
@@ -31,8 +32,9 @@ export function LobbyScreen({ room, watch, game, teams, players, blocked, ...set
   const everybody = playersIn(players);
   const ready = everybody.filter(({ id, online: here }) => here && !blocked?.[id]).length;
   const min: number = isAct(game) ? ACT_MIN : CH_MIN;
+  const editors = solo ? editorsIn(players, (id) => !!blocked?.[id]) : [];
   const mayStart = solo
-    ? ready >= min
+    ? !editors.length && ready >= min
     : (teamsOf(game) as string[]).every(
         (team) => hasDrawer(teams[team], blocked) && (!online || guidesOf(teams[team], blocked).length > 0),
       );
@@ -57,6 +59,11 @@ export function LobbyScreen({ room, watch, game, teams, players, blocked, ...set
           {!watch && (
             <>
               <GameSettings {...{ room, game, players, teams }} {...settingsProps} />
+              {editors.length > 0 && (
+                <p id="lobbyEdit" className="lobbyEdit">
+                  {t('waitEdit', { who: editors.join(', ') })}
+                </p>
+              )}
               <div className="lobbyBtns">
                 <button
                   id="btnInvite"

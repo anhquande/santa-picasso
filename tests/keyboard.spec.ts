@@ -1,6 +1,6 @@
 // The on-screen keyboard of an iPad or a phone: the picture and the text box stay above it.
 import { test, expect, type Page } from '@playwright/test';
-import { createRoom, draw, joinSolo, Party, setKeyboard } from './helpers';
+import { createRoom, draw, joinSolo, Party, pickCard, setKeyboard } from './helpers';
 
 const SIZES = [
   { name: 'ipad-landscape', width: 1180, height: 746, keyboard: 420, picture: 170 },
@@ -40,7 +40,7 @@ test('Keyboard: the drawing of Activity stays visible while typing', async ({ br
   const players = [(await party.device('Anna')).page, (await party.device('Ben')).page];
   for (const page of players) await joinSolo({ page, name: '' }, room);
   await host.locator('#actHostPlay').uncheck();
-  await host.locator('#actVoice').uncheck();
+  await host.locator('.cardSeg input[value=draw]').check();
   await expect(host.locator('#btnStart')).toBeEnabled();
   await host.locator('#btnStart').click();
   const cards = (page: Page) => page.locator('.cd-deal button.actPick');
@@ -48,7 +48,7 @@ test('Keyboard: the drawing of Activity stays visible while typing', async ({ br
     .poll(async () => (await cards(players[0]).count()) + (await cards(players[1]).count()), { timeout: 30_000 })
     .toBe(3);
   const [drawer, guesser] = (await cards(players[0]).count()) ? players : [...players].reverse();
-  await cards(drawer).first().click();
+  await pickCard(drawer, 0);
   await expect(drawer.locator('#actWordBar')).toHaveText(/🃏/, { timeout: 20_000 });
   await expect(drawer.locator('#pOverlay')).toBeHidden();
   await draw(drawer);

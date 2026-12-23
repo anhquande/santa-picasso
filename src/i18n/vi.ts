@@ -13,6 +13,8 @@ export const TEXTS_VI: Record<keyof typeof TEXTS_EN, unknown> = {
   codeBad: 'Mã phòng gồm 4–6 chữ hoặc số, VD: KQ7M',
   meIs: 'Bạn là {who}',
   meEdit: '✏️ Đổi',
+  meSaveErr: 'Chưa lưu được. Bạn kiểm tra kết nối rồi thử lại nhé.',
+  waitEdit: '✏️ Chờ {who} đổi xong tên và avatar rồi mới bắt đầu được nhé',
   profHead: '👋 Phòng <b>{room}</b>: bạn tên là gì?',
   profNext: 'Tiếp tục ➜',
   profTitle: '👋 Tên và avatar của bạn',

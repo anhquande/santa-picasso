@@ -6327,6 +6327,17 @@ body[data-screen='guide'] .fbNavBtn {
   max-height: 92vh;
   overflow-y: auto;
 }
+.profileBox > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.profileBox input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
 #home.picking .sub {
   display: none;
 }
@@ -7029,6 +7040,27 @@ body[data-screen='wait'] #appSide {
   font-weight: 800;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
   animation: wHiIn 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* ✏️ tên và avatar */
+.lobbyEdit {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.wEdit {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wEdit:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 @keyframes wHiIn {
   from {

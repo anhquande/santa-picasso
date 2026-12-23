@@ -13,6 +13,8 @@ export const TEXTS_FR: Record<keyof typeof TEXTS_EN, unknown> = {
   codeBad: 'Un code de salle a 4 à 6 lettres ou chiffres, ex. KQ7M',
   meIs: 'Tu es {who}',
   meEdit: '✏️ Changer',
+  meSaveErr: 'Impossible d’enregistrer. Vérifie la connexion et réessaie.',
+  waitEdit: '✏️ {who} change de prénom et d’avatar. La partie pourra commencer ensuite.',
   profHead: "👋 Salle <b>{room}</b> : comment t'appelles-tu ?",
   profNext: 'Continuer ➜',
   profTitle: '👋 Ton prénom et ton avatar',

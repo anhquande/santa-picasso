@@ -5,7 +5,7 @@ import { DEVICE_ID } from './session/device';
 import { AVATARS, avTaken, nameHolder, nameKey, nameTaken, nameTakenMsg } from './rules/people';
 
 export type Profile = { name: string; av: string | null };
-export type Player = { name?: string; av?: string; online?: boolean; host?: boolean; at?: number };
+export type Player = { name?: string; av?: string; online?: boolean; host?: boolean; at?: number; editing?: boolean };
 export type Players = Record<string, Player>;
 
 type Props = {
