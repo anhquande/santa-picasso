@@ -115,13 +115,16 @@ test('Lobby of Activity: the host plays, ages, word lists', async ({ browser }) 
   const [anna, ben] = [await party.device('Anna'), await party.device('Ben')];
   for (const player of [anna, ben]) await joinSolo(player, room);
   await expect(host.locator('#btnStart')).toBeEnabled();
-  // At least one kind of card
-  await host.locator('#actVoice').uncheck();
-  await host.locator('#actCardDraw').uncheck();
-  await expect(host.locator('#actCardsErr')).toBeVisible();
-  await expect(host.locator('#btnStart')).toBeDisabled();
-  await host.locator('#actCardDraw').check();
-  await expect(host.locator('#btnStart')).toBeEnabled();
+  // One kind of card is always chosen: both at first, and a tap on the chosen one does not switch it off.
+  const kind = (value: string) => host.locator(`.cardSeg input[value=${value}]`);
+  await expect(kind('both')).toBeChecked();
+  for (const value of ['voice', 'draw']) {
+    await kind(value).click();
+    await kind(value).click();
+    await expect(kind(value)).toBeChecked();
+    await expect(host.locator('.cardSeg input:checked')).toHaveCount(1);
+    await expect(host.locator('#btnStart')).toBeEnabled();
+  }
 
   // Ages
   await host.locator('#ageBtn').click();
@@ -167,11 +170,21 @@ test('Lobby of Activity: the host plays, ages, word lists', async ({ browser }) 
   await host.reload();
   await expect(host.locator('#actGoal')).toHaveValue('9', { timeout: 20_000 });
   await expect(host.locator('#actSay')).toBeChecked();
-  await expect(host.locator('#actVoice')).not.toBeChecked();
+  await expect(kind('draw')).toBeChecked();
   await expect(host.locator('.ageChip')).toHaveCount(2);
   await expect(host.locator('#wlSel')).toHaveValue('url');
   await expect(status).toContainText('family');
   await expect(host.locator('#actMe')).toContainText('Hana 2');
+
+  // A room from before, with both kinds switched off
+  await host.evaluate(async (code) => {
+    const { net } = (window as any).santa;
+    const cfg = await net.get(code, 'game/cfg');
+    await net.set(code, 'game/cfg', { ...cfg, draw: false, voice: false });
+  }, room);
+  await host.reload();
+  await expect(kind('both')).toBeChecked({ timeout: 20_000 });
+  await expect(host.locator('#btnStart')).toBeEnabled({ timeout: 20_000 });
 
   // Someone who is gone can be removed.
   await ben.page.close();

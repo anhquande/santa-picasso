@@ -12,6 +12,7 @@ import { type SettingsProps } from './settings';
 import { WordLists } from './WordLists';
 import { type WordDeck } from './word-lists';
 import { DEVICE_ID } from '../session/device';
+import { type CardKind } from '../rules/cards';
 import { nTeams, zeroScores } from '../rules/teams';
 
 type Props = SettingsProps & { room: string; game: HostGame; players: Players };
@@ -157,13 +158,41 @@ const TelephoneSettings = ({ settings, changeSolo }: Props) => (
   </>
 );
 
+const CARD_KINDS: { kind: CardKind; label: TextKey; tip: TextKey }[] = [
+  { kind: 'draw', label: 'actCardsDraw', tip: 'actCardsDrawTip' },
+  { kind: 'voice', label: 'actCardsVoice', tip: 'actCardsVoiceTip' },
+  { kind: 'both', label: 'actCardsBoth', tip: 'actCardsBothTip' },
+];
+
+// Three choices of which one is always on, so there is no way to play without cards.
+function CardKinds({ cards, onChange }: { cards: CardKind; onChange: (cards: CardKind) => void }) {
+  const t = useT();
+  return (
+    <div className="actCards" role="radiogroup" aria-labelledby="actCardsL" aria-describedby="actCardsTip">
+      <span id="actCardsL" className="actCardsL">
+        {t('actCardsL')}
+      </span>
+      <div className="cardSeg">
+        {CARD_KINDS.map(({ kind, label }) => (
+          <label key={kind}>
+            <input type="radio" name="actCards" value={kind} checked={cards === kind} onChange={() => onChange(kind)} />
+            <span>{t(label)}</span>
+          </label>
+        ))}
+      </div>
+      <small id="actCardsTip" className="actCardsTip">
+        {t(CARD_KINDS.find(({ kind }) => kind === cards)!.tip)}
+      </small>
+    </div>
+  );
+}
+
 function ActivitySettings({ room, game, players, settings, changeSolo }: Props) {
   const t = useT();
   const deck = useRoom<WordDeck>(room, 'deck');
-  const { turnSeconds, goal, both, hints, draw, describe, say, ages } = settings;
+  const { turnSeconds, goal, both, hints, cards, say, ages } = settings;
   const plays = game.hostPlay !== false;
   const me = plays && players[DEVICE_ID];
-  const cardChosen = draw || describe;
   return (
     <>
       <Seconds
@@ -208,23 +237,7 @@ function ActivitySettings({ room, game, players, settings, changeSolo }: Props) 
         )}
       </div>
       <CheckField id="actHints" label="actHintsL" checked={hints} onChange={(on) => changeSolo({ hints: on })} />
-      <div className={`actCards${cardChosen ? '' : ' none'}`} role="group" aria-labelledby="actCardsL">
-        <span id="actCardsL" className="actCardsL">
-          {t('actCardsL')}
-        </span>
-        <CheckField id="actCardDraw" label="actCardDrawL" checked={draw} onChange={(on) => changeSolo({ draw: on })} />
-        <CheckField
-          id="actVoice"
-          label="actCardDescL"
-          checked={describe}
-          onChange={(on) => changeSolo({ describe: on })}
-        />
-        {!cardChosen && (
-          <div id="actCardsErr" className="wlStatus bad">
-            {t('actCardsNone')}
-          </div>
-        )}
-      </div>
+      <CardKinds cards={cards} onChange={(next) => changeSolo({ cards: next })} />
       <AgeField ages={ages} own={!!game.wl} deck={deck} onChange={(next) => changeSolo({ ages: next })} />
       <CheckField id="actSay" label="actSayL" checked={say} onChange={(on) => changeSolo({ say: on })} />
       <WordLists {...{ room, game, deck }} />

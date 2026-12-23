@@ -10,8 +10,7 @@ import { useT, useTexts } from '../texts';
 import { isBlk } from '../session/blocked';
 import { curRef } from '../rules/referee';
 import { CH_COLORS } from '../rules/people';
-import { isAct, isChain } from '../rules/kinds';
-import { actCardsOk } from '../rules/cards';
+import { isChain } from '../rules/kinds';
 import { Santa } from '../../santa';
 
 type Waiting = {
@@ -209,7 +208,7 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
             id="wStart"
             type="button"
             className="big green"
-            disabled={starting || online < min || (isAct(game) && !actCardsOk(game.cfg))}
+            disabled={starting || online < min}
             onClick={() => void start()}
           >
             {t('wStart')}

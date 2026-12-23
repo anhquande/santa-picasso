@@ -32,7 +32,7 @@ export function LobbyScreen({ room, watch, game, teams, players, blocked, ...set
   const ready = everybody.filter(({ id, online: here }) => here && !blocked?.[id]).length;
   const min: number = isAct(game) ? ACT_MIN : CH_MIN;
   const mayStart = solo
-    ? ready >= min && (!isAct(game) || settings.draw || settings.describe)
+    ? ready >= min
     : (teamsOf(game) as string[]).every(
         (team) => hasDrawer(teams[team], blocked) && (!online || guidesOf(teams[team], blocked).length > 0),
       );
