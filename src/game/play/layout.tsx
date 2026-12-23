@@ -7,6 +7,7 @@ import { type Drawing } from '../board/useDrawing';
 import { useT } from '../texts';
 import { leaveRoom } from './hooks';
 import { FullscreenButton, HelpButton, HoldBackButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
+import { useKeyboardFit } from './useKeyboardFit';
 
 export type Who = { name: string; className?: string; style?: CSSProperties };
 
@@ -103,8 +104,13 @@ export function GuideScreen(props: GuideProps) {
     mayTalk,
   } = props;
   const t = useT();
+  const aboveKeyboard = useKeyboardFit();
   return (
-    <section id="guide" className={`screen ${className}`}>
+    <section
+      id="guide"
+      className={`screen ${className}${aboveKeyboard ? ' typing' : ''}`}
+      style={aboveKeyboard || undefined}
+    >
       <div className="pTop gTop">
         {!embedded && (
           <button id="gBack" type="button" className="pBack" title={t('back')} aria-label="Back" onClick={leaveRoom}>

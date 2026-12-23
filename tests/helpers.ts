@@ -198,3 +198,17 @@ export const fakeMicrophone = (page: Page) =>
       return target.stream;
     };
   });
+
+// Playwright has no on-screen keyboard: the visual viewport gets smaller, as in Safari on an iPad. 0 closes it.
+export const setKeyboard = (page: Page, height: number, top = 0) =>
+  page.evaluate(
+    async ([covered, offset]) => {
+      const view = window.visualViewport!;
+      Object.defineProperty(view, 'height', { configurable: true, get: () => window.innerHeight - covered });
+      Object.defineProperty(view, 'offsetTop', { configurable: true, get: () => offset });
+      view.dispatchEvent(new Event('resize'));
+      // A keyboard never opens and closes within one frame.
+      for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+    },
+    [height, top] as const,
+  );

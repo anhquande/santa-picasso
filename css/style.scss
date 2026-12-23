@@ -9914,3 +9914,78 @@ body[data-screen^='host']:not(.spectator) .plNavBtn {
   text-align: left;
   margin: -4px 0 8px;
 }
+
+/* Bàn phím ảo đang mở (iPad, điện thoại): màn hình gõ chữ thu lại vừa phần trên bàn phím (useKeyboardFit), dành chỗ cho hình vẽ */
+#guide.typing {
+  position: fixed;
+  left: 0;
+  right: 0;
+  padding: 4px 8px;
+  gap: 4px;
+  container-type: size;
+
+  .gLeft {
+    gap: 4px;
+  }
+  .gLbl,
+  .gAns,
+  .gQuick,
+  .chatHead,
+  #gHelp,
+  #langSwitch {
+    display: none;
+  }
+  .gBox {
+    padding: 2px;
+    border-width: 3px;
+  }
+  .gStatus {
+    font-size: 15px;
+  }
+  .chatSide {
+    border-width: 3px;
+  }
+  .chatLog {
+    padding: 6px 10px;
+  }
+  .gSend {
+    padding: 4px 8px 6px;
+  }
+  .doneBtn {
+    margin: 0 8px 6px;
+    padding: 6px 12px;
+    font-size: 17px;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .gChat {
+      height: auto;
+    }
+    .gChat .chatLog {
+      flex: 0 1 auto;
+      max-height: 110px;
+    }
+    .gMain {
+      flex-direction: row;
+    }
+  }
+  /* điện thoại dọc: thanh trên một dòng (tên, đồng hồ), bỏ danh sách tin */
+  @container (max-height: 420px) and (max-width: 600px) {
+    .gRole,
+    .modeIcon,
+    .roomChip,
+    .chatLog {
+      display: none;
+    }
+    .gStatus {
+      font-size: 13px;
+      line-height: 1.2;
+    }
+  }
+  /* điện thoại nằm ngang: chỉ còn hình và ô gõ */
+  @container (max-height: 240px) {
+    .pTop,
+    .gStatus {
+      display: none;
+    }
+  }
+}

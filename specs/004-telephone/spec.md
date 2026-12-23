@@ -85,6 +85,7 @@ After the last step, every device (host, players, spectators) plays the stories 
 - **FR-012**: While the game runs, the host screen MUST show each player’s progress without revealing story content.
 - **FR-013**: Player names MUST be unique within a room, and the join form MUST flag a taken name while typing and suggest a free one.
 - **FR-014**: The game MUST advance a step when every entry is done, when the remaining players are offline, or 12 seconds after time-up.
+- **FR-015**: While an on-screen keyboard covers part of the screen, the describing view MUST shrink to the area above it, so the received picture, the text box and Done stay visible; it returns to full size when the keyboard closes.
 
 ### Key Entities *(include if feature involves data)*
 
