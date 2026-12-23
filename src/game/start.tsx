@@ -5,6 +5,7 @@ import { I18N } from '../i18n';
 import { Net, type RoomNet } from '../net';
 import { Santa } from '../santa';
 import { Layers } from '../ui/layers';
+import { Back } from './Back';
 import { Badges } from './Badges';
 import { setConnected } from './home/home-store';
 import { watchHistory } from './navigation';
@@ -21,6 +22,7 @@ async function start() {
   createRoot(document.getElementById('ui')!).render(
     <>
       <Badges />
+      <Back />
       <SideMenu />
       <Screens />
       <Layers />

@@ -31,7 +31,7 @@ import { net } from '../session/connection';
 import { teamName } from '../rules/teams';
 import { chAvName, chName } from '../rules/people';
 import { LANG_FLAG } from '../rules/answers';
-import { navBack, navSet } from '../navigation';
+import { navSet } from '../navigation';
 import { imgSrc } from '../browser';
 import { Santa } from '../../santa';
 import { I18N } from '../../i18n';
@@ -114,9 +114,6 @@ export function AlbumScreen() {
                 ))}
               </select>
             )}
-            <button id="albBack" type="button" className="ghost" onClick={() => navBack()}>
-              {t('back')}
-            </button>
           </div>
         </div>
         <div id="albInfo" className="admSummary">

@@ -47,8 +47,8 @@ The host and participants can return to rooms they recently used, switch to anot
 - A host PIN with five failed attempts MUST trigger the current temporary wait before another attempt.
 - A participant MUST be asked before switching rooms during an active game.
 - A closed room MUST refuse new play while leaving available results readable.
-- On the player drawing board, the back button MUST be held for five seconds before leaving, so a child cannot leave by a mistaken tap.
-- Leaving a running game by the in-app or browser back action MUST ask for confirmation first.
+- In a room, players and the host's device MUST hold the back button for five seconds before leaving, so nobody leaves by a mistaken tap; no question follows ([spec 029](../029-consistent-back-button/spec.md)).
+- Leaving a running game by the browser's back action MUST ask for confirmation first.
 
 ## Requirements *(mandatory)*
 

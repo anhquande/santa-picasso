@@ -5,7 +5,6 @@ import { dialogs } from '../dialogs';
 import { createRoom, type GameKind as GameId } from '../host/open-room';
 import { useT, type TextKey } from '../texts';
 import { net } from '../session/connection';
-import { navBack } from '../navigation';
 import { noEmoji } from '../browser';
 
 type Tile = {
@@ -148,9 +147,6 @@ export function GameChooser() {
           );
         })}
       </div>
-      <button id="btnGamesBack" type="button" className="linkBtn" onClick={() => navBack()}>
-        {t('back')}
-      </button>
     </div>
   );
 }

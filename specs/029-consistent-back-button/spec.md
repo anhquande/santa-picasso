@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for Quan's approval
+**Status**: Approved by Quan on 2026-12-23, the host's device follows the 5-second rule too
 
 **Input**: Quan, 2026-12-23: "i want the navigation BACK is consistent and should be in the same position (top left), the only difference is when the player in the room to wait or to play he needs to press the button 5 seconds to confirm that he really wants to go back to avoid accidental click"
 

@@ -619,8 +619,6 @@ export const TEXTS_DE: Record<keyof typeof TEXTS_EN, unknown> = {
   backTitle: 'Zurück zur vorherigen Seite',
   holdBack: '⬅ 5 Sekunden halten, um zurückzugehen',
   leaveBoard: "Zeichenbrett verlassen? Das Spiel läuft weiter; tippe auf „Los geht's“, um weiterzuzeichnen.",
-  homeBtn: 'Start',
-  homeTitle: 'Zur Startseite (der Raum bleibt offen, du kannst zurückkommen)',
   leaveConfirm: 'Raum verlassen? Das Spiel läuft weiter und du kannst von der Startseite zurückkommen.',
   resumeRoom: '↩️ Zurück zu Raum {room}',
   resumeLobby: 'Warteraum · {n}/{total} Teams da',

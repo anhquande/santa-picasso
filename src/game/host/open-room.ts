@@ -1,7 +1,6 @@
 // Opens a room on this device as the host or as a spectator
 import { beep } from '../beep';
 import { dialogs } from '../dialogs';
-import { leaveRoom } from '../play/hooks';
 import { cheer, getMeter, saveGame, setHost } from './host-store';
 import { HOST_PLAYS } from './host-player';
 import { showWatchLink } from './links';

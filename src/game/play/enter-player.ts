@@ -1,6 +1,5 @@
 // Telephone and Activity: this device becomes a player with a name and an avatar
 import { type Player } from '../ProfileForm';
-import { leaveRoom } from './hooks';
 import { startPlay, startReferee, type PlayerPlay } from './play-store';
 import { answerPing, checkName, guardSlot, myGen, savePid, watchSlot } from '../session/slots';
 import { enterRoom } from '../session/room';

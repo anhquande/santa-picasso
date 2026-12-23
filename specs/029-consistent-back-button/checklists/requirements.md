@@ -11,4 +11,4 @@
 
 ## Notes
 
-- Quan decides with the approval whether the host's device follows the 5-second rule (FR-002).
+- Approved on 2026-12-23: the host's device follows the 5-second rule (FR-002).

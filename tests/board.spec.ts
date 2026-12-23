@@ -137,8 +137,8 @@ test('the drawing board: tools, stickers and hints', async ({ browser }) => {
   expect(await pixels(drawer)).toBe(empty);
 
   // ⬅ has to be held
-  await drawer.locator('#pBack').click();
-  await expect(drawer.locator('#pBackHint')).toBeVisible();
+  await drawer.locator('#btnBack').click();
+  await expect(drawer.locator('#backHint')).toBeVisible();
   await expect(drawer.locator('#player')).toBeVisible();
   await party.close();
 });

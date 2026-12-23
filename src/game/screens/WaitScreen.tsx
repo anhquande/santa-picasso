@@ -22,7 +22,6 @@ type Waiting = {
   name: string;
   avatar?: string | null;
   min: number; // players needed for a start
-  onBack: () => void;
 };
 
 const GAGS = ['dance', 'slip', 'melt', 'toot', 'gift', 'sneeze'] as const;
@@ -38,7 +37,7 @@ function play(element: HTMLElement, name: string, others: string[] = []) {
   element.classList.add(name);
 }
 
-export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }: Waiting) {
+export function WaitRoom({ room, game, players, me, name, avatar, min }: Waiting) {
   const t = useT();
   const { waitGags, waitSilly } = useTexts();
   const [saying, setSaying] = useState<(typeof GAGS)[number] | 'hoho'>('dance');
@@ -117,9 +116,6 @@ export function WaitRoom({ room, game, players, me, name, avatar, min, onBack }:
     <section id="wait" className="screen">
       <Snow />
       <div className="wTop">
-        <button id="wBack" type="button" className="pBack" aria-label="Back" onClick={onBack}>
-          ⬅
-        </button>
         <button
           id="wRoom"
           type="button"

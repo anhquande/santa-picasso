@@ -5,8 +5,7 @@ import { DrawingBoard } from '../board/DrawingBoard';
 import { DrawingTools } from '../board/DrawingTools';
 import { type Drawing } from '../board/useDrawing';
 import { useT } from '../texts';
-import { leaveRoom } from './hooks';
-import { FullscreenButton, HelpButton, HoldBackButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
+import { FullscreenButton, HelpButton, ModeIcon, RoomChip, RoundTimer, type Clock } from './parts';
 
 export type Who = { name: string; className?: string; style?: CSSProperties };
 
@@ -14,7 +13,7 @@ type BoardProps = {
   who: Who;
   room: string;
   clock: Clock;
-  embedded?: boolean; // on the page of the host: nothing to leave
+  embedded?: boolean; // on the page of the host: no other room to choose
   banner?: ReactNode; // in the top bar
   buttons?: ReactNode;
   drawing: Drawing;
@@ -39,7 +38,6 @@ export function BoardScreen({
   return (
     <section id="player" className="screen">
       <div className="pTop">
-        {!embedded && <HoldBackButton />}
         <Label id="pTeam" {...who} />
         <ModeIcon />
         {!embedded && <RoomChip room={room} />}
@@ -106,11 +104,6 @@ export function GuideScreen(props: GuideProps) {
   return (
     <section id="guide" className={`screen ${className}`}>
       <div className="pTop gTop">
-        {!embedded && (
-          <button id="gBack" type="button" className="pBack" title={t('back')} aria-label="Back" onClick={leaveRoom}>
-            ⬅
-          </button>
-        )}
         <Label id="gTeam" {...who} />
         <span id="gRole" className="gRole">
           {role}

@@ -1,6 +1,6 @@
 // The home page and the ways into a room: code, link, recent rooms, name and avatar, closed rooms.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, createRoom, Party, shot } from './helpers';
+import { appReady, createRoom, holdBack, Party, shot } from './helpers';
 
 // Writes into the database of the running page.
 const write = (page: Page, room: string, values: Record<string, unknown>) =>
@@ -77,7 +77,7 @@ test('home: profile, room code, recent rooms, likes', async ({ browser }) => {
   await expect(like).toHaveText(/❤️ [1-9]/);
   await like.click();
   await expect(like).not.toHaveClass(/\bon\b/);
-  await page.locator('#btnGamesBack').click();
+  await page.locator('#btnBack').click();
   await expect(page.locator('#btnCreate')).toBeVisible();
   await expect(page.locator('#gamesCard')).toBeHidden();
 
@@ -166,7 +166,7 @@ test('waiting for the start: a name that is taken, and taking back a place', asy
   await third.locator('#wait [data-lang="de"]').click();
   await expect(third.locator('#wHi')).toContainText('Hallo');
   await third.locator('#wait [data-lang="en"]').click();
-  await third.locator('#wBack').click();
+  await holdBack(third);
   await expect(third.locator('#wait')).toBeHidden();
 
   // Without the host the players start by themselves

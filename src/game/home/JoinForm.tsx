@@ -10,7 +10,6 @@ import { showHome } from './home-store';
 import { net } from '../session/connection';
 import { ALL_TEAMS, teamName } from '../rules/teams';
 import { isSolo } from '../rules/kinds';
-import { navBack } from '../navigation';
 
 export type TeamLink = {
   room: string;
@@ -137,11 +136,6 @@ export function JoinForm({ link }: { link: TeamLink }) {
         <div id="teamBusy" className="teamBusy">
           <p>{t('teamBusy')}</p>
         </div>
-      )}
-      {!fromLink && (
-        <button id="btnBackHome" type="button" className="linkBtn manualJoin" onClick={() => navBack()}>
-          {t('back')}
-        </button>
       )}
     </>
   );

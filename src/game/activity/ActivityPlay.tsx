@@ -2,7 +2,7 @@
 // screen changes: show() is called here.
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useRoom } from '../../ui/room-store';
-import { leaveRoom, useLeaveGuard } from '../play/hooks';
+import { useLeaveGuard } from '../play/hooks';
 import { type Who } from '../play/layout';
 import { getPlay, labelOf } from '../play/play-store';
 import { type Players } from '../ProfileForm';
@@ -74,8 +74,7 @@ export function ActivityPlay() {
   };
 
   let view = null;
-  if (ready && waiting)
-    view = <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={ACT_MIN} onBack={leaveRoom} />;
+  if (ready && waiting) view = <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={ACT_MIN} />;
   else if (ready && myTurn)
     view = (
       <MyTurn
