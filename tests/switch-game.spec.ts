@@ -1,6 +1,6 @@
 // specs/027-keep-room-code: another game in the same room, from the final screen and from the list of games.
 import { test, expect, type Page } from '@playwright/test';
-import { appReady, createRoom, joinSolo, Party } from './helpers';
+import { appReady, createRoom, holdBack, joinSolo, Party } from './helpers';
 
 type Santa = { santa: { net: { get: (room: string, path: string) => Promise<unknown>; update: Update } } };
 type Update = (room: string, path: string, change: object) => Promise<void>;
@@ -124,7 +124,7 @@ test('the list of games goes on in the room while somebody is there', async ({ b
   expect(await savedGames(host, room)).toEqual(['activity']);
 
   // Nobody is there any more: a new room
-  await host.locator('#btnHome').click();
+  await holdBack(host);
   await expect(box).toContainText(room);
   await anna.page.close();
   await expect(box).toHaveCount(0, { timeout: 20_000 });

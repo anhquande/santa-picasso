@@ -9,7 +9,6 @@ import { Rich } from '../../ui/Rich';
 import { useT } from '../texts';
 import { findWaitingRoom, useWaitingRoom } from './waiting-room';
 import { net } from '../session/connection';
-import { navBack } from '../navigation';
 import { noEmoji } from '../browser';
 
 type Stats = Partial<Record<GameId, { plays?: number; likes?: number }>>;
@@ -118,9 +117,6 @@ export function GameChooser() {
           );
         })}
       </div>
-      <button id="btnGamesBack" type="button" className="linkBtn" onClick={() => navBack()}>
-        {t('back')}
-      </button>
     </div>
   );
 }

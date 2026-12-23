@@ -672,8 +672,6 @@ export const TEXTS_FR: Record<keyof typeof TEXTS_EN, unknown> = {
   backTitle: 'Retour à la page précédente',
   holdBack: 'Maintiens ⬅ 5 secondes pour revenir',
   leaveBoard: 'Quitter la planche à dessin ? La partie continue ; appuie sur « On joue ! » pour redessiner.',
-  homeBtn: 'Accueil',
-  homeTitle: "Aller à l'accueil (la salle reste ouverte, tu peux revenir)",
   leaveConfirm: "Quitter la salle ? La partie continue et tu peux revenir depuis l'accueil.",
   resumeRoom: '↩️ Retour à la salle {room}',
   resumeLobby: "Salle d'attente · {n}/{total} équipes arrivées",

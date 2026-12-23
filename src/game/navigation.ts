@@ -25,11 +25,11 @@ export function navBack() {
     return;
   } // popstate bên dưới vẽ lại trang trước
   const cur = getScreen();
-  if (cur.startsWith('host') || cur === 'player' || cur === 'guide') {
+  // phòng chơi, hoặc link vào phòng: tải lại trang chủ cho sạch listener và địa chỉ
+  if (cur.startsWith('host') || ['player', 'guide', 'wait', 'home'].includes(cur)) {
     location.href = location.pathname;
     return;
   }
-  if (cur === 'home') return hideJoin();
   history.replaceState(null, '', location.pathname);
   hideJoin();
   show('home');

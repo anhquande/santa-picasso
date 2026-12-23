@@ -37,7 +37,7 @@ test('Telephone: the host is one of three players', async ({ browser }) => {
 
   // The own task; the spectator sees the progress. The buttons of the host stay.
   await expect(host.locator('#guide')).toBeVisible({ timeout: 20_000 });
-  await expect(host.locator('#gBack')).toHaveCount(0);
+  await expect(host.locator('#btnBack')).toHaveCount(1);
   await expect(spectator.locator('.chCard')).toHaveCount(3);
   await host.locator('#chPause').click();
   await expect(anna.page.locator('#gTimer')).toContainText('⏸');
@@ -88,7 +88,7 @@ test('Blind Draw Online: the host draws, then guides', async ({ browser }) => {
 
   // ---- the host draws: no picture, not even while the page loads ----
   await expect(host.locator('#player')).toBeVisible({ timeout: 20_000 });
-  await expect(host.locator('#pBack')).toHaveCount(0);
+  await expect(host.locator('#btnBack')).toHaveCount(1);
   await expect(secrets(host)).toHaveCount(0);
   await expect(spectator.locator('#hostDraw')).toBeVisible();
   await host.addInitScript(() => {

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { Rich } from '../../ui/Rich';
 import { useRoom } from '../../ui/room-store';
 import { type Players } from '../ProfileForm';
-import { leaveRoom, useLeaveGuard } from '../play/hooks';
+import { useLeaveGuard } from '../play/hooks';
 import { type Who } from '../play/layout';
 import { labelOf, type PlayerPlay } from '../play/play-store';
 import { StoryScreen } from '../screens/StoryScreen';
@@ -47,8 +47,7 @@ export function TelephonePlay(play: PlayerPlay) {
 
   const who: Who = { name: labelOf(play), style: step ? { color: chColor(game, DEVICE_ID) } : undefined };
 
-  if (waiting)
-    return <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={CH_MIN} onBack={leaveRoom} />;
+  if (waiting) return <WaitRoom {...{ room, game, players, name, avatar }} me={DEVICE_ID} min={CH_MIN} />;
   if (telling) return <StoryScreen />;
   if (ready && step.kind === 'desc')
     return <DescribeStep key={step.key} {...{ room, game, step, story, who }} onDone={() => setFinished(step.key)} />;

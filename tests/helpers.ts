@@ -21,8 +21,9 @@ export function watchErrors(ctx: BrowserContext) {
     p.on('pageerror', (e) => errors.push(`pageerror ${p.url()}: ${e.message}`));
     p.on('console', (m) => {
       // "Failed to load resource" names no file; failed requests are checked below with their URL.
-      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
-        errors.push(`console ${p.url()}: ${m.text()}`);
+      // "unload": the Firebase library, when a page is left soon after it was opened.
+      const known = /^Failed to load resource|^Permissions policy violation: unload/;
+      if (m.type() === 'error' && !known.test(m.text())) errors.push(`console ${p.url()}: ${m.text()}`);
     });
     p.on('response', (r) => {
       if (r.status() >= 400 && !MAY_BE_MISSING.some((x) => x.test(new URL(r.url()).pathname)))
@@ -214,3 +215,12 @@ export const fakeMicrophone = (page: Page) =>
       return target.stream;
     };
   });
+
+// ⬅ in a room: held long enough to leave.
+export async function holdBack(page: Page, ms = 5300) {
+  const { x, y, width, height } = (await page.locator('#btnBack').boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}

@@ -619,8 +619,6 @@ export const TEXTS_EN = {
   backTitle: 'Back to the previous page',
   holdBack: 'Hold ⬅ for 5 seconds to go back',
   leaveBoard: "Leave the drawing board? The game keeps going; tap “Let's play” to draw again.",
-  homeBtn: 'Home',
-  homeTitle: 'Go to the home screen (the room stays open, you can come back)',
   leaveConfirm: 'Leave the room? The game keeps going and you can come back from the home screen.',
   resumeRoom: '↩️ Back to room {room}',
   resumeLobby: 'Waiting room · {n}/{total} teams joined',

@@ -270,7 +270,7 @@ test('Activity: the host draws, a player loads the page again, and everybody pla
   // ---- the host draws on the page of the big screen ----
   await expect(host.locator('.cd-deal button.actPick')).toHaveCount(3, { timeout: 20_000 });
   await expect(host.locator('.actModes button.on')).toHaveCount(1); // draw or describe
-  await expect(host.locator('#pBack')).toHaveCount(0);
+  await expect(host.locator('#btnBack')).toHaveCount(1);
   await pickWord(host, 0);
   await draw(host);
   const word = (await host.locator('#actWordBar').textContent())!

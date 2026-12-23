@@ -12,7 +12,6 @@ import { useT, type TextKey } from '../texts';
 import { savePin } from '../session/host-pin';
 import { net } from '../session/connection';
 import { ALL_TEAMS, teamName, teamsOf } from '../rules/teams';
-import { navBack } from '../navigation';
 import { KEEP_HOURS, cleanupRooms, expiresAt, isActive, isJunk } from '../admin';
 import { I18N } from '../../i18n';
 
@@ -163,9 +162,6 @@ export function AdminScreen() {
             </button>
             <button id="admRefresh" type="button" className="ghost" onClick={() => void load()}>
               {t('refresh')}
-            </button>
-            <button id="admBack" type="button" className="ghost" onClick={() => navBack()}>
-              {t('back')}
             </button>
           </div>
         </div>

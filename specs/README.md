@@ -25,7 +25,7 @@ Which test checks which requirement is in the report of every CI run (Summary pa
 
 Proposed improvements (specs 021 to 026, not implemented yet) are listed with their order and dependencies in the [improvement roadmap](../docs/improvement-roadmap.md) (Vietnamese).
 
-Behavior changes with their own spec, plan and tasks: [027 Keep the room code when switching games](027-keep-room-code/spec.md), [028 The host plays too in every game](028-host-plays-everywhere/spec.md).
+Behavior changes with their own spec, plan and tasks: [027 Keep the room code when switching games](027-keep-room-code/spec.md), [028 The host plays too in every game](028-host-plays-everywhere/spec.md), [029 One Back button, always at the same place](029-consistent-back-button/spec.md).
 
 Implementation detail (element ids, database paths, i18n keys, constants, the reasons behind Quan's decisions) is kept in [000-baseline/implementation-notes.md](000-baseline/implementation-notes.md); the specs win where they differ.
 

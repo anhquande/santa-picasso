@@ -617,8 +617,6 @@ export const TEXTS_VI: Record<keyof typeof TEXTS_EN, unknown> = {
   backTitle: 'Quay lại trang trước',
   holdBack: 'Giữ ⬅ 5 giây để quay lại',
   leaveBoard: 'Rời bảng vẽ? Ván chơi vẫn tiếp tục, bấm “Vào chơi” để vẽ tiếp.',
-  homeBtn: 'Trang chủ',
-  homeTitle: 'Về trang chủ (phòng vẫn mở, có thể quay lại)',
   leaveConfirm: 'Rời phòng? Ván chơi vẫn tiếp tục, anh/chị có thể quay lại từ trang chủ.',
   resumeRoom: '↩️ Quay lại phòng {room}',
   resumeLobby: 'Phòng chờ · {n}/{total} đội đã vào',
